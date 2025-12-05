@@ -1,0 +1,7 @@
+kind: Namespace
+apiVersion: v1
+metadata:
+  name: pvarki-deployment
+  labels:
+    name: fi.pvarki.deployment
+
