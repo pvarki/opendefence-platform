@@ -1,0 +1,15 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgis
+  namespace: pvarki-deployment
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgis:18-3.6-system-trixie
+  bootstrap:
+    initdb:
+      postInitTemplateSQL:
+        - CREATE EXTENSION postgis;
+  storage:
+    size: 1Gi
+
