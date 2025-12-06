@@ -1,0 +1,48 @@
+# https://taskfile.dev/schema.json
+
+version: "3"
+
+vars:
+  KIND_CLUSTER_NAME: pvarki-kind
+
+tasks:
+
+  default:
+    desc: Show available tasks
+    cmds:
+    - task --list
+
+  up:
+    desc: Create kind cluster and deploy all resources
+    cmds:
+    - task: cluster:create
+    - task: cluster:wait
+    - task: deploy
+
+  cluster:create:
+    desc: Create kind cluster if it doesn't exist
+    status:
+    - kind get clusters | grep -q "^{{.KIND_CLUSTER_NAME}}$"
+    cmds:
+    - kind create cluster --name {{.KIND_CLUSTER_NAME}}
+
+  cluster:wait:
+    desc: Wait for all nodes to be ready
+    cmds:
+    - kubectl wait --for=condition=Ready nodes --all --timeout=120s
+
+  cluster:delete:
+    aliases:
+      - down
+    desc: Delete the kind cluster
+    cmds:
+    - kind delete cluster --name {{.KIND_CLUSTER_NAME}}
+
+  deploy:
+    desc: Deploy main kustomization to the cluster
+    cmds:
+    - >-
+      kubectl kustomize
+      --enable-helm
+      k8s/main |
+      kubectl apply --server-side -f -
