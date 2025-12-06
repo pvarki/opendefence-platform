@@ -1,0 +1,12 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: db-rasse
+  namespace: pvarki-deployment
+spec:
+  name: rasse
+  owner: app
+  cluster:
+    name: postgis
+
+
