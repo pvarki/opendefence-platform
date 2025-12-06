@@ -1,2 +1,4 @@
 [tools]
+kind = "0.29"
+kubectl = "1.33"
 task = "3"
