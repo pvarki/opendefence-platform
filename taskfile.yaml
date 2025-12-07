@@ -44,5 +44,11 @@ tasks:
     - >-
       kubectl kustomize
       --enable-helm
-      k8s/main |
+      k8s/main/infra |
+      kubectl apply --server-side -f -
+    - kubectl rollout status deployment cnpg-controller-manager -n cnpg-system --timeout=180s
+    - >-
+      kubectl kustomize
+      --enable-helm
+      k8s/main/pvarki |
       kubectl apply --server-side -f -
