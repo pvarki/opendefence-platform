@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pvarki-openldap
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &labels
+      app: pvarki-openldap
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      containers:
+      - name: pvarki-openldap
+        image: pvarki-openldap
+        ports:
+        - containerPort: 1389
+          protocol: TCP
+          name: ldap
+        - containerPort: 1636
+          protocol: TCP
+          name: ldaps
+        envFrom:
+        - secretRef:
+            name: pvarki-keycloak-ldap-admin
+        env:
+        - name: LDAP_SKIP_DEFAULT_TREE
+          value: "yes"
+        - name: LDAP_ALLOW_ANON_BINDING
+          value: "no"
+        - name: LDAP_ROOT
+          value: "dc=example,dc=org"
+        - name: LDAP_LOGLEVEL
+          value: "0"
+        - name: LDAP_ENABLE_TLS
+          value: "no"
+        - name: LDAP_TLS_CERT_FILE
+          value: /le_certs/rasenmaeher/fullchain.pem
+        - name: LDAP_TLS_KEY_FILE
+          value: /le_certs/rasenmaeher/privkey.pem
+        - name: LDAP_TLS_CA_FILE
+          value: /ca_public/ca_chain.pem
+        # - name: LDAP_TLS_DH_PARAM_FILENAME
+        #   value: /dhparam.pem
+        volumeMounts:
+        - name: pvarki-openldap-pvc
+          mountPath: /bitnami/openldap
+        - name: pvarki-ca-public
+          mountPath: /ca_public
+        - name: pvarki-le-certs
+          mountPath: /le_certs
+      initContainers:
+        - name: set-file-permissions
+          image: busybox
+          command: ["sh", "-c", "chmod a+rwx -R /ca_public/ && chmod -R a+rwx /le_certs"]
+          volumeMounts:
+          - name: pvarki-ca-public
+            mountPath: /ca_public
+          - name: pvarki-le-certs
+            mountPath: /le_certs
+      volumes:
+      - name: pvarki-openldap-pvc
+        persistentVolumeClaim:
+          claimName: pvarki-openldap-pvc
+      - name: pvarki-ca-public
+        hostPath:
+          path: /tmp/ca-public
+          type: DirectoryOrCreate
+      - name: pvarki-le-certs
+        hostPath:
+          path: /tmp/le-certs
+          type: DirectoryOrCreate

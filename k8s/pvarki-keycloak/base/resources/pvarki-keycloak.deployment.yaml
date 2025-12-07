@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pvarki-keycloak
+spec:
+  selector:
+    matchLabels: &labels
+      app: pvarki-keycloak
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      containers:
+      - name: pvarki-keycloak
+        image: pvarki-keycloak
+        # FIXME: just to get it running, should be removed once certs are managed by cert-manager
+        securityContext:
+          runAsUser: 0
+          runAsGroup: 0
+          allowPrivilegeEscalation: true
+        ports:
+        - containerPort: 8080
+          protocol: TCP
+          name: http
+        - containerPort: 9443
+          protocol: TCP
+          name: https
+        env:
+        - name: KEYCLOAK_DATABASE_NAME
+          valueFrom:
+            secretKeyRef:
+              name: pvarki-keycloak-postgres-app
+              key: dbname
+        - name: KEYCLOAK_DATABASE_HOST
+          valueFrom:
+            secretKeyRef:
+              name: pvarki-keycloak-postgres-app
+              key: host
+        - name: KEYCLOAK_DATABASE_USER
+          valueFrom:
+            secretKeyRef:
+              name: pvarki-keycloak-postgres-app
+              key: username
+        - name: KEYCLOAK_DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pvarki-keycloak-postgres-app
+              key: password
+        envFrom:
+        - configMapRef:
+            name: pvarki-keycloak-env
+        - secretRef:
+            name: pvarki-keycloak-init-user
+        - secretRef:
+            name: pvarki-keycloak-ldap-admin
+        - configMapRef:
+            name: pvarki-keycloak-profile
+        livenessProbe:
+          exec:
+            command:
+            - curl -s http://localhost:8080/health/ready | grep status | grep UP || exit 1
+          failureThreshold: 10
+          initialDelaySeconds: 20
+          periodSeconds: 10
+          timeoutSeconds: 3
+        volumeMounts:
+        - name: pvarki-keycloak-pvc
+          mountPath: /bitnami/keycloak
+        - name: pvarki-keycloak-init-scripts
+          mountPath: /docker-entrypoint-initdb.d
+        - name: pvarki-ca-public
+          mountPath: /ca_public
+        - name: pvarki-le-certs
+          mountPath: /le_certs
+      volumes:
+      - name: pvarki-keycloak-pvc
+        persistentVolumeClaim:
+          claimName: pvarki-keycloak-pvc
+      - name: pvarki-keycloak-init-scripts
+        configMap:
+          name: pvarki-keycloak-init-scripts
+          defaultMode: 0777
+      - name: pvarki-keycloak-config
+        configMap:
+          name: pvarki-keycloak-config
+      - name: pvarki-ca-public
+        hostPath:
+          path: /tmp/ca-public
+      - name: pvarki-le-certs
+        hostPath:
+          path: /tmp/le-certs

@@ -1,0 +1,58 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pvarki-keycloak-init
+spec:
+  ttlSecondsAfterFinished: 7200
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: pvarki-keycloak-init
+        image: pvarki-keycloak-init
+        envFrom: 
+        - configMapRef:
+            name: pvarki-keycloak-env
+        - secretRef:
+            name: pvarki-keycloak-init-user
+        - secretRef:
+            name: pvarki-keycloak-ldap-admin
+        - configMapRef:
+            name: pvarki-keycloak-profile
+        env:
+        - name: KEYCLOAK_URL
+          value: http://pvarki-keycloak
+        - name: KEYCLOAK_SSL-VERIFY
+          value: "false" # We are using the internal http port
+        - name: KEYCLOAK_AVAILABILITYCHECK_ENABLED
+          value: "false"
+        - name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT
+          value: 15s
+        - name: IMPORT_VAR_SUBSTITUTION_ENABLED
+          value: "true"
+        - name: LDAP_CONNECTION_URL
+          value: ldap://pvarki-openldap:1389
+        - name: LOGGING_LEVEL_KEYCLOAKCONFIGCLI
+          value: debug
+        volumeMounts:
+        - name: pvarki-keycloak-pvc
+          mountPath: /bitnami/keycloak
+        - name: pvarki-keycloak-config
+          mountPath: /config
+        - name: pvarki-ca-public
+          mountPath: /ca_public
+      volumes:
+      - name: pvarki-keycloak-pvc
+        persistentVolumeClaim:
+          claimName: pvarki-keycloak-pvc
+      - name: pvarki-keycloak-init-scripts
+        configMap:
+          name: pvarki-keycloak-init-scripts
+          defaultMode: 0777
+      - name: pvarki-keycloak-config
+        configMap:
+          name: pvarki-keycloak-config
+      - name: pvarki-ca-public
+        hostPath:
+          path: /tmp/ca-public
+          type: DirectoryOrCreate

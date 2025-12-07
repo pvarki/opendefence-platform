@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: pvarki-keycloak
+
+resources:
+- ../../base
+
+images:
+- name: pvarki-keycloak
+  newName: nexus.dev.pvarki.fi/bitnamilegacy/keycloak:24.0.5
+- name: pvarki-keycloak-init
+  newName: nexus.dev.pvarki.fi/adorsys/keycloak-config-cli:6.1.6-24
+- name: pvarki-openldap
+  newName: nexus.dev.pvarki.fi/bitnamilegacy/openldap:2.5.14
+- name: pvarki-miniwerk
+  newName: nexus.dev.pvarki.fi/pvarki/miniwerk:1.4.0-d1.14.0
+- name: pvarki-cfssl-api
+  newName: nexus.dev.pvarki.fi/pvarki/cfssl:api-1.2.0-d1.14.0
+- name: pvarki-cfssl-ocsp
+  newName: nexus.dev.pvarki.fi/pvarki/cfssl:ocsp-1.2.0-d1.14.0
+- name: pvarki-cfssl-ocsprest
+  newName: nexus.dev.pvarki.fi/pvarki/cfssl:ocsprest-1.0.4-d1.14.0
+- name: pvarki-rmapi
+  newName: nexus.dev.pvarki.fi/pvarki/rmapi:1.9.0-d1.15.1
