@@ -1,5 +1,8 @@
 # kubernetes-test
-Kubernetes testing
+
+This repository aims to convert [docker-rasenmaeher-integration](https://github.com/pvarki/docker-rasenmaeher-integration) into a k8s kompatible format using [Kustomize](https://kustomize.io/).
+
+Each application is split into _base_ and _overlay_ folders. _Base_ contains essential application configuration that should be set in every environment that the application runs on. _Overlays_ override specific parts, for instance change image registries, add pullsecrets, configure hostnames, etc.
 
 ## Getting Started
 
@@ -11,7 +14,7 @@ This project uses [Taskfile](https://taskfile.dev/) to manage common development
 - [kubectl](https://kubernetes.io/docs/tasks/tools/) - Kubernetes CLI
 - [mise](https://mise.jdx.dev/getting-started.html) - Tool version manager (recommended)
 
-> **Note:** If you have mise installed, it will automatically install the correct version of `task` when you enter the project directory. Run `mise install` to install all required tools.
+> **Note:** Once you have mise installed, it will automatically use the correct version of every tool when you enter the project directory. Run `mise install` to install all required tools and `mise trust` to trust local configuration.
 
 ### Quick Start
 
