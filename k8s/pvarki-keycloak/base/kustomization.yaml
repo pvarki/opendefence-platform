@@ -43,6 +43,7 @@ resources:
 # Rasenmaeher UI
 - resources/pvarki-rmui.deployment.yaml
 - resources/pvarki-rmui.service.yaml
+- resources/pvarki-rmui.ingress.yaml
 
 configMapGenerator:
 - name: pvarki-keycloak-init-scripts

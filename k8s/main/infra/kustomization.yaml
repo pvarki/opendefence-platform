@@ -12,3 +12,5 @@ resources:
 - ../../cert-manager/overlays/local
 # Longhorn
 # - ../../longhorn/overlays/local
+# Traefik
+- ../../traefik/overlays/local

@@ -20,3 +20,11 @@ nodes:
     hostPort: 4439
     listenAddress: "127.0.0.1"
     protocol: TCP
+  - containerPort: 8000
+    hostPort: 80
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+  - containerPort: 8443
+    hostPort: 443
+    listenAddress: "127.0.0.1"
+    protocol: TCP
