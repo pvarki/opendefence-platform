@@ -13,10 +13,10 @@ nodes:
   extraPortMappings:
   # Ingress
   - containerPort: 80
-    hostPort: 3080
+    hostPort: 80
     listenAddress: "127.0.0.1"
     protocol: TCP
   - containerPort: 443
-    hostPort: 3443
+    hostPort: 443
     listenAddress: "127.0.0.1"
     protocol: TCP

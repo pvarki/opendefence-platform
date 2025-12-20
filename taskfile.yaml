@@ -24,7 +24,7 @@ tasks:
     status:
     - kind get clusters | grep -q "^{{.KIND_CLUSTER_NAME}}$"
     cmds:
-    - kind create cluster --name {{.KIND_CLUSTER_NAME}}
+    - kind create cluster --name {{.KIND_CLUSTER_NAME}} --config kind-config.yaml
 
   cluster:wait:
     desc: Wait for all nodes to be ready
