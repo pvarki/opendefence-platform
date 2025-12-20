@@ -12,11 +12,11 @@ nodes:
         node-labels: "ingress-ready=true"
   extraPortMappings:
   # Ingress
-  - containerPort: 80
-    hostPort: 80
+  - containerPort: 8015
+    hostPort: 8015
     listenAddress: "127.0.0.1"
     protocol: TCP
-  - containerPort: 443
-    hostPort: 443
+  - containerPort: 4439
+    hostPort: 4439
     listenAddress: "127.0.0.1"
     protocol: TCP

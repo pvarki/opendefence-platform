@@ -6,6 +6,9 @@ namespace: pvarki-keycloak
 resources:
 - resources/namespace.yaml
 
+# Nginx
+- resources/pvarki-nginx.deployment.yaml
+
 # Miniwerk
 - resources/pvarki-miniwerk.job.yaml
 - resources/pvarki-miniwerk.pvc.yaml
@@ -132,6 +135,22 @@ configMapGenerator:
   - RM_LOG_LEVEL_INT="10"
   - RELEASE_TAG="local"
   - RELEASE_STATUS="alpha"
+
+- name: pvarki-nginx-env
+  literals:
+  - NGINX_HOST=localmaeher.pvarki.fi
+  - NGINX_HTTP_PORT=8015
+  - NGINX_HTTPS_PORT=4439
+  - NGINX_PRODUCTAPI_PORT=4626
+  - NGINX_UPSTREAM=rmapi
+  - NGINX_UPSTREAM_PORT=8000
+  - NGINX_UI_UPSTREAM=rmui
+  - NGINX_UI_UPSTREAM_PORT=8002
+  - NGINX_CERT_NAME=rasenmaeher
+  - NGINX_OCSP_UPSTREAM=ocsp
+  - DNS_RESOLVER_IP=kube-dns.kube-system.svc.cluster.local
+  - NGINX_TEMPLATE_DIR=templates_rasenmaeher
+  - NGINX_UI_HOST=app-ui
 
 # TODO: generate these using ESO password generator
 secretGenerator:
