@@ -3,3 +3,4 @@ kind: Kustomization
 
 resources:
 - ../../pvarki-keycloak/overlays/local
+- ../../battlelog/overlays/local
