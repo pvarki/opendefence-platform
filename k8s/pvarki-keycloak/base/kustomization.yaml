@@ -36,6 +36,10 @@ resources:
 - resources/pvarki-rmapi-data.pvc.yaml
 - resources/pvarki-rmapi-postgres.yaml
 
+# Rasenmaeher UI
+- resources/pvarki-rmapi-ui.deployment.yaml
+- resources/pvarki-rmapi-ui.service.yaml
+
 configMapGenerator:
 - name: pvarki-keycloak-init-scripts
   files:
