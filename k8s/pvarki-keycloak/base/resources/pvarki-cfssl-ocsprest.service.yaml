@@ -4,7 +4,7 @@ metadata:
   name: pvarki-ocsprest
 spec:
   selector:
-    app: pvarki-ocsprest-api
+    app: pvarki-cfssl-ocsprest
   ports:
   - port: 8887
     targetPort: http

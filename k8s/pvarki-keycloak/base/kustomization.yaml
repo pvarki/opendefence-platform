@@ -27,7 +27,7 @@ resources:
 - resources/pvarki-cfssl-ocsp.deployment.yaml
 - resources/pvarki-cfssl-ocsprest.deployment.yaml
 - resources/pvarki-cfssl.service.yaml
-- resources/pvarki-ocsprest.service.yaml
+- resources/pvarki-cfssl-ocsprest.service.yaml
 
 # Rasenmaeher 
 - resources/pvarki-raesenmaher-shared-data.pvc.yaml
