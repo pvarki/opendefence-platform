@@ -35,3 +35,11 @@ List all available tasks:
 ```bash
 task 
 ```
+
+## Developing using mirrord
+
+Currently many things are broken because the apps rely on hostmounts, but just fetch the files/folders from the cluster yourself and set paths locally. Life is life...
+
+```bash
+mirrord exec --steal --target-namespace pvarki-keycloak --target deployment/pvarki-rmapi -- bash -c 'JWT_PRIVKEY_PATH=./locadir/private/rm_jwtsign.key JWT_PUBKEY_PATH=./locadir/public poetry run uvicorn --reload --factory rasenmaeher_api.web.application:get_app'
+```
