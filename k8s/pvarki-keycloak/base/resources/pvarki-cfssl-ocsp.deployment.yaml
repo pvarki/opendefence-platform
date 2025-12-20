@@ -14,6 +14,11 @@ spec:
       containers:
       - name: pvarki-cfssl-ocsp
         image: pvarki-cfssl-ocsp
+        ports:
+        # TODO: ughhgh, what all these ports are for?
+        - containerPort: 8887
+        - containerPort: 8888
+        - containerPort: 8889
         envFrom:
         - configMapRef:
             name: pvarki-cfssl-env

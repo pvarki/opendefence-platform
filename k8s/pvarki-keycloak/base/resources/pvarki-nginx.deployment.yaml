@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: pvarki-nginx
 spec:
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: pvarki-nginx
@@ -14,6 +16,9 @@ spec:
       containers:
       - name: pvarki-nginx
         image: pvarki-nginx
+        # command:
+        #   - sleep
+        #   - infinity
         ports:
         - containerPort: 8015
           hostPort: 8015
@@ -33,6 +38,10 @@ spec:
           name: pvarki-ca-public
         - mountPath: /le_certs
           name: pvarki-le-certs
+        - mountPath: /nginx_templates/templates_rasenmaeher
+          name: pvarki-nginx-templates
+        - mountPath: /nginx_templates/includes
+          name: pvarki-nginx-includes
         livenessProbe:
           httpGet:
             path: /healthcheck
@@ -54,3 +63,9 @@ spec:
         hostPath:
           path: /tmp/le-certs
           type: DirectoryOrCreate
+      - name: pvarki-nginx-templates
+        configMap:
+          name: pvarki-nginx-templates
+      - name: pvarki-nginx-includes
+        configMap:
+          name: pvarki-nginx-includes

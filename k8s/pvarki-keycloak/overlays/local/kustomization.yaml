@@ -25,3 +25,5 @@ images:
   newName: nexus.dev.pvarki.fi/pvarki/rmapi:1.9.0-d1.15.1
 - name: pvarki-nginx
   newName: skujala.docker.nexus.dev.pvarki.fi/pvarki-nginx # TODO: hacked image to get it running
+- name: app-ui-nginx
+  newName: skujala.docker.nexus.dev.pvarki.fi/rmui # TODO: hacked image to get it running
