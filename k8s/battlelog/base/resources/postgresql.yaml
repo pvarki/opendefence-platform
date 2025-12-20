@@ -6,7 +6,7 @@ metadata:
   name: app-battlelog-postgres
 spec:
   instances: 1
-  imageName: postgis_image
+  imageName: ghcr.io/cloudnative-pg/postgis:18-3.6-system-trixie
   storage:
     size: 5Gi
 ---
