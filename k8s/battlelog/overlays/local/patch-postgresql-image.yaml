@@ -1,0 +1,6 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: app-battlelog-postgres
+spec:
+  imageName: ghcr.io/cloudnative-pg/postgis:18-3.6-system-trixie

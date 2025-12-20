@@ -1,8 +1,26 @@
+# Copied almost verbatim from 
+# https://cloudnative-pg.io/docs/assets/files/postgis-example-665c2f2b838079a6eacc66697cab07a5.yaml
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: app-battlelog-postgres
 spec:
   instances: 1
+  imageName: postgis_image
   storage:
     size: 5Gi
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: app-battlelog-postgres
+spec:
+  name: app
+  owner: app
+  cluster:
+    name: app-battlelog-postgres-cluster
+  extensions:
+  - name: postgis
+  - name: postgis_topology
+  - name: fuzzystrmatch
+  - name: postgis_tiger_geocoder

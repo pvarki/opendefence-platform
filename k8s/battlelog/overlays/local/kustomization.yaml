@@ -9,3 +9,9 @@ resources:
 images:
 - name: battlelog-image
   newName: nexus.dev.pvarki.fi/pvarki/blapi:1.0.0-d1.15.2
+
+patches:
+- path: patch-postgresql-image.yaml
+  target:
+    kind: Cluster
+    name: app-battlelog-postgres
