@@ -51,14 +51,14 @@ spec:
         - name: pvarki-le-certs
           mountPath: /le_certs
       initContainers:
-        - name: set-file-permissions
-          image: busybox
-          command: ["sh", "-c", "chmod a+rwx -R /ca_public/ && chmod -R a+rwx /le_certs"]
-          volumeMounts:
-          - name: pvarki-ca-public
-            mountPath: /ca_public
-          - name: pvarki-le-certs
-            mountPath: /le_certs
+      - name: set-file-permissions
+        image: busybox
+        command: ["sh", "-c", "chmod a+rwx -R /ca_public/ && chmod -R a+rwx /le_certs"]
+        volumeMounts:
+        - name: pvarki-ca-public
+          mountPath: /ca_public
+        - name: pvarki-le-certs
+          mountPath: /le_certs
       volumes:
       - name: pvarki-openldap-pvc
         persistentVolumeClaim:

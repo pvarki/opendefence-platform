@@ -10,7 +10,7 @@ spec:
       containers:
       - name: pvarki-keycloak-init
         image: pvarki-keycloak-init
-        envFrom: 
+        envFrom:
         - configMapRef:
             name: pvarki-keycloak-env
         - secretRef:
