@@ -49,7 +49,12 @@ spec:
           name: pvarki-rmapi-data
         - mountPath: /pvarki
           name: pvarki-rasenmaher-shared-data
+        - mountPath: /pvarki-ca
+          name: pvarki-bundle
       volumes:
+      - name: pvarki-bundle
+        configMap:
+          name: pvarki-bundle
       - name: pvarki-ca-public
         hostPath:
           path: /tmp/ca-public

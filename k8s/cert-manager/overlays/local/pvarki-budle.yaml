@@ -1,0 +1,29 @@
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  name: pvarki-bundle
+spec:
+  sources:
+  # Include a bundle of publicly trusted certificates which can be
+  # used to validate most TLS certificates on the internet, such as
+  # those issued by Let's Encrypt, Google, Amazon and others.
+  # NB: Unless you pin the package providing these CAs, the default can change!
+  - useDefaultCAs: false
+
+  - secret:
+      name: "pvarki-ca-secret"
+      key: "ca.crt"
+
+  target:
+    # Sync the bundle to a ConfigMap called `pvarki-bundle` in every namespace
+    # All ConfigMaps will include a PEM-formatted bundle, here named "pvarki-ca-cert.pem"
+    # and in this case we also request binary formatted bundles in JKS and PKCS#12 formats,
+    # here named "bundle.jks" and "bundle.p12".
+    configMap:
+      key: "pvarki-ca-cert.pem"
+    additionalFormats:
+      jks:
+        key: "bundle.jks"
+      pkcs12:
+        key: "bundle.p12"
+    
