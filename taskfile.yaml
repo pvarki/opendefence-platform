@@ -16,8 +16,18 @@ tasks:
     desc: Create kind cluster and deploy all resources
     cmds:
     - task: cluster:create
+    - task: check-kubecontext
     - task: cluster:wait
     - task: deploy
+
+  check-kubecontext:
+    desc: Check if the current kubecontext is the pvarki kind cluster
+    status:
+    - kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
+    prompt: Current kubecontext is not the pvarki kind cluster, continue?
+    cmds:
+    - echo "Current kubecontext is not the pvarki kind cluster"
+    - echo "Continuing anyway..."
 
   cluster:create:
     desc: Create kind cluster if it doesn't exist
