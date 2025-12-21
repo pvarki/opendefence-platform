@@ -5,6 +5,8 @@ namespace: pvarki-keycloak
 
 resources:
 - ../../base
+- pvarki-rmui.certificaterequest.yaml
+- pvarki-rmui.ingressroute.yaml
 
 images:
 - name: pvarki-keycloak
