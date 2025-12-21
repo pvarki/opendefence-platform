@@ -54,9 +54,16 @@ tasks:
     - >-
       kubectl kustomize
       --enable-helm
-      k8s/main/infra |
+      k8s/main/infra-phase1 |
       kubectl apply --server-side -f -
     - kubectl rollout status deployment cnpg-controller-manager -n cnpg-system --timeout=180s
+    - kubectl rollout status deployment cert-manager-webhook -n cert-manager --timeout=180s
+    - >-
+      kubectl kustomize
+      --enable-helm
+      k8s/main/infra-phase2 |
+      kubectl apply --server-side -f -
+    - kubectl rollout status deployment trust-manager -n cert-manager --timeout=180s
     - >-
       kubectl kustomize
       --enable-helm
