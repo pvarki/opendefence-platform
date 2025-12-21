@@ -5,4 +5,4 @@ resources:
 - ca-cert.yaml
 - ca-issuer.yaml
 - pvarki-ca.yaml
-# - pvarki-bundle.yaml
+- pvarki-bundle.yaml
