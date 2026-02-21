@@ -16,7 +16,7 @@ images:
 - name: pvarki-openldap
   newName: nexus.dev.pvarki.fi/bitnamilegacy/openldap:2.5.14
 - name: pvarki-miniwerk
-  newName: nexus.dev.pvarki.fi/pvarki/miniwerk:1.4.0-d1.14.0
+  newName: ghcr.io/pvarki/miniwerk:kubetunk
 - name: pvarki-cfssl-api
   newName: nexus.dev.pvarki.fi/pvarki/cfssl:api-1.2.0-d1.14.0
 - name: pvarki-cfssl-ocsp

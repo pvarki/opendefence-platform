@@ -11,6 +11,7 @@ resources:
   - resources/pvarki-miniwerk.pvc.yaml
 
   # Keycloak
+  - resources/pvarki-keycloak-cert.yaml
   - resources/pvarki-keycloak-postgres.yaml
   - resources/pvarki-keycloak.deployment.yaml
   - resources/pvarki-keycloak.service.yaml
@@ -87,6 +88,7 @@ configMapGenerator:
       - MW_LE_TEST=true
       - MW_MKCERT=true
       - MW_KEYTYPE=rsa
+      - MW_EXTCERT=true
 
   - name: pvarki-cfssl-env
     literals:

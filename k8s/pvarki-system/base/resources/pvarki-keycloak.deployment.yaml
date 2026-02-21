@@ -46,6 +46,10 @@ spec:
             secretKeyRef:
               name: pvarki-keycloak-postgres-app
               key: password
+        - name: KCI_SERVER_KEY_FILENAME
+          value: /cert/tls.key
+        - name: KCI_SERVER_CERT_FILENAME
+          value: /cert/tls.crt
         envFrom:
         - configMapRef:
             name: pvarki-keycloak-env
@@ -72,6 +76,8 @@ spec:
           mountPath: /ca_public
         - name: pvarki-le-certs
           mountPath: /le_certs
+        - name: pvarki-cert-manager-certs
+          mountPath: /cert
       volumes:
       - name: pvarki-keycloak-pvc
         persistentVolumeClaim:
@@ -86,6 +92,9 @@ spec:
       - name: pvarki-ca-public
         hostPath:
           path: /tmp/ca-public
+      - name: pvarki-cert-manager-certs
+        secret:
+          secretName: keycloak-tls
       - name: pvarki-le-certs
         hostPath:
           path: /tmp/le-certs

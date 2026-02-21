@@ -45,7 +45,7 @@ keytool -delete \
   -storepass ${KEYCLOAK_HTTPS_TRUST_STORE_PASSWORD}
 # Add root key
 keytool -noprompt -import -trustcacerts \
-  -file "/ca_public/root_ca.pem" \
+  -file "/cert/tls.crt" \
   -alias "RM_Root" \
   -keystore kcserver-truststore.jks \
   -storepass ${KEYCLOAK_HTTPS_TRUST_STORE_PASSWORD}
@@ -58,7 +58,7 @@ keytool -delete \
   -storepass ${KEYCLOAK_HTTPS_TRUST_STORE_PASSWORD}
 # Add intermediate key
 keytool -noprompt -import -trustcacerts \
-  -file "/ca_public/intermediate_ca.pem" \
+  -file "/cert/tls.crt" \
   -alias "RM_Intermediate" \
   -keystore kcserver-truststore.jks \
   -storepass ${KEYCLOAK_HTTPS_TRUST_STORE_PASSWORD}

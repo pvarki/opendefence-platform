@@ -18,7 +18,7 @@ keytool -delete -cacerts \
   -storepass "changeit"
 # Add root key
 keytool -noprompt -import -trustcacerts -cacerts \
-  -file "/ca_public/root_ca.pem" \
+  -file "/cert/tls.crt" \
   -alias "RM_Root" \
   -storepass "changeit"
 
@@ -29,6 +29,6 @@ keytool -delete -cacerts \
   -storepass "changeit"
 # Add intermediate key
 keytool -noprompt -import -trustcacerts -cacerts \
-  -file "/ca_public/intermediate_ca.pem" \
+  -file "/cert/tls.crt" \
   -alias "RM_Intermediate" \
   -storepass "changeit"
