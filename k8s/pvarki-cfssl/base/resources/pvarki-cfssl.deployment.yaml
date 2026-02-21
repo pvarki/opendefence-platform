@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pvarki-cfssl
+spec:
+  selector:
+    matchLabels:
+      app: pvarki-cfssl-api
+  template:
+    metadata:
+      labels:
+        app: pvarki-cfssl-api
+    spec:
+      containers:
+        - name: pvarki-cfssl-api
+          image: pvarki-cfssl-api
+          ports:
+            - containerPort: 8888
+          env:
+            - name: RUN_CA
+              value: /certs/ca.pem
+            - name: RUN_CA_KEY
+              value: /certs/ca-key.pem
+          envFrom:
+            - configMapRef:
+                name: pvarki-cfssl-env
+          volumeMounts:
+            - mountPath: /ca_public
+              name: pvarki-ca-public
+            - mountPath: /data/persistent
+              name: pvarki-cfssl-data
+            - mountPath: /cfssl-init.sh
+              name: init-script-volume
+              subPath: cfssl-init.sh
+            - mountPath: /certs
+              name: ca-secret-volume
+              readOnly: true
+      volumes:
+        - name: pvarki-ca-public
+          hostPath:
+            path: /tmp/ca-public
+            type: DirectoryOrCreate
+        - name: pvarki-cfssl-data
+          hostPath:
+            path: /tmp/cfssl-data
+            type: DirectoryOrCreate
+        - name: init-script-volume
+          configMap:
+            name: cfssl-scripts
+            defaultMode: 0755
+        - name: ca-secret-volume
+          secret:
+            secretName: pvarki-ca-secret
+            items:
+              - key: ca.crt
+                path: ca.pem
+              - key: tls.key
+                path: ca-key.pem

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pvarki-ocsprest
+spec:
+  selector:
+    app: pvarki-cfssl-ocsprest
+  ports:
+  - port: 8887
+    targetPort: http

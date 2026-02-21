@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- resources/pvarki-cfssl.deployment.yaml
+- resources/pvarki-cfssl-ocsp.deployment.yaml
+- resources/pvarki-cfssl-ocsprest.deployment.yaml
+- resources/pvarki-cfssl.service.yaml
+- resources/pvarki-cfssl-ocsp.service.yaml
+- resources/pvarki-cfssl-ocsprest.service.yaml
+
+configMapGenerator:
+- name: cfssl-scripts
+  files:
+    - cfssl-init.sh=cfssl-scripts/cfssl-init.sh
+
+- name: pvarki-cfssl-env
+  literals:
+    - INT_SHARED_CERT_FOLDER=/ca_public
+    - CFSSL_BIND_ADDRESS=0.0.0.0
+    - CFSSL_BIND_PORT=8888
+    - CFSSL_OCSP_BIND_PORT=8889
+    - CFSSL_CA_NAME=localmaeher
+    - OCSP_HOST=localmaeher.pvarki.fi
+    - OCSP_PORT=4439
+    - CFSSL_PERSISTENT_FOLDER=/data/persistent
+    - OR_PORT=8887
+    - OR_UPSTREAM=pvarki-ocsprest
+    - CFSSL_CA_EXPIRY=2016h
+    - CFSSL_SIGN_CA_EXPIRY=2016h
+    - CFSSL_SIGN_DEFAULT_EXPIRY=1008h
