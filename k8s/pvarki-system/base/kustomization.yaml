@@ -99,7 +99,7 @@ configMapGenerator:
       - OCSP_PORT=4439
       - CFSSL_PERSISTENT_FOLDER=/data/persistent
       - OR_PORT=8887
-      - OR_UPSTREAM=pvarki-ocsprest
+      - OR_UPSTREAM=pvarki-ocsprest.cert-manager
       - CFSSL_CA_EXPIRY=2016h
       - CFSSL_SIGN_CA_EXPIRY=2016h
       - CFSSL_SIGN_DEFAULT_EXPIRY=1008h
@@ -112,7 +112,7 @@ configMapGenerator:
       - EXTERNAL_JWT_PUBKEY_B64=
       - RM_CFSSL_HOST="http://pvarki-cfssl"
       - RM_CFSSL_PORT=8888
-      - RM_OCSPREST_HOST="http://pvarki-ocsprest"
+      - RM_OCSPREST_HOST="http://pvarki-ocsprest.cert-manager"
       - RM_OCSPREST_PORT=8887
       - JWT_LIFETIME="3456000" # Long JWT lifetimes for testing
       - LOG_CONSOLE_FORMATTER="local"
@@ -139,7 +139,7 @@ configMapGenerator:
       - NGINX_UI_UPSTREAM=app-ui
       - NGINX_UI_UPSTREAM_PORT=8002
       - NGINX_CERT_NAME=rasenmaeher
-      - NGINX_OCSP_UPSTREAM=pvarki-cfssl-ocsp
+      - NGINX_OCSP_UPSTREAM=pvarki-cfssl-ocsp.cert-manager
       - DNS_RESOLVER_IP=kube-dns.kube-system.svc.cluster.local
       - NGINX_TEMPLATE_DIR=templates_rasenmaeher
       - NGINX_UI_HOST=app-ui
