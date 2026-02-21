@@ -12,3 +12,18 @@ spec:
     targetPort: ldaps
   selector:
     app: pvarki-openldap
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openldap
+spec:
+  ports:
+  - name: ldap
+    port: 1389
+    targetPort: ldap
+  - name: ldaps
+    port: 1636
+    targetPort: ldaps
+  selector:
+    app: pvarki-openldap
