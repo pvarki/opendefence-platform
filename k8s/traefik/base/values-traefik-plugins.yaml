@@ -1,0 +1,13 @@
+deployment:
+  additionalVolumes:
+    - name: legacymtlsheaders-plugin-source
+      configMap:
+        name: traefik-local-plugin-legacymtlsheaders-source
+
+experimental:
+  localPlugins:
+    legacymtlsheaders:
+      moduleName: github.com/pvarki/traefik-legacy-mtls-headers
+      mountPath: /plugins-local/src/github.com/pvarki/traefik-legacy-mtls-headers
+      type: localPath
+      volumeName: legacymtlsheaders-plugin-source
