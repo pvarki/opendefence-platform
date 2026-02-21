@@ -1,4 +1,29 @@
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: pvarki-mtls-pass-client-cert
+  namespace: pvarki-keycloak
+spec:
+  passTLSClientCert:
+    info:
+      serialNumber: true
+      subject:
+        commonName: true
+        organization: true
+        organizationalUnit: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: pvarki-mtls
+  namespace: pvarki-keycloak
+spec:
+  clientAuth:
+    secretNames:
+      - app-ui-tls
+    clientAuthType: RequireAndVerifyClientCert
+---
+apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: app-ui
@@ -19,4 +44,34 @@ spec:
           port: 80
     
   tls:
-    secretName: wildcard-pvarki-dev-tls
+    secretName: app-ui-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: app-ui-mtls
+  namespace: pvarki-keycloak
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`mtls.localmaeher.dev.pvarki.fi`) && PathPrefix(`/api`)
+      kind: Rule
+      priority: 100
+      middlewares:
+        - name: pvarki-mtls-pass-client-cert
+      services:
+        - name: pvarki-rmapi
+          port: 8000
+    - match: Host(`mtls.localmaeher.dev.pvarki.fi`)
+      kind: Rule
+      middlewares:
+        - name: pvarki-mtls-pass-client-cert
+      services:
+        - name: app-ui
+          port: 80
+  tls:
+    secretName: app-ui-tls
+    options:
+      name: pvarki-mtls
+      namespace: pvarki-keycloak

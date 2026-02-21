@@ -6,9 +6,6 @@ namespace: pvarki-keycloak
 resources:
 - resources/namespace.yaml
 
-# Nginx
-- resources/pvarki-nginx.deployment.yaml
-
 # Miniwerk
 - resources/pvarki-miniwerk.job.yaml
 - resources/pvarki-miniwerk.pvc.yaml
@@ -53,17 +50,6 @@ configMapGenerator:
   - init-scripts/01_localmaeher_hosts.sh
   - init-scripts/02_system_ca_insert.sh
   - init-scripts/03_ip_options.sh
-
-- name: pvarki-nginx-templates
-  files:
-  - pvarki-nginx/templates/consolidated.conf.template
-  - pvarki-nginx/templates/rasenmaeher.conf.template 
-  - pvarki-nginx/templates/productapi.conf.template
-  - pvarki-nginx/templates/nomtls.conf.template
-
-- name: pvarki-nginx-includes
-  files:
-  - pvarki-nginx/includes/le_common_settings.conf
 
 - name: pvarki-keycloak-config
   files:

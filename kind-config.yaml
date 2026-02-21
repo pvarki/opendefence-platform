@@ -4,6 +4,7 @@ nodes:
 - role: control-plane
   # This can be used to select correct node (master) for ingress,
   # if testing multi node clusters
+  #image: kindest/node:v1.34.3
   kubeadmConfigPatches:
   - |
     kind: InitConfiguration
@@ -12,14 +13,6 @@ nodes:
         node-labels: "ingress-ready=true"
   extraPortMappings:
   # Ingress
-  - containerPort: 8015
-    hostPort: 8015
-    listenAddress: "127.0.0.1"
-    protocol: TCP
-  - containerPort: 4439
-    hostPort: 4439
-    listenAddress: "127.0.0.1"
-    protocol: TCP
   - containerPort: 8000
     hostPort: 80
     listenAddress: "127.0.0.1"
