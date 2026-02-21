@@ -43,6 +43,14 @@ spec:
           value: /ca_public/ca_chain.pem
         # - name: LDAP_TLS_DH_PARAM_FILENAME
         #   value: /dhparam.pem
+        # *****************************
+        # TODO: postStart uses sleep 5, which is a bit hacky
+        # In prod should use a proper readiness probe and wait for it to be ready before adding the initial data, but for local development this is good enough
+        # *****************************
+        lifecycle:
+          postStart:
+            exec:
+              command: ["sh", "-c", "sleep 5 && ldapadd -H ldap://localhost:1389 -D cn=admin,dc=example,dc=org -w $LDAP_ADMIN_PASSWORD -f /ldif/init.ldif"]
         volumeMounts:
         - name: pvarki-openldap-pvc
           mountPath: /bitnami/openldap
@@ -50,6 +58,8 @@ spec:
           mountPath: /ca_public
         - name: pvarki-le-certs
           mountPath: /le_certs
+        - name: pvarki-openldap-ldif
+          mountPath: /ldif
       initContainers:
       - name: set-file-permissions
         image: busybox
@@ -71,3 +81,6 @@ spec:
         hostPath:
           path: /tmp/le-certs
           type: DirectoryOrCreate
+      - name: pvarki-openldap-ldif
+        configMap:
+          name: pvarki-openldap-ldif
