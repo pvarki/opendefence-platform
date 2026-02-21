@@ -1,0 +1,10 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: pvarki-mtls-legacy-client-cert-headers
+  namespace: pvarki-keycloak
+spec:
+  plugin:
+    legacymtlsheaders:
+      clientCertDNHeader: X-ClientCert-DN
+      clientCertSerialHeader: X-ClientCert-Serial
