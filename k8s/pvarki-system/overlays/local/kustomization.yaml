@@ -24,6 +24,6 @@ images:
 - name: pvarki-cfssl-ocsprest
   newName: nexus.dev.pvarki.fi/pvarki/cfssl:ocsprest-1.0.4-d1.14.0
 - name: pvarki-rmapi
-  newName: nexus.dev.pvarki.fi/pvarki/rmapi:1.9.0-d1.15.1
+  newName: ghcr.io/pvarki/rmapi:1.12.2-d2.4.0-225-merge
 - name: app-ui-nginx
   newName: skujala.docker.nexus.dev.pvarki.fi/rmui # TODO: hacked image to get it running
