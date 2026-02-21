@@ -4,5 +4,5 @@ kind: Kustomization
 resources:
 - ../../pvarki-cfssl/overlays/local
 - ../../pvarki-pki/overlays/local
-- ../../pvarki-keycloak/overlays/local
+- ../../pvarki-system/overlays/local
 - ../../battlelog/overlays/local
