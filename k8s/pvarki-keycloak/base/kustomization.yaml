@@ -24,6 +24,7 @@ resources:
 - resources/pvarki-openldap.deployment.yaml
 - resources/pvarki-openldap.service.yaml
 - resources/pvarki-openldap.pvc.yaml
+- resources/pvarki-openldap.configmap.yaml
 
 # CFSSL
 - resources/pvarki-cfssl.deployment.yaml
@@ -140,6 +141,7 @@ configMapGenerator:
   - LOG_CONSOLE_FORMATTER="local"
   - RM_OCSCP_RESPONDER="localmaeher.dev.pvarki.fi"
   - RM_TILAUSPALVELU_JWT=
+  - RM_KC_URL="http://pvarki-keycloak"
   - RM_KC_USERNAME="admin"
   - RM_KC_PASSWORD="kcadminpw" # pragma: allowlist secret
   - RM_KC_REALM="RASENMAEHER"
@@ -148,6 +150,8 @@ configMapGenerator:
   - RM_LOG_LEVEL_INT="10"
   - RELEASE_TAG="local"
   - RELEASE_STATUS="alpha"
+
+
 
 - name: pvarki-nginx-env
   literals:

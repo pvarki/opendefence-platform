@@ -7,10 +7,10 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`battlelog.localhost`)
+    - match: Host(`bl.localmaeher.dev.pvarki.fi`)
       kind: Rule
       services:
         - name: app-battlelog
           port: 80
   tls:
-    secretName: app-battlelog-tls
+    secretName: wildcard-pvarki-dev-tls
