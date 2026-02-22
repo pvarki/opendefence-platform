@@ -12,10 +12,10 @@ spec:
 
   - secret:
       name: "pvarki-ca-secret"
-      key: "ca.crt"
+      key: "tls.crt"
   - secret:
       name: "pvarki-intermediate-ca-secret"
-      key: "ca.crt"
+      key: "tls.crt"
 
 
   target:
