@@ -32,15 +32,15 @@ spec:
         - name: LDAP_ROOT
           value: "dc=example,dc=org"
         - name: LDAP_LOGLEVEL
-          value: "0"
+          value: "-1"
         - name: LDAP_ENABLE_TLS
-          value: "no"
+          value: "yes"
         - name: LDAP_TLS_CERT_FILE
-          value: /le_certs/rasenmaeher/fullchain.pem
+          value: /cert/tls.crt
         - name: LDAP_TLS_KEY_FILE
-          value: /le_certs/rasenmaeher/privkey.pem
+          value: /cert/tls.key
         - name: LDAP_TLS_CA_FILE
-          value: /ca_public/ca_chain.pem
+          value: /bundle/ca.crt
         # - name: LDAP_TLS_DH_PARAM_FILENAME
         #   value: /dhparam.pem
         # *****************************
@@ -60,6 +60,10 @@ spec:
           mountPath: /le_certs
         - name: pvarki-openldap-ldif
           mountPath: /ldif
+        - name: pvarki-cert-manager-certs
+          mountPath: /cert
+        - name: pvarki-bundle
+          mountPath: /bundle
       initContainers:
       - name: set-file-permissions
         image: busybox
@@ -84,3 +88,9 @@ spec:
       - name: pvarki-openldap-ldif
         configMap:
           name: pvarki-openldap-ldif
+      - name: pvarki-cert-manager-certs
+        secret:
+          secretName: openldap-tls
+      - name: pvarki-bundle
+        secret:
+          secretName: pvarki-bundle

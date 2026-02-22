@@ -19,6 +19,7 @@ resources:
   - resources/pvarki-keycloak-init.job.yaml
 
   # OpenLDAP
+  - resources/pvarki-openldap-cert.yaml
   - resources/pvarki-openldap.deployment.yaml
   - resources/pvarki-openldap.service.yaml
   - resources/pvarki-openldap.pvc.yaml
