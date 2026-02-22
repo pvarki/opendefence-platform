@@ -52,7 +52,7 @@ spec:
           secret:
             secretName: pvarki-ca-secret
             items:
-              - key: ca.crt
+              - key: tls.crt
                 path: ca.pem
               - key: tls.key
                 path: ca-key.pem
