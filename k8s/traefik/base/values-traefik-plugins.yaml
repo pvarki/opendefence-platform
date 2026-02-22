@@ -4,6 +4,9 @@ deployment:
       configMap:
         name: traefik-local-plugin-legacymtlsheaders-source
 
+additionalArguments:
+  - --providers.kubernetescrd.allowCrossNamespace=true
+
 experimental:
   localPlugins:
     legacymtlsheaders:
