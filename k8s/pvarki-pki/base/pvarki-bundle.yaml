@@ -13,6 +13,10 @@ spec:
   - secret:
       name: "pvarki-ca-secret"
       key: "ca.crt"
+  - secret:
+      name: "pvarki-intermediate-ca-secret"
+      key: "ca.crt"
+
 
   target:
     # Sync the bundle to a ConfigMap called `pvarki-bundle` in every namespace

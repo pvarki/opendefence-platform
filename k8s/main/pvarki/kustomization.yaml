@@ -6,3 +6,5 @@ resources:
 - ../../pvarki-pki/overlays/local
 - ../../pvarki-system/overlays/local
 - ../../battlelog/overlays/local
+- ../../tak/overlays/local
+

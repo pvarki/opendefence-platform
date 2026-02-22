@@ -6,3 +6,4 @@ resources:
 - ca-issuer.yaml
 - pvarki-ca.yaml
 - pvarki-bundle.yaml
+- intermediate-ca.yaml
