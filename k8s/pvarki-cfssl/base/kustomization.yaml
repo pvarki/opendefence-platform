@@ -29,3 +29,7 @@ configMapGenerator:
     - CFSSL_CA_EXPIRY=2016h
     - CFSSL_SIGN_CA_EXPIRY=2016h
     - CFSSL_SIGN_DEFAULT_EXPIRY=1008h
+    - RUN_CA=/certs/root/tls.crt
+    - RUN_CA_KEY=/certs/root/tls.key
+    - RUN_INTER_CA=/certs/intermediate/tls.crt
+    - RUN_INTER_CA_KEY=/certs/intermediate/tls.key

@@ -19,11 +19,6 @@ spec:
         - containerPort: 8887
         - containerPort: 8888
         - containerPort: 8889
-        env:
-        - name: RUN_CA
-          value: /certs/ca.pem
-        - name: RUN_CA_KEY
-          value: /certs/ca-key.pem
         envFrom:
         - configMapRef:
             name: pvarki-cfssl-env
@@ -32,8 +27,11 @@ spec:
           name: pvarki-ca-public
         - mountPath: /data/persistent
           name: pvarki-cfssl-data
-        - mountPath: /certs
+        - mountPath: /certs/root
           name: ca-secret-volume
+          readOnly: true
+        - mountPath: /certs/intermediate
+          name: intermediate-ca-secret-volume
           readOnly: true
       volumes:
       - name: pvarki-ca-public
@@ -47,8 +45,6 @@ spec:
       - name: ca-secret-volume
         secret:
           secretName: pvarki-ca-secret
-          items:
-            - key: ca.crt
-              path: ca.pem
-            - key: tls.key
-              path: ca-key.pem
+      - name: intermediate-ca-secret-volume
+        secret:
+          secretName: pvarki-intermediate-ca-secret

@@ -16,11 +16,6 @@ spec:
           image: pvarki-cfssl-api
           ports:
             - containerPort: 8888
-          env:
-            - name: RUN_CA
-              value: /certs/ca.pem
-            - name: RUN_CA_KEY
-              value: /certs/ca-key.pem
           envFrom:
             - configMapRef:
                 name: pvarki-cfssl-env
@@ -32,8 +27,11 @@ spec:
             - mountPath: /cfssl-init.sh
               name: init-script-volume
               subPath: cfssl-init.sh
-            - mountPath: /certs
+            - mountPath: /certs/root
               name: ca-secret-volume
+              readOnly: true
+            - mountPath: /certs/intermediate
+              name: intermediate-ca-secret-volume
               readOnly: true
       volumes:
         - name: pvarki-ca-public
@@ -53,6 +51,14 @@ spec:
             secretName: pvarki-ca-secret
             items:
               - key: tls.crt
-                path: ca.pem
+                path: tls.crt
               - key: tls.key
-                path: ca-key.pem
+                path: tls.key
+        - name: intermediate-ca-secret-volume
+          secret:
+            secretName: pvarki-intermediate-ca-secret
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key

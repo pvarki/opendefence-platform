@@ -5,7 +5,7 @@ set -e
 #
 # Run certificate init procedures if the CA file doesn't exists
 #
-if [[ ! -f "${RUN_CA}" || ! -f "${RUN_INTER_CA}" || ! -f "${RUN_OCSP_CERT}" ]]
+if [[ ! -f "${RUN_CA}" || ! -f "${RUN_INTER_CA}" || ! -f "${RUN_INTER_CA_KEY}" || ! -f "${RUN_OCSP_CERT}" ]]
 then
     echo "$(date) --- Init CA certificates"
     mkdir -p "${CFSSL_PERSISTENT_FOLDER}"
@@ -107,25 +107,30 @@ then
         cfssl gencert -initca "${RUN_CA_CONF}" | cfssljson -bare init_ca
 
         cp init_ca.pem "${RUN_CA}"
-        cp init_ca-key.pem "${RUN_INTER_CA_KEY}"
+        cp init_ca-key.pem "${RUN_CA_KEY}"
     else
         echo "$(date) --- Using existing Root CA at ${RUN_CA}"
         cp "${RUN_CA}" init_ca.pem
         cp "${RUN_CA_KEY}" init_ca-key.pem
     fi
 
-    cfssl gencert -initca "${RUN_INTER_CA_CONF}" | cfssljson -bare init_intermediate_ca
-    cfssl sign -ca init_ca.pem -ca-key init_ca-key.pem \
-        -config "${RUN_CA_CFSSL_CONF}" \
-        -profile intermediate_ca init_intermediate_ca.csr | cfssljson -bare init_intermediate_ca
+    if [[ -f "${RUN_INTER_CA}" && -f "${RUN_INTER_CA_KEY}" ]]; then
+        echo "$(date) --- Using existing intermediate CA keypair at ${RUN_INTER_CA} and ${RUN_INTER_CA_KEY}"
+        cp "${RUN_INTER_CA}" init_intermediate_ca.pem
+        cp "${RUN_INTER_CA_KEY}" init_intermediate_ca-key.pem
+    else
+        echo "$(date) --- Intermediate CA keypair not found. Generating new intermediate CA."
+        cfssl gencert -initca "${RUN_INTER_CA_CONF}" | cfssljson -bare init_intermediate_ca
+        cfssl sign -ca init_ca.pem -ca-key init_ca-key.pem \
+            -config "${RUN_CA_CFSSL_CONF}" \
+            -profile intermediate_ca init_intermediate_ca.csr | cfssljson -bare init_intermediate_ca
+    fi
 
     cfssl gencert -ca init_intermediate_ca.pem \
         -ca-key init_intermediate_ca-key.pem \
         -config "${RUN_CA_CFSSL_CONF}" \
         -profile="ocsp" "$RUN_OCSP_CONF" | cfssljson -bare server-ocsp
 
-    cp init_intermediate_ca.pem "${RUN_INTER_CA}"
-    cp init_intermediate_ca-key.pem "${RUN_INTER_CA_KEY}"
     cp server-ocsp.pem "${RUN_OCSP_CERT}"
     cp server-ocsp-key.pem "${RUN_OCSP_KEY}"
 

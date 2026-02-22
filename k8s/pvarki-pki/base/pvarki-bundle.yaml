@@ -33,4 +33,4 @@ spec:
     # Expose PEM trust bundle as `ca.crt` for Traefik TLSOption.clientAuth.
     secret:
       key: "ca.crt"
-    
+

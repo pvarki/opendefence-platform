@@ -25,6 +25,12 @@ spec:
           name: pvarki-ca-public
         - mountPath: /data/persistent
           name: pvarki-cfssl-data
+        - mountPath: /certs/root
+          name: ca-secret-volume
+          readOnly: true
+        - mountPath: /certs/intermediate
+          name: intermediate-ca-secret-volume
+          readOnly: true
       volumes:
       - name: pvarki-ca-public
         hostPath:
@@ -34,3 +40,19 @@ spec:
         hostPath:
           path: /tmp/cfssl-data
           type: DirectoryOrCreate
+      - name: ca-secret-volume
+        secret:
+          secretName: pvarki-ca-secret
+          items:
+            - key: tls.crt
+              path: tls.crt
+            - key: tls.key
+              path: tls.key
+      - name: intermediate-ca-secret-volume
+        secret:
+          secretName: pvarki-intermediate-ca-secret
+          items:
+            - key: tls.crt
+              path: tls.crt
+            - key: tls.key
+              path: tls.key
