@@ -26,6 +26,7 @@ spec:
         key: "bundle.jks"
       pkcs12:
         key: "bundle.p12"
+    # Expose PEM trust bundle as `ca.crt` for Traefik TLSOption.clientAuth.
     secret:
-      key: "pvarki-ca-cert.pem"
+      key: "ca.crt"
     
