@@ -54,37 +54,16 @@ spec:
         volumeMounts:
         - name: pvarki-openldap-pvc
           mountPath: /bitnami/openldap
-        - name: pvarki-ca-public
-          mountPath: /ca_public
-        - name: pvarki-le-certs
-          mountPath: /le_certs
         - name: pvarki-openldap-ldif
           mountPath: /ldif
         - name: pvarki-cert-manager-certs
           mountPath: /cert
         - name: pvarki-bundle
           mountPath: /bundle
-      initContainers:
-      - name: set-file-permissions
-        image: busybox
-        command: ["sh", "-c", "chmod a+rwx -R /ca_public/ && chmod -R a+rwx /le_certs"]
-        volumeMounts:
-        - name: pvarki-ca-public
-          mountPath: /ca_public
-        - name: pvarki-le-certs
-          mountPath: /le_certs
       volumes:
       - name: pvarki-openldap-pvc
         persistentVolumeClaim:
           claimName: pvarki-openldap-pvc
-      - name: pvarki-ca-public
-        hostPath:
-          path: /tmp/ca-public
-          type: DirectoryOrCreate
-      - name: pvarki-le-certs
-        hostPath:
-          path: /tmp/le-certs
-          type: DirectoryOrCreate
       - name: pvarki-openldap-ldif
         configMap:
           name: pvarki-openldap-ldif
