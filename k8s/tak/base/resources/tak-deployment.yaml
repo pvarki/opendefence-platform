@@ -1,0 +1,661 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tak-server
+  labels:
+    app: tak-server
+    version: v1
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate  # Kill old pod before starting new one
+  selector:
+    matchLabels:
+      app: tak-server
+  template:
+    metadata:
+      labels:
+        app: tak-server
+    spec:
+      # Init container for database initialization
+      initContainers:
+      - name: takinit
+        image: tak-image
+        imagePullPolicy: IfNotPresent
+        command: ["/opt/scripts/firstrun_rm.sh"]
+        env:
+        # Database config
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: dbname
+        - name: POSTGRES_ADDRESS
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: host
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: password
+        - name: LDAP_BIND_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: ldap-admin-password
+        # TAK server config
+        - name: TAK_SERVER_ADDRESS
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: server-address
+        - name: TAKSERVER_CERT_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: takserver-cert-pass
+        - name: TAKSERVER_KEYSTORE_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: takserver-cert-pass
+        - name: CA_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: tak-ca-pass
+        - name: KEYSTORE_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: tak-ca-pass
+        - name: TAK_OCSP_ENABLE
+          value: "true"
+        volumeMounts:
+        - name: server-key
+          mountPath: /le_certs/rasenmaeher  
+        - name: tak-data
+          mountPath: /opt/tak/data
+        - name: ca-public
+          mountPath: /ca_public
+        - name: le-certs
+          mountPath: /le_certs
+        - name: update-volume
+          mountPath: /opt/tak/webcontent/update
+        - name: shared-tak
+          mountPath: /pvarki
+        securityContext:
+          runAsUser: 0
+
+      # Main containers
+      containers:
+      # takconfig - Configuration service (main TAK server)
+      - name: takconfig
+        image: tak-image
+        imagePullPolicy: IfNotPresent
+        command: ["./opt/scripts/start-tak.sh", "config"]
+        ports:
+        - containerPort: 8089
+          name: config
+          protocol: TCP
+        - containerPort: 8090
+          name: datafeed-1
+          protocol: TCP
+        - containerPort: 8091
+          name: datafeed-2
+          protocol: TCP
+        - containerPort: 8092
+          name: datafeed-3
+          protocol: TCP
+        - containerPort: 8093
+          name: datafeed-4
+          protocol: TCP
+        - containerPort: 8094
+          name: datafeed-5
+          protocol: TCP
+        - containerPort: 8443
+          name: secure
+          protocol: TCP
+        env:
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: dbname
+        - name: POSTGRES_ADDRESS
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: host
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: password
+        - name: LDAP_BIND_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: ldap-admin-password
+        - name: TAKSERVER_CERT_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: takserver-cert-pass
+        - name: TAKSERVER_KEYSTORE_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: takserver-cert-pass
+        - name: CA_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: tak-ca-pass
+        - name: KEYSTORE_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: tak-ca-pass
+        - name: LDAP_URL
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: ldap-url              
+        - name: TAK_SERVER_ADDRESS
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: server-address
+        - name: TAK_OCSP_ENABLE
+          value: "true"
+        volumeMounts:
+        - name: server-key
+          mountPath: /le_certs/rasenmaeher          
+        - name: tak-data
+          mountPath: /opt/tak/data
+        - name: ca-public
+          mountPath: /ca_public
+        - name: le-certs
+          mountPath: /le_certs
+        - name: update-volume
+          mountPath: /opt/tak/webcontent/update
+        - name: shared-tak
+          mountPath: /pvarki
+        livenessProbe:
+          exec:
+            command: ["true"]  # FIXME: Implement proper health check
+          initialDelaySeconds: 60
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command: ["true"]  # FIXME: Implement proper health check
+          initialDelaySeconds: 30
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "500m"
+          limits:
+            memory: "5Gi"
+            cpu: "1000m"
+        securityContext:
+          runAsUser: 0
+
+      # takmsg - Messaging service
+      - name: takmsg
+        image: tak-image
+        imagePullPolicy: IfNotPresent
+        command: ["./opt/scripts/start-tak.sh", "messaging"]
+        env:
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: dbname
+        - name: POSTGRES_ADDRESS
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: host
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: password
+        - name: LDAP_BIND_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: ldap-admin-password
+        - name: TAK_SERVER_ADDRESS
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: server-address
+        - name: TAKSERVER_CERT_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: takserver-cert-pass
+        - name: TAKSERVER_KEYSTORE_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: takserver-cert-pass
+        - name: CA_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: tak-ca-pass
+        - name: KEYSTORE_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: tak-ca-pass
+        - name: TAK_OCSP_ENABLE
+          value: "true"
+        volumeMounts:
+        - name: tak-data
+          mountPath: /opt/tak/data
+        - name: ca-public
+          mountPath: /ca_public
+        - name: le-certs
+          mountPath: /le_certs
+        - name: update-volume
+          mountPath: /opt/tak/webcontent/update
+        - name: shared-tak
+          mountPath: /pvarki
+        livenessProbe:
+          exec:
+            command: ["true"]  # FIXME: Implement proper health check
+          initialDelaySeconds: 60
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command: ["true"]  # FIXME: Implement proper health check
+          initialDelaySeconds: 30
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "500m"
+        securityContext:
+          runAsUser: 0
+
+      # takapi - API service
+      - name: takapi
+        image: tak-image
+        imagePullPolicy: IfNotPresent
+        command: ["./opt/scripts/start-tak.sh", "api"]
+        env:
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: dbname
+        - name: POSTGRES_ADDRESS
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: host
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: password
+        - name: LDAP_BIND_USER
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: ldap-admin-user
+        - name: LDAP_BIND_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: ldap-admin-password
+        - name: TAK_SERVER_ADDRESS
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: server-address
+        - name: TAKSERVER_CERT_PASS
+          valueFrom:  
+            secretKeyRef:
+              name: tak-secrets
+              key: takserver-cert-pass
+        - name: TAKSERVER_KEYSTORE_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: takserver-cert-pass
+        - name: LDAP_URL
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: ldap-url
+        - name: CA_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: tak-ca-pass
+        - name: KEYSTORE_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: tak-ca-pass
+        - name: TAK_OCSP_ENABLE
+          value: "true"
+        volumeMounts:
+        - name: tak-data
+          mountPath: /opt/tak/data
+        - name: ca-public
+          mountPath: /ca_public
+        - name: le-certs
+          mountPath: /le_certs
+        - name: update-volume
+          mountPath: /opt/tak/webcontent/update
+        - name: shared-tak
+          mountPath: /pvarki
+        livenessProbe:
+          exec:
+            command: ["true"]  # FIXME: Implement proper health check
+          initialDelaySeconds: 60
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command: ["true"]  # FIXME: Implement proper health check
+          initialDelaySeconds: 30
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "1000m"
+          limits:
+            memory: "2Gi"
+            cpu: "2000m"
+        securityContext:
+          runAsUser: 0
+
+      # takreten - Retention/cleanup service
+      - name: takreten
+        image: tak-image
+        imagePullPolicy: IfNotPresent
+        command: ["./opt/scripts/start-tak.sh", "retention"]
+        env:
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: dbname
+        - name: POSTGRES_ADDRESS
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: host
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: password
+        - name: LDAP_BIND_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: ldap-admin-password
+        - name: TAK_SERVER_ADDRESS
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: server-address
+        - name: TAKSERVER_CERT_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: takserver-cert-pass
+        - name: TAKSERVER_KEYSTORE_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: takserver-cert-pass
+        - name: CA_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: tak-ca-pass
+        - name: KEYSTORE_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: tak-ca-pass
+        - name: TAK_OCSP_ENABLE
+          value: "true"
+        volumeMounts:
+        - name: tak-data
+          mountPath: /opt/tak/data
+        - name: ca-public
+          mountPath: /ca_public
+        - name: shared-tak
+          mountPath: /pvarki
+        livenessProbe:
+          exec:
+            command: ["true"]  # FIXME: Implement proper health check
+          initialDelaySeconds: 60
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command: ["true"]  # FIXME: Implement proper health check
+          initialDelaySeconds: 30
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "250m"
+        securityContext:
+          runAsUser: 0
+
+      # takplug - Plugin manager service
+      - name: takplug
+        image: tak-image
+        imagePullPolicy: IfNotPresent
+        command: ["./opt/scripts/start-tak.sh", "pm"]
+        env:
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: dbname
+        - name: POSTGRES_ADDRESS
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: host
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-tak-postgres-app
+              key: password
+        - name: LDAP_BIND_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: ldap-admin-password
+        - name: TAK_SERVER_ADDRESS
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: server-address
+        - name: TAKSERVER_CERT_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: takserver-cert-pass
+        - name: TAKSERVER_KEYSTORE_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: takserver-cert-pass
+        - name: CA_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: tak-ca-pass
+        - name: KEYSTORE_PASS
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: tak-ca-pass
+        - name: TAK_OCSP_ENABLE
+          value: "true"
+        volumeMounts:
+        - name: tak-data
+          mountPath: /opt/tak/data
+        - name: ca-public
+          mountPath: /ca_public
+        - name: shared-tak
+          mountPath: /pvarki
+        livenessProbe:
+          exec:
+            command: ["true"]  # FIXME: Implement proper health check
+          initialDelaySeconds: 60
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command: ["true"]  # FIXME: Implement proper health check
+          initialDelaySeconds: 30
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "250m"
+        securityContext:
+          runAsUser: 0
+
+      # takrmapi - TAK-Rasenmaeher integration API
+      - name: takrmapi
+        image: tak-image
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: UVICORN_LOG_LEVEL
+          value: "info"
+        - name: TI_LOG_LEVEL
+          value: "20"
+        - name: LOG_CONSOLE_FORMATTER
+          value: "local"
+        - name: TI_MTX_SERVER_FQDN
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: mtx-domain
+        volumeMounts:
+        - name: ca-public
+          mountPath: /ca_public
+        - name: le-certs
+          mountPath: /le_certs
+        - name: shared-tak
+          mountPath: /pvarki
+        - name: tak-data
+          mountPath: /opt/tak/data
+        - name: takrmapi-data
+          mountPath: /data/persistent
+        - name: ui-files
+          mountPath: /ui_files
+        livenessProbe:
+          exec:
+            command: ["takrmapi", "healthcheck"]
+          initialDelaySeconds: 120
+          periodSeconds: 15
+        readinessProbe:
+          exec:
+            command: ["takrmapi", "healthcheck"]
+          initialDelaySeconds: 120
+          periodSeconds: 15
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "500m"
+        securityContext:
+          runAsUser: 0
+
+      # Volumes
+      volumes:
+      - name: tak-data
+        persistentVolumeClaim:
+          claimName: tak-data
+      - name: ca-public
+        persistentVolumeClaim:
+          claimName: ca-public
+      - name: le-certs
+        persistentVolumeClaim:
+          claimName: le-certs
+      - name: shared-tak
+        persistentVolumeClaim:
+          claimName: shared-tak
+      - name: takrmapi-data
+        persistentVolumeClaim:
+          claimName: takrmapi-data
+      - name: ui-files
+        persistentVolumeClaim:
+          claimName: ui-files
+      - name: update-volume
+        emptyDir: {}  # Temporary volume for update files during pod lifecycle
+      - name: server-key
+        secret:
+          secretName: tak-tls
+          items:
+          - key: tls.key
+            path: privkey.pem
+          - key: tls.crt
+            path: fullchain.pem
+
+
+      # Pod-level config
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      dnsPolicy: ClusterFirst
+      securityContext:
+        fsGroup: 0
