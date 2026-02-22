@@ -19,6 +19,19 @@ spec:
     spec:
       # Init container for database initialization
       initContainers:
+      - name: certs-handler
+        image: busybox
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sh", "-c", "/scripts/split-ca.sh /ca-bundle/pvarki-ca-cert.pem"]
+        volumeMounts:
+        - name: server-key
+          mountPath: /le_certs/rasenmaeher
+        - name: ca-public
+          mountPath: /ca_public 
+        - name: trust-bundle
+          mountPath: /ca-bundle
+        - name: split-ca-script
+          mountPath: /scripts          
       - name: takinit
         image: tak-image
         imagePullPolicy: IfNotPresent
@@ -574,7 +587,7 @@ spec:
 
       # takrmapi - TAK-Rasenmaeher integration API
       - name: takrmapi
-        image: tak-image
+        image: tak-rmapi-image
         imagePullPolicy: IfNotPresent
         env:
         - name: UVICORN_LOG_LEVEL
@@ -651,7 +664,16 @@ spec:
             path: privkey.pem
           - key: tls.crt
             path: fullchain.pem
-
+      - name: trust-bundle
+        configMap:
+          name: pvarki-bundle
+          items:
+          - key: pvarki-ca-cert.pem
+            path: pvarki-ca-cert.pem
+      - name: split-ca-script
+        configMap:
+          name: split-ca-script
+          defaultMode: 0755
 
       # Pod-level config
       restartPolicy: Always

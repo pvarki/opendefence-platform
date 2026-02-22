@@ -20,7 +20,13 @@ configMapGenerator:
     - server-address=tak.localmaeher.dev.pvarki.fi
     - mtx-domain=mtx.localmaeher.dev.pvarki.fi
     - ldap-url=ldap://pvarki-openldap.pvarki-keycloak.svc.cluster.local:1389
-    
+- name: split-ca-script
+  files:
+    - scripts/split-ca.sh
+  options:
+    disableNameSuffixHash: true
+
+
 # TODO: generate these using ESO password generator
 secretGenerator:
 - name: tak-secrets
