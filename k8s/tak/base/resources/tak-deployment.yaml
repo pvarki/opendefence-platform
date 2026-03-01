@@ -31,7 +31,7 @@ spec:
         - name: trust-bundle
           mountPath: /ca-bundle
         - name: split-ca-script
-          mountPath: /scripts          
+          mountPath: /scripts
       - name: takinit
         image: tak-image
         imagePullPolicy: IfNotPresent
@@ -395,16 +395,22 @@ spec:
           mountPath: /opt/tak/webcontent/update
         - name: shared-tak
           mountPath: /pvarki
-        livenessProbe:
-          exec:
-            command: ["true"]  # FIXME: Implement proper health check
-          initialDelaySeconds: 60
+        startupProbe:
+          tcpSocket:
+            port: 8443
+          failureThreshold: 30  # 30 × 10s = 5 minutes to wait for takmsg/Ignite
           periodSeconds: 10
+        livenessProbe:
+          tcpSocket:
+            port: 8443
+          initialDelaySeconds: 0
+          periodSeconds: 15
+          failureThreshold: 3
         readinessProbe:
-          exec:
-            command: ["true"]  # FIXME: Implement proper health check
-          initialDelaySeconds: 30
-          periodSeconds: 5
+          tcpSocket:
+            port: 8443
+          initialDelaySeconds: 0
+          periodSeconds: 10
         resources:
           requests:
             memory: "1Gi"
@@ -589,6 +595,37 @@ spec:
       - name: takrmapi
         image: tak-rmapi-image
         imagePullPolicy: IfNotPresent
+        startupProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: 8003
+          # Allow up to 10min for TAK API polling + init work
+          # (60 × 5s TAK poll + setup_tak_defaults + get_tak_defaults)
+          failureThreshold: 60
+          periodSeconds: 10
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: 8003
+          # Checks healthy=true (non-empty certs dir) before sending traffic
+          successThreshold: 1
+          failureThreshold: 3
+          periodSeconds: 10
+          timeoutSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: 8003
+          # Give plenty of grace after startup completes
+          initialDelaySeconds: 30
+          failureThreshold: 3
+          periodSeconds: 30
+          timeoutSeconds: 5
+        ports:
+        - containerPort: 8003
+          name: takrmapi
+          protocol: TCP          
         env:
         - name: UVICORN_LOG_LEVEL
           value: "info"
@@ -604,6 +641,8 @@ spec:
         volumeMounts:
         - name: ca-public
           mountPath: /ca_public
+        - name: split-ca-script
+          mountPath: /scripts
         - name: le-certs
           mountPath: /le_certs
         - name: shared-tak
@@ -612,18 +651,14 @@ spec:
           mountPath: /opt/tak/data
         - name: takrmapi-data
           mountPath: /data/persistent
+        - name: takrmapi-mtls-client-pem
+          mountPath: /data/persistent/public/mtlsclient.pem
+          subPath: mtlsclient.pem
+        - name: takrmapi-mtls-client-key
+          mountPath: /data/persistent/private/mtlsclient.key
+          subPath: mtlsclient.key
         - name: ui-files
           mountPath: /ui_files
-        livenessProbe:
-          exec:
-            command: ["takrmapi", "healthcheck"]
-          initialDelaySeconds: 120
-          periodSeconds: 15
-        readinessProbe:
-          exec:
-            command: ["takrmapi", "healthcheck"]
-          initialDelaySeconds: 120
-          periodSeconds: 15
         resources:
           requests:
             memory: "1Gi"
@@ -664,6 +699,18 @@ spec:
             path: privkey.pem
           - key: tls.crt
             path: fullchain.pem
+      - name: takrmapi-mtls-client-pem
+        secret:
+          secretName: takrmapi-mtls-pvarki-dev-tls
+          items:
+          - key: tls.crt
+            path: mtlsclient.pem
+      - name: takrmapi-mtls-client-key
+        secret:
+          secretName: takrmapi-mtls-pvarki-dev-tls
+          items:
+          - key: tls.key            
+            path: mtlsclient.key
       - name: trust-bundle
         configMap:
           name: pvarki-bundle

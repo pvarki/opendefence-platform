@@ -11,8 +11,12 @@ resources:
 
 images:
 - name: tak-image
-  newName: group.docker.nexus.dev.pvarki.fi/pvarki/takserver # Placeholder image, should be replaced with actual image reference
-  newTag: 5.6-RELEASE-6-d2.3.3 # Placeholder tag, should be replaced with actual version or digest
+  newName: group.docker.nexus.dev.pvarki.fi/pvarki/takserver
+  newTag: 5.6-RELEASE-6-d2.3.3
+- name: tak-rmapi-image
+  newName: group.docker.nexus.dev.pvarki.fi/pvarki/takrmapi
+  newTag: 1.7.1-tak5.6-RELEASE-20-d2.4.0-local
+
 
 configMapGenerator:
 - name: tak-config
