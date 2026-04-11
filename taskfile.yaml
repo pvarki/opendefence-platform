@@ -4,6 +4,9 @@ version: "3"
 
 vars:
   KIND_CLUSTER_NAME: pvarki-kind
+  LOCAL_KUSTOMIZE_ROOT: k8s/main/local
+  CLOUD_KUSTOMIZE_ROOT: k8s/main/cloud
+  CLOUD_KUBECONFIG: k3s-azure.yaml
 
 tasks:
 
@@ -18,7 +21,7 @@ tasks:
     - task: cluster:create
     - task: check-kubecontext
     - task: cluster:wait
-    - task: deploy
+    - task: deploy:local
 
   check-kubecontext:
     desc: Check if the current kubecontext is the pvarki kind cluster
@@ -49,23 +52,45 @@ tasks:
     - kind delete cluster --name {{.KIND_CLUSTER_NAME}}
 
   deploy:
-    desc: Deploy main kustomization to the cluster
+    desc: Deploy the local main kustomization to the current cluster
+    cmds:
+    - task: deploy:local
+
+  deploy:local:
+    desc: Deploy the local kustomization to the current cluster
+    cmds:
+    - task: check-kubecontext
+    - task: deploy:_apply
+      vars:
+        KUBEFLAGS: ""
+        KUSTOMIZE_ROOT: "{{.LOCAL_KUSTOMIZE_ROOT}}"
+
+  deploy:cloud:
+    desc: Deploy the cloud kustomization to the k3s VM
+    cmds:
+    - task: deploy:_apply
+      vars:
+        KUBEFLAGS: "--kubeconfig {{.CLOUD_KUBECONFIG}}"
+        KUSTOMIZE_ROOT: "{{.CLOUD_KUSTOMIZE_ROOT}}"
+
+  deploy:_apply:
+    internal: true
     cmds:
     - >-
-      kubectl kustomize
+      kustomize build
       --enable-helm
-      k8s/main/infra-phase1 |
-      kubectl apply --server-side -f -
-    - kubectl rollout status deployment cnpg-controller-manager -n cnpg-system --timeout=180s
-    - kubectl rollout status deployment cert-manager-webhook -n cert-manager --timeout=180s
+      {{.KUSTOMIZE_ROOT}}/infra-phase1 |
+      kubectl {{.KUBEFLAGS}} apply --server-side -f -
+    - kubectl {{.KUBEFLAGS}} rollout status deployment cnpg-controller-manager -n cnpg-system --timeout=180s
+    - kubectl {{.KUBEFLAGS}} rollout status deployment cert-manager-webhook -n cert-manager --timeout=180s
     - >-
-      kubectl kustomize
+      kustomize build
       --enable-helm
-      k8s/main/infra-phase2 |
-      kubectl apply --server-side -f -
-    - kubectl rollout status deployment trust-manager -n cert-manager --timeout=180s
+      {{.KUSTOMIZE_ROOT}}/infra-phase2 |
+      kubectl {{.KUBEFLAGS}} apply --server-side -f -
+    - kubectl {{.KUBEFLAGS}} rollout status deployment trust-manager -n cert-manager --timeout=180s
     - >-
-      kubectl kustomize
+      kustomize build
       --enable-helm
-      k8s/main/pvarki |
-      kubectl apply --server-side -f -
+      {{.KUSTOMIZE_ROOT}}/pvarki |
+      kubectl {{.KUBEFLAGS}} apply --server-side -f -

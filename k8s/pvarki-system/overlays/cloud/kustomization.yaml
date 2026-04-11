@@ -1,0 +1,118 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: pvarki-keycloak
+
+resources:
+- ../../base
+- pvarki-rmui.certificate.yaml
+- pvarki-rmui.ingressroute.yaml
+
+images:
+- name: pvarki-keycloak
+  newName: nexus.dev.pvarki.fi/bitnamilegacy/keycloak:24.0.5
+- name: pvarki-keycloak-init
+  newName: nexus.dev.pvarki.fi/adorsys/keycloak-config-cli:6.1.6-24
+- name: pvarki-openldap
+  newName: nexus.dev.pvarki.fi/bitnamilegacy/openldap:2.5.14
+- name: pvarki-miniwerk
+  newName: ghcr.io/pvarki/miniwerk:1.6.0-d2.4.0-225-merge
+- name: pvarki-cfssl-api
+  newName: nexus.dev.pvarki.fi/pvarki/cfssl:api-1.2.0-d1.14.0
+- name: pvarki-cfssl-ocsp
+  newName: nexus.dev.pvarki.fi/pvarki/cfssl:ocsp-1.2.0-d1.14.0
+- name: pvarki-cfssl-ocsprest
+  newName: nexus.dev.pvarki.fi/pvarki/cfssl:ocsprest-1.0.4-d1.14.0
+- name: pvarki-rmapi
+  newName: ghcr.io/pvarki/rmapi:1.12.2-d2.4.0-225-merge
+- name: app-ui-nginx
+  newName: skujala.docker.nexus.dev.pvarki.fi/rmui # TODO: hacked image to get it running
+
+configMapGenerator:
+- name: pvarki-keycloak-env
+  behavior: merge
+  literals:
+    - KCI_SERVER_HOSTNAME="kc.vast-husky-node1.solution.dev.pvarki.fi"
+    - KEYCLOAK_HOSTNAME="kc.vast-husky-node1.solution.dev.pvarki.fi"
+- name: pvarki-miniwerk-env
+  behavior: merge
+  literals:
+    - MW_DOMAIN=vast-husky-node1.solution.dev.pvarki.fi
+- name: pvarki-cfssl-env
+  behavior: merge
+  literals:
+    - CFSSL_CA_NAME=vast-husky-node1
+    - OCSP_HOST=vast-husky-node1.solution.dev.pvarki.fi
+    - OCSP_PORT=443
+- name: pvarki-rmapi-env
+  behavior: merge
+  literals:
+    - RM_OCSCP_RESPONDER="vast-husky-node1.solution.dev.pvarki.fi"
+
+patches:
+- target:
+    kind: Certificate
+    name: keycloak
+  patch: |-
+    apiVersion: cert-manager.io/v1
+    kind: Certificate
+    metadata:
+      name: keycloak
+    spec:
+      dnsNames:
+        - kc.vast-husky-node1.solution.dev.pvarki.fi
+        - mtls.kc.vast-husky-node1.solution.dev.pvarki.fi
+- target:
+    kind: Certificate
+    name: openldap
+  patch: |-
+    apiVersion: cert-manager.io/v1
+    kind: Certificate
+    metadata:
+      name: openldap
+    spec:
+      dnsNames:
+        - kc.vast-husky-node1.solution.dev.pvarki.fi
+        - mtls.kc.vast-husky-node1.solution.dev.pvarki.fi
+- target:
+    kind: PersistentVolumeClaim
+    name: pvarki-ca-public
+  patch: |-
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: pvarki-ca-public
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: local-path
+- target:
+    kind: PersistentVolumeClaim
+    name: pvarki-le-certs
+  patch: |-
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: pvarki-le-certs
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: local-path
+- target:
+    kind: PersistentVolumeClaim
+    name: pvarki-rasenmaher-shared-data
+  patch: |-
+    $patch: delete
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: pvarki-rasenmaher-shared-data
+- target:
+    kind: ConfigMap
+    name: pvarki-nginx-env.*
+  patch: |-
+    $patch: delete
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: pvarki-nginx-env

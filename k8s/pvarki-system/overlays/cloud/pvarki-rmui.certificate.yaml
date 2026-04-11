@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: app-ui
+  namespace: pvarki-keycloak
+spec:
+  secretName: app-ui-tls
+  issuerRef:
+    name: pvarki-intermediate-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+  - vast-husky-node1.solution.dev.pvarki.fi
+  - mtls.vast-husky-node1.solution.dev.pvarki.fi

@@ -1,0 +1,145 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: pvarki-mtls-pass-client-cert
+  namespace: pvarki-keycloak
+spec:
+  passTLSClientCert:
+    info:
+      serialNumber: true
+      subject:
+        commonName: true
+        organization: true
+        organizationalUnit: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: pvarki-mtls-legacy-client-cert-headers
+  namespace: pvarki-keycloak
+spec:
+  plugin:
+    legacymtlsheaders:
+      clientCertDNHeader: X-ClientCert-DN
+      clientCertSerialHeader: X-ClientCert-Serial
+---
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: pvarki-mtls
+  namespace: pvarki-keycloak
+spec:
+  clientAuth:
+    secretNames:
+      - pvarki-bundle
+    clientAuthType: RequireAndVerifyClientCert
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: pvarki-rmapi-ca-crl-rewrite
+  namespace: pvarki-keycloak
+spec:
+  replacePathRegex:
+    regex: ^/ca/crl/?(.*)$
+    replacement: /api/v1/utils/crl/$1
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: pvarki-cfssl-ocsp-strip-prefix
+  namespace: pvarki-keycloak
+spec:
+  stripPrefix:
+    prefixes:
+      - /ca/ocsp
+      - /ca/oscp
+    forceSlash: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: pvarki-mtls-ca-redirect
+  namespace: pvarki-keycloak
+spec:
+  redirectRegex:
+    regex: '^https?://[^/]+(/ca.*)$'
+    replacement: 'https://vast-husky-node1.solution.dev.pvarki.fi$1'
+    permanent: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: app-ui
+  namespace: pvarki-keycloak
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`vast-husky-node1.solution.dev.pvarki.fi`) && PathPrefix(`/api`)
+      kind: Rule
+      services:
+        - name: pvarki-rmapi
+          port: 8000
+    - match: Host(`vast-husky-node1.solution.dev.pvarki.fi`) && PathPrefix(`/ca/crl`)
+      kind: Rule
+      middlewares:
+        - name: pvarki-rmapi-ca-crl-rewrite
+      services:
+        - name: pvarki-rmapi
+          port: 8000
+    - match: Host(`vast-husky-node1.solution.dev.pvarki.fi`) && (PathPrefix(`/ca/ocsp`) || PathPrefix(`/ca/oscp`))
+      kind: Rule
+      middlewares:
+        - name: pvarki-cfssl-ocsp-strip-prefix
+      services:
+        - name: pvarki-cfssl-ocsp
+          namespace: cert-manager
+          port: 8889
+    - match: Host(`vast-husky-node1.solution.dev.pvarki.fi`)
+      kind: Rule
+      services:
+        - name: app-ui
+          port: 80
+
+  tls:
+    secretName: app-ui-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: app-ui-mtls
+  namespace: pvarki-keycloak
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`mtls.vast-husky-node1.solution.dev.pvarki.fi`) && PathPrefix(`/ca`)
+      kind: Rule
+      priority: 110
+      middlewares:
+        - name: pvarki-mtls-ca-redirect
+      services:
+        - name: app-ui
+          port: 80
+    - match: Host(`mtls.vast-husky-node1.solution.dev.pvarki.fi`) && PathPrefix(`/api`)
+      kind: Rule
+      priority: 100
+      middlewares:
+        - name: pvarki-mtls-pass-client-cert
+        - name: pvarki-mtls-legacy-client-cert-headers
+      services:
+        - name: pvarki-rmapi
+          port: 8000
+    - match: Host(`mtls.vast-husky-node1.solution.dev.pvarki.fi`)
+      kind: Rule
+      middlewares:
+        - name: pvarki-mtls-pass-client-cert
+      services:
+        - name: app-ui
+          port: 80
+  tls:
+    secretName: app-ui-tls
+    options:
+      name: pvarki-mtls
+      namespace: pvarki-keycloak
