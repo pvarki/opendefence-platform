@@ -8,7 +8,7 @@ spec:
     name: pvarki-intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
-  commonName: takrmapi.vast-husky-node1.solution.dev.pvarki.fi
+  commonName: takrmapi.###ZARF_VAR_PVARKI_HOST###
   usages:
     - digital signature
     - key encipherment

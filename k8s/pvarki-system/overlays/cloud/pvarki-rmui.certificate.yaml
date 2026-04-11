@@ -10,5 +10,5 @@ spec:
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-  - vast-husky-node1.solution.dev.pvarki.fi
-  - mtls.vast-husky-node1.solution.dev.pvarki.fi
+  - "###ZARF_VAR_PVARKI_HOST###"
+  - "mtls.###ZARF_VAR_PVARKI_HOST###"

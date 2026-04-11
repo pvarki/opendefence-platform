@@ -9,5 +9,5 @@ spec:
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-    - kc.vast-husky-node1.solution.dev.pvarki.fi
-    - mtls.kc.vast-husky-node1.solution.dev.pvarki.fi
+    - kc.###ZARF_VAR_PVARKI_HOST###
+    - mtls.kc.###ZARF_VAR_PVARKI_HOST###

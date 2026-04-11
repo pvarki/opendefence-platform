@@ -21,8 +21,8 @@ images:
 configMapGenerator:
 - name: tak-config
   literals:
-    - server-address=tak.vast-husky-node1.solution.dev.pvarki.fi
-    - mtx-domain=mtx.vast-husky-node1.solution.dev.pvarki.fi
+    - server-address=tak.###ZARF_VAR_PVARKI_HOST###
+    - mtx-domain=mtx.###ZARF_VAR_PVARKI_HOST###
     - ldap-url=ldap://pvarki-openldap.pvarki-keycloak.svc.cluster.local:1389
 - name: split-ca-script
   files:

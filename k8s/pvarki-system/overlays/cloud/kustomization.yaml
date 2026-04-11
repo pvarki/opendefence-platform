@@ -34,22 +34,22 @@ configMapGenerator:
 - name: pvarki-keycloak-env
   behavior: merge
   literals:
-    - KCI_SERVER_HOSTNAME="kc.vast-husky-node1.solution.dev.pvarki.fi"
-    - KEYCLOAK_HOSTNAME="kc.vast-husky-node1.solution.dev.pvarki.fi"
+    - KCI_SERVER_HOSTNAME="kc.###ZARF_VAR_PVARKI_HOST###"
+    - KEYCLOAK_HOSTNAME="kc.###ZARF_VAR_PVARKI_HOST###"
 - name: pvarki-miniwerk-env
   behavior: merge
   literals:
-    - MW_DOMAIN=vast-husky-node1.solution.dev.pvarki.fi
+    - MW_DOMAIN=###ZARF_VAR_PVARKI_HOST###
 - name: pvarki-cfssl-env
   behavior: merge
   literals:
     - CFSSL_CA_NAME=vast-husky-node1
-    - OCSP_HOST=vast-husky-node1.solution.dev.pvarki.fi
+    - OCSP_HOST=###ZARF_VAR_PVARKI_HOST###
     - OCSP_PORT=443
 - name: pvarki-rmapi-env
   behavior: merge
   literals:
-    - RM_OCSCP_RESPONDER="vast-husky-node1.solution.dev.pvarki.fi"
+    - RM_OCSCP_RESPONDER="###ZARF_VAR_PVARKI_HOST###"
 
 patches:
 - target:

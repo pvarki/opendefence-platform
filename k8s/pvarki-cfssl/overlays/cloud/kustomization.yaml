@@ -19,5 +19,5 @@ configMapGenerator:
   behavior: merge
   literals:
     - CFSSL_CA_NAME=vast-husky-node1
-    - OCSP_HOST=vast-husky-node1.solution.dev.pvarki.fi
+    - OCSP_HOST=###ZARF_VAR_PVARKI_HOST###
     - OCSP_PORT=443

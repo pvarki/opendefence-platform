@@ -64,7 +64,7 @@ metadata:
 spec:
   redirectRegex:
     regex: '^https?://[^/]+(/ca.*)$'
-    replacement: 'https://vast-husky-node1.solution.dev.pvarki.fi$1'
+    replacement: 'https://###ZARF_VAR_PVARKI_HOST###$1'
     permanent: true
 ---
 apiVersion: traefik.io/v1alpha1
@@ -76,19 +76,19 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`vast-husky-node1.solution.dev.pvarki.fi`) && PathPrefix(`/api`)
+    - match: Host(`###ZARF_VAR_PVARKI_HOST###`) && PathPrefix(`/api`)
       kind: Rule
       services:
         - name: pvarki-rmapi
           port: 8000
-    - match: Host(`vast-husky-node1.solution.dev.pvarki.fi`) && PathPrefix(`/ca/crl`)
+    - match: Host(`###ZARF_VAR_PVARKI_HOST###`) && PathPrefix(`/ca/crl`)
       kind: Rule
       middlewares:
         - name: pvarki-rmapi-ca-crl-rewrite
       services:
         - name: pvarki-rmapi
           port: 8000
-    - match: Host(`vast-husky-node1.solution.dev.pvarki.fi`) && (PathPrefix(`/ca/ocsp`) || PathPrefix(`/ca/oscp`))
+    - match: Host(`###ZARF_VAR_PVARKI_HOST###`) && (PathPrefix(`/ca/ocsp`) || PathPrefix(`/ca/oscp`))
       kind: Rule
       middlewares:
         - name: pvarki-cfssl-ocsp-strip-prefix
@@ -96,7 +96,7 @@ spec:
         - name: pvarki-cfssl-ocsp
           namespace: cert-manager
           port: 8889
-    - match: Host(`vast-husky-node1.solution.dev.pvarki.fi`)
+    - match: Host(`###ZARF_VAR_PVARKI_HOST###`)
       kind: Rule
       services:
         - name: app-ui
@@ -114,7 +114,7 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`mtls.vast-husky-node1.solution.dev.pvarki.fi`) && PathPrefix(`/ca`)
+    - match: Host(`mtls.###ZARF_VAR_PVARKI_HOST###`) && PathPrefix(`/ca`)
       kind: Rule
       priority: 110
       middlewares:
@@ -122,7 +122,7 @@ spec:
       services:
         - name: app-ui
           port: 80
-    - match: Host(`mtls.vast-husky-node1.solution.dev.pvarki.fi`) && PathPrefix(`/api`)
+    - match: Host(`mtls.###ZARF_VAR_PVARKI_HOST###`) && PathPrefix(`/api`)
       kind: Rule
       priority: 100
       middlewares:
@@ -131,7 +131,7 @@ spec:
       services:
         - name: pvarki-rmapi
           port: 8000
-    - match: Host(`mtls.vast-husky-node1.solution.dev.pvarki.fi`)
+    - match: Host(`mtls.###ZARF_VAR_PVARKI_HOST###`)
       kind: Rule
       middlewares:
         - name: pvarki-mtls-pass-client-cert
