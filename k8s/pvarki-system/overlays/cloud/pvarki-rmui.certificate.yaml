@@ -6,7 +6,7 @@ metadata:
 spec:
   secretName: app-ui-tls
   issuerRef:
-    name: pvarki-intermediate-ca-issuer
+    name: letsencrypt-http01-production
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:

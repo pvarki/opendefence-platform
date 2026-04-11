@@ -6,7 +6,7 @@ metadata:
 spec:
   secretName: tak-tls
   issuerRef:
-    name: pvarki-ca-issuer
+    name: letsencrypt-http01-production
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
