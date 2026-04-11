@@ -3,6 +3,7 @@ kind: Kustomization
 
 resources:
 - resources/postgresql.yaml
+- resources/tak-secrets.external-secrets.yaml
 - resources/tak-deployment.yaml
 - resources/tak-pvcs.yaml
 - resources/tak-service.yaml

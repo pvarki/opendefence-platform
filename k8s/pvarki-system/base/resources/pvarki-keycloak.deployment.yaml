@@ -54,6 +54,8 @@ spec:
         - configMapRef:
             name: pvarki-keycloak-env
         - secretRef:
+            name: pvarki-keycloak-runtime-secrets
+        - secretRef:
             name: pvarki-keycloak-init-user
         - secretRef:
             name: pvarki-keycloak-ldap-admin

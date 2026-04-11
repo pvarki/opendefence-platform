@@ -83,6 +83,8 @@ tasks:
       kubectl {{.KUBEFLAGS}} apply --server-side -f -
     - kubectl {{.KUBEFLAGS}} rollout status deployment cnpg-controller-manager -n cnpg-system --timeout=180s
     - kubectl {{.KUBEFLAGS}} rollout status deployment cert-manager-webhook -n cert-manager --timeout=180s
+    - kubectl {{.KUBEFLAGS}} rollout status deployment external-secrets-operator -n external-secrets-system --timeout=180s
+    - kubectl {{.KUBEFLAGS}} rollout status deployment external-secrets-operator-webhook -n external-secrets-system --timeout=180s
     - >-
       kustomize build
       --enable-helm

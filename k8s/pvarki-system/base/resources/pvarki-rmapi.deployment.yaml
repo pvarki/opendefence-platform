@@ -39,6 +39,16 @@ spec:
             secretKeyRef:
               name: pvarki-rmapi-postgres-app
               key: password
+        - name: JWT_PRIVKEY_PASS
+          valueFrom:
+            secretKeyRef:
+              name: pvarki-rmapi-runtime-secrets
+              key: JWT_PRIVKEY_PASS
+        - name: RM_KC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pvarki-keycloak-init-user
+              key: KEYCLOAK_ADMIN_PASSWORD
         envFrom:
         - configMapRef:
             name: pvarki-rmapi-env
