@@ -81,11 +81,11 @@ spec:
       volumes:
       - name: ca-public
         hostPath:
-          path: /tmp/ca-public
+          path: /var/lib/pvarki/ca-public
           type: DirectoryOrCreate
       - name: kraftwerk-shared-bl
         hostPath:
-          path: /tmp/pvarki
+          path: /var/lib/pvarki/pvarki
           type: DirectoryOrCreate
       - name: blapi-data
         persistentVolumeClaim:

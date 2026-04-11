@@ -63,5 +63,5 @@ spec:
           secretName: keycloak-tls
       - name: pvarki-ca-public
         hostPath:
-          path: /tmp/ca-public
+          path: /var/lib/pvarki/ca-public
           type: DirectoryOrCreate

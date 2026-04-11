@@ -57,12 +57,12 @@ spec:
           name: pvarki-bundle
       - name: pvarki-ca-public
         hostPath:
-          path: /tmp/ca-public
+          path: /var/lib/pvarki/ca-public
           type: DirectoryOrCreate
       - name: pvarki-rmapi-data
         persistentVolumeClaim:
           claimName: pvarki-rmapi-data
       - name: pvarki-rasenmaher-shared-data
         hostPath:
-          path: /tmp/rasenmaher-shared-data
+          path: /var/lib/pvarki/rasenmaher-shared-data
           type: DirectoryOrCreate

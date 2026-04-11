@@ -36,11 +36,11 @@ spec:
       volumes:
       - name: pvarki-ca-public
         hostPath:
-          path: /tmp/ca-public
+          path: /var/lib/pvarki/ca-public
           type: DirectoryOrCreate
       - name: pvarki-cfssl-data
         hostPath:
-          path: /tmp/cfssl-data
+          path: /var/lib/pvarki/cfssl-data
           type: DirectoryOrCreate
       - name: ca-secret-volume
         secret:

@@ -27,13 +27,13 @@ spec:
           claimName: pvarki-miniwerk-data
       - name: pvarki-rasenmaher-shared-data
         hostPath:
-          path: /tmp/rasenmaher-shared-data
+          path: /var/lib/pvarki/rasenmaher-shared-data
           type: DirectoryOrCreate
       - name: pvarki-ca-public
         hostPath:
-          path: /tmp/ca-public
+          path: /var/lib/pvarki/ca-public
           type: DirectoryOrCreate
       - name: pvarki-le-certs
         hostPath:
-          path: /tmp/le-certs
+          path: /var/lib/pvarki/le-certs
           type: DirectoryOrCreate

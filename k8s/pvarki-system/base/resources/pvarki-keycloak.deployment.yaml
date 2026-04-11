@@ -91,10 +91,10 @@ spec:
           name: pvarki-keycloak-config
       - name: pvarki-ca-public
         hostPath:
-          path: /tmp/ca-public
+          path: /var/lib/pvarki/ca-public
       - name: pvarki-cert-manager-certs
         secret:
           secretName: keycloak-tls
       - name: pvarki-le-certs
         hostPath:
-          path: /tmp/le-certs
+          path: /var/lib/pvarki/le-certs
