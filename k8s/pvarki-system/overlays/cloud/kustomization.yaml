@@ -5,6 +5,8 @@ namespace: pvarki-keycloak
 
 resources:
 - ../../base
+- pvarki-keycloak.certificate.yaml
+- pvarki-openldap.certificate.yaml
 - pvarki-rmui.certificate.yaml
 - pvarki-rmui.ingressroute.yaml
 
@@ -50,30 +52,6 @@ configMapGenerator:
     - RM_OCSCP_RESPONDER="vast-husky-node1.solution.dev.pvarki.fi"
 
 patches:
-- target:
-    kind: Certificate
-    name: keycloak
-  patch: |-
-    apiVersion: cert-manager.io/v1
-    kind: Certificate
-    metadata:
-      name: keycloak
-    spec:
-      dnsNames:
-        - kc.vast-husky-node1.solution.dev.pvarki.fi
-        - mtls.kc.vast-husky-node1.solution.dev.pvarki.fi
-- target:
-    kind: Certificate
-    name: openldap
-  patch: |-
-    apiVersion: cert-manager.io/v1
-    kind: Certificate
-    metadata:
-      name: openldap
-    spec:
-      dnsNames:
-        - kc.vast-husky-node1.solution.dev.pvarki.fi
-        - mtls.kc.vast-husky-node1.solution.dev.pvarki.fi
 - target:
     kind: PersistentVolumeClaim
     name: pvarki-ca-public

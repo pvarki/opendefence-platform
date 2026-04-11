@@ -5,6 +5,8 @@ namespace: pvarki-keycloak
 
 resources:
 - ../../base
+- pvarki-keycloak.certificate.yaml
+- pvarki-openldap.certificate.yaml
 - pvarki-rmui.certificate.yaml
 - pvarki-rmui.ingressroute.yaml
 

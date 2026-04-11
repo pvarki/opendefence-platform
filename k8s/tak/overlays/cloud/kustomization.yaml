@@ -7,6 +7,7 @@ resources:
 - ../../base
 - create-namespace.yaml
 - certificate_req.yaml
+- takrmapi.certificate.yaml
 - ingressroute.yaml
 
 images:
@@ -37,15 +38,3 @@ secretGenerator:
     - ldap-admin-password=ldapadminpwd
     - takserver-cert-pass=CHANGE_ME_TAKSERVER_CERT_PASS  # Replace with actual password
     - tak-ca-pass=CHANGE_ME_TAK_CA_PASS  # Replace with actual password
-
-patches:
-- target:
-    kind: Certificate
-    name: takrmapi-mtls-pvarki-dev
-  patch: |-
-    apiVersion: cert-manager.io/v1
-    kind: Certificate
-    metadata:
-      name: takrmapi-mtls-pvarki-dev
-    spec:
-      commonName: takrmapi.vast-husky-node1.solution.dev.pvarki.fi
