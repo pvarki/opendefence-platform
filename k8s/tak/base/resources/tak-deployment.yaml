@@ -643,20 +643,22 @@ spec:
           mountPath: /ca_public
         - name: split-ca-script
           mountPath: /scripts
-        - name: le-certs
-          mountPath: /le_certs
-        - name: shared-tak
-          mountPath: /pvarki
+        - name: server-key
+          mountPath: /le_certs/rasenmaeher
+        # - name: shared-tak
+        #   mountPath: /pvarki
         - name: tak-data
           mountPath: /opt/tak/data
         - name: takrmapi-data
           mountPath: /data/persistent
-        - name: takrmapi-mtls-client-pem
-          mountPath: /data/persistent/public/mtlsclient.pem
-          subPath: mtlsclient.pem
-        - name: takrmapi-mtls-client-key
-          mountPath: /data/persistent/private/mtlsclient.key
-          subPath: mtlsclient.key
+        - name: pvarki-rasenmaher-shared-data
+          mountPath: /pvarki
+        # - name: takrmapi-mtls-client-pem
+        #   mountPath: /data/persistent/public/mtlsclient.pem
+        #   subPath: mtlsclient.pem
+        # - name: takrmapi-mtls-client-key
+        #   mountPath: /data/persistent/private/mtlsclient.key
+        #   subPath: mtlsclient.key
         - name: ui-files
           mountPath: /ui_files
         - name: rmapi-container-init-hack
@@ -692,11 +694,15 @@ spec:
       - name: ui-files
         persistentVolumeClaim:
           claimName: ui-files
+      - name: pvarki-rasenmaher-shared-data
+        hostPath:
+          path: /tmp/rasenmaher-shared-data/tak
+          type: DirectoryOrCreate          
       - name: update-volume
         emptyDir: {}  # Temporary volume for update files during pod lifecycle
       - name: server-key
         secret:
-          secretName: tak-tls
+          secretName: app-tak-tls
           items:
           - key: tls.key
             path: privkey.pem
