@@ -220,10 +220,9 @@ spec:
         resources:
           requests:
             memory: "2Gi"
-            cpu: "500m"
+            cpu: "50m"
           limits:
-            memory: "5Gi"
-            cpu: "1000m"
+            memory: "2Gi"
         securityContext:
           runAsUser: 0
 
@@ -308,11 +307,10 @@ spec:
           periodSeconds: 5
         resources:
           requests:
-            memory: "1Gi"
-            cpu: "250m"
+            memory: "2Gi"
+            cpu: "50m"
           limits:
             memory: "2Gi"
-            cpu: "500m"
         securityContext:
           runAsUser: 0
 
@@ -413,11 +411,10 @@ spec:
           periodSeconds: 10
         resources:
           requests:
-            memory: "1Gi"
-            cpu: "1000m"
+            memory: "2Gi"
+            cpu: "50m"
           limits:
             memory: "2Gi"
-            cpu: "2000m"
         securityContext:
           runAsUser: 0
 
@@ -498,11 +495,10 @@ spec:
           periodSeconds: 5
         resources:
           requests:
-            memory: "256Mi"
-            cpu: "100m"
+            memory: "1Gi"
+            cpu: "50m"
           limits:
-            memory: "512Mi"
-            cpu: "250m"
+            memory: "1Gi"
         securityContext:
           runAsUser: 0
 
@@ -583,11 +579,10 @@ spec:
           periodSeconds: 5
         resources:
           requests:
-            memory: "256Mi"
-            cpu: "100m"
+            memory: "1Gi"
+            cpu: "50m"
           limits:
-            memory: "512Mi"
-            cpu: "250m"
+            memory: "1Gi"
         securityContext:
           runAsUser: 0
 
@@ -666,11 +661,10 @@ spec:
           subPath: container-init.sh
         resources:
           requests:
-            memory: "1Gi"
-            cpu: "250m"
+            memory: 2Gi
+            cpu: "50m"
           limits:
-            memory: "2Gi"
-            cpu: "500m"
+            memory: 2Gi
         securityContext:
           runAsUser: 0
 
@@ -696,7 +690,7 @@ spec:
           claimName: ui-files
       - name: pvarki-rasenmaher-shared-data
         hostPath:
-          path: /tmp/rasenmaher-shared-data/tak
+          path: /var/lib/pvarki/rasenmaher-shared-data/tak
           type: DirectoryOrCreate          
       - name: update-volume
         emptyDir: {}  # Temporary volume for update files during pod lifecycle
