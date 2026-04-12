@@ -5,7 +5,7 @@ namespace: app-battlelog
 
 resources:
 - ../../base
-# - certificate_request.yaml
+- certificate_request.yaml
 - ingressroute.yaml
 
 images:
