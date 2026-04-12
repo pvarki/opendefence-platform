@@ -4,9 +4,9 @@ metadata:
   name: tak
   namespace: app-tak
 spec:
-  secretName: tak-tls
+  secretName: app-tak-tls
   issuerRef:
-    name: pvarki-ca-issuer
+    name: pvarki-intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
