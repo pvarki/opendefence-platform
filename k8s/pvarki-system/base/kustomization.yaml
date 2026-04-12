@@ -113,7 +113,7 @@ configMapGenerator:
       - JWT_PUBKEY_PATH="/data/persistent/public"
       - JWT_PRIVKEY_PATH="/data/persistent/private/rm_jwtsign.key"
       - EXTERNAL_JWT_PUBKEY_B64=
-      - RM_CFSSL_HOST="http://pvarki-cfssl"
+      - RM_CFSSL_HOST="http://pvarki-cfssl.cert-manager"
       - RM_CFSSL_PORT=8888
       - RM_OCSPREST_HOST="http://pvarki-ocsprest.cert-manager"
       - RM_OCSPREST_PORT=8887
