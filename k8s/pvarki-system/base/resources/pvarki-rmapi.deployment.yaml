@@ -61,6 +61,9 @@ spec:
           name: pvarki-rasenmaher-shared-data
         - mountPath: /pvarki-ca
           name: pvarki-bundle
+        - mountPath: /container-init.sh
+          subPath: container-init.sh
+          name: rmapi-container-init-hack
       volumes:
       - name: pvarki-bundle
         configMap:
@@ -76,3 +79,7 @@ spec:
         hostPath:
           path: /var/lib/pvarki/rasenmaher-shared-data
           type: DirectoryOrCreate
+      - name: rmapi-container-init-hack
+        configMap:
+          name: rmapi-container-init-hack
+          defaultMode: 0755
