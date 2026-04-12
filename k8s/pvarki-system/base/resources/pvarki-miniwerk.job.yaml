@@ -16,7 +16,7 @@ spec:
         - name: pvarki-miniwerk-data
           mountPath: /data/persistent
         - name: pvarki-rasenmaher-shared-data
-          mountPath: /pvarkishares/rasenmaeher
+          mountPath: /pvarkishares
         - name: pvarki-le-certs
           mountPath: /le_certs
         - name: pvarki-ca-public

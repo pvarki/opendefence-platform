@@ -77,7 +77,7 @@ spec:
           claimName: pvarki-rmapi-data
       - name: pvarki-rasenmaher-shared-data
         hostPath:
-          path: /var/lib/pvarki/rasenmaher-shared-data
+          path: /var/lib/pvarki/rasenmaher-shared-data/rasenmaeher
           type: DirectoryOrCreate
       - name: rmapi-container-init-hack
         configMap:
