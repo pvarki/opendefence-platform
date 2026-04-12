@@ -659,6 +659,9 @@ spec:
           subPath: mtlsclient.key
         - name: ui-files
           mountPath: /ui_files
+        - name: rmapi-container-init-hack
+          mountPath: /container-init.sh
+          subPath: container-init.sh
         resources:
           requests:
             memory: "1Gi"
@@ -721,6 +724,15 @@ spec:
         configMap:
           name: split-ca-script
           defaultMode: 0755
+      - name: rmapi-container-init-hack
+        configMap:
+          name: container-init-hack
+          defaultMode: 0755
+      # - name: kraftwerk-init
+      #   configMap:
+      #     name: kraftwerk-init
+      #     defaultMode: 0755
+
 
       # Pod-level config
       restartPolicy: Always

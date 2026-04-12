@@ -37,6 +37,10 @@ resources:
   - resources/pvarki-rmui.service.yaml
 
 configMapGenerator:
+  - name: rmapi-container-init-hack
+    files:
+      - init-scripts/container-init.sh
+
   - name: pvarki-keycloak-init-scripts
     files:
       - init-scripts/00_init_keystore.sh
