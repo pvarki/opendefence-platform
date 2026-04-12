@@ -21,7 +21,7 @@ configMapGenerator:
     - CFSSL_BIND_PORT=8888
     - CFSSL_OCSP_BIND_PORT=8889
     - CFSSL_CA_NAME=localmaeher
-    - OCSP_HOST=localmaeher.pvarki.fi
+    - OCSP_HOST=localmaeher.dev.pvarki.fi
     - OCSP_PORT=4439
     - CFSSL_PERSISTENT_FOLDER=/data/persistent
     - OR_PORT=8887
