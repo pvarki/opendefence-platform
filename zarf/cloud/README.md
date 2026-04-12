@@ -1,0 +1,87 @@
+# Cloud Zarf Package
+
+This package mirrors the current `task deploy:cloud` flow by rendering the same
+three cloud phase aggregators and deploying them in order with Zarf:
+
+- `infra-phase1`
+- `infra-phase2`
+- `pvarki`
+
+The tracked package definition lives in `zarf/cloud/zarf.template.yaml`. The
+build task copies that template into `.build/zarf/cloud/zarf.yaml`, renders the
+phase manifests, updates the generated image lists with `zarf dev find-images
+--update`, and then creates the final package archive.
+
+The package defines a deploy-time Zarf variable named `PVARKI_HOST`. Cloud
+overlay resources already reference `###ZARF_VAR_PVARKI_HOST###`, so Zarf
+replaces that token during `zarf package deploy`.
+During package creation, the task supplies a placeholder hostname to
+`zarf dev find-images` so image discovery can run non-interactively without
+baking the real deploy-time host into the package.
+The cloud phase entrypoints under `k8s/main/cloud/*` strip Helm ownership
+metadata from rendered artifacts before Zarf packages them.
+The build also appends the CNPG `postgresql:18.0-system-trixie` image after
+image discovery because CNPG init jobs reference it dynamically and
+`zarf dev find-images` does not detect it from the rendered manifests.
+YOLO mode is controlled by the task flag `ZARF_YOLO=true`. In YOLO mode, the
+task sets `metadata.yolo: true` in the generated `zarf.yaml` and removes all
+component `images` keys so the build succeeds and the connected cluster pulls
+images directly from their original registries.
+
+## Prerequisites
+
+- `kustomize`
+- `zarf`
+- Network access during `zarf package create` so remote manifests and Helm chart
+  dependencies referenced by the cloud Kustomize bases can be resolved
+- A target cluster that is already prepared for Zarf package deployment
+
+## Build The Package
+
+Run:
+
+```bash
+task zarf:package:cloud
+```
+
+To build a YOLO package instead:
+
+```bash
+task zarf:package:cloud ZARF_YOLO=true
+```
+
+The task writes generated files to:
+
+- `.build/zarf/cloud/manifests/infra-phase1.yaml`
+- `.build/zarf/cloud/manifests/infra-phase2.yaml`
+- `.build/zarf/cloud/manifests/pvarki.yaml`
+- `.build/zarf/cloud/zarf.yaml`
+- `$(git rev-parse --show-toplevel)/zarf-package-pvarki-cloud-<architecture>-1.0.0.tar.zst`
+
+If you need a different OCI architecture than the default `amd64`, override it
+at invocation time:
+
+```bash
+task zarf:package:cloud ZARF_ARCHITECTURE=arm64
+```
+
+## Deploy The Package
+
+`zarf package deploy` uses the current kube context. For the cloud environment,
+point `KUBECONFIG` at `k3s-azure.yaml` when deploying the package artifact. You
+can either let Zarf prompt for `PVARKI_HOST` or provide it explicitly:
+
+```bash
+KUBECONFIG=k3s-azure.yaml zarf package deploy \
+  "$(git rev-parse --show-toplevel)/zarf-package-pvarki-cloud-<architecture>-1.0.0.tar.zst" \
+  --set PVARKI_HOST=example.solution.dev.pvarki.fi \
+  --confirm
+```
+
+The deploy order matches the current phased cloud workflow:
+
+1. `infra-phase1` deploys first and waits for the CNPG, cert-manager, and
+   external-secrets controllers.
+2. `infra-phase2` deploys next, applies the cloud `ClusterIssuer` resources, and
+   waits for `trust-manager`.
+3. `pvarki` deploys last once the infrastructure phases are healthy.

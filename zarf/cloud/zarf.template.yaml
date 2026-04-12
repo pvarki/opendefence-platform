@@ -1,0 +1,67 @@
+# This template is copied to .build/zarf/cloud/zarf.yaml before image discovery
+# updates the generated package definition with the rendered phase images.
+kind: ZarfPackageConfig
+metadata:
+  name: pvarki-cloud
+  version: 1.0.0
+  description: |-
+    Deploy the PVARKI cloud stack with the same phased order as task deploy:cloud.
+
+variables:
+  - name: PVARKI_HOST
+    description: Bare PVARKI cloud hostname used by ingress routes and app config
+    prompt: true
+    pattern: "^[A-Za-z0-9.-]+$"
+
+components:
+  - name: infra-phase1
+    description: |-
+      Deploy core operators and ingress prerequisites for the cloud stack.
+    required: true
+    manifests:
+      - name: infra-phase1
+        files:
+          - manifests/infra-phase1.yaml
+        serverSideApply: "true"
+    healthChecks:
+      - name: cnpg-controller-manager
+        namespace: cnpg-system
+        apiVersion: apps/v1
+        kind: Deployment
+      - name: cert-manager-webhook
+        namespace: cert-manager
+        apiVersion: apps/v1
+        kind: Deployment
+      - name: external-secrets-operator
+        namespace: external-secrets-system
+        apiVersion: apps/v1
+        kind: Deployment
+      - name: external-secrets-operator-webhook
+        namespace: external-secrets-system
+        apiVersion: apps/v1
+        kind: Deployment
+
+  - name: infra-phase2
+    description: |-
+      Deploy trust distribution after the core controllers are ready.
+    required: true
+    manifests:
+      - name: infra-phase2
+        files:
+          - manifests/infra-phase2.yaml
+        serverSideApply: "true"
+    healthChecks:
+      - name: trust-manager
+        namespace: cert-manager
+        apiVersion: apps/v1
+        kind: Deployment
+
+  - name: pvarki
+    description: |-
+      Deploy the application stack after the infrastructure phases complete.
+    required: true
+    manifests:
+      - name: pvarki
+        files:
+          - manifests/pvarki.yaml
+        serverSideApply: "true"

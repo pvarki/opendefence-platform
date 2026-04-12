@@ -7,6 +7,15 @@ vars:
   LOCAL_KUSTOMIZE_ROOT: k8s/main/local
   CLOUD_KUSTOMIZE_ROOT: k8s/main/cloud
   CLOUD_KUBECONFIG: k3s-azure.yaml
+  ZARF_CLOUD_TEMPLATE: zarf/cloud/zarf.template.yaml
+  ZARF_CLOUD_BUILD_DIR: .build/zarf/cloud
+  ZARF_CLOUD_MANIFESTS_DIR: .build/zarf/cloud/manifests
+  ZARF_PACKAGE_OUTPUT_DIR:
+    sh: git rev-parse --show-toplevel
+  ZARF_ARCHITECTURE: amd64
+  ZARF_YOLO: "false"
+  ZARF_FIND_IMAGES_PVARKI_HOST: placeholder.invalid
+  ZARF_PVARKI_EXTRA_IMAGE: ghcr.io/cloudnative-pg/postgresql:18.0-system-trixie
 
 tasks:
 
@@ -72,6 +81,64 @@ tasks:
       vars:
         KUBEFLAGS: "--kubeconfig {{.CLOUD_KUBECONFIG}}"
         KUSTOMIZE_ROOT: "{{.CLOUD_KUSTOMIZE_ROOT}}"
+
+  zarf:package:cloud:
+    desc: Build the cloud Zarf package from the phased cloud kustomizations
+    interactive: true
+    preconditions:
+    - sh: command -v kustomize >/dev/null 2>&1
+      msg: kustomize is required to render the cloud phase manifests
+    - sh: command -v zarf >/dev/null 2>&1
+      msg: zarf is required to build the cloud package
+    - sh: test -f "{{.ZARF_CLOUD_TEMPLATE}}"
+      msg: Missing Zarf package template at {{.ZARF_CLOUD_TEMPLATE}}
+    cmds:
+    - mkdir -p "{{.ZARF_CLOUD_MANIFESTS_DIR}}" "{{.ZARF_PACKAGE_OUTPUT_DIR}}"
+    - cp "{{.ZARF_CLOUD_TEMPLATE}}" "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
+    - >-
+      if [ "{{.ZARF_YOLO}}" = "true" ]; then
+        yq -y --in-place '.metadata.yolo = true | del(.components[].images)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+      else
+        yq -y --in-place 'del(.metadata.yolo)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+      fi
+    - >-
+      kustomize build
+      --enable-helm
+      "{{.CLOUD_KUSTOMIZE_ROOT}}/infra-phase1" >
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/infra-phase1.yaml"
+    - >-
+      kustomize build
+      --enable-helm
+      "{{.CLOUD_KUSTOMIZE_ROOT}}/infra-phase2" >
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/infra-phase2.yaml"
+    - >-
+      kustomize build
+      --enable-helm
+      "{{.CLOUD_KUSTOMIZE_ROOT}}/pvarki" >
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/pvarki.yaml"
+    - >-
+      if [ "{{.ZARF_YOLO}}" != "true" ]; then
+        zarf dev find-images
+        "{{.ZARF_CLOUD_BUILD_DIR}}"
+        --update
+        --deploy-set-variables "PVARKI_HOST={{.ZARF_FIND_IMAGES_PVARKI_HOST}}";
+      else
+        true;
+      fi
+    - >-
+      if [ "{{.ZARF_YOLO}}" != "true" ]; then
+        yq -y --in-place
+        '(.components[] | select(.name == "pvarki") | .images) |= ((. // []) + ["{{.ZARF_PVARKI_EXTRA_IMAGE}}"] | unique)'
+        "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+      else
+        yq -y --in-place 'del(.components[].images)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+      fi
+    - >-
+      zarf package create
+      "{{.ZARF_CLOUD_BUILD_DIR}}"
+      --architecture "{{.ZARF_ARCHITECTURE}}"
+      --confirm
+      --output "{{.ZARF_PACKAGE_OUTPUT_DIR}}"
 
   deploy:_apply:
     internal: true
