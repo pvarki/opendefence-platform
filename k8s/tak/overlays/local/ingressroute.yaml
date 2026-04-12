@@ -65,6 +65,8 @@ spec:
           port: 8089
   tls:
     secretName: app-tak-tls
+    options:
+      name: tak-mtls    
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -76,6 +78,15 @@ spec:
     - websecure
   routes:
     - match: Host(`mtls.tak.localmaeher.dev.pvarki.fi`) && PathPrefix(`/api`)
+      kind: Rule
+      priority: 110
+      middlewares:
+        - name: tak-mtls-pass-client-cert
+        - name: tak-mtls-legacy-client-cert-headers
+      services:
+        - name: tak-server
+          port: takrmapi
+    - match: Host(`mtls.tak.localmaeher.dev.pvarki.fi`)
       kind: Rule
       middlewares:
         - name: tak-mtls-pass-client-cert
