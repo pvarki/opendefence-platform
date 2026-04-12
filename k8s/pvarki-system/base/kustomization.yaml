@@ -56,13 +56,13 @@ configMapGenerator:
       - KC_RUN_IN_CONTAINER="false"
       - KC_LOG_LEVEL="info"
       - KEYCLOAK_ENABLE_HTTPS="true"
-      - KCI_SERVER_HOSTNAME="localmaeher.pvarki.fi"
+      - KCI_SERVER_HOSTNAME="localmaeher.dev.pvarki.fi"
       - KEYCLOAK_HTTPS_KEY_STORE_PASSWORD="kckspwd"
       - KEYCLOAK_HTTPS_TRUST_STORE_PASSWORD="kctspwd"
       - KEYCLOAK_HTTPS_TRUST_STORE_FILE="/bitnami/keycloak/kcserver-truststore.jks"
       - KEYCLOAK_HTTPS_KEY_STORE_FILE="/bitnami/keycloak/kcserver-keys.jks"
       - KEYCLOAK_EXTRA_ARGS="--https-client-auth=request --hostname-debug=true --cache=local"
-      - KEYCLOAK_HOSTNAME="localmaeher.pvarki.fi"
+      - KEYCLOAK_HOSTNAME="localmaeher.dev.pvarki.fi"
       - KEYCLOAK_HTTPS_PORT="9443"
 
   - name: pvarki-keycloak-profile
@@ -72,11 +72,11 @@ configMapGenerator:
 
   - name: pvarki-miniwerk-env
     literals:
-      - MW_DOMAIN=localmaeher.pvarki.fi
+      - MW_DOMAIN=localmaeher.dev.pvarki.fi
       # - MW_PRODUCTS=tak,kc,fake,bl,mtx
       - MW_PRODUCTS="kc,tak"
-      - MW_RASENMAEHER__API_PORT=4439
-      - MW_RASENMAEHER__USER_PORT=4439
+      # - MW_RASENMAEHER__API_PORT=443
+      # - MW_RASENMAEHER__USER_PORT=443
       - MW_MTX__API_PORT=4625
       - MW_MTX__USER_PORT=9996
       - MW_FAKE__API_PORT=4625
@@ -98,7 +98,7 @@ configMapGenerator:
       - CFSSL_BIND_PORT=8888
       - CFSSL_OCSP_BIND_PORT=8889
       - CFSSL_CA_NAME=localmaeher
-      - OCSP_HOST=localmaeher.pvarki.fi
+      - OCSP_HOST=localmaeher.dev.pvarki.fi
       - OCSP_PORT=4439
       - CFSSL_PERSISTENT_FOLDER=/data/persistent
       - OR_PORT=8887
@@ -133,9 +133,9 @@ configMapGenerator:
 
   - name: pvarki-nginx-env
     literals:
-      - NGINX_HOST=localmaeher.pvarki.fi
+      - NGINX_HOST=localmaeher.dev.pvarki.fi
       - NGINX_HTTP_PORT=8015
-      - NGINX_HTTPS_PORT=4439
+      - NGINX_HTTPS_PORT=443
       - NGINX_PRODUCTAPI_PORT=4626
       - NGINX_UPSTREAM=pvarki-rmapi
       - NGINX_UPSTREAM_PORT=8000
