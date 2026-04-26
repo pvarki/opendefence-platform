@@ -1,12 +1,20 @@
-# kubernetes-test
+# OpenDefense Platform (alpha)
 
-This repository aims to convert [docker-rasenmaeher-integration](https://github.com/pvarki/docker-rasenmaeher-integration) into a k8s kompatible format using [Kustomize](https://kustomize.io/).
+This repository converts
+[docker-rasenmaeher-integration](https://github.com/pvarki/docker-rasenmaeher-integration)
+into a Kubernetes-compatible deployment using
+[Kustomize](https://kustomize.io/).
 
-Each application is split into _base_ and _overlay_ folders. _Base_ contains essential application configuration that should be set in every environment that the application runs on. _Overlays_ override specific parts, for instance change image registries, add pullsecrets, configure hostnames, etc.
+Each application is split into `base/` and `overlays/<env>/` folders.
+`base/` contains essential, environment-agnostic configuration. Overlays
+override environment-specific parts: image registries, pull secrets,
+hostnames, certificates, and ingress.
 
 ## Getting Started
 
-This project uses [Taskfile](https://taskfile.dev/) to manage common development tasks and [mise](https://mise.jdx.dev/) for tool version management.
+This project uses [Taskfile](https://taskfile.dev/) to manage common
+development tasks and [mise](https://mise.jdx.dev/) for tool version
+management.
 
 ### Prerequisites
 
@@ -14,32 +22,40 @@ This project uses [Taskfile](https://taskfile.dev/) to manage common development
 - [kubectl](https://kubernetes.io/docs/tasks/tools/) - Kubernetes CLI
 - [mise](https://mise.jdx.dev/getting-started.html) - Tool version manager (recommended)
 
-> **Note:** Once you have mise installed, it will automatically use the correct version of every tool when you enter the project directory. Run `mise install` to install all required tools and `mise trust` to trust local configuration.
+> **Note:** Once you have mise installed, it will automatically use the
+> correct version of every tool when you enter the project directory. Run
+> `mise install` to install all required tools and `mise trust` to trust
+> local configuration.
 
 ### Quick Start
 
-Create a kind cluster and deploy all resources:
-
 ```bash
-task up
+task up        # create a kind cluster and deploy all resources
+task down      # tear the cluster down
+task           # list all available tasks
 ```
 
-Tear down the cluster when done:
+## Cloud packaging
+
+Build a Zarf package from the cloud overlays and deploy it to an external
+cluster:
 
 ```bash
-task down
+task zarf:package:cloud
+KUBECONFIG=k3s-azure.yaml zarf package deploy \
+  zarf-package-opendefense-cloud-amd64-1.0.0.tar.zst \
+  --set OPENDEFENSE_HOST=example.dev.pvarki.fi --confirm
 ```
 
-List all available tasks:
-
-```bash
-task 
-```
+See [`zarf/cloud/README.md`](zarf/cloud/README.md) for build details.
 
 ## Developing using mirrord
 
-Currently many things are broken because the apps rely on hostmounts, but just fetch the files/folders from the cluster yourself and set paths locally. Life is life...
+To develop rmapi locally, spin up the platform here and then run  following while on rasenmaeher repo:
 
 ```bash
-mirrord exec --steal --target-namespace pvarki-keycloak --target deployment/pvarki-rmapi -- bash -c 'JWT_PRIVKEY_PATH=./locadir/private/rm_jwtsign.key JWT_PUBKEY_PATH=./locadir/public poetry run uvicorn --reload --factory rasenmaeher_api.web.application:get_app'
+mirrord exec --steal --target-namespace opendefense-system --target deployment/opendefense-rmapi -- bash -c 'JWT_PRIVKEY_PATH=./locadir/private/rm_jwtsign.key JWT_PUBKEY_PATH=./locadir/public poetry run uvicorn --reload --factory rasenmaeher_api.web.application:get_app'
 ```
+
+Agent contributors: see [`agents.md`](agents.md) for the full working
+contract under `k8s/`.
