@@ -21,9 +21,9 @@ images:
 configMapGenerator:
 - name: tak-config
   literals:
-    - server-address=tak.###ZARF_VAR_PVARKI_HOST###
-    - mtx-domain=mtx.###ZARF_VAR_PVARKI_HOST###
-    - ldap-url=ldap://pvarki-openldap.pvarki-keycloak.svc.cluster.local:1389
+    - server-address=tak.###ZARF_VAR_OPENDEFENSE_HOST###
+    - mtx-domain=mtx.###ZARF_VAR_OPENDEFENSE_HOST###
+    - ldap-url=ldap://opendefense-openldap.opendefense-system.svc.cluster.local:1389
 - name: split-ca-script
   files:
     - scripts/split-ca.sh

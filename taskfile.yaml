@@ -3,7 +3,7 @@
 version: "3"
 
 vars:
-  KIND_CLUSTER_NAME: pvarki-kind
+  KIND_CLUSTER_NAME: opendefense-kind
   LOCAL_KUSTOMIZE_ROOT: k8s/main/local
   CLOUD_KUSTOMIZE_ROOT: k8s/main/cloud
   CLOUD_KUBECONFIG: k3s-azure.yaml
@@ -14,8 +14,8 @@ vars:
     sh: git rev-parse --show-toplevel
   ZARF_ARCHITECTURE: amd64
   ZARF_YOLO: "false"
-  ZARF_FIND_IMAGES_PVARKI_HOST: placeholder.invalid
-  ZARF_PVARKI_EXTRA_IMAGE: ghcr.io/cloudnative-pg/postgresql:18.0-system-trixie
+  ZARF_FIND_IMAGES_OPENDEFENSE_HOST: placeholder.invalid
+  ZARF_OPENDEFENSE_EXTRA_IMAGE: ghcr.io/cloudnative-pg/postgresql:18.0-system-trixie
 
 tasks:
 
@@ -33,12 +33,12 @@ tasks:
     - task: deploy:local
 
   check-kubecontext:
-    desc: Check if the current kubecontext is the pvarki kind cluster
+    desc: Check if the current kubecontext is the opendefense kind cluster
     status:
     - kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
-    prompt: Current kubecontext is not the pvarki kind cluster, continue?
+    prompt: Current kubecontext is not the opendefense kind cluster, continue?
     cmds:
-    - echo "Current kubecontext is not the pvarki kind cluster"
+    - echo "Current kubecontext is not the opendefense kind cluster"
     - echo "Continuing anyway..."
 
   cluster:create:
@@ -114,22 +114,17 @@ tasks:
     - >-
       kustomize build
       --enable-helm
-      "{{.CLOUD_KUSTOMIZE_ROOT}}/pvarki" >
-      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/pvarki.yaml"
+      "{{.CLOUD_KUSTOMIZE_ROOT}}/opendefense" >
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefense.yaml"
     - >-
       if [ "{{.ZARF_YOLO}}" != "true" ]; then
-        zarf dev find-images
-        "{{.ZARF_CLOUD_BUILD_DIR}}"
-        --update
-        --deploy-set-variables "PVARKI_HOST={{.ZARF_FIND_IMAGES_PVARKI_HOST}}";
+        zarf dev find-images "{{.ZARF_CLOUD_BUILD_DIR}}" --update --deploy-set-variables "OPENDEFENSE_HOST={{.ZARF_FIND_IMAGES_OPENDEFENSE_HOST}}";
       else
         true;
       fi
     - >-
       if [ "{{.ZARF_YOLO}}" != "true" ]; then
-        yq -y --in-place
-        '(.components[] | select(.name == "pvarki") | .images) |= ((. // []) + ["{{.ZARF_PVARKI_EXTRA_IMAGE}}"] | unique)'
-        "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+        yq -y --in-place '(.components[] | select(.name == "opendefense") | .images) |= ((. // []) + ["{{.ZARF_OPENDEFENSE_EXTRA_IMAGE}}"] | unique)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       else
         yq -y --in-place 'del(.components[].images)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       fi
@@ -161,5 +156,5 @@ tasks:
     - >-
       kustomize build
       --enable-helm
-      {{.KUSTOMIZE_ROOT}}/pvarki |
+      {{.KUSTOMIZE_ROOT}}/opendefense |
       kubectl {{.KUBEFLAGS}} apply --server-side -f -

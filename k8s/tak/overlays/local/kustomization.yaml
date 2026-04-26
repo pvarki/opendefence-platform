@@ -24,7 +24,7 @@ configMapGenerator:
   literals:
     - server-address=tak.localmaeher.dev.pvarki.fi
     - mtx-domain=mtx.localmaeher.dev.pvarki.fi
-    - ldap-url=ldap://pvarki-openldap.pvarki-keycloak.svc.cluster.local:1389
+    - ldap-url=ldap://opendefense-openldap.opendefense-system.svc.cluster.local:1389
 - name: container-init-hack
   files:
     - files/container-init.sh

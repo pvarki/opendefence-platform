@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opendefense-rmapi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: opendefense-rmapi
+  template:
+    metadata:
+      labels:
+        app: opendefense-rmapi
+    spec:
+      containers:
+      - name: opendefense-rmapi
+        image: opendefense-rmapi
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        - name: RM_DATABASE_NAME
+          valueFrom:
+            secretKeyRef:
+              name: opendefense-rmapi-postgres-app
+              key: dbname
+        - name: RM_DATABASE_HOST
+          valueFrom:
+            secretKeyRef:
+              name: opendefense-rmapi-postgres-app
+              key: host
+        - name: RM_DATABASE_USER
+          valueFrom:
+            secretKeyRef:
+              name: opendefense-rmapi-postgres-app
+              key: username
+        - name: RM_DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: opendefense-rmapi-postgres-app
+              key: password
+        - name: JWT_PRIVKEY_PASS
+          valueFrom:
+            secretKeyRef:
+              name: opendefense-rmapi-runtime-secrets
+              key: JWT_PRIVKEY_PASS
+        - name: RM_KC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: opendefense-keycloak-init-user
+              key: KEYCLOAK_ADMIN_PASSWORD
+        envFrom:
+        - configMapRef:
+            name: opendefense-rmapi-env
+        volumeMounts:
+        - mountPath: /ca_public
+          name: opendefense-ca-public
+        - mountPath: /data/persistent
+          name: opendefense-rmapi-data
+        - mountPath: /pvarki
+          name: opendefense-rasenmaher-shared-data
+        - mountPath: /pvarki-ca
+          name: opendefense-bundle
+        - mountPath: /container-init.sh
+          subPath: container-init.sh
+          name: rmapi-container-init-hack
+      volumes:
+      - name: opendefense-bundle
+        configMap:
+          name: opendefense-bundle
+      - name: opendefense-ca-public
+        hostPath:
+          path: /var/lib/pvarki/ca-public
+          type: DirectoryOrCreate
+      - name: opendefense-rmapi-data
+        persistentVolumeClaim:
+          claimName: opendefense-rmapi-data
+      - name: opendefense-rasenmaher-shared-data
+        hostPath:
+          path: /var/lib/pvarki/rasenmaher-shared-data/rasenmaeher
+          type: DirectoryOrCreate
+      - name: rmapi-container-init-hack
+        configMap:
+          name: rmapi-container-init-hack
+          defaultMode: 0755

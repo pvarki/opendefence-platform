@@ -22,7 +22,7 @@ spec:
       - name: certs-handler
         image: busybox
         imagePullPolicy: IfNotPresent
-        command: ["/bin/sh", "-c", "/scripts/split-ca.sh /ca-bundle/pvarki-ca-cert.pem"]
+        command: ["/bin/sh", "-c", "/scripts/split-ca.sh /ca-bundle/opendefense-ca-cert.pem"]
         volumeMounts:
         - name: server-key
           mountPath: /le_certs/rasenmaeher
@@ -646,7 +646,7 @@ spec:
           mountPath: /opt/tak/data
         - name: takrmapi-data
           mountPath: /data/persistent
-        - name: pvarki-rasenmaher-shared-data
+        - name: opendefense-rasenmaher-shared-data
           mountPath: /pvarki
         # - name: takrmapi-mtls-client-pem
         #   mountPath: /data/persistent/public/mtlsclient.pem
@@ -688,7 +688,7 @@ spec:
       - name: ui-files
         persistentVolumeClaim:
           claimName: ui-files
-      - name: pvarki-rasenmaher-shared-data
+      - name: opendefense-rasenmaher-shared-data
         hostPath:
           path: /var/lib/pvarki/rasenmaher-shared-data/tak
           type: DirectoryOrCreate          
@@ -704,22 +704,22 @@ spec:
             path: fullchain.pem
       - name: takrmapi-mtls-client-pem
         secret:
-          secretName: takrmapi-mtls-pvarki-dev-tls
+          secretName: takrmapi-mtls-opendefense-dev-tls
           items:
           - key: tls.crt
             path: mtlsclient.pem
       - name: takrmapi-mtls-client-key
         secret:
-          secretName: takrmapi-mtls-pvarki-dev-tls
+          secretName: takrmapi-mtls-opendefense-dev-tls
           items:
           - key: tls.key            
             path: mtlsclient.key
       - name: trust-bundle
         configMap:
-          name: pvarki-bundle
+          name: opendefense-bundle
           items:
-          - key: pvarki-ca-cert.pem
-            path: pvarki-ca-cert.pem
+          - key: opendefense-ca-cert.pem
+            path: opendefense-ca-cert.pem
       - name: split-ca-script
         configMap:
           name: split-ca-script

@@ -1,0 +1,96 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: opendefense-system
+
+resources:
+- ../../base
+- opendefense-keycloak.certificate.yaml
+- opendefense-openldap.certificate.yaml
+- opendefense-rmui.certificate.yaml
+- opendefense-rmui.ingressroute.yaml
+
+images:
+- name: opendefense-keycloak
+  newName: nexus.dev.pvarki.fi/bitnamilegacy/keycloak:24.0.5
+- name: opendefense-keycloak-init
+  newName: nexus.dev.pvarki.fi/adorsys/keycloak-config-cli:6.1.6-24
+- name: opendefense-openldap
+  newName: nexus.dev.pvarki.fi/bitnamilegacy/openldap:2.5.14
+- name: opendefense-miniwerk
+  newName: ghcr.io/pvarki/miniwerk:1.6.0-d2.4.0-225-merge
+- name: opendefense-cfssl-api
+  newName: nexus.dev.pvarki.fi/pvarki/cfssl:api-1.2.0-d1.14.0
+- name: opendefense-cfssl-ocsp
+  newName: nexus.dev.pvarki.fi/pvarki/cfssl:ocsp-1.2.0-d1.14.0
+- name: opendefense-cfssl-ocsprest
+  newName: nexus.dev.pvarki.fi/pvarki/cfssl:ocsprest-1.0.4-d1.14.0
+- name: opendefense-rmapi
+  newName: ghcr.io/pvarki/rmapi:1.12.2-d2.4.0-225-merge
+- name: app-ui-nginx
+  newName: skujala.docker.nexus.dev.pvarki.fi/rmui # TODO: hacked image to get it running
+
+configMapGenerator:
+- name: opendefense-keycloak-env
+  behavior: merge
+  literals:
+    - KCI_SERVER_HOSTNAME="kc.###ZARF_VAR_OPENDEFENSE_HOST###"
+    - KEYCLOAK_HOSTNAME="kc.###ZARF_VAR_OPENDEFENSE_HOST###"
+- name: opendefense-miniwerk-env
+  behavior: merge
+  literals:
+    - MW_DOMAIN=###ZARF_VAR_OPENDEFENSE_HOST###
+- name: opendefense-cfssl-env
+  behavior: merge
+  literals:
+    - CFSSL_CA_NAME=vast-husky-node1
+    - OCSP_HOST=###ZARF_VAR_OPENDEFENSE_HOST###
+    - OCSP_PORT=443
+- name: opendefense-rmapi-env
+  behavior: merge
+  literals:
+    - RM_OCSCP_RESPONDER="###ZARF_VAR_OPENDEFENSE_HOST###"
+
+patches:
+- target:
+    kind: PersistentVolumeClaim
+    name: opendefense-ca-public
+  patch: |-
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: opendefense-ca-public
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: local-path
+- target:
+    kind: PersistentVolumeClaim
+    name: opendefense-le-certs
+  patch: |-
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: opendefense-le-certs
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: local-path
+- target:
+    kind: PersistentVolumeClaim
+    name: opendefense-rasenmaher-shared-data
+  patch: |-
+    $patch: delete
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: opendefense-rasenmaher-shared-data
+- target:
+    kind: ConfigMap
+    name: opendefense-nginx-env.*
+  patch: |-
+    $patch: delete
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: opendefense-nginx-env

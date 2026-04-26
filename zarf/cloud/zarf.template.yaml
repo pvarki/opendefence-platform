@@ -2,14 +2,14 @@
 # updates the generated package definition with the rendered phase images.
 kind: ZarfPackageConfig
 metadata:
-  name: pvarki-cloud
+  name: opendefense-cloud
   version: 1.0.0
   description: |-
-    Deploy the PVARKI cloud stack with the same phased order as task deploy:cloud.
+    Deploy the OpenDefense cloud stack with the same phased order as task deploy:cloud.
 
 variables:
-  - name: PVARKI_HOST
-    description: Bare PVARKI cloud hostname used by ingress routes and app config
+  - name: OPENDEFENSE_HOST
+    description: Bare OpenDefense cloud hostname used by ingress routes and app config
     prompt: true
     pattern: "^[A-Za-z0-9.-]+$"
 
@@ -56,12 +56,12 @@ components:
         apiVersion: apps/v1
         kind: Deployment
 
-  - name: pvarki
+  - name: opendefense
     description: |-
       Deploy the application stack after the infrastructure phases complete.
     required: true
     manifests:
-      - name: pvarki
+      - name: opendefense
         files:
-          - manifests/pvarki.yaml
+          - manifests/opendefense.yaml
         serverSideApply: "true"

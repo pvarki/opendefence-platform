@@ -6,7 +6,7 @@ metadata:
 spec:
   secretName: app-battlelog-tls
   issuerRef:
-    name: pvarki-intermediate-ca-issuer
+    name: opendefense-intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:

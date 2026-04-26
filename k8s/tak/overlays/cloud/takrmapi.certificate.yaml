@@ -1,14 +1,14 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: takrmapi-mtls-pvarki-dev
+  name: takrmapi-mtls-opendefense-dev
 spec:
-  secretName: takrmapi-mtls-pvarki-dev-tls
+  secretName: takrmapi-mtls-opendefense-dev-tls
   issuerRef:
-    name: pvarki-intermediate-ca-issuer
+    name: opendefense-intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
-  commonName: takrmapi.###ZARF_VAR_PVARKI_HOST###
+  commonName: takrmapi.###ZARF_VAR_OPENDEFENSE_HOST###
   usages:
     - digital signature
     - key encipherment
