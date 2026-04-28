@@ -1,2 +1,61 @@
-# kubernetes-test
-Kubernetes testing
+# OpenDefense Platform (alpha)
+
+This repository converts
+[docker-rasenmaeher-integration](https://github.com/pvarki/docker-rasenmaeher-integration)
+into a Kubernetes-compatible deployment using
+[Kustomize](https://kustomize.io/).
+
+Each application is split into `base/` and `overlays/<env>/` folders.
+`base/` contains essential, environment-agnostic configuration. Overlays
+override environment-specific parts: image registries, pull secrets,
+hostnames, certificates, and ingress.
+
+## Getting Started
+
+This project uses [Taskfile](https://taskfile.dev/) to manage common
+development tasks and [mise](https://mise.jdx.dev/) for tool version
+management.
+
+### Prerequisites
+
+- [kind](https://kind.sigs.k8s.io/) - Kubernetes in Docker
+- [kubectl](https://kubernetes.io/docs/tasks/tools/) - Kubernetes CLI
+- [mise](https://mise.jdx.dev/getting-started.html) - Tool version manager (recommended)
+
+> **Note:** Once you have mise installed, it will automatically use the
+> correct version of every tool when you enter the project directory. Run
+> `mise install` to install all required tools and `mise trust` to trust
+> local configuration.
+
+### Quick Start
+
+```bash
+task up        # create a kind cluster and deploy all resources
+task down      # tear the cluster down
+task           # list all available tasks
+```
+
+## Cloud packaging
+
+Build a Zarf package from the cloud overlays and deploy it to an external
+cluster:
+
+```bash
+task zarf:package:cloud
+KUBECONFIG=k3s-azure.yaml zarf package deploy \
+  zarf-package-opendefense-cloud-amd64-1.0.0.tar.zst \
+  --set OPENDEFENSE_HOST=example.dev.pvarki.fi --confirm
+```
+
+See [`zarf/cloud/README.md`](zarf/cloud/README.md) for build details.
+
+## Developing using mirrord
+
+To develop rmapi locally, spin up the platform here and then run  following while on rasenmaeher repo:
+
+```bash
+mirrord exec --steal --target-namespace opendefense-system --target deployment/opendefense-rmapi -- bash -c 'JWT_PRIVKEY_PATH=./locadir/private/rm_jwtsign.key JWT_PUBKEY_PATH=./locadir/public poetry run uvicorn --reload --factory rasenmaeher_api.web.application:get_app'
+```
+
+Agent contributors: see [`agents.md`](agents.md) for the full working
+contract under `k8s/`.

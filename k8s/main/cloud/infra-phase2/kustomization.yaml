@@ -1,0 +1,38 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- ../../../trust-manager/overlays/cloud
+- ../../../cert-manager-clusterissuers/overlays/cloud
+
+patches:
+- patch: |-
+    - op: remove
+      path: /metadata/labels/app.kubernetes.io~1managed-by
+  target:
+    labelSelector: "app.kubernetes.io/managed-by=Helm"
+- patch: |-
+    - op: remove
+      path: /metadata/labels/helm.sh~1chart
+  target:
+    labelSelector: "helm.sh/chart"
+- patch: |-
+    - op: remove
+      path: /metadata/annotations/app.kubernetes.io~1managed-by
+  target:
+    annotationSelector: "app.kubernetes.io/managed-by=Helm"
+- patch: |-
+    - op: remove
+      path: /metadata/annotations/helm.sh~1resource-policy
+  target:
+    annotationSelector: "helm.sh/resource-policy=keep"
+- patch: |-
+    - op: remove
+      path: /metadata/annotations/meta.helm.sh~1release-name
+  target:
+    annotationSelector: "meta.helm.sh/release-name"
+- patch: |-
+    - op: remove
+      path: /metadata/annotations/meta.helm.sh~1release-namespace
+  target:
+    annotationSelector: "meta.helm.sh/release-namespace"

@@ -1,0 +1,155 @@
+# https://taskfile.dev/schema.json
+
+version: "3"
+
+vars:
+  KIND_CLUSTER_NAME: opendefense-kind
+  LOCAL_KUSTOMIZE_ROOT: k8s/main/local
+  CLOUD_KUSTOMIZE_ROOT: k8s/main/cloud
+  CLOUD_KUBECONFIG: k3s-azure.yaml
+  ZARF_CLOUD_TEMPLATE: zarf/cloud/zarf.template.yaml
+  ZARF_CLOUD_BUILD_DIR: .build/zarf/cloud
+  ZARF_CLOUD_MANIFESTS_DIR: .build/zarf/cloud/manifests
+  ZARF_PACKAGE_OUTPUT_DIR:
+    sh: git rev-parse --show-toplevel
+  ZARF_ARCHITECTURE: amd64
+  ZARF_YOLO: "false"
+  ZARF_FIND_IMAGES_OPENDEFENSE_HOST: placeholder.invalid
+  ZARF_OPENDEFENSE_EXTRA_IMAGE: ghcr.io/cloudnative-pg/postgresql:18.0-system-trixie
+
+tasks:
+
+  default:
+    desc: Show available tasks
+    cmds:
+    - task --list
+
+  up:
+    desc: Create kind cluster and deploy all resources
+    cmds:
+    - task: cluster:create
+    - task: check-kubecontext
+    - task: cluster:wait
+    - task: deploy:local
+
+  check-kubecontext:
+    desc: Check if the current kubecontext is the opendefense kind cluster
+    status:
+    - kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
+    prompt: Current kubecontext is not the opendefense kind cluster, continue?
+    cmds:
+    - echo "Current kubecontext is not the opendefense kind cluster"
+    - echo "Continuing anyway..."
+
+  cluster:create:
+    desc: Create kind cluster if it doesn't exist
+    status:
+    - kind get clusters | grep -q "^{{.KIND_CLUSTER_NAME}}$"
+    cmds:
+    - kind create cluster --name {{.KIND_CLUSTER_NAME}} --config kind-config.yaml
+
+  cluster:wait:
+    desc: Wait for all nodes to be ready
+    cmds:
+    - kubectl wait --for=condition=Ready nodes --all --timeout=120s
+
+  cluster:delete:
+    aliases:
+      - down
+    desc: Delete the kind cluster
+    cmds:
+    - kind delete cluster --name {{.KIND_CLUSTER_NAME}}
+
+  deploy:
+    desc: Deploy the local main kustomization to the current cluster
+    cmds:
+    - task: deploy:local
+
+  deploy:local:
+    desc: Deploy the local kustomization to the current cluster
+    cmds:
+    - task: check-kubecontext
+    - task: deploy:_apply
+      vars:
+        KUBEFLAGS: ""
+        KUSTOMIZE_ROOT: "{{.LOCAL_KUSTOMIZE_ROOT}}"
+
+  deploy:cloud:
+    desc: Deploy the cloud kustomization to the k3s VM
+    cmds:
+    - task: deploy:_apply
+      vars:
+        KUBEFLAGS: "--kubeconfig {{.CLOUD_KUBECONFIG}}"
+        KUSTOMIZE_ROOT: "{{.CLOUD_KUSTOMIZE_ROOT}}"
+
+  zarf:package:cloud:
+    desc: Build the cloud Zarf package from the phased cloud kustomizations
+    interactive: true
+    preconditions:
+    - sh: command -v kustomize >/dev/null 2>&1
+      msg: kustomize is required to render the cloud phase manifests
+    - sh: command -v zarf >/dev/null 2>&1
+      msg: zarf is required to build the cloud package
+    - sh: test -f "{{.ZARF_CLOUD_TEMPLATE}}"
+      msg: Missing Zarf package template at {{.ZARF_CLOUD_TEMPLATE}}
+    cmds:
+    - mkdir -p "{{.ZARF_CLOUD_MANIFESTS_DIR}}" "{{.ZARF_PACKAGE_OUTPUT_DIR}}"
+    - cp "{{.ZARF_CLOUD_TEMPLATE}}" "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
+    - >-
+      if [ "{{.ZARF_YOLO}}" = "true" ]; then
+        yq -y --in-place '.metadata.yolo = true' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+      else
+        yq -y --in-place 'del(.metadata.yolo)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+      fi
+    - >-
+      kustomize build
+      --enable-helm
+      "{{.CLOUD_KUSTOMIZE_ROOT}}/infra-phase1" >
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/infra-phase1.yaml"
+    - >-
+      kustomize build
+      --enable-helm
+      "{{.CLOUD_KUSTOMIZE_ROOT}}/infra-phase2" >
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/infra-phase2.yaml"
+    - >-
+      kustomize build
+      --enable-helm
+      "{{.CLOUD_KUSTOMIZE_ROOT}}/opendefense" >
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefense.yaml"
+    - >-
+      if [ "{{.ZARF_YOLO}}" = "true" ]; then
+        yq -y --in-place 'del(.components[].images)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+      else
+        zarf dev find-images "{{.ZARF_CLOUD_BUILD_DIR}}" --update --deploy-set-variables "OPENDEFENSE_HOST={{.ZARF_FIND_IMAGES_OPENDEFENSE_HOST}}";
+        yq -y --in-place '(.components[] | select(.name == "opendefense") | .images) |= ((. // []) + ["{{.ZARF_OPENDEFENSE_EXTRA_IMAGE}}"] | unique)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+      fi
+    - >-
+      zarf package create
+      "{{.ZARF_CLOUD_BUILD_DIR}}"
+      --architecture "{{.ZARF_ARCHITECTURE}}"
+      --confirm
+      --output "{{.ZARF_PACKAGE_OUTPUT_DIR}}"
+
+  deploy:_apply:
+    internal: true
+    cmds:
+    - >-
+      kustomize build
+      --enable-helm
+      {{.KUSTOMIZE_ROOT}}/infra-phase1 |
+      kubectl {{.KUBEFLAGS}} apply --server-side -f -
+    - kubectl {{.KUBEFLAGS}} rollout status deployment cnpg-controller-manager -n cnpg-system --timeout=180s
+    - kubectl {{.KUBEFLAGS}} rollout status deployment cert-manager-webhook -n cert-manager --timeout=180s
+    - kubectl {{.KUBEFLAGS}} rollout status deployment external-secrets-operator -n external-secrets-system --timeout=180s
+    - kubectl {{.KUBEFLAGS}} rollout status deployment external-secrets-operator-webhook -n external-secrets-system --timeout=180s
+    - >-
+      kustomize build
+      --enable-helm
+      {{.KUSTOMIZE_ROOT}}/infra-phase2 |
+      kubectl {{.KUBEFLAGS}} apply --server-side -f -
+    - kubectl {{.KUBEFLAGS}} rollout status deployment trust-manager -n cert-manager --timeout=180s
+    - >-
+      kustomize build
+      --enable-helm
+      {{.KUSTOMIZE_ROOT}}/opendefense |
+      kubectl {{.KUBEFLAGS}} apply --server-side -f -

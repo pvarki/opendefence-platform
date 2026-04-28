@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- resources/opendefense-cfssl.deployment.yaml
+- resources/opendefense-cfssl-ocsp.deployment.yaml
+- resources/opendefense-cfssl-ocsprest.deployment.yaml
+- resources/opendefense-cfssl.service.yaml
+- resources/opendefense-cfssl-ocsp.service.yaml
+- resources/opendefense-cfssl-ocsprest.service.yaml
+
+configMapGenerator:
+- name: cfssl-scripts
+  files:
+    - cfssl-init.sh=cfssl-scripts/cfssl-init.sh
+
+- name: opendefense-cfssl-env
+  literals:
+    - INT_SHARED_CERT_FOLDER=/ca_public
+    - CFSSL_BIND_ADDRESS=0.0.0.0
+    - CFSSL_BIND_PORT=8888
+    - CFSSL_OCSP_BIND_PORT=8889
+    - CFSSL_CA_NAME=localmaeher
+    - OCSP_HOST=localmaeher.dev.pvarki.fi
+    - OCSP_PORT=4439
+    - CFSSL_PERSISTENT_FOLDER=/data/persistent
+    - OR_PORT=8887
+    - OR_UPSTREAM=opendefense-ocsprest
+    - CFSSL_CA_EXPIRY=2016h
+    - CFSSL_SIGN_CA_EXPIRY=2016h
+    - CFSSL_SIGN_DEFAULT_EXPIRY=1008h
+    - RUN_CA=/certs/root/tls.crt
+    - RUN_CA_KEY=/certs/root/tls.key
+    - RUN_INTER_CA=/certs/intermediate/tls.crt
+    - RUN_INTER_CA_KEY=/certs/intermediate/tls.key

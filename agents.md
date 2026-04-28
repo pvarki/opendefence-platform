@@ -1,0 +1,209 @@
+# Kubernetes Agent Guidance (`k8s/`)
+
+This document is for AI/dev agents making changes under `k8s/`.
+Use it as the default working contract for repository structure, Kustomize usage, and safe change patterns.
+
+## Scope
+
+- Work only inside `k8s/` unless explicitly asked otherwise.
+- Prefer `task` as the default command interface for cluster lifecycle and deployment.
+- Treat existing manifests as source of truth for local conventions.
+- Prefer small, environment-safe changes that preserve base/overlay separation.
+- Exception: updating root `taskfile.yaml` is allowed when `k8s/` build/deploy flow changes and tasks must stay in sync.
+
+## Canonical Layout To Follow
+
+```text
+k8s/
+  main/
+    infra-phase1/
+    infra-phase2/
+    pvarki/
+  <service>/
+    base/
+      kustomization.yaml
+      resources/...
+    overlays/
+      <env>/
+        kustomization.yaml
+        (env-specific resources/patches)
+```
+
+Use these folders as the main reference model:
+
+- `k8s/battlelog/base/kustomization.yaml`
+- `k8s/battlelog/overlays/local/kustomization.yaml`
+- `k8s/pvarki-pki/base/kustomization.yaml`
+- `k8s/traefik/base/kustomization.yaml`
+
+Top-level composition is done from:
+
+- `k8s/main/infra-phase1/kustomization.yaml`
+- `k8s/main/infra-phase2/kustomization.yaml`
+- `k8s/main/pvarki/kustomization.yaml`
+
+## Required Kustomize Rules
+
+### 1) Keep `base/` environment-agnostic
+
+`base/` contains portable defaults only:
+
+- core resources (Deployment, Service, PVC, Namespace, etc.)
+- generators (`configMapGenerator`, `secretGenerator`) when needed
+- placeholder images (no environment registry/tag pinning)
+
+Do not put environment-only hostnames, cert resources, or image overrides into `base/`.
+
+### 2) Put environment-specific data in `overlays/<env>/`
+
+Overlays are where environment customization belongs:
+
+- image overrides (`images:`)
+- ingress routes / certificates
+- env-specific patches
+- environment namespace overrides only when absolutely required by the component
+
+Every new environment must have its own `overlays/<env>/kustomization.yaml`.
+
+### 3) Compose services from `k8s/main/*`
+
+Do not manually bundle unrelated services into one service folder.
+Compose service overlays in phase kustomizations:
+
+- infra first (`infra-phase1`, then `infra-phase2`)
+- applications after infra (`main/pvarki`)
+
+### 4) Use `--enable-helm` for kustomizations that include `helmCharts`
+
+Some bases (for example `traefik`, `trust-manager`, `external-secrets-operator`) rely on Helm charts in Kustomize.
+Build/apply commands should include `--enable-helm`.
+
+### 5) Prefer repository Taskfile automation
+
+Use predefined tasks as the first choice for local operations:
+
+- `task up` (create kind cluster + deploy full stack)
+- `task deploy` (phased deploy of infra + apps with readiness gates between phases)
+- `task cluster:create`, `task cluster:wait`, `task check-kubecontext`, `task cluster:delete`
+
+These tasks are ordered safety gates: they wait for critical deployments to become ready before applying the next manifest phase.
+Do not bypass this sequencing unless you reproduce equivalent rollout checks.
+
+When changing deployment phases, kustomization paths, or rollout dependencies under `k8s/`, keep `taskfile.yaml` updated in the same change.
+
+## Naming And Resource Conventions
+
+- Prefer one logical service per `k8s/<service>/`.
+- Keep namespace naming explicit and consistent between base and overlay for that service.
+- Keep resource selectors stable (`metadata.name`, labels/selectors, service name alignment).
+- Keep file names predictable and descriptive; include service/component identity.
+- Keep generators scoped to the owning service only.
+
+## Do / Do Not
+
+### Do
+
+- Add new workloads as a new `k8s/<service>/base + overlays/<env>` pair.
+- Reference `../../base` from overlays.
+- Put env ingress/certificate resources in overlays.
+- Add the service overlay to the correct `k8s/main/*/kustomization.yaml` aggregator.
+- Keep changes limited to one concern per PR (service config, routing, certificate, etc.).
+
+### Do Not
+
+- Do not add unrelated workloads into an existing service folder.
+- Do not mix infrastructure and business app concerns in one base.
+- Do not let overlays introduce accidental namespace drift.
+- Do not place environment image/tag registry specifics in base.
+- Do not create cross-service "god" ConfigMaps/Secrets that couple unrelated apps.
+- Do not run ad-hoc multi-phase `kubectl apply` flows that skip readiness/rollout waits.
+
+## Legacy reference infrastrucsture
+
+Additional instructions: look at the legacy configuration (compose based) at `docker-rasenmaeher-integration/` folder. 
+
+Never use any compose / nginx based reference from this folder, but do check the reference architechture when in doubt how some part should work.
+
+## Legacy Exception: `k8s/pvarki-keycloak/` (Anti-Pattern Reference)
+
+`k8s/pvarki-keycloak/` is a legacy aggregate and **must not** be used as a template for new structure.
+
+Why it is an anti-pattern:
+
+- Base includes many distinct concerns in one folder (Keycloak, OpenLDAP, CFSSL variants, nginx, miniwerk, RM API, RM UI).
+- Overlay introduces `app-ui` routing/certificate resources while base namespace is `pvarki-keycloak`, which increases coupling and drift risk.
+- The folder has high resource volume and mixed ownership, making safe incremental changes harder.
+
+Relevant files:
+
+- `k8s/pvarki-keycloak/base/kustomization.yaml`
+- `k8s/pvarki-keycloak/overlays/local/kustomization.yaml`
+- `k8s/pvarki-keycloak/overlays/local/pvarki-rmui.ingressroute.yaml`
+- `k8s/pvarki-keycloak/overlays/local/pvarki-rmui.certificaterequest.yaml`
+
+Preferred direction for future work (documentation rule, not a required immediate refactor):
+
+- Keep `k8s/pvarki-keycloak/` focused on Keycloak (and only tightly coupled auth dependencies).
+- Split unrelated concerns into dedicated folders (for example RM API/UI, CFSSL, nginx, miniwerk) with their own base/overlays.
+- Compose those services from `k8s/main/*` instead of co-locating everything in one base.
+
+## Agent Workflow Checklist
+
+Before editing:
+
+- Identify the target service folder and its `base/` + `overlays/<env>/`.
+- Confirm which `k8s/main/*` kustomization composes it.
+- Check whether the target path uses `helmCharts` (requires `--enable-helm`).
+
+During editing:
+
+- Keep base env-agnostic; put env-specific changes in overlays.
+- Avoid changing resource names/selectors unless migration is intentional.
+- Keep namespace decisions explicit and consistent.
+
+After editing:
+
+- Build impacted overlays with Kustomize.
+- Build impacted `k8s/main/*` aggregators when composition changed.
+- Validate and update `taskfile.yaml` if task workflow references changed kustomization paths or rollout waits.
+- Validate that only intended services/environments changed.
+
+## Command Examples
+
+Preferred task-based workflow:
+
+```bash
+task up
+task deploy
+task cluster:delete
+```
+
+Build overlays/services:
+
+```bash
+kubectl kustomize --enable-helm k8s/battlelog/overlays/local
+kubectl kustomize --enable-helm k8s/pvarki-keycloak/overlays/local
+```
+
+Build phase aggregators:
+
+```bash
+kubectl kustomize --enable-helm k8s/main/infra-phase1
+kubectl kustomize --enable-helm k8s/main/infra-phase2
+kubectl kustomize --enable-helm k8s/main/pvarki
+```
+
+Apply (server-side):
+
+```bash
+kubectl kustomize --enable-helm k8s/main/infra-phase1 | kubectl apply --server-side -f -
+kubectl kustomize --enable-helm k8s/main/infra-phase2 | kubectl apply --server-side -f -
+kubectl kustomize --enable-helm k8s/main/pvarki | kubectl apply --server-side -f -
+```
+
+If executing phases manually, include rollout waits between phases to match `task deploy` safety behavior.
+
+## Decision Rule For New Kubernetes Work
+
+If a change introduces a new logical service or ownership boundary, create a new `k8s/<service>/` folder with `base/` and `overlays/<env>/`.
+Do not extend `k8s/pvarki-keycloak/` with new unrelated services.

@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traefik
+  namespace: traefik-system
+spec:
+  template:
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+        - name: traefik
+          ports:
+            - name: web
+              containerPort: 8000
+              hostPort: 8000
+              protocol: TCP
+            - name: websecure
+              containerPort: 8443
+              hostPort: 8443
+              protocol: TCP

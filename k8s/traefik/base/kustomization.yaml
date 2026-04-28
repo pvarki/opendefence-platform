@@ -1,0 +1,33 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: traefik-system
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+- name: traefik-local-plugin-legacymtlsheaders-source
+  files:
+  - go.mod=plugins/legacy-mtls-headers/go.mod
+  - .traefik.yml=plugins/legacy-mtls-headers/.traefik.yml
+  - plugin.go=plugins/legacy-mtls-headers/plugin.go
+
+helmCharts:
+- name: traefik-crds
+  repo: https://traefik.github.io/charts
+  version: 1.13.0
+  releaseName: traefik-crds
+  namespace: traefik-system
+  valuesFile: values-crds.yaml
+  includeCRDs: true
+- name: traefik
+  repo: https://traefik.github.io/charts
+  version: 38.0.1
+  releaseName: traefik
+  namespace: traefik-system
+  valuesFile: values-traefik-plugins.yaml
+  includeCRDs: false
+
+resources:
+  - namespace.yaml

@@ -1,0 +1,69 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: opendefense-keycloak-init
+spec:
+  ttlSecondsAfterFinished: 7200
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: opendefense-keycloak-init
+        image: opendefense-keycloak-init
+        envFrom:
+        - configMapRef:
+            name: opendefense-keycloak-env
+        - secretRef:
+            name: opendefense-keycloak-runtime-secrets
+        - secretRef:
+            name: opendefense-keycloak-init-user
+        - secretRef:
+            name: opendefense-keycloak-ldap-admin
+        - configMapRef:
+            name: opendefense-keycloak-profile
+        env:
+        - name: KEYCLOAK_URL
+          value: http://opendefense-keycloak
+        - name: KEYCLOAK_SSL-VERIFY
+          value: "false" # We are using the internal http port
+        - name: KEYCLOAK_AVAILABILITYCHECK_ENABLED
+          value: "false"
+        - name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT
+          value: 15s
+        - name: IMPORT_VAR_SUBSTITUTION_ENABLED
+          value: "true"
+        - name: LDAP_CONNECTION_URL
+          value: ldap://opendefense-openldap:1389
+        - name: LOGGING_LEVEL_KEYCLOAKCONFIGCLI
+          value: debug
+        - name: KCI_SERVER_KEY_FILENAME
+          value: /cert/tls.key
+        - name: KCI_SERVER_CERT_FILENAME
+          value: /cert/tls.crt
+        volumeMounts:
+        - name: opendefense-keycloak-pvc
+          mountPath: /bitnami/keycloak
+        - name: opendefense-keycloak-config
+          mountPath: /config
+        - name: opendefense-ca-public
+          mountPath: /ca_public
+        - name: opendefense-cert-manager-certs
+          mountPath: /cert
+      volumes:
+      - name: opendefense-keycloak-pvc
+        persistentVolumeClaim:
+          claimName: opendefense-keycloak-pvc
+      - name: opendefense-keycloak-init-scripts
+        configMap:
+          name: opendefense-keycloak-init-scripts
+          defaultMode: 0777
+      - name: opendefense-keycloak-config
+        configMap:
+          name: opendefense-keycloak-config
+      - name: opendefense-cert-manager-certs
+        secret:
+          secretName: keycloak-tls
+      - name: opendefense-ca-public
+        hostPath:
+          path: /var/lib/pvarki/ca-public
+          type: DirectoryOrCreate

@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opendefense-openldap
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &labels
+      app: opendefense-openldap
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      containers:
+      - name: opendefense-openldap
+        image: opendefense-openldap
+        ports:
+        - containerPort: 1389
+          protocol: TCP
+          name: ldap
+        - containerPort: 1636
+          protocol: TCP
+          name: ldaps
+        envFrom:
+        - secretRef:
+            name: opendefense-keycloak-ldap-admin
+        env:
+        - name: LDAP_SKIP_DEFAULT_TREE
+          value: "yes"
+        - name: LDAP_ALLOW_ANON_BINDING
+          value: "no"
+        - name: LDAP_ROOT
+          value: "dc=example,dc=org"
+        - name: LDAP_LOGLEVEL
+          value: "-1"
+        - name: LDAP_ENABLE_TLS
+          value: "yes"
+        - name: LDAP_TLS_CERT_FILE
+          value: /cert/tls.crt
+        - name: LDAP_TLS_KEY_FILE
+          value: /cert/tls.key
+        - name: LDAP_TLS_CA_FILE
+          value: /bundle/ca.crt
+        # - name: LDAP_TLS_DH_PARAM_FILENAME
+        #   value: /dhparam.pem
+        # *****************************
+        # TODO: postStart uses sleep 5, which is a bit hacky
+        # In prod should use a proper readiness probe and wait for it to be ready before adding the initial data, but for local development this is good enough
+        # *****************************
+        lifecycle:
+          postStart:
+            exec:
+              command: ["sh", "-c", "sleep 5 && ldapadd -H ldap://localhost:1389 -D cn=admin,dc=example,dc=org -w $LDAP_ADMIN_PASSWORD -f /ldif/init.ldif"]
+        volumeMounts:
+        - name: opendefense-openldap-pvc
+          mountPath: /bitnami/openldap
+        - name: opendefense-openldap-ldif
+          mountPath: /ldif
+        - name: opendefense-cert-manager-certs
+          mountPath: /cert
+        - name: opendefense-bundle
+          mountPath: /bundle
+      volumes:
+      - name: opendefense-openldap-pvc
+        persistentVolumeClaim:
+          claimName: opendefense-openldap-pvc
+      - name: opendefense-openldap-ldif
+        configMap:
+          name: opendefense-openldap-ldif
+      - name: opendefense-cert-manager-certs
+        secret:
+          secretName: openldap-tls
+      - name: opendefense-bundle
+        secret:
+          secretName: opendefense-bundle

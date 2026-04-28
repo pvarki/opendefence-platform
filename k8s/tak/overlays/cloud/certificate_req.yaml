@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tak
+  namespace: app-tak
+spec:
+  secretName: tak-tls
+  issuerRef:
+    name: letsencrypt-http01-production
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+  - tak.###ZARF_VAR_PVARKI_HOST###
+  - mtls.tak.###ZARF_VAR_PVARKI_HOST###

@@ -1,0 +1,23 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+  # This can be used to select correct node (master) for ingress,
+  # if testing multi node clusters
+  #image: kindest/node:v1.34.3
+  kubeadmConfigPatches:
+  - |
+    kind: InitConfiguration
+    nodeRegistration:
+      kubeletExtraArgs:
+        node-labels: "ingress-ready=true"
+  extraPortMappings:
+  # Ingress
+  - containerPort: 8000
+    hostPort: 80
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+  - containerPort: 8443
+    hostPort: 443
+    listenAddress: "127.0.0.1"
+    protocol: TCP

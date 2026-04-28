@@ -1,0 +1,6 @@
+[tools]
+helm = "3"
+kind = "0.31"
+kubectl = "1.35"
+task = "3"
+zarf = "0.74.2"
