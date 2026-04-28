@@ -10,5 +10,5 @@ spec:
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-  - bl.###ZARF_VAR_PVARKI_HOST###
-  - mtls.bl.###ZARF_VAR_PVARKI_HOST###
+  - bl.###ZARF_VAR_OPENDEFENSE_HOST###
+  - mtls.bl.###ZARF_VAR_OPENDEFENSE_HOST###
