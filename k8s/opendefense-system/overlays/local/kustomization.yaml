@@ -28,4 +28,4 @@ images:
 - name: opendefense-rmapi
   newName: ghcr.io/pvarki/rmapi:1.12.2-d2.4.0-225-merge
 - name: app-ui-nginx
-  newName: skujala.docker.nexus.dev.pvarki.fi/rmui # TODO: hacked image to get it running
+  newName: ghcr.io/pvarki/rasenmaeher-fdf-ui:2.4.1-260516-pr52
