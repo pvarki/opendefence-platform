@@ -7,6 +7,14 @@ deployment:
 additionalArguments:
   - --providers.kubernetescrd.allowCrossNamespace=true
 
+ports:
+  web:
+    redirections:
+      entryPoint:
+        to: websecure
+        scheme: https
+        permanent: true
+
 experimental:
   localPlugins:
     legacymtlsheaders:
