@@ -17,6 +17,9 @@ images:
 - name: tak-rmapi-image
   newName: group.docker.nexus.dev.pvarki.fi/pvarki/takrmapi
   newTag: 1.7.1-tak5.6-RELEASE-20-d2.4.0-local
+- name: tak-ui-nginx-image
+  newName: nginxinc/nginx-unprivileged
+  newTag: alpine-slim
 
 
 configMapGenerator:
