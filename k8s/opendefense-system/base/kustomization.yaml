@@ -74,10 +74,10 @@ configMapGenerator:
     literals:
       - MW_DOMAIN=localmaeher.dev.pvarki.fi
       # - MW_PRODUCTS=tak,kc,fake,bl,mtx
-      - MW_PRODUCTS="kc,tak"
+      - MW_PRODUCTS="kc,tak,mtx"
       # - MW_RASENMAEHER__API_PORT=443
       # - MW_RASENMAEHER__USER_PORT=443
-      - MW_MTX__API_PORT=4625
+      - MW_MTX__API_PORT=443
       - MW_MTX__USER_PORT=9996
       - MW_FAKE__API_PORT=4625
       - MW_FAKE__USER_PORT=4625
