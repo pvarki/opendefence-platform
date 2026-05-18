@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - resources/postgresql.yaml
+  - resources/mtx-secrets.external-secrets.yaml
+  - resources/mtx-deployment.yaml
+  - resources/mtx-pvcs.yaml
+  - resources/mtx-service.yaml
+
+configMapGenerator:
+  - name: mediamtx-config-files
+    files:
+      - files/mediamtx.yml
+    options:
+      disableNameSuffixHash: true
+  - name: split-ca-script
+    files:
+      - scripts/split-ca.sh
+    options:
+      disableNameSuffixHash: true

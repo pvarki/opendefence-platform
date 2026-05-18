@@ -1,0 +1,16 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: app-mtx-postgres
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.3
+  bootstrap:
+    initdb:
+      database: mtx
+      owner: mtx
+  postgresql:
+    parameters:
+      ssl_min_protocol_version: "TLSv1.2"  
+  storage:
+    size: 1Gi

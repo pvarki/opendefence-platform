@@ -1,0 +1,263 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mtx-server
+  labels:
+    app: mtx-server
+    version: v1
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mtx-server
+  template:
+    metadata:
+      labels:
+        app: mtx-server
+    spec:
+      initContainers:
+        - name: certs-handler
+          image: busybox
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c", "/scripts/split-ca.sh /ca-bundle/opendefense-ca-cert.pem"]
+          volumeMounts:
+          - name: ca-public
+            mountPath: /ca_public
+          - name: trust-bundle
+            mountPath: /ca-bundle
+          - name: split-ca-script
+            mountPath: /scripts
+
+      containers:
+        - name: mediamtx
+          image: mediamtx-image
+          imagePullPolicy: IfNotPresent
+          ports:
+          - containerPort: 1936
+            name: rtmps
+            protocol: TCP
+          - containerPort: 8322
+            name: rtsps
+            protocol: TCP
+          - containerPort: 8890
+            name: srt-tcp
+            protocol: TCP
+          - containerPort: 8890
+            name: srt-udp
+            protocol: UDP
+          - containerPort: 9888
+            name: hls
+            protocol: TCP
+          - containerPort: 9889
+            name: webrtc
+            protocol: TCP
+          - containerPort: 9996
+            name: playback
+            protocol: TCP
+          - containerPort: 9997
+            name: mediamtx-api
+            protocol: TCP
+          env:
+          - name: MTX_RTSPTRANSPORTS
+            valueFrom:
+              configMapKeyRef:
+                name: mtx-config
+                key: rtsp-transports
+          - name: MTX_WEBRTCADDITIONALHOSTS
+            valueFrom:
+              configMapKeyRef:
+                name: mtx-config
+                key: mtx-domain
+          volumeMounts:
+          - name: mediamtx-config-files
+            mountPath: /mediamtx.yml
+            subPath: mediamtx.yml
+            readOnly: true
+          - name: ca-public
+            mountPath: /ca_public
+          - name: le-certs
+            mountPath: /le_certs
+          - name: server-key
+            mountPath: /le_certs/rasenmaeher
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "256Mi"
+            limits:
+              cpu: "50m"
+              memory: "256Mi"
+
+        # rmmtxauthz - MTX-Rasenmaeher integration API
+        - name: mtxrmapi
+          image: mtx-rmapi-image
+          imagePullPolicy: IfNotPresent
+          startupProbe:
+            httpGet:
+              path: /api/v1/healthcheck
+              port: 8005
+            failureThreshold: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /api/v1/healthcheck
+              port: 8005
+            # Checks healthy=true (non-empty certs dir) before sending traffic
+            successThreshold: 1
+            failureThreshold: 3
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/v1/healthcheck
+              port: 8005
+            initialDelaySeconds: 30
+            failureThreshold: 3
+            periodSeconds: 30
+            timeoutSeconds: 5
+          ports:
+          - containerPort: 8005
+            name: mtxrmapi
+            protocol: TCP
+          env:
+          - name: UVICORN_LOG_LEVEL
+            valueFrom:
+              configMapKeyRef:
+                name: mtx-config
+                key: uvicorn-log-level
+          - name: LOG_CONSOLE_FORMATTER
+            valueFrom:
+              configMapKeyRef:
+                name: mtx-config
+                key: log-formatter
+          - name: RMMTX_DATABASE_DATABASE
+            valueFrom:
+              secretKeyRef:
+                name: app-mtx-postgres-app
+                key: dbname
+          - name: RMMTX_DATABASE_HOST
+            valueFrom:
+              secretKeyRef:
+                name: app-mtx-postgres-app
+                key: host
+          - name: RMMTX_DATABASE_USER
+            valueFrom:
+              secretKeyRef:
+                name: app-mtx-postgres-app
+                key: username
+          - name: RMMTX_DATABASE_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: app-mtx-postgres-app
+                key: password
+          - name: RMMTX_API_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: mtx-secrets
+                key: api-password
+          - name: RMMTX_SRT_PUB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: mtx-secrets
+                key: srt-pub-password
+          - name: RMMTX_SRT_READ_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: mtx-secrets
+                key: srt-read-password
+          - name: RMMTX_MTX_ADDRESS
+            valueFrom:
+              configMapKeyRef:
+                name: mtx-config
+                key: mtx-domain
+          - name: RMMTX_API_URL
+            value: "https://$(RMMTX_MTX_ADDRESS):9997"
+          volumeMounts:
+          - name: ui-files
+            mountPath: /ui_files/mtx
+          - name: ca-public
+            mountPath: /ca_public
+          - name: mtx-data
+            mountPath: /data/persistent
+          - name: opendefense-rasenmaher-shared-data
+            mountPath: /pvarki
+          - name: rmapi-container-init-hack
+            mountPath: /container-init.sh
+            subPath: container-init.sh
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "256Mi"
+            limits:
+              cpu: "50m"
+              memory: "256Mi"
+        - name: mtx-ui-nginx
+          image: mtx-ui-nginx-image
+          imagePullPolicy: IfNotPresent
+          ports:
+          - containerPort: 8080
+            name: ui
+            protocol: TCP
+          volumeMounts:
+          - name: ui-files
+            mountPath: /usr/share/nginx/html/ui/mtx
+            readOnly: true
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "10m"
+            limits:
+              memory: "64Mi"
+              cpu: "20m"
+          
+      # Volumes
+      volumes:
+      - name: ui-files
+        emptyDir: {}
+      - name: mediamtx-config-files
+        configMap:
+          name: mediamtx-config-files
+          items:
+          - key: mediamtx.yml
+            path: mediamtx.yml
+      - name: ca-public
+        persistentVolumeClaim:
+          claimName: ca-public
+      - name: le-certs
+        persistentVolumeClaim:
+          claimName: le-certs
+      - name: mtx-data
+        persistentVolumeClaim:
+          claimName: mtx-data
+      - name: server-key
+        secret:
+          secretName: app-mtx-tls
+          items:
+          - key: tls.key
+            path: privkey.pem
+          - key: tls.crt
+            path: fullchain.pem
+      - name: trust-bundle
+        configMap:
+          name: opendefense-bundle
+          items:
+          - key: opendefense-ca-cert.pem
+            path: opendefense-ca-cert.pem
+      - name: split-ca-script
+        configMap:
+          name: split-ca-script
+          defaultMode: 0755
+      - name: opendefense-rasenmaher-shared-data
+        hostPath:
+          path: /var/lib/pvarki/rasenmaher-shared-data/mtx
+          type: DirectoryOrCreate
+      - name: rmapi-container-init-hack
+        configMap:
+          name: container-init-hack
+          defaultMode: 0755
+    
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      dnsPolicy: ClusterFirst

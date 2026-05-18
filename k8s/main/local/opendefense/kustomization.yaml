@@ -7,3 +7,4 @@ resources:
 - ../../../opendefense-system/overlays/local
 - ../../../battlelog/overlays/local
 - ../../../tak/overlays/local
+- ../../../mtx/overlays/local
