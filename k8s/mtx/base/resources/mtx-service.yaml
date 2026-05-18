@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mtx-server
+  labels:
+    app: mtx-server
+spec:
+  type: ClusterIP
+  selector:
+    app: mtx-server
+  ports:
+  - name: rtmps
+    port: 1936
+    targetPort: rtmps
+    protocol: TCP
+  - name: rtsps
+    port: 8322
+    targetPort: rtsps
+    protocol: TCP
+  - name: srt-tcp
+    port: 8890
+    targetPort: srt-tcp
+    protocol: TCP
+  - name: srt-udp
+    port: 8890
+    targetPort: srt-udp
+    protocol: UDP
+  - name: hls
+    port: 9888
+    targetPort: hls
+    protocol: TCP
+  - name: webrtc
+    port: 9889
+    targetPort: webrtc
+    protocol: TCP
+  - name: playback
+    port: 9996
+    targetPort: playback
+    protocol: TCP
+  - name: mediamtx-api
+    port: 9997
+    targetPort: mediamtx-api
+    protocol: TCP
+  - name: mtxrmapi
+    port: 8005
+    targetPort: mtxrmapi
+    protocol: TCP
+  - name: ui
+    port: 8080
+    targetPort: ui
+    protocol: TCP

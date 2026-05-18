@@ -1,0 +1,41 @@
+# MediaMTX server data volume
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mtx-data
+  labels:
+    app: mtx-server
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+# CA public certificates volume
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ca-public
+  labels:
+    app: mtx-server
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+# Let's Encrypt certificates volume
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: le-certs
+  labels:
+    app: mtx-server
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
