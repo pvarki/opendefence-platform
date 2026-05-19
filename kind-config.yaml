@@ -11,6 +11,11 @@ nodes:
     nodeRegistration:
       kubeletExtraArgs:
         node-labels: "ingress-ready=true"
+  - |
+    kind: ClusterConfiguration
+    apiServer:
+      extraArgs:
+        service-node-port-range: "1024-9999"
   extraPortMappings:
   # Traefik HTTP (web)
   - containerPort: 80
@@ -30,5 +35,61 @@ nodes:
   # TAK native HTTPS (Traefik tak-secure TCP passthrough)
   - containerPort: 8443
     hostPort: 8443
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+
+  # MediaMTX
+
+  # RTMPS
+  - containerPort: 1936
+    hostPort: 1936
+    listenAddress: "0.0.0.0"
+    protocol: TCP
+  # RTSPS
+  - containerPort: 8322
+    hostPort: 8322
+    listenAddress: "0.0.0.0"
+    protocol: TCP
+  # SRT (TCP)
+  - containerPort: 8890
+    hostPort: 8890
+    listenAddress: "0.0.0.0"
+    protocol: TCP
+  # SRT (UDP)
+  - containerPort: 8890
+    hostPort: 8890
+    listenAddress: "0.0.0.0"
+    protocol: UDP
+  # HLS
+  - containerPort: 9888
+    hostPort: 9888
+    listenAddress: "0.0.0.0"
+    protocol: TCP
+  # WebRTC
+  - containerPort: 9889
+    hostPort: 9889
+    listenAddress: "0.0.0.0"
+    protocol: TCP
+  # Playback
+  - containerPort: 9996
+    hostPort: 9996
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+  # MediaMTX API
+  - containerPort: 9997
+    hostPort: 9997
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+
+  # MediaMTX debug ports
+
+  # Metrics
+  - containerPort: 9998
+    hostPort: 9998
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+  # pprof
+  - containerPort: 9999
+    hostPort: 9999
     listenAddress: "127.0.0.1"
     protocol: TCP
