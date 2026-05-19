@@ -89,6 +89,26 @@ spec:
               cpu: "50m"
               memory: "256Mi"
 
+        # mtx ui files
+        - name: mtx-ui-nginx
+          image: mtx-ui-nginx-image
+          imagePullPolicy: IfNotPresent
+          ports:
+          - containerPort: 8080
+            name: ui
+            protocol: TCP
+          volumeMounts:
+          - name: ui-files
+            mountPath: /usr/share/nginx/html/ui/mtx
+            readOnly: true
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "10m"
+            limits:
+              memory: "64Mi"
+              cpu: "20m"
+
         # rmmtxauthz - MTX-Rasenmaeher integration API
         - name: mtxrmapi
           image: mtx-rmapi-image
@@ -193,25 +213,6 @@ spec:
             limits:
               cpu: "50m"
               memory: "256Mi"
-        - name: mtx-ui-nginx
-          image: mtx-ui-nginx-image
-          imagePullPolicy: IfNotPresent
-          ports:
-          - containerPort: 8080
-            name: ui
-            protocol: TCP
-          volumeMounts:
-          - name: ui-files
-            mountPath: /usr/share/nginx/html/ui/mtx
-            readOnly: true
-          resources:
-            requests:
-              memory: "32Mi"
-              cpu: "10m"
-            limits:
-              memory: "64Mi"
-              cpu: "20m"
-          
       # Volumes
       volumes:
       - name: ui-files
