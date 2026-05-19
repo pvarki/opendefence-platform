@@ -83,11 +83,10 @@ spec:
             mountPath: /le_certs/rasenmaeher
           resources:
             requests:
-              cpu: "50m"
-              memory: "256Mi"
+              cpu: "100m"
+              memory: "1Gi"
             limits:
-              cpu: "50m"
-              memory: "256Mi"
+              memory: "1Gi"
 
         # mtx ui files
         - name: mtx-ui-nginx
@@ -103,11 +102,10 @@ spec:
             readOnly: true
           resources:
             requests:
-              memory: "32Mi"
               cpu: "10m"
+              memory: "32Mi"
             limits:
-              memory: "64Mi"
-              cpu: "20m"
+              memory: "32Mi"
 
         # rmmtxauthz - MTX-Rasenmaeher integration API
         - name: mtxrmapi
@@ -209,10 +207,9 @@ spec:
           resources:
             requests:
               cpu: "50m"
-              memory: "256Mi"
+              memory: "1Gi"
             limits:
-              cpu: "50m"
-              memory: "256Mi"
+              memory: "1Gi"
       # Volumes
       volumes:
       - name: ui-files
