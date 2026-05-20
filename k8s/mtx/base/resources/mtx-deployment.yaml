@@ -145,6 +145,13 @@ spec:
               configMapKeyRef:
                 name: mtx-config
                 key: uvicorn-log-level
+                optional: true
+          - name: RMMTX_LOG_LEVEL
+            valueFrom:
+              configMapKeyRef:
+                name: mtx-config
+                key: rmmtx-log-level
+                optional: true
           - name: LOG_CONSOLE_FORMATTER
             valueFrom:
               configMapKeyRef:

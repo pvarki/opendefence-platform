@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mtx
+  namespace: app-mtx
+spec:
+  secretName: app-mtx-tls
+  issuerRef:
+    name: letsencrypt-http01-production
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+  - mtx.###ZARF_VAR_OPENDEFENSE_HOST###
+  - mtls.mtx.###ZARF_VAR_OPENDEFENSE_HOST###

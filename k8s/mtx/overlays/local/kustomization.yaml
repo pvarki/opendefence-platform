@@ -28,13 +28,9 @@ configMapGenerator:
       - server-address=mtx.localmaeher.dev.pvarki.fi
       - mtx-domain=mtx.localmaeher.dev.pvarki.fi
       - log-formatter=local
-      - uvicorn-log-level=info
+      - uvicorn-log-level=debug
+      - rmmtx-log-level=debug
       - rtsp-transports=tcp
   - name: container-init-hack
     files:
       - files/container-init.sh
-  - name: split-ca-script
-    files:
-      - scripts/split-ca.sh
-    options:
-      disableNameSuffixHash: true
