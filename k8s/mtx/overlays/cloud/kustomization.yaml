@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: app-mtx
+
+resources:
+  - ../../base
+  - create-namespace.yaml
+  - certificate_req.yaml
+  - mtxrmapi.certificate.yaml
+  - ingressroute.yaml
+
+images:
+  - name: mediamtx-image
+    newName: bluenviron/mediamtx
+    newTag: 1.12.3
+  - name: mtx-rmapi-image
+    newName: ghcr.io/pvarki/mediamtx-integration
+    newTag: 1.6.0-260513-pr53
+  - name: mtx-ui-nginx-image
+    newName: nginxinc/nginx-unprivileged
+    newTag: alpine-slim
+
+configMapGenerator:
+  - name: mtx-config
+    literals:
+      - server-address=mtx.###ZARF_VAR_OPENDEFENSE_HOST###
+      - mtx-domain=mtx.###ZARF_VAR_OPENDEFENSE_HOST###
+      - log-formatter=ecs
+      - rtsp-transports=tcp
