@@ -97,9 +97,9 @@ tasks:
     - cp "{{.ZARF_CLOUD_TEMPLATE}}" "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
     - >-
       if [ "{{.ZARF_YOLO}}" = "true" ]; then
-        yq -y --in-place '.metadata.yolo = true' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+        yq -oy --inplace '.metadata.yolo = true' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       else
-        yq -y --in-place 'del(.metadata.yolo)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+        yq -oy --inplace 'del(.metadata.yolo)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       fi
     - >-
       kubectl kustomize
@@ -118,10 +118,10 @@ tasks:
       "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefense.yaml"
     - >-
       if [ "{{.ZARF_YOLO}}" = "true" ]; then
-        yq -y --in-place 'del(.components[].images)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+        yq -oy --inplace 'del(.components[].images)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       else
         zarf dev find-images "{{.ZARF_CLOUD_BUILD_DIR}}" --update --deploy-set-variables "OPENDEFENSE_HOST={{.ZARF_FIND_IMAGES_OPENDEFENSE_HOST}}";
-        yq -y --in-place '(.components[] | select(.name == "opendefense") | .images) |= ((. // []) + ["{{.ZARF_OPENDEFENSE_EXTRA_IMAGE}}"] | unique)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+        yq -oy --inplace '(.components[] | select(.name == "opendefense") | .images) |= ((. // []) + ["{{.ZARF_OPENDEFENSE_EXTRA_IMAGE}}"] | unique)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       fi
     - >-
       zarf package create
