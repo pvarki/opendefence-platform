@@ -41,6 +41,10 @@ spec:
     port: 8003
     targetPort: takrmapi
     protocol: TCP
+  - name: ui
+    port: 8080
+    targetPort: ui
+    protocol: TCP
     
 # ---
 # # Optional: LoadBalancer or NodePort service for external access

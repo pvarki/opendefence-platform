@@ -586,6 +586,30 @@ spec:
         securityContext:
           runAsUser: 0
 
+      # tak-ui-nginx - serves integration UI files written by takrmapi
+      - name: tak-ui-nginx
+        image: tak-ui-nginx-image
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: ui
+          protocol: TCP
+        volumeMounts:
+        - name: ui-files
+          mountPath: /usr/share/nginx/html/ui/tak
+          readOnly: true
+        resources:
+          requests:
+            memory: "32Mi"
+            cpu: "10m"
+          limits:
+            memory: "64Mi"
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+
       # takrmapi - TAK-Rasenmaeher integration API
       - name: takrmapi
         image: tak-rmapi-image
@@ -620,7 +644,7 @@ spec:
         ports:
         - containerPort: 8003
           name: takrmapi
-          protocol: TCP          
+          protocol: TCP
         env:
         - name: UVICORN_LOG_LEVEL
           value: "info"
@@ -655,7 +679,7 @@ spec:
         #   mountPath: /data/persistent/private/mtlsclient.key
         #   subPath: mtlsclient.key
         - name: ui-files
-          mountPath: /ui_files
+          mountPath: /ui_files/tak
         - name: rmapi-container-init-hack
           mountPath: /container-init.sh
           subPath: container-init.sh
@@ -686,8 +710,7 @@ spec:
         persistentVolumeClaim:
           claimName: takrmapi-data
       - name: ui-files
-        persistentVolumeClaim:
-          claimName: ui-files
+        emptyDir: {}
       - name: opendefense-rasenmaher-shared-data
         hostPath:
           path: /var/lib/pvarki/rasenmaher-shared-data/tak

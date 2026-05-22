@@ -26,9 +26,9 @@ images:
 - name: opendefense-cfssl-ocsprest
   newName: nexus.dev.pvarki.fi/pvarki/cfssl:ocsprest-1.0.4-d1.14.0
 - name: opendefense-rmapi
-  newName: ghcr.io/pvarki/rmapi:1.12.2-d2.4.0-225-merge
+  newName: ghcr.io/pvarki/rasenmaeher-api:158-merge
 - name: app-ui-nginx
-  newName: skujala.docker.nexus.dev.pvarki.fi/rmui # TODO: hacked image to get it running
+  newName: ghcr.io/pvarki/rasenmaeher-fdf-ui:2.4.1-260516-pr52
 
 configMapGenerator:
 - name: opendefense-keycloak-env

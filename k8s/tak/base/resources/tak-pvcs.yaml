@@ -68,16 +68,3 @@ spec:
     requests:
       storage: 1Gi
 ---
-# UI files volume
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: ui-files
-  labels:
-    app: tak-server
-spec:
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 1Gi
