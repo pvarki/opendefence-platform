@@ -86,8 +86,8 @@ tasks:
     desc: Build the cloud Zarf package from the phased cloud kustomizations
     interactive: true
     preconditions:
-    - sh: command -v kustomize >/dev/null 2>&1
-      msg: kustomize is required to render the cloud phase manifests
+    - sh: command -v kubectl >/dev/null 2>&1
+      msg: kubectl is required to render the cloud phase manifests
     - sh: command -v zarf >/dev/null 2>&1
       msg: zarf is required to build the cloud package
     - sh: test -f "{{.ZARF_CLOUD_TEMPLATE}}"
@@ -102,17 +102,17 @@ tasks:
         yq -y --in-place 'del(.metadata.yolo)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       fi
     - >-
-      kustomize build
+      kubectl kustomize
       --enable-helm
       "{{.CLOUD_KUSTOMIZE_ROOT}}/infra-phase1" >
       "{{.ZARF_CLOUD_MANIFESTS_DIR}}/infra-phase1.yaml"
     - >-
-      kustomize build
+      kubectl kustomize
       --enable-helm
       "{{.CLOUD_KUSTOMIZE_ROOT}}/infra-phase2" >
       "{{.ZARF_CLOUD_MANIFESTS_DIR}}/infra-phase2.yaml"
     - >-
-      kustomize build
+      kubectl kustomize
       --enable-helm
       "{{.CLOUD_KUSTOMIZE_ROOT}}/opendefense" >
       "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefense.yaml"
@@ -134,7 +134,7 @@ tasks:
     internal: true
     cmds:
     - >-
-      kustomize build
+      kubectl kustomize
       --enable-helm
       {{.KUSTOMIZE_ROOT}}/infra-phase1 |
       kubectl {{.KUBEFLAGS}} apply --server-side -f -
@@ -143,13 +143,13 @@ tasks:
     - kubectl {{.KUBEFLAGS}} rollout status deployment external-secrets-operator -n external-secrets-system --timeout=180s
     - kubectl {{.KUBEFLAGS}} rollout status deployment external-secrets-operator-webhook -n external-secrets-system --timeout=180s
     - >-
-      kustomize build
+      kubectl kustomize
       --enable-helm
       {{.KUSTOMIZE_ROOT}}/infra-phase2 |
       kubectl {{.KUBEFLAGS}} apply --server-side -f -
     - kubectl {{.KUBEFLAGS}} rollout status deployment trust-manager -n cert-manager --timeout=180s
     - >-
-      kustomize build
+      kubectl kustomize
       --enable-helm
       {{.KUSTOMIZE_ROOT}}/opendefense |
       kubectl {{.KUBEFLAGS}} apply --server-side -f -
