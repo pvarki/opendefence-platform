@@ -19,7 +19,9 @@ During package creation, the task supplies a placeholder hostname to
 `zarf dev find-images` so image discovery can run non-interactively without
 baking the real deploy-time host into the package.
 The cloud phase entrypoints under `k8s/main/cloud/*` strip Helm ownership
-metadata from rendered artifacts before Zarf packages them.
+metadata from rendered artifacts before Zarf packages them. The phase-1
+infrastructure is rendered into multiple Zarf manifests so each generated Helm
+release stays under Kubernetes' Secret size limit.
 The build also appends the CNPG `postgresql:18.0-system-trixie` image after
 image discovery because CNPG init jobs reference it dynamically and
 `zarf dev find-images` does not detect it from the rendered manifests.
@@ -52,7 +54,7 @@ task zarf:package:cloud ZARF_YOLO=true
 
 The task writes generated files to:
 
-- `.build/zarf/cloud/manifests/infra-phase1.yaml`
+- `.build/zarf/cloud/manifests/infra-phase1/*.yaml`
 - `.build/zarf/cloud/manifests/infra-phase2.yaml`
 - `.build/zarf/cloud/manifests/opendefense.yaml`
 - `.build/zarf/cloud/zarf.yaml`

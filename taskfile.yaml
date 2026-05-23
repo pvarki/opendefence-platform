@@ -85,6 +85,9 @@ tasks:
   zarf:package:cloud:
     desc: Build the cloud Zarf package from the phased cloud kustomizations
     interactive: true
+    vars:
+      CLOUD_INFRA_PHASE1_BUNDLES:
+        sh: for bundle in "{{.CLOUD_KUSTOMIZE_ROOT}}/infra-phase1/bundles"/*; do [ -d "$bundle" ] && basename "$bundle"; done
     preconditions:
     - sh: command -v kubectl >/dev/null 2>&1
       msg: kubectl is required to render the cloud phase manifests
@@ -93,7 +96,7 @@ tasks:
     - sh: test -f "{{.ZARF_CLOUD_TEMPLATE}}"
       msg: Missing Zarf package template at {{.ZARF_CLOUD_TEMPLATE}}
     cmds:
-    - mkdir -p "{{.ZARF_CLOUD_MANIFESTS_DIR}}" "{{.ZARF_PACKAGE_OUTPUT_DIR}}"
+    - mkdir -p "{{.ZARF_CLOUD_MANIFESTS_DIR}}/infra-phase1" "{{.ZARF_PACKAGE_OUTPUT_DIR}}"
     - cp "{{.ZARF_CLOUD_TEMPLATE}}" "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
     - >-
       if [ "{{.ZARF_YOLO}}" = "true" ]; then
@@ -101,11 +104,14 @@ tasks:
       else
         yq -oy --inplace 'del(.metadata.yolo)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       fi
-    - >-
-      kubectl kustomize
-      --enable-helm
-      "{{.CLOUD_KUSTOMIZE_ROOT}}/infra-phase1" >
-      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/infra-phase1.yaml"
+    - for:
+        var: CLOUD_INFRA_PHASE1_BUNDLES
+        split: "\n"
+      cmd: >-
+        kubectl kustomize
+        --enable-helm
+        "{{.CLOUD_KUSTOMIZE_ROOT}}/infra-phase1/bundles/{{.ITEM}}" >
+        "{{.ZARF_CLOUD_MANIFESTS_DIR}}/infra-phase1/{{.ITEM}}.yaml"
     - >-
       kubectl kustomize
       --enable-helm

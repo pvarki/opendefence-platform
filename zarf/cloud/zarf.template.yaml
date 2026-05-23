@@ -19,9 +19,29 @@ components:
       Deploy core operators and ingress prerequisites for the cloud stack.
     required: true
     manifests:
-      - name: infra-phase1
+      - name: infra-phase1-cloudnative-pg
         files:
-          - manifests/infra-phase1.yaml
+          - manifests/infra-phase1/cloudnative-pg.yaml
+        serverSideApply: "true"
+      - name: infra-phase1-keycloak-operator
+        files:
+          - manifests/infra-phase1/keycloak-operator.yaml
+        serverSideApply: "true"
+      - name: infra-phase1-external-secrets-operator
+        files:
+          - manifests/infra-phase1/external-secrets-operator.yaml
+        serverSideApply: "true"
+      - name: infra-phase1-cert-manager
+        files:
+          - manifests/infra-phase1/cert-manager.yaml
+        serverSideApply: "true"
+      - name: infra-phase1-traefik
+        files:
+          - manifests/infra-phase1/traefik.yaml
+        serverSideApply: "true"
+      - name: infra-phase1-grafana-operator
+        files:
+          - manifests/infra-phase1/grafana-operator.yaml
         serverSideApply: "true"
     healthChecks:
       - name: cnpg-controller-manager
