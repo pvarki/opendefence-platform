@@ -37,7 +37,7 @@ spec:
         - name: NGINX_HTTPS_PORT
           value: "443"
         - name: KCDOMAIN
-          value: kc.localmaeher.dev.pvarki.fi:9443
+          value: kc.localmaeher.dev.pvarki.fi
         - name: KCREALM
           value: RASENMAEHER
         - name: SYNAPSE_BOT_USERNAME
