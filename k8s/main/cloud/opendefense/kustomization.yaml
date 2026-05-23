@@ -5,6 +5,8 @@ resources:
 - ../../../opendefense-cfssl/overlays/cloud
 - ../../../opendefense-pki/overlays/cloud
 - ../../../opendefense-system/overlays/cloud
+- ../../../opendefense-loki/overlays/cloud
+- ../../../opendefense-alloy/overlays/cloud
 - ../../../opendefense-grafana/overlays/cloud
 - ../../../battlelog/overlays/cloud
 - ../../../tak/overlays/cloud

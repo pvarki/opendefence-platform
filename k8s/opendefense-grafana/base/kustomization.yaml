@@ -6,4 +6,5 @@ namespace: opendefense-system
 resources:
   - resources/grafana-secrets.yaml
   - resources/grafana.yaml
-  - resources/dashboards.yaml
+  - resources/pod-logs-dashboard.yaml
+  - resources/datasources.yaml
