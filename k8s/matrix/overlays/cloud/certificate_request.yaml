@@ -15,10 +15,10 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: matrix-synapse
+  name: synapse-server
   namespace: matrix-app
 spec:
-  secretName: matrix-synapse-tls
+  secretName: synapse-server-tls
   issuerRef:
     name: letsencrypt-http01-production
     kind: ClusterIssuer

@@ -59,7 +59,7 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
-  name: matrix-synapse-mtls-pass-client-cert
+  name: synapse-server-mtls-pass-client-cert
   namespace: matrix-app
 spec:
   passTLSClientCert:
@@ -73,7 +73,7 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: TLSOption
 metadata:
-  name: matrix-synapse-mtls
+  name: synapse-server-mtls
   namespace: matrix-app
 spec:
   clientAuth:
@@ -84,7 +84,7 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: matrix-synapse
+  name: synapse-server
   namespace: matrix-app
 spec:
   entryPoints:
@@ -93,15 +93,15 @@ spec:
     - match: Host(`synapse.###ZARF_VAR_OPENDEFENSE_HOST###`)
       kind: Rule
       services:
-        - name: matrix-synapse
+        - name: synapse-server
           port: 8008
   tls:
-    secretName: matrix-synapse-tls
+    secretName: synapse-server-tls
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: matrix-synapse-mtls
+  name: synapse-server-mtls
   namespace: matrix-app
 spec:
   entryPoints:
@@ -110,12 +110,12 @@ spec:
     - match: Host(`mtls.synapse.###ZARF_VAR_OPENDEFENSE_HOST###`)
       kind: Rule
       middlewares:
-        - name: matrix-synapse-mtls-pass-client-cert
+        - name: synapse-server-mtls-pass-client-cert
       services:
-        - name: matrix-synapse
+        - name: synapse-server
           port: 8008
   tls:
-    secretName: matrix-synapse-tls
+    secretName: synapse-server-tls
     options:
-      name: matrix-synapse-mtls
+      name: synapse-server-mtls
       namespace: matrix-app

@@ -115,7 +115,7 @@ spec:
           claimName: matrix-integration-data
       - name: synapse-config
         persistentVolumeClaim:
-          claimName: matrix-synapse-config
+          claimName: synapse-server-config
       - name: pvarki-shared
         hostPath:
           path: /var/lib/pvarki/rasenmaher-shared-data/matrix

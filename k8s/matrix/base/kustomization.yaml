@@ -21,7 +21,7 @@ configMapGenerator:
   - name: matrix-nginx-config
     files:
       - nginx-config/default.conf
-  - name: matrix-synapse-init
+  - name: synapse-server-init
     files:
       - init-scripts/init_certs.sh
       - init-scripts/synapse-entrypoint.sh

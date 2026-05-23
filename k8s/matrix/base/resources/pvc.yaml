@@ -9,11 +9,11 @@ spec:
   accessModes:
     - ReadWriteOnce
 ---
-# Shared between matrix-integration (writes OIDC config) and matrix-synapse (reads it)
+# Shared between matrix-integration (writes OIDC config) and synapse-server (reads it)
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: matrix-synapse-config
+  name: synapse-server-config
 spec:
   resources:
     requests:
@@ -24,7 +24,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: matrix-synapse-data
+  name: synapse-server-data
 spec:
   resources:
     requests:
