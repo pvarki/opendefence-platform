@@ -12,6 +12,8 @@ resources:
 - ../../../cert-manager/overlays/cloud
 # Traefik
 - ../../../traefik/overlays/cloud
+# Grafana Operator
+- ../../../grafana-operator/overlays/cloud
 
 patches:
 - patch: |-
