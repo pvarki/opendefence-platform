@@ -4,7 +4,7 @@ metadata:
   name: tak
   namespace: app-tak
 spec:
-  secretName: tak-tls
+  secretName: app-tak-tls
   issuerRef:
     name: letsencrypt-http01-production
     kind: ClusterIssuer
