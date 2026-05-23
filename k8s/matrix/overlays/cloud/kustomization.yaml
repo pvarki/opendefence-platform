@@ -10,16 +10,14 @@ resources:
 
 images:
   - name: matrix-integration-image
-    newName: nginxinc/nginx-unprivileged
-    newTag: alpine
+    newName: ghcr.io/pvarki/matrix-integration
+    newTag: 1.1.1-260512
   - name: matrix-integration-ui-nginx-image
     newName: nginxinc/nginx-unprivileged
     newTag: alpine
-  # Replace with actual synapse-server image when ready
-  # Source: ghcr.io/pvarki/synapse-server
   - name: matrix-synapse-image
-    newName: nginxinc/nginx-unprivileged
-    newTag: alpine
+    newName: ghcr.io/pvarki/synapse-server
+    newTag: 1.1.0-260507
 
 configMapGenerator:
   - name: matrix-config
@@ -28,7 +26,7 @@ configMapGenerator:
       - mtls-domain=mtls.###ZARF_VAR_OPENDEFENSE_HOST###
       - nginx-https-port=443
       - synapse-kc-domain=kc.###ZARF_VAR_OPENDEFENSE_HOST###
-      - kc-domain=kc.###ZARF_VAR_OPENDEFENSE_HOST###
+      - kc-domain=kc.###ZARF_VAR_OPENDEFENSE_HOST###:9443
       - kc-realm=RASENMAEHER
       - synapse-bot-username=matrixrmapi-bot
       - synapse-url=http://matrix-synapse:8008
