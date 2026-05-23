@@ -15,7 +15,7 @@ images:
   - name: matrix-integration-ui-nginx-image
     newName: nginxinc/nginx-unprivileged
     newTag: alpine
-  - name: matrix-synapse-image
+  - name: synapse-server-image
     newName: ghcr.io/pvarki/synapse-server
     newTag: 1.1.0-260507
 
@@ -29,4 +29,4 @@ configMapGenerator:
       - kc-domain=kc.###ZARF_VAR_OPENDEFENSE_HOST###:9443
       - kc-realm=RASENMAEHER
       - synapse-bot-username=matrixrmapi-bot
-      - synapse-url=http://matrix-synapse:8008
+      - synapse-url=http://synapse-server:8008

@@ -4,6 +4,6 @@ metadata:
   name: postgres
 spec:
   type: ExternalName
-  externalName: matrix-synapse-postgres-rw.matrix-app.svc.cluster.local
+  externalName: synapse-server-postgres-rw.matrix-app.svc.cluster.local
   ports:
   - port: 5432

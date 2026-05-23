@@ -1,21 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: matrix-synapse
+  name: synapse-server
 spec:
   selector:
     matchLabels:
-      app: matrix-synapse
+      app: synapse-server
   template:
     metadata:
       labels:
-        app: matrix-synapse
+        app: synapse-server
     spec:
       securityContext:
         fsGroup: 0
       containers:
-      - name: matrix-synapse
-        image: matrix-synapse-image
+      - name: synapse-server
+        image: synapse-server-image
         securityContext:
           runAsUser: 0
         ports:
@@ -73,22 +73,22 @@ spec:
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
-              name: matrix-synapse-postgres-app
+              name: synapse-server-postgres-app
               key: dbname
         - name: POSTGRES_HOST
           valueFrom:
             secretKeyRef:
-              name: matrix-synapse-postgres-app
+              name: synapse-server-postgres-app
               key: host
         - name: POSTGRES_USER
           valueFrom:
             secretKeyRef:
-              name: matrix-synapse-postgres-app
+              name: synapse-server-postgres-app
               key: username
         - name: POSTGRES_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: matrix-synapse-postgres-app
+              name: synapse-server-postgres-app
               key: password
         resources:
           requests:
@@ -113,15 +113,15 @@ spec:
       volumes:
       - name: synapse-data
         persistentVolumeClaim:
-          claimName: matrix-synapse-data
+          claimName: synapse-server-data
       - name: synapse-config
         persistentVolumeClaim:
-          claimName: matrix-synapse-config
+          claimName: synapse-server-config
       - name: ca-public
         hostPath:
           path: /var/lib/pvarki/ca-public
           type: DirectoryOrCreate
       - name: synapse-init
         configMap:
-          name: matrix-synapse-init
+          name: synapse-server-init
           defaultMode: 0755

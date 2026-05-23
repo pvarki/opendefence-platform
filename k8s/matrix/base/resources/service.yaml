@@ -16,10 +16,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: matrix-synapse
+  name: synapse-server
 spec:
   selector:
-    app: matrix-synapse
+    app: synapse-server
   ports:
   - port: 8008
     targetPort: http

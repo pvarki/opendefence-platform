@@ -1,7 +1,7 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: matrix-synapse-postgres
+  name: synapse-server-postgres
 spec:
   instances: 1
   imageName: ghcr.io/cloudnative-pg/postgresql:18.0-system-trixie
