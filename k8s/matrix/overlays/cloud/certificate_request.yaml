@@ -6,9 +6,8 @@ metadata:
 spec:
   secretName: matrix-integration-tls
   issuerRef:
-    name: opendefense-intermediate-ca-issuer
+    name: letsencrypt-http01-production
     kind: ClusterIssuer
-    group: cert-manager.io
   dnsNames:
   - matrix.###ZARF_VAR_OPENDEFENSE_HOST###
   - mtls.matrix.###ZARF_VAR_OPENDEFENSE_HOST###
@@ -21,9 +20,8 @@ metadata:
 spec:
   secretName: matrix-synapse-tls
   issuerRef:
-    name: opendefense-intermediate-ca-issuer
+    name: letsencrypt-http01-production
     kind: ClusterIssuer
-    group: cert-manager.io
   dnsNames:
   - synapse.###ZARF_VAR_OPENDEFENSE_HOST###
   - mtls.synapse.###ZARF_VAR_OPENDEFENSE_HOST###

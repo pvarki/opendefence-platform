@@ -1,4 +1,18 @@
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: matrix-integration-mtls-pass-client-cert
+  namespace: matrix-app
+spec:
+  passTLSClientCert:
+    info:
+      serialNumber: true
+      subject:
+        commonName: true
+        organization: true
+        organizationalUnit: true
+---
+apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: matrix-integration
@@ -7,13 +21,40 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`matrix-integration.###ZARF_VAR_OPENDEFENSE_HOST###`)
+    - match: Host(`matrix.###ZARF_VAR_OPENDEFENSE_HOST###`) && PathPrefix(`/api/`)
+      kind: Rule
+      middlewares:
+        - name: matrix-integration-mtls-pass-client-cert
+      services:
+        - name: matrix-integration
+          port: 8012
+    - match: Host(`matrix.###ZARF_VAR_OPENDEFENSE_HOST###`)
       kind: Rule
       services:
         - name: matrix-integration
-          port: 80
+          port: 8080
   tls:
     secretName: matrix-integration-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: matrix-integration-ui
+  namespace: matrix-app
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`mtls.###ZARF_VAR_OPENDEFENSE_HOST###`) && PathPrefix(`/ui/matrix`)
+      kind: Rule
+      priority: 120
+      services:
+        - name: matrix-integration
+          port: 8080
+  tls:
+    options:
+      name: opendefense-mtls
+      namespace: opendefense-system
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
@@ -37,7 +78,7 @@ metadata:
 spec:
   clientAuth:
     secretNames:
-      - matrix-synapse-tls
+      - opendefense-bundle
     clientAuthType: RequireAndVerifyClientCert
 ---
 apiVersion: traefik.io/v1alpha1
@@ -49,11 +90,11 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`matrix.###ZARF_VAR_OPENDEFENSE_HOST###`)
+    - match: Host(`synapse.###ZARF_VAR_OPENDEFENSE_HOST###`)
       kind: Rule
       services:
         - name: matrix-synapse
-          port: 80
+          port: 8008
   tls:
     secretName: matrix-synapse-tls
 ---
@@ -66,13 +107,13 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`mtls.matrix.###ZARF_VAR_OPENDEFENSE_HOST###`)
+    - match: Host(`mtls.synapse.###ZARF_VAR_OPENDEFENSE_HOST###`)
       kind: Rule
       middlewares:
         - name: matrix-synapse-mtls-pass-client-cert
       services:
         - name: matrix-synapse
-          port: 80
+          port: 8008
   tls:
     secretName: matrix-synapse-tls
     options:
