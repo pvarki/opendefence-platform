@@ -5,4 +5,9 @@ resources:
 - ../../base
 
 patches:
-  - path: patch-traefik.yaml
+  - path: patch-traefik-service.yaml
+    target:
+      version: v1
+      kind: Service
+      name: traefik
+      namespace: traefik-system

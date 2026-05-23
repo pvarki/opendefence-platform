@@ -1,0 +1,14 @@
+- op: add
+  path: /spec/ports/-
+  value:
+    name: tak-streaming
+    port: 8089
+    protocol: TCP
+    targetPort: tak-streaming
+- op: add
+  path: /spec/ports/-
+  value:
+    name: tak-secure
+    port: 8443
+    protocol: TCP
+    targetPort: tak-secure
