@@ -1,0 +1,29 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: matrix-integration
+  namespace: matrix-app
+spec:
+  secretName: matrix-integration-tls
+  issuerRef:
+    name: opendefense-intermediate-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+  - matrix.localmaeher.dev.pvarki.fi
+  - mtls.matrix.localmaeher.dev.pvarki.fi
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: matrix-synapse
+  namespace: matrix-app
+spec:
+  secretName: matrix-synapse-tls
+  issuerRef:
+    name: opendefense-intermediate-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+  - synapse.localmaeher.dev.pvarki.fi
+  - mtls.synapse.localmaeher.dev.pvarki.fi

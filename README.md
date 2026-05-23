@@ -36,7 +36,8 @@ management.
 > **Note:** Once you have mise installed, it will automatically use the
 > correct version of every tool when you enter the project directory. Run
 > `mise install` to install all required tools and `mise trust` to trust
-> local configuration.
+> local configuration. To use the tools, run `eval "$(mise activate <SHELL>)"`,
+> `<SHELL>` being your active shell such as bash, zsh etc.
 
 ### Quick Start
 

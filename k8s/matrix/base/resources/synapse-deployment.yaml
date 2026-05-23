@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matrix-synapse
+spec:
+  selector:
+    matchLabels:
+      app: matrix-synapse
+  template:
+    metadata:
+      labels:
+        app: matrix-synapse
+    spec:
+      securityContext:
+        fsGroup: 0
+      containers:
+      - name: matrix-synapse
+        image: matrix-synapse-image
+        securityContext:
+          runAsUser: 0
+        ports:
+        - containerPort: 8008
+          name: http
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8008
+          initialDelaySeconds: 15
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+        env:
+        - name: SERVER_DOMAIN
+          value: localmaeher.dev.pvarki.fi
+        - name: MTLS_DOMAIN
+          value: mtls.localmaeher.dev.pvarki.fi
+        - name: NGINX_HTTPS_PORT
+          value: "443"
+        - name: KCDOMAIN
+          value: kc.localmaeher.dev.pvarki.fi:9443
+        - name: KCREALM
+          value: RASENMAEHER
+        - name: SYNAPSE_BOT_USERNAME
+          value: matrixrmapi-bot
+        - name: SYNAPSE_REGISTRATION_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: matrix-integration-secrets
+              key: synapse-registration-secret
+        - name: SYNAPSE_MACAROON_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: matrix-integration-secrets
+              key: synapse-macaroon-secret-key
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: matrix-synapse-postgres-app
+              key: dbname
+        - name: POSTGRES_HOST
+          valueFrom:
+            secretKeyRef:
+              name: matrix-synapse-postgres-app
+              key: host
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: matrix-synapse-postgres-app
+              key: username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: matrix-synapse-postgres-app
+              key: password
+        volumeMounts:
+        - name: synapse-data
+          mountPath: /data
+        - name: synapse-config
+          mountPath: /config
+        - name: ca-public
+          mountPath: /ca_public
+        - name: synapse-init
+          mountPath: /opt/synapse/scripts/init_certs.sh
+          subPath: init_certs.sh
+        - name: synapse-init
+          mountPath: /opt/synapse/scripts/synapse-entrypoint.sh
+          subPath: synapse-entrypoint.sh
+      volumes:
+      - name: synapse-data
+        persistentVolumeClaim:
+          claimName: matrix-synapse-data
+      - name: synapse-config
+        persistentVolumeClaim:
+          claimName: matrix-synapse-config
+      - name: ca-public
+        hostPath:
+          path: /var/lib/pvarki/ca-public
+          type: DirectoryOrCreate
+      - name: synapse-init
+        configMap:
+          name: matrix-synapse-init
+          defaultMode: 0755

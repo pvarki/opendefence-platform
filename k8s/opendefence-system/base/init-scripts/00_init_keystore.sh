@@ -63,4 +63,18 @@ keytool -noprompt -import -trustcacerts \
   -keystore kcserver-truststore.jks \
   -storepass ${KC_HTTPS_TRUST_STORE_PASSWORD}
 
+if [[ -f "/ca_public/miniwerk_ca.pem" ]];then
+  # Remove the old key (if exists)
+  echo "MiniWerk root cert"
+  keytool -delete \
+    -alias "MW_Root" \
+    -keystore kcserver-truststore.jks \
+    -storepass ${KC_HTTPS_TRUST_STORE_PASSWORD}
+  keytool -noprompt -import -trustcacerts \
+    -file /ca_public/miniwerk_ca.pem \
+    -alias "MW_Root" \
+    -keystore kcserver-truststore.jks \
+    -storepass ${KC_HTTPS_TRUST_STORE_PASSWORD}
+fi
+
 popd
