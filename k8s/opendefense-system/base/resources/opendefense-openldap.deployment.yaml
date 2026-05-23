@@ -43,14 +43,27 @@ spec:
           value: /bundle/ca.crt
         # - name: LDAP_TLS_DH_PARAM_FILENAME
         #   value: /dhparam.pem
-        # *****************************
-        # TODO: postStart uses sleep 5, which is a bit hacky
-        # In prod should use a proper readiness probe and wait for it to be ready before adding the initial data, but for local development this is good enough
-        # *****************************
         lifecycle:
           postStart:
             exec:
-              command: ["sh", "-c", "sleep 5 && ldapadd -H ldap://localhost:1389 -D cn=admin,dc=example,dc=org -w $LDAP_ADMIN_PASSWORD -f /ldif/init.ldif"]
+              command:
+              - sh
+              - -c
+              - |
+                for i in $(seq 1 60); do
+                  ldapsearch -H ldap://localhost:1389 \
+                    -D "cn=admin,dc=example,dc=org" -w "$LDAP_ADMIN_PASSWORD" \
+                    -b "dc=example,dc=org" -s base "(objectclass=*)" dn >/dev/null 2>&1 && break
+                  sleep 1
+                done
+                if ldapsearch -H ldap://localhost:1389 \
+                  -D "cn=admin,dc=example,dc=org" -w "$LDAP_ADMIN_PASSWORD" \
+                  -b "dc=example,dc=org" -s base "(objectclass=*)" dn 2>/dev/null | grep -q '^dn:'; then
+                  exit 0
+                fi
+                exec ldapadd -H ldap://localhost:1389 \
+                  -D cn=admin,dc=example,dc=org -w "$LDAP_ADMIN_PASSWORD" \
+                  -f /ldif/init.ldif
         volumeMounts:
         - name: opendefense-openldap-pvc
           mountPath: /bitnami/openldap

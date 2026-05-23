@@ -78,6 +78,18 @@ patches:
       storageClassName: local-path
 - target:
     kind: PersistentVolumeClaim
+    name: opendefense-openldap-pvc
+  patch: |-
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: opendefense-openldap-pvc
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: local-path
+- target:
+    kind: PersistentVolumeClaim
     name: opendefense-rasenmaher-shared-data
   patch: |-
     $patch: delete
