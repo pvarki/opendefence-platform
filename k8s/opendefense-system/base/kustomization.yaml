@@ -3,6 +3,9 @@ kind: Kustomization
 
 namespace: opendefense-system
 
+components:
+  - ../../_shared/rmapi-container-init
+
 resources:
   - resources/namespace.yaml
   - resources/opendefense-secrets.external-secrets.yaml
@@ -36,10 +39,6 @@ resources:
   - resources/opendefense-rmui.service.yaml
 
 configMapGenerator:
-  - name: rmapi-container-init-hack
-    files:
-      - init-scripts/container-init.sh
-
   - name: opendefense-keycloak-init-scripts
     files:
       - init-scripts/00_init_keystore.sh

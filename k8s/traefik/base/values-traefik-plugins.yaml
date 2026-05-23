@@ -1,3 +1,6 @@
+hostNetwork: true
+dnsPolicy: ClusterFirstWithHostNet
+
 deployment:
   additionalVolumes:
     - name: legacymtlsheaders-plugin-source
@@ -9,11 +12,34 @@ additionalArguments:
 
 ports:
   web:
+    port: 80
+    hostPort: 80
+    expose:
+      default: true
+    exposedPort: 80
     redirections:
       entryPoint:
         to: websecure
         scheme: https
         permanent: true
+  websecure:
+    port: 443
+    hostPort: 443
+    expose:
+      default: true
+    exposedPort: 443
+  tak-streaming:
+    port: 8089
+    hostPort: 8089
+    expose:
+      default: false
+    protocol: TCP
+  tak-secure:
+    port: 8443
+    hostPort: 8443
+    expose:
+      default: false
+    protocol: TCP
 
 experimental:
   localPlugins:

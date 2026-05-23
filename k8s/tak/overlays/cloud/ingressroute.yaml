@@ -58,11 +58,6 @@ spec:
     services:
     - name: tak-server
       port: takrmapi
-  - match: Host(`tak.###ZARF_VAR_OPENDEFENSE_HOST###`)
-    kind: Rule
-    services:
-    - name: tak-server
-      port: 8089
   tls:
     secretName: tak-tls
 ---
@@ -82,14 +77,7 @@ spec:
     - name: tak-mtls-legacy-client-cert-headers
     services:
     - name: tak-server
-      port: 8003
-  - match: Host(`mtls.tak.###ZARF_VAR_OPENDEFENSE_HOST###`)
-    kind: Rule
-    middlewares:
-    - name: tak-mtls-pass-client-cert
-    services:
-    - name: tak-server
-      port: 8089
+      port: takrmapi
   tls:
     secretName: tak-tls
     options:

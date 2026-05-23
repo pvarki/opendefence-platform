@@ -8,7 +8,8 @@ spec:
     name: opendefense-intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
-  commonName: takrmapi.###ZARF_VAR_OPENDEFENSE_HOST###
+  # Must match product certcn in kraftwerk manifest (tak.<host>), not the service name.
+  commonName: tak.###ZARF_VAR_OPENDEFENSE_HOST###
   usages:
     - digital signature
     - key encipherment

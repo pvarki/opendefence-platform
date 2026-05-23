@@ -58,11 +58,6 @@ spec:
       services:
         - name: tak-server
           port: takrmapi
-    - match: Host(`tak.localmaeher.dev.pvarki.fi`)
-      kind: Rule
-      services:
-        - name: tak-server
-          port: 8089
   tls:
     secretName: app-tak-tls
     options:
@@ -86,21 +81,6 @@ spec:
       services:
         - name: tak-server
           port: takrmapi
-    - match: Host(`mtls.tak.localmaeher.dev.pvarki.fi`)
-      kind: Rule
-      middlewares:
-        - name: tak-mtls-pass-client-cert
-        - name: tak-mtls-legacy-client-cert-headers
-      services:
-        - name: tak-server
-          port: 8003
-    - match: Host(`mtls.tak.localmaeher.dev.pvarki.fi`)
-      kind: Rule
-      middlewares:
-        - name: tak-mtls-pass-client-cert
-      services:
-        - name: tak-server
-          port: 8089
   tls:
     secretName: app-tak-tls
     options:

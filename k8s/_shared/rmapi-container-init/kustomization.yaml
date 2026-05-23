@@ -1,0 +1,14 @@
+# Shared kustomize Component that materialises the `rmapi-container-init-hack`
+# ConfigMap (mounted at /container-init.sh) used by Rasenmaeher-style API
+# containers — opendefense-rmapi and the takrmapi sidecar — to patch /etc/hosts
+# for in-cluster product FQDNs and bootstrap the system trust store.
+#
+# Components are inlined into each parent kustomization, so the resulting
+# ConfigMap is namespaced wherever the parent overlay sets `namespace:`.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+configMapGenerator:
+  - name: rmapi-container-init-hack
+    files:
+      - container-init.sh

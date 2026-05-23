@@ -4,6 +4,7 @@ metadata:
   name: opendefense-keycloak-init
 spec:
   ttlSecondsAfterFinished: 7200
+  backoffLimit: 100
   template:
     spec:
       restartPolicy: OnFailure

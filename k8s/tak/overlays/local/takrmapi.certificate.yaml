@@ -8,7 +8,8 @@ spec:
     name: opendefense-intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
-  commonName: takrmapi.localmaeher.dev.pvarki.fi
+  # Must match product certcn in kraftwerk manifest (tak.<domain>), not the service name.
+  commonName: tak.localmaeher.dev.pvarki.fi
   usages:
     - digital signature
     - key encipherment

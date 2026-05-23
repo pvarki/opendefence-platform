@@ -3,12 +3,16 @@ kind: Kustomization
 
 namespace: app-tak
 
+components:
+- ../../../_shared/rmapi-container-init
+
 resources:
 - ../../base
 - create-namespace.yaml
 - certificate_req.yaml
 - takrmapi.certificate.yaml
 - ingressroute.yaml
+- ingressroute-tcp.yaml
 
 images:
 - name: tak-image
