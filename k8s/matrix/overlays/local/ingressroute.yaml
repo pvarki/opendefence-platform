@@ -1,0 +1,121 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: matrix-integration-mtls-pass-client-cert
+  namespace: matrix-app
+spec:
+  passTLSClientCert:
+    info:
+      serialNumber: true
+      subject:
+        commonName: true
+        organization: true
+        organizationalUnit: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: matrix-integration
+  namespace: matrix-app
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`matrix.localmaeher.dev.pvarki.fi`) && PathPrefix(`/api/`)
+      kind: Rule
+      middlewares:
+        - name: matrix-integration-mtls-pass-client-cert
+      services:
+        - name: matrix-integration
+          port: 8012
+    - match: Host(`matrix.localmaeher.dev.pvarki.fi`)
+      kind: Rule
+      services:
+        - name: matrix-integration
+          port: 8080
+  tls:
+    secretName: matrix-integration-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: matrix-integration-ui
+  namespace: matrix-app
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`mtls.localmaeher.dev.pvarki.fi`) && PathPrefix(`/ui/matrix`)
+      kind: Rule
+      priority: 120
+      services:
+        - name: matrix-integration
+          port: 8080
+  tls:
+    options:
+      name: opendefense-mtls
+      namespace: opendefense-system
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: matrix-synapse-mtls-pass-client-cert
+  namespace: matrix-app
+spec:
+  passTLSClientCert:
+    info:
+      serialNumber: true
+      subject:
+        commonName: true
+        organization: true
+        organizationalUnit: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: matrix-synapse-mtls
+  namespace: matrix-app
+spec:
+  clientAuth:
+    secretNames:
+      - matrix-synapse-tls
+    clientAuthType: RequireAndVerifyClientCert
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: matrix-synapse
+  namespace: matrix-app
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`synapse.localmaeher.dev.pvarki.fi`)
+      kind: Rule
+      services:
+        - name: matrix-synapse
+          port: 8008
+  tls:
+    secretName: matrix-synapse-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: matrix-synapse-mtls
+  namespace: matrix-app
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`mtls.synapse.localmaeher.dev.pvarki.fi`)
+      kind: Rule
+      middlewares:
+        - name: matrix-synapse-mtls-pass-client-cert
+      services:
+        - name: matrix-synapse
+          port: 8008
+  tls:
+    secretName: matrix-synapse-tls
+    options:
+      name: matrix-synapse-mtls
+      namespace: matrix-app

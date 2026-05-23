@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: matrix-integration
+spec:
+  selector:
+    app: matrix-integration
+  ports:
+  - name: api
+    port: 8012
+    targetPort: api
+  - name: ui
+    port: 8080
+    targetPort: ui
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: matrix-synapse
+spec:
+  selector:
+    app: matrix-synapse
+  ports:
+  - port: 8008
+    targetPort: http

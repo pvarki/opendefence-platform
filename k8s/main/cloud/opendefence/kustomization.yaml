@@ -8,6 +8,7 @@ resources:
 - ../../../app-battlelog/overlays/cloud
 - ../../../app-tak/overlays/cloud
 - ../../../app-mtx/overlays/cloud
+- ../../../matrix/overlays/cloud
 
 patches:
 - patch: |-

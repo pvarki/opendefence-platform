@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: matrix-app
+
+resources:
+  - resources/namespace.yaml
+  - resources/integration-deployment.yaml
+  - resources/service.yaml
+  - resources/pvc.yaml
+  - resources/secrets.yaml
+
+  - resources/synapse-deployment.yaml
+  - resources/postgresql.yaml
+  - resources/postgres-alias.yaml
+
+configMapGenerator:
+  - name: matrix-container-init
+    files:
+      - init-scripts/container-init.sh
+  - name: matrix-nginx-config
+    files:
+      - nginx-config/default.conf
+  - name: matrix-synapse-init
+    files:
+      - init-scripts/init_certs.sh
+      - init-scripts/synapse-entrypoint.sh
