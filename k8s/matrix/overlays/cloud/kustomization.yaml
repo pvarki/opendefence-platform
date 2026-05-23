@@ -20,3 +20,15 @@ images:
   - name: matrix-synapse-image
     newName: nginxinc/nginx-unprivileged
     newTag: alpine
+
+configMapGenerator:
+  - name: matrix-config
+    literals:
+      - server-domain=###ZARF_VAR_OPENDEFENSE_HOST###
+      - mtls-domain=mtls.###ZARF_VAR_OPENDEFENSE_HOST###
+      - nginx-https-port=443
+      - synapse-kc-domain=kc.###ZARF_VAR_OPENDEFENSE_HOST###
+      - kc-domain=kc.###ZARF_VAR_OPENDEFENSE_HOST###
+      - kc-realm=RASENMAEHER
+      - synapse-bot-username=matrixrmapi-bot
+      - synapse-url=http://matrix-synapse:8008
