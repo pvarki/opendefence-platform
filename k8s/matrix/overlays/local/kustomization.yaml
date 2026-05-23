@@ -18,3 +18,15 @@ images:
   - name: matrix-synapse-image
     newName: ghcr.io/pvarki/synapse-server
     newTag: 1.1.0-260507
+
+configMapGenerator:
+  - name: matrix-config
+    literals:
+      - server-domain=localmaeher.dev.pvarki.fi
+      - mtls-domain=mtls.localmaeher.dev.pvarki.fi
+      - nginx-https-port=443
+      - synapse-kc-domain=kc.localmaeher.dev.pvarki.fi
+      - kc-domain=kc.localmaeher.dev.pvarki.fi:9443
+      - kc-realm=RASENMAEHER
+      - synapse-bot-username=matrixrmapi-bot
+      - synapse-url=http://matrix-synapse:8008

@@ -23,19 +23,40 @@ spec:
           name: api
         env:
         - name: SYNAPSE_URL
-          value: http://matrix-synapse:8008
+          valueFrom:
+            configMapKeyRef:
+              name: matrix-config
+              key: synapse-url
         - name: SERVER_DOMAIN
-          value: localmaeher.dev.pvarki.fi
+          valueFrom:
+            configMapKeyRef:
+              name: matrix-config
+              key: server-domain
         - name: MTLS_DOMAIN
-          value: mtls.localmaeher.dev.pvarki.fi
+          valueFrom:
+            configMapKeyRef:
+              name: matrix-config
+              key: mtls-domain
         - name: NGINX_HTTPS_PORT
-          value: "443"
+          valueFrom:
+            configMapKeyRef:
+              name: matrix-config
+              key: nginx-https-port
         - name: KCDOMAIN
-          value: kc.localmaeher.dev.pvarki.fi:9443
+          valueFrom:
+            configMapKeyRef:
+              name: matrix-config
+              key: kc-domain
         - name: KCREALM
-          value: RASENMAEHER
+          valueFrom:
+            configMapKeyRef:
+              name: matrix-config
+              key: kc-realm
         - name: SYNAPSE_BOT_USERNAME
-          value: matrixrmapi-bot
+          valueFrom:
+            configMapKeyRef:
+              name: matrix-config
+              key: synapse-bot-username
         - name: SYNAPSE_REGISTRATION_SECRET
           valueFrom:
             secretKeyRef:
