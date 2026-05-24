@@ -1,10 +1,11 @@
 # Cloud Zarf Package
 
 This package mirrors the current `task deploy:cloud` flow by rendering the same
-three cloud phase aggregators and deploying them in order with Zarf:
+four cloud phase aggregators and deploying them in order with Zarf:
 
 - `infra-phase1`
 - `infra-phase2`
+- `monitoring`
 - `opendefense`
 
 The tracked package definition lives in `zarf/cloud/zarf.template.yaml`. The
@@ -56,6 +57,7 @@ The task writes generated files to:
 
 - `.build/zarf/cloud/manifests/infra-phase1/*.yaml`
 - `.build/zarf/cloud/manifests/infra-phase2.yaml`
+- `.build/zarf/cloud/manifests/monitoring.yaml`
 - `.build/zarf/cloud/manifests/opendefense.yaml`
 - `.build/zarf/cloud/zarf.yaml`
 - `$(git rev-parse --show-toplevel)/zarf-package-opendefense-cloud-<architecture>-1.0.0.tar.zst`
@@ -86,4 +88,7 @@ The deploy order matches the current phased cloud workflow:
    external-secrets controllers.
 2. `infra-phase2` deploys next, applies the cloud `ClusterIssuer` resources, and
    waits for `trust-manager`.
-3. `opendefense` deploys last once the infrastructure phases are healthy.
+3. `monitoring` deploys Grafana, Loki, Alloy, and Prometheus into the
+   `monitoring` namespace.
+4. `opendefense` deploys last once the infrastructure and monitoring phases are
+   healthy.

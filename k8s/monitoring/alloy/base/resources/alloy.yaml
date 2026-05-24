@@ -30,7 +30,7 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: opendefense-alloy
-    namespace: opendefense-system
+    namespace: monitoring
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -94,7 +94,7 @@ data:
 
     loki.write "default" {
       endpoint {
-        url = "http://opendefense-loki-gateway.opendefense-system.svc.cluster.local/loki/api/v1/push"
+        url = "http://opendefense-loki-gateway.monitoring.svc.cluster.local/loki/api/v1/push"
       }
     }
 ---

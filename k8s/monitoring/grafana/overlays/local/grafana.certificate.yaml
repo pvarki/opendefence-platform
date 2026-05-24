@@ -2,12 +2,13 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: grafana
-  namespace: opendefense-system
+  namespace: monitoring
 spec:
   secretName: grafana-tls
   issuerRef:
-    name: letsencrypt-http01-production
+    name: opendefense-intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-  - grafana.###ZARF_VAR_OPENDEFENSE_HOST###
+  - grafana.localhost
+  - grafana.localmaeher.dev.pvarki.fi

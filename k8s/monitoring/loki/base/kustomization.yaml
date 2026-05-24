@@ -8,4 +8,4 @@ helmCharts:
   valuesFile: loki-values.yaml
   releaseName: opendefense-loki
   includeCRDs: true
-  namespace: opendefense-system
+  namespace: monitoring

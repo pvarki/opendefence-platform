@@ -76,9 +76,19 @@ components:
         apiVersion: apps/v1
         kind: Deployment
 
+  - name: monitoring
+    description: |-
+      Deploy monitoring workloads after their operators are ready.
+    required: true
+    manifests:
+      - name: monitoring
+        files:
+          - manifests/monitoring.yaml
+        serverSideApply: "true"
+
   - name: opendefense
     description: |-
-      Deploy the application stack after the infrastructure phases complete.
+      Deploy the application stack after infrastructure and monitoring are ready.
     required: true
     manifests:
       - name: opendefense

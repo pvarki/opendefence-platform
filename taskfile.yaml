@@ -120,6 +120,11 @@ tasks:
     - >-
       kubectl kustomize
       --enable-helm
+      "{{.CLOUD_KUSTOMIZE_ROOT}}/monitoring" >
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/monitoring.yaml"
+    - >-
+      kubectl kustomize
+      --enable-helm
       "{{.CLOUD_KUSTOMIZE_ROOT}}/opendefense" >
       "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefense.yaml"
     - >-
@@ -154,6 +159,11 @@ tasks:
       {{.KUSTOMIZE_ROOT}}/infra-phase2 |
       kubectl {{.KUBEFLAGS}} apply --server-side -f -
     - kubectl {{.KUBEFLAGS}} rollout status deployment trust-manager -n cert-manager --timeout=180s
+    - >-
+      kubectl kustomize
+      --enable-helm
+      {{.KUSTOMIZE_ROOT}}/monitoring |
+      kubectl {{.KUBEFLAGS}} apply --server-side -f -
     - >-
       kubectl kustomize
       --enable-helm

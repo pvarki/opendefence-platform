@@ -2,12 +2,12 @@ apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: grafana
-  namespace: opendefense-system
+  namespace: monitoring
 spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`grafana.###ZARF_VAR_OPENDEFENSE_HOST###`)
+    - match: Host(`grafana.localhost`) || Host(`grafana.localmaeher.dev.pvarki.fi`)
       kind: Rule
       services:
         - name: grafana-service
