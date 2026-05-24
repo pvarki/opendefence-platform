@@ -24,6 +24,19 @@ spec:
       clientCertSerialHeader: X-ClientCert-Serial
 ---
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: tak-callsign-validity
+  namespace: app-tak
+spec:
+  plugin:
+    callsignvalidity:
+      rmapiURL: http://opendefense-rmapi.opendefense-system.svc.cluster.local:8000/api/v1/internal/callsign-validity/check
+      sharedSecretEnv: RM_CALLSIGN_VALIDITY_SECRET
+      requestTimeoutSeconds: 3
+      callsignHeader: X-Callsign
+---
+apiVersion: traefik.io/v1alpha1
 kind: TLSOption
 metadata:
   name: tak-mtls
@@ -49,6 +62,7 @@ spec:
     middlewares:
     - name: tak-mtls-pass-client-cert
     - name: tak-mtls-legacy-client-cert-headers
+    - name: tak-callsign-validity
     services:
     - name: tak-server
       port: takrmapi
@@ -77,6 +91,7 @@ spec:
     middlewares:
     - name: tak-mtls-pass-client-cert
     - name: tak-mtls-legacy-client-cert-headers
+    - name: tak-callsign-validity
     services:
     - name: tak-server
       port: takrmapi

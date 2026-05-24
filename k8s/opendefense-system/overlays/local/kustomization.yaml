@@ -18,14 +18,8 @@ images:
 - name: opendefense-openldap
   newName: nexus.dev.pvarki.fi/bitnamilegacy/openldap:2.5.14
 - name: opendefense-miniwerk
-  newName: ghcr.io/pvarki/miniwerk:1.6.0-d2.4.0-225-merge
-- name: opendefense-cfssl-api
-  newName: nexus.dev.pvarki.fi/pvarki/cfssl:api-1.2.0-d1.14.0
-- name: opendefense-cfssl-ocsp
-  newName: nexus.dev.pvarki.fi/pvarki/cfssl:ocsp-1.2.0-d1.14.0
-- name: opendefense-cfssl-ocsprest
-  newName: nexus.dev.pvarki.fi/pvarki/cfssl:ocsprest-1.0.4-d1.14.0
+  newName: nexus.dev.pvarki.fi/pvarki/miniwerk:1.6.0-d2.4.0-225-merge
 - name: opendefense-rmapi
-  newName: ghcr.io/pvarki/rasenmaeher-api:158-merge
+  newName: nexus.dev.pvarki.fi/pvarki/rasenmaeher-api:1.17.0-260523-pr161
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-fdf-ui:2.4.1-260516-pr52

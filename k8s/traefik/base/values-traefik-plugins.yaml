@@ -3,6 +3,9 @@ deployment:
     - name: legacymtlsheaders-plugin-source
       configMap:
         name: traefik-local-plugin-legacymtlsheaders-source
+    - name: callsignvalidity-plugin-source
+      configMap:
+        name: traefik-local-plugin-callsignvalidity-source
 
 additionalArguments:
   - --providers.kubernetescrd.allowCrossNamespace=true
@@ -34,6 +37,20 @@ ports:
       default: false
     protocol: TCP
 
+env:
+  # Optional shared secret for the callsign-validity websocket. Both Traefik
+  # and rmapi load this from the `callsign-validity-shared-secret` k8s Secret
+  # (key: secret). If unset, the ws accepts any in-cluster caller — relies on
+  # the in-cluster-only Service exposure for isolation. To enable, create the
+  # Secret in this namespace and replicate it (or its value) into the rmapi
+  # namespace via ExternalSecret or sealed-secret.
+  - name: RM_CALLSIGN_VALIDITY_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: callsign-validity-shared-secret
+        key: secret
+        optional: false
+
 experimental:
   localPlugins:
     legacymtlsheaders:
@@ -41,3 +58,8 @@ experimental:
       mountPath: /plugins-local/src/github.com/pvarki/traefik-legacy-mtls-headers
       type: localPath
       volumeName: legacymtlsheaders-plugin-source
+    callsignvalidity:
+      moduleName: github.com/pvarki/traefik-callsign-validity
+      mountPath: /plugins-local/src/github.com/pvarki/traefik-callsign-validity
+      type: localPath
+      volumeName: callsignvalidity-plugin-source

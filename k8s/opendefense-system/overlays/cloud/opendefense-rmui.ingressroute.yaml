@@ -24,6 +24,19 @@ spec:
       clientCertSerialHeader: X-ClientCert-Serial
 ---
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: opendefense-callsign-validity
+  namespace: opendefense-system
+spec:
+  plugin:
+    callsignvalidity:
+      rmapiURL: http://opendefense-rmapi.opendefense-system.svc.cluster.local:8000/api/v1/internal/callsign-validity/check
+      sharedSecretEnv: RM_CALLSIGN_VALIDITY_SECRET
+      requestTimeoutSeconds: 3
+      callsignHeader: X-Callsign
+---
+apiVersion: traefik.io/v1alpha1
 kind: TLSOption
 metadata:
   name: opendefense-mtls
@@ -33,28 +46,6 @@ spec:
     secretNames:
       - opendefense-bundle
     clientAuthType: RequireAndVerifyClientCert
----
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: opendefense-rmapi-ca-crl-rewrite
-  namespace: opendefense-system
-spec:
-  replacePathRegex:
-    regex: ^/ca/crl/?(.*)$
-    replacement: /api/v1/utils/crl/$1
----
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: opendefense-cfssl-ocsp-strip-prefix
-  namespace: opendefense-system
-spec:
-  stripPrefix:
-    prefixes:
-      - /ca/ocsp
-      - /ca/oscp
-    forceSlash: true
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
@@ -81,21 +72,6 @@ spec:
       services:
         - name: opendefense-rmapi
           port: 8000
-    - match: Host(`###ZARF_VAR_OPENDEFENSE_HOST###`) && PathPrefix(`/ca/crl`)
-      kind: Rule
-      middlewares:
-        - name: opendefense-rmapi-ca-crl-rewrite
-      services:
-        - name: opendefense-rmapi
-          port: 8000
-    - match: Host(`###ZARF_VAR_OPENDEFENSE_HOST###`) && (PathPrefix(`/ca/ocsp`) || PathPrefix(`/ca/oscp`))
-      kind: Rule
-      middlewares:
-        - name: opendefense-cfssl-ocsp-strip-prefix
-      services:
-        - name: opendefense-cfssl-ocsp
-          namespace: cert-manager
-          port: 8889
     - match: Host(`###ZARF_VAR_OPENDEFENSE_HOST###`)
       kind: Rule
       services:
@@ -128,6 +104,7 @@ spec:
       middlewares:
         - name: opendefense-mtls-pass-client-cert
         - name: opendefense-mtls-legacy-client-cert-headers
+        - name: opendefense-callsign-validity
       services:
         - name: opendefense-rmapi
           port: 8000
@@ -135,6 +112,7 @@ spec:
       kind: Rule
       middlewares:
         - name: opendefense-mtls-pass-client-cert
+        - name: opendefense-callsign-validity
       services:
         - name: app-ui
           port: 80

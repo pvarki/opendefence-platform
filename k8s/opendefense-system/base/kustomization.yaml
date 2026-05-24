@@ -31,8 +31,10 @@ resources:
   - resources/opendefense-raesenmaher-shared-data.pvc.yaml
   - resources/opendefense-rmapi.deployment.yaml
   - resources/opendefense-rmapi.service.yaml
+  - resources/opendefense-rmapi.role.yaml
   - resources/opendefense-rmapi-data.pvc.yaml
   - resources/opendefense-rmapi-postgres.yaml
+  - resources/callsign-validity-shared-secret.yaml
 
   # Rasenmaeher UI
   - resources/opendefense-rmui.deployment.yaml
@@ -91,32 +93,16 @@ configMapGenerator:
       - MW_KEYTYPE=rsa
       - MW_EXTCERT=true
 
-  - name: opendefense-cfssl-env
-    literals:
-      - INT_SHARED_CERT_FOLDER=/ca_public
-      - CFSSL_BIND_ADDRESS=0.0.0.0
-      - CFSSL_BIND_PORT=8888
-      - CFSSL_OCSP_BIND_PORT=8889
-      - CFSSL_CA_NAME=localmaeher
-      - OCSP_HOST=localmaeher.dev.pvarki.fi
-      - OCSP_PORT=4439
-      - CFSSL_PERSISTENT_FOLDER=/data/persistent
-      - OR_PORT=8887
-      - OR_UPSTREAM=opendefense-ocsprest.cert-manager
-      - CFSSL_CA_EXPIRY=2016h
-      - CFSSL_SIGN_CA_EXPIRY=2016h
-      - CFSSL_SIGN_DEFAULT_EXPIRY=1008h
-
   - name: opendefense-rmapi-env
     literals:
       - JWT_PUBKEY_PATH="/data/persistent/public"
       - JWT_PRIVKEY_PATH="/data/persistent/private/rm_jwtsign.key"
       - EXTERNAL_JWT_PUBKEY_B64=
-      - RM_CFSSL_HOST="http://opendefense-cfssl.cert-manager"
-      - RM_CFSSL_PORT=8888
-      - RM_OCSPREST_HOST="http://opendefense-ocsprest.cert-manager"
-      - RM_OCSPREST_PORT=8887
+      - RM_CERT_BACKEND="cert_manager"
+      - RM_CERT_MANAGER_NAMESPACE="opendefense-system"
+      - RM_CERT_MANAGER_ISSUER_NAME="opendefense-intermediate-ca-issuer"
       - JWT_LIFETIME="3456000" # Long JWT lifetimes for testing
+      - JWT_COOKIE_NAME="jwt_cookie"
       - LOG_CONSOLE_FORMATTER="local"
       - RM_OCSCP_RESPONDER="localmaeher.dev.pvarki.fi"
       - RM_TILAUSPALVELU_JWT=
@@ -140,7 +126,6 @@ configMapGenerator:
       - NGINX_UI_UPSTREAM=app-ui
       - NGINX_UI_UPSTREAM_PORT=8002
       - NGINX_CERT_NAME=rasenmaeher
-      - NGINX_OCSP_UPSTREAM=opendefense-cfssl-ocsp.cert-manager
       - DNS_RESOLVER_IP=kube-dns.kube-system.svc.cluster.local
       - NGINX_TEMPLATE_DIR=templates_rasenmaeher
       - NGINX_UI_HOST=app-ui
