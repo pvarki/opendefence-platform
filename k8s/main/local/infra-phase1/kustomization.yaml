@@ -14,5 +14,7 @@ resources:
 # - ../../../longhorn/overlays/local
 # Traefik
 - ../../../traefik/overlays/local
+# Prometheus Operator
+- ../../../prometheus-operator/overlays/local
 # Grafana Operator
 - ../../../grafana-operator/overlays/local

@@ -12,8 +12,12 @@ resources:
 - ../../../cert-manager/overlays/cloud
 # Traefik
 - ../../../traefik/overlays/cloud
+# Prometheus Operator
+- ../../../prometheus-operator/overlays/local
 # Grafana Operator
 - ../../../grafana-operator/overlays/cloud
+# Metrics Server
+- ../../../metrics-server/overlays/local
 
 patches:
 - patch: |-

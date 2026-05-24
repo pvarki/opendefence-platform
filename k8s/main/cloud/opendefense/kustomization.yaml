@@ -7,6 +7,7 @@ resources:
 - ../../../opendefense-system/overlays/cloud
 - ../../../opendefense-loki/overlays/cloud
 - ../../../opendefense-alloy/overlays/cloud
+- ../../../opendefense-prometheus/overlays/cloud
 - ../../../opendefense-grafana/overlays/cloud
 - ../../../battlelog/overlays/cloud
 - ../../../tak/overlays/cloud
