@@ -40,7 +40,10 @@ then
   cp /pvarki/publickeys/*.pub ${JWT_PUBKEY_PATH:-/data/persistent/public}/
 fi
 
-cp /ca_public/intermediate_ca.pem /usr/local/share/ca-certificates/ica.crt
-cp /ca_public/root_ca.pem /usr/local/share/ca-certificates/ca.crt
+# CA trust comes from the trust-manager-synced opendefense-bundle ConfigMap
+# mounted at /pvarki-ca (concatenated root + intermediate PEM in one file).
+if [ -f /pvarki-ca/opendefense-ca-cert.pem ]; then
+    cp /pvarki-ca/opendefense-ca-cert.pem /usr/local/share/ca-certificates/opendefense-ca.crt
+fi
 
 update-ca-certificates
