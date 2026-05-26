@@ -122,6 +122,10 @@ spec:
           - containerPort: 8005
             name: mtxrmapi
             protocol: TCP
+          envFrom:
+          - prefix: RMMTX_
+            secretRef:
+              name: mtx-secrets
           env:
           - name: UVICORN_LOG_LEVEL
             valueFrom:
@@ -139,7 +143,7 @@ spec:
             valueFrom:
               configMapKeyRef:
                 name: mtx-config
-                key: log-formatter
+                key: log-console-formatter
           - name: RMMTX_DATABASE_DATABASE
             valueFrom:
               secretKeyRef:
@@ -160,21 +164,6 @@ spec:
               secretKeyRef:
                 name: app-mtx-postgres-app
                 key: password
-          - name: RMMTX_API_PASSWORD
-            valueFrom:
-              secretKeyRef:
-                name: mtx-secrets
-                key: api-password
-          - name: RMMTX_SRT_PUB_PASSWORD
-            valueFrom:
-              secretKeyRef:
-                name: mtx-secrets
-                key: srt-pub-password
-          - name: RMMTX_SRT_READ_PASSWORD
-            valueFrom:
-              secretKeyRef:
-                name: mtx-secrets
-                key: srt-read-password
           - name: RMMTX_MTX_ADDRESS
             valueFrom:
               configMapKeyRef:

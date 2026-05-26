@@ -25,9 +25,8 @@ images:
 configMapGenerator:
   - name: mtx-config
     literals:
-      - server-address=mtx.localmaeher.dev.pvarki.fi
       - mtx-domain=mtx.localmaeher.dev.pvarki.fi
-      - log-formatter=local
+      - log-console-formatter=local
       - uvicorn-log-level=debug
       - rmmtx-log-level=debug
       - rtsp-transports=tcp
