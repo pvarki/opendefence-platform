@@ -17,19 +17,6 @@ spec:
       labels:
         app: mtx-server
     spec:
-      initContainers:
-        - name: certs-handler
-          image: busybox
-          imagePullPolicy: IfNotPresent
-          command: ["/bin/sh", "-c", "/scripts/split-ca.sh /ca-bundle/opendefense-ca-cert.pem"]
-          volumeMounts:
-          - name: ca-public
-            mountPath: /ca_public
-          - name: trust-bundle
-            mountPath: /ca-bundle
-          - name: split-ca-script
-            mountPath: /scripts
-
       containers:
         - name: mediamtx
           image: mediamtx-image
@@ -75,10 +62,6 @@ spec:
             mountPath: /mediamtx.yml
             subPath: mediamtx.yml
             readOnly: true
-          - name: ca-public
-            mountPath: /ca_public
-          - name: le-certs
-            mountPath: /le_certs
           - name: server-key
             mountPath: /le_certs/rasenmaeher
           resources:
@@ -228,11 +211,11 @@ spec:
           - key: mediamtx.yml
             path: mediamtx.yml
       - name: ca-public
-        persistentVolumeClaim:
-          claimName: ca-public
-      - name: le-certs
-        persistentVolumeClaim:
-          claimName: le-certs
+        configMap:
+          name: opendefense-bundle
+          items:
+          - key: opendefense-ca-cert.pem
+            path: opendefense-ca-cert.pem
       - name: mtx-data
         persistentVolumeClaim:
           claimName: mtx-data
@@ -244,16 +227,6 @@ spec:
             path: privkey.pem
           - key: tls.crt
             path: fullchain.pem
-      - name: trust-bundle
-        configMap:
-          name: opendefense-bundle
-          items:
-          - key: opendefense-ca-cert.pem
-            path: opendefense-ca-cert.pem
-      - name: split-ca-script
-        configMap:
-          name: split-ca-script
-          defaultMode: 0755
       - name: opendefense-rasenmaher-shared-data
         hostPath:
           path: /var/lib/pvarki/rasenmaher-shared-data/mtx

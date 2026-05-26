@@ -14,8 +14,3 @@ configMapGenerator:
       - files/mediamtx.yml
     options:
       disableNameSuffixHash: true
-  - name: split-ca-script
-    files:
-      - scripts/split-ca.sh
-    options:
-      disableNameSuffixHash: true
