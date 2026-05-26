@@ -24,7 +24,6 @@ images:
 configMapGenerator:
   - name: mtx-config
     literals:
-      - server-address=mtx.###ZARF_VAR_OPENDEFENSE_HOST###
       - mtx-domain=mtx.###ZARF_VAR_OPENDEFENSE_HOST###
-      - log-formatter=ecs
+      - log-console-formatter=ecs
       - rtsp-transports=tcp
