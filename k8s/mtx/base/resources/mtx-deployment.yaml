@@ -46,17 +46,10 @@ spec:
           - containerPort: 9997
             name: mediamtx-api
             protocol: TCP
-          env:
-          - name: MTX_RTSPTRANSPORTS
-            valueFrom:
-              configMapKeyRef:
-                name: mtx-config
-                key: rtsp-transports
-          - name: MTX_WEBRTCADDITIONALHOSTS
-            valueFrom:
-              configMapKeyRef:
-                name: mtx-config
-                key: mtx-domain
+          envFrom:
+          - configMapRef:
+              name: mtx-config
+              optional: true
           volumeMounts:
           - name: mediamtx-config-files
             mountPath: /mediamtx.yml
@@ -159,24 +152,10 @@ spec:
           - prefix: RMMTX_
             secretRef:
               name: mtx-secrets
+          - configMapRef:
+              name: mtx-config
+              optional: true
           env:
-          - name: UVICORN_LOG_LEVEL
-            valueFrom:
-              configMapKeyRef:
-                name: mtx-config
-                key: uvicorn-log-level
-                optional: true
-          - name: RMMTX_LOG_LEVEL
-            valueFrom:
-              configMapKeyRef:
-                name: mtx-config
-                key: rmmtx-log-level
-                optional: true
-          - name: LOG_CONSOLE_FORMATTER
-            valueFrom:
-              configMapKeyRef:
-                name: mtx-config
-                key: log-console-formatter
           - name: RMMTX_DATABASE_DATABASE
             valueFrom:
               secretKeyRef:
@@ -197,13 +176,6 @@ spec:
               secretKeyRef:
                 name: app-mtx-postgres-app
                 key: password
-          - name: RMMTX_MTX_ADDRESS
-            valueFrom:
-              configMapKeyRef:
-                name: mtx-config
-                key: mtx-domain
-          - name: RMMTX_API_URL
-            value: "https://$(RMMTX_MTX_ADDRESS):9997"
           volumeMounts:
           - name: ui-files
             mountPath: /ui_files/mtx
