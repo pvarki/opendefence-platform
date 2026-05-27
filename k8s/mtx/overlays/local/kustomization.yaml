@@ -25,11 +25,13 @@ images:
 configMapGenerator:
   - name: mtx-config
     literals:
-      - mtx-domain=mtx.localmaeher.dev.pvarki.fi
-      - log-console-formatter=local
-      - uvicorn-log-level=debug
-      - rmmtx-log-level=debug
-      - rtsp-transports=tcp
+      - MTX_WEBRTCADDITIONALHOSTS=mtx.localmaeher.dev.pvarki.fi
+      - MTX_RTSPTRANSPORTS=tcp
+      - RMMTX_MTX_ADDRESS=mtx.localmaeher.dev.pvarki.fi
+      - RMMTX_API_URL=https://mtx.localmaeher.dev.pvarki.fi:9997
+      - LOG_CONSOLE_FORMATTER=local
+      - UVICORN_LOG_LEVEL=debug
+      - RMMTX_LOG_LEVEL=debug
   - name: container-init-hack
     files:
       - files/container-init.sh
