@@ -5,10 +5,10 @@ namespace: app-mtx
 
 resources:
   - ../../base
-  - create-namespace.yaml
-  - certificate_req.yaml
+  - app-mtx.namespace.yaml
+  - mtx.certificate.yaml
   - mtxrmapi.certificate.yaml
-  - ingressroute.yaml
+  - app-mtx.ingressroute.yaml
 
 images:
   - name: mediamtx-image
