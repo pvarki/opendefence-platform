@@ -49,6 +49,16 @@ KUBECONFIG=k3s-azure.yaml zarf package deploy \
 
 See [`zarf/cloud/README.md`](zarf/cloud/README.md) for build details.
 
+## Linting
+
+Pre-commit hooks run via [prek](https://github.com/j178/prek) (installed
+by `mise`).
+
+```bash
+task lint     # run all hooks against every file
+prek install  # install the git hooks locally
+```
+
 ## Developing using mirrord
 
 To develop rmapi locally, spin up the platform here and then run  following while on rasenmaeher repo:
