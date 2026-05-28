@@ -183,7 +183,7 @@ spec:
             mountPath: /ca_public
           - name: mtx-data
             mountPath: /data/persistent
-          - name: opendefense-rasenmaher-shared-data
+          - name: rasenmaher-shared-data
             mountPath: /pvarki
           - name: rmapi-container-init-hack
             mountPath: /container-init.sh
@@ -206,10 +206,10 @@ spec:
             path: mediamtx.yml
       - name: ca-public
         configMap:
-          name: opendefense-bundle
+          name: bundle
           items:
-          - key: opendefense-ca-cert.pem
-            path: opendefense-ca-cert.pem
+          - key: ca-cert.pem
+            path: ca-cert.pem
       - name: mtx-data
         persistentVolumeClaim:
           claimName: mtx-data
@@ -221,7 +221,7 @@ spec:
             path: privkey.pem
           - key: tls.crt
             path: fullchain.pem
-      - name: opendefense-rasenmaher-shared-data
+      - name: rasenmaher-shared-data
         hostPath:
           path: /var/lib/pvarki/rasenmaher-shared-data/mtx
           type: DirectoryOrCreate

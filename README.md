@@ -1,4 +1,4 @@
-# OpenDefense Platform (alpha)
+# OpenDefence Platform (alpha)
 
 This repository converts
 [docker-rasenmaeher-integration](https://github.com/pvarki/docker-rasenmaeher-integration)
@@ -84,7 +84,7 @@ prek install  # install the git hooks locally
 To develop rmapi locally, spin up the platform here and then run  following while on rasenmaeher repo:
 
 ```bash
-mirrord exec --steal --target-namespace opendefense-system --target deployment/opendefense-rmapi -- bash -c 'JWT_PRIVKEY_PATH=./locadir/private/rm_jwtsign.key JWT_PUBKEY_PATH=./locadir/public poetry run uvicorn --reload --factory rasenmaeher_api.web.application:get_app'
+mirrord exec --steal --target-namespace opendefence-system --target deployment/opendefence-rmapi -- bash -c 'JWT_PRIVKEY_PATH=./locadir/private/rm_jwtsign.key JWT_PUBKEY_PATH=./locadir/public poetry run uvicorn --reload --factory rasenmaeher_api.web.application:get_app'
 ```
 
 Agent contributors: see [`agents.md`](agents.md) for the full working

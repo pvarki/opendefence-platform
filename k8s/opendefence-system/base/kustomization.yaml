@@ -1,0 +1,132 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: opendefence-system
+
+components:
+  - ../../_shared/rmapi-container-init
+
+resources:
+  - resources/opendefence-system.namespace.yaml
+  - resources/opendefence-system.externalsecret.yaml
+
+  # Miniwerk
+  - resources/miniwerk.job.yaml
+  - resources/miniwerk-data.persistentvolumeclaim.yaml
+
+  # Keycloak
+  - resources/keycloak-postgres.cluster.yaml
+  - resources/keycloak.deployment.yaml
+  - resources/keycloak.service.yaml
+  - resources/keycloak-pvc.persistentvolumeclaim.yaml
+  - resources/keycloak-init.job.yaml
+
+  # OpenLDAP
+  - resources/openldap.deployment.yaml
+  - resources/openldap.service.yaml
+  - resources/openldap-pvc.persistentvolumeclaim.yaml
+  - resources/openldap-ldif.configmap.yaml
+
+  # Rasenmaeher
+  - resources/rasenmaher-shared-data.persistentvolumeclaim.yaml
+  - resources/rmapi.deployment.yaml
+  - resources/rmapi.service.yaml
+  - resources/rmapi.role.yaml
+  - resources/rmapi-data.persistentvolumeclaim.yaml
+  - resources/rmapi-postgres.cluster.yaml
+
+  # Rasenmaeher UI
+  - resources/rmui.deployment.yaml
+  - resources/rmui.service.yaml
+
+configMapGenerator:
+  - name: keycloak-init-scripts
+    files:
+      - init-scripts/00_init_keystore.sh
+      - init-scripts/01_localmaeher_hosts.sh
+      - init-scripts/02_system_ca_insert.sh
+      - init-scripts/03_ip_options.sh
+
+  - name: keycloak-config
+    files:
+      - keycloak-config/01_base.json
+      - keycloak-config/02_flows.json
+
+  - name: keycloak-env
+    literals:
+      - KC_HEALTH_ENABLED="true"
+      - KEYCLOAK_PRODUCTION="true"
+      - KC_RUN_IN_CONTAINER="false"
+      - KC_LOG_LEVEL="info"
+      - KEYCLOAK_ENABLE_HTTPS="true"
+      - KCI_SERVER_HOSTNAME="localmaeher.dev.pvarki.fi"
+      - KEYCLOAK_HTTPS_TRUST_STORE_FILE="/bitnami/keycloak/kcserver-truststore.jks"
+      - KEYCLOAK_HTTPS_KEY_STORE_FILE="/bitnami/keycloak/kcserver-keys.jks"
+      - KEYCLOAK_EXTRA_ARGS="--https-client-auth=request --hostname-debug=true --cache=local"
+      - KEYCLOAK_HOSTNAME="localmaeher.dev.pvarki.fi"
+      - KEYCLOAK_HTTPS_PORT="9443"
+
+  - name: keycloak-profile
+    literals:
+      - KCP_REALM="RASENMAEHER"
+      - KCP_MAIN_ID="4f88fe8c-ffa5-4ae4-97c9-3831a500d502"
+
+  - name: miniwerk-env
+    literals:
+      - MW_DOMAIN=localmaeher.dev.pvarki.fi
+      # - MW_PRODUCTS=tak,kc,fake,bl,mtx
+      - MW_PRODUCTS="kc,tak,mtx"
+      # - MW_RASENMAEHER__API_PORT=443
+      # - MW_RASENMAEHER__USER_PORT=443
+      - MW_MTX__API_PORT=443
+      - MW_MTX__USER_PORT=9996
+      - MW_FAKE__API_PORT=4625
+      - MW_FAKE__USER_PORT=4625
+      - MW_TAK__API_PORT=443
+      - MW_TAK__USER_PORT=8443
+      - MW_TAK__EXTRAVAL=this should be ignored
+      - CAROOT=/data/persistent/mkcert
+      - MW_LE_EMAIL=notusedwithmkcert@example.com
+      - MW_LE_TEST=true
+      - MW_MKCERT=true
+      - MW_KEYTYPE=rsa
+      - MW_EXTCERT=true
+
+  - name: rmapi-env
+    literals:
+      - JWT_PUBKEY_PATH="/data/persistent/public"
+      - JWT_PRIVKEY_PATH="/data/persistent/private/rm_jwtsign.key"
+      - EXTERNAL_JWT_PUBKEY_B64=
+      - RM_CERT_BACKEND="cert_manager"
+      - RM_CERT_MANAGER_NAMESPACE="opendefence-system"
+      - RM_CERT_MANAGER_ISSUER_NAME="intermediate-ca-issuer"
+      - JWT_LIFETIME="3456000" # Long JWT lifetimes for testing
+      - JWT_COOKIE_NAME="jwt_cookie"
+      - LOG_CONSOLE_FORMATTER="local"
+      - RM_OCSCP_RESPONDER="localmaeher.dev.pvarki.fi"
+      - RM_TILAUSPALVELU_JWT=
+      - RM_KC_URL="http://keycloak"
+      - RM_KC_USERNAME="admin"
+      - RM_KC_REALM="RASENMAEHER"
+      - UVICORN_LOG_LEVEL="debug"
+      - RM_LOG_LEVEL="DEBUG"
+      - RM_LOG_LEVEL_INT="10"
+      - RELEASE_TAG="local"
+      - RELEASE_STATUS="alpha"
+
+  - name: nginx-env
+    literals:
+      - NGINX_HOST=localmaeher.dev.pvarki.fi
+      - NGINX_HTTP_PORT=8015
+      - NGINX_HTTPS_PORT=443
+      - NGINX_PRODUCTAPI_PORT=4626
+      - NGINX_UPSTREAM=rmapi
+      - NGINX_UPSTREAM_PORT=8000
+      - NGINX_UI_UPSTREAM=rmui
+      - NGINX_UI_UPSTREAM_PORT=8002
+      - NGINX_CERT_NAME=rasenmaeher
+      - DNS_RESOLVER_IP=kube-dns.kube-system.svc.cluster.local
+      - NGINX_TEMPLATE_DIR=templates_rasenmaeher
+      - NGINX_UI_HOST=rmui
+      - NGINX_BL_UPSTREAM=battlelog.app-battlelog
+      - NGINX_BL_UPSTREAM_PORT=80

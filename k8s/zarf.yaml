@@ -1,38 +1,38 @@
 kind: ZarfPackageConfig
 metadata:
-  name: opendefense
+  name: opendefence
   version: 1.0.0
   description: |-
-    A Zarf Package that deploys OpenDefense
+    A Zarf Package that deploys OpenDefence
 variables:
-  - name: OPENDEFENSE_HOST
-    description: Bare OpenDefense application hostname used in rendered manifests
-    prompt: true
-    pattern: "^[A-Za-z0-9.-]+$"
+- name: OPENDEFENCE_HOST
+  description: Bare OpenDefence application hostname used in rendered manifests
+  prompt: true
+  pattern: "^[A-Za-z0-9.-]+$"
 components:
-  - name: opendefense
-    description: |-
-      Deploys the OpenDefense components to the cluster
-    required: true
-    manifests:
-      - name: opendefense
-        files:
-          - out.yaml
-    images:
-      - busybox
-      - ghcr.io/pvarki/miniwerk:1.6.0-d2.4.0-225-merge
-      - ghcr.io/pvarki/rmapi:1.12.2-d2.4.0-225-merge
-      - group.docker.nexus.dev.pvarki.fi/pvarki/takserver:5.6-RELEASE-6-d2.3.3
-      - nexus.dev.pvarki.fi/adorsys/keycloak-config-cli:6.1.6-24
-      - nexus.dev.pvarki.fi/bitnamilegacy/keycloak:24.0.5
-      - nexus.dev.pvarki.fi/bitnamilegacy/openldap:2.5.14
-      - nexus.dev.pvarki.fi/pvarki/cfssl:api-1.2.0-d1.14.0
-      - nexus.dev.pvarki.fi/pvarki/cfssl:ocsp-1.2.0-d1.14.0
-      - nexus.dev.pvarki.fi/pvarki/cfssl:ocsprest-1.0.4-d1.14.0
-      - skujala.docker.nexus.dev.pvarki.fi/rmui
-      - skujala.docker.nexus.dev.pvarki.fi/skujala/blapi:1.0.0-d1.15.2
-      # Possible images - opendefense
-      - ghcr.io/cloudnative-pg/postgis:15-3.4
-      - ghcr.io/cloudnative-pg/postgis:18-3.6-system-trixie
-      # Cosign artifacts for images - opendefense
-      - ghcr.io/cloudnative-pg/postgis:sha256-5a6b6d9016f6de30cd389c8a921b8acb64de0421f125a0ed3e95ce1b978bf169.sig
+- name: opendefence
+  description: |-
+    Deploys the OpenDefence components to the cluster
+  required: true
+  manifests:
+  - name: opendefence
+    files:
+    - out.yaml
+  images:
+  - busybox
+  - ghcr.io/pvarki/miniwerk:1.6.0-d2.4.0-225-merge
+  - ghcr.io/pvarki/rmapi:1.12.2-d2.4.0-225-merge
+  - group.docker.nexus.dev.pvarki.fi/pvarki/takserver:5.6-RELEASE-6-d2.3.3
+  - nexus.dev.pvarki.fi/adorsys/keycloak-config-cli:6.1.6-24
+  - nexus.dev.pvarki.fi/bitnamilegacy/keycloak:24.0.5
+  - nexus.dev.pvarki.fi/bitnamilegacy/openldap:2.5.14
+  - nexus.dev.pvarki.fi/pvarki/cfssl:api-1.2.0-d1.14.0
+  - nexus.dev.pvarki.fi/pvarki/cfssl:ocsp-1.2.0-d1.14.0
+  - nexus.dev.pvarki.fi/pvarki/cfssl:ocsprest-1.0.4-d1.14.0
+  - skujala.docker.nexus.dev.pvarki.fi/rmui
+  - skujala.docker.nexus.dev.pvarki.fi/skujala/blapi:1.0.0-d1.15.2
+  # Possible images - opendefence
+  - ghcr.io/cloudnative-pg/postgis:15-3.4
+  - ghcr.io/cloudnative-pg/postgis:18-3.6-system-trixie
+  # Cosign artifacts for images - opendefence
+  - ghcr.io/cloudnative-pg/postgis:sha256-5a6b6d9016f6de30cd389c8a921b8acb64de0421f125a0ed3e95ce1b978bf169.sig

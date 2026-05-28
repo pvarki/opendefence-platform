@@ -8,14 +8,14 @@ resources:
 patches:
   - target:
       kind: StatefulSet
-      name: opendefense-loki-chunks-cache
+      name: opendefence-loki-chunks-cache
     patch: |-
       - op: replace
         path: /spec/replicas
         value: 0
   - target:
       kind: StatefulSet
-      name: opendefense-loki-results-cache
+      name: opendefence-loki-results-cache
     patch: |-
       - op: replace
         path: /spec/replicas

@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+spec:
+  selector:
+    matchLabels: &labels
+      app: keycloak
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      containers:
+      - name: keycloak
+        image: keycloak
+        # FIXME: just to get it running, should be removed once certs are managed by cert-manager
+        securityContext:
+          runAsUser: 0
+          runAsGroup: 0
+          allowPrivilegeEscalation: true
+        ports:
+        - containerPort: 8080
+          protocol: TCP
+          name: http
+        - containerPort: 9443
+          protocol: TCP
+          name: https
+        env:
+        - name: KEYCLOAK_DATABASE_NAME
+          valueFrom:
+            secretKeyRef:
+              name: keycloak-postgres-app
+              key: dbname
+        - name: KEYCLOAK_DATABASE_HOST
+          valueFrom:
+            secretKeyRef:
+              name: keycloak-postgres-app
+              key: host
+        - name: KEYCLOAK_DATABASE_USER
+          valueFrom:
+            secretKeyRef:
+              name: keycloak-postgres-app
+              key: username
+        - name: KEYCLOAK_DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: keycloak-postgres-app
+              key: password
+        - name: KCI_SERVER_KEY_FILENAME
+          value: /cert/tls.key
+        - name: KCI_SERVER_CERT_FILENAME
+          value: /cert/tls.crt
+        envFrom:
+        - configMapRef:
+            name: keycloak-env
+        - secretRef:
+            name: keycloak-runtime-secrets
+        - secretRef:
+            name: keycloak-init-user
+        - secretRef:
+            name: keycloak-ldap-admin
+        - configMapRef:
+            name: keycloak-profile
+        livenessProbe:
+          exec:
+            command:
+            - curl -s http://localhost:8080/health/ready | grep status | grep UP || exit 1
+          failureThreshold: 10
+          initialDelaySeconds: 20
+          periodSeconds: 10
+          timeoutSeconds: 3
+        volumeMounts:
+        - name: keycloak-pvc
+          mountPath: /bitnami/keycloak
+        - name: keycloak-init-scripts
+          mountPath: /docker-entrypoint-initdb.d
+        - name: ca-public
+          mountPath: /ca_public
+        - name: le-certs
+          mountPath: /le_certs
+        - name: opendefence-cert-manager-certs
+          mountPath: /cert
+      volumes:
+      - name: keycloak-pvc
+        persistentVolumeClaim:
+          claimName: keycloak-pvc
+      - name: keycloak-init-scripts
+        configMap:
+          name: keycloak-init-scripts
+          defaultMode: 0777
+      - name: keycloak-config
+        configMap:
+          name: keycloak-config
+      - name: ca-public
+        hostPath:
+          path: /var/lib/pvarki/ca-public
+      - name: opendefence-cert-manager-certs
+        secret:
+          secretName: keycloak-tls
+      - name: le-certs
+        hostPath:
+          path: /var/lib/pvarki/le-certs

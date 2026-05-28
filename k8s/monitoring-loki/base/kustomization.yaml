@@ -6,6 +6,6 @@ helmCharts:
   repo: https://grafana-community.github.io/helm-charts
   version: 17.1.0
   valuesFile: loki-values.yaml
-  releaseName: opendefense-loki
+  releaseName: opendefence-loki
   includeCRDs: true
   namespace: monitoring

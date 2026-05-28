@@ -41,6 +41,6 @@ helmCharts:
   includeCRDs: false
 
 resources:
-  - namespace.yaml
-  - ../../opendefense-system/base/resources/callsign-validity-shared-secret
+  - traefik-system.namespace.yaml
+  - ../../opendefence-system/base/resources/callsign-validity-shared-secret
   - callsign-secret-mirror.yaml

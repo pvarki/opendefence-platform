@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openldap
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &labels
+      app: openldap
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      containers:
+      - name: openldap
+        image: openldap
+        ports:
+        - containerPort: 1389
+          protocol: TCP
+          name: ldap
+        - containerPort: 1636
+          protocol: TCP
+          name: ldaps
+        envFrom:
+        - secretRef:
+            name: keycloak-ldap-admin
+        env:
+        - name: LDAP_SKIP_DEFAULT_TREE
+          value: "yes"
+        - name: LDAP_ALLOW_ANON_BINDING
+          value: "no"
+        - name: LDAP_ROOT
+          value: "dc=example,dc=org"
+        - name: LDAP_LOGLEVEL
+          value: "-1"
+        - name: LDAP_ENABLE_TLS
+          value: "yes"
+        - name: LDAP_TLS_CERT_FILE
+          value: /cert/tls.crt
+        - name: LDAP_TLS_KEY_FILE
+          value: /cert/tls.key
+        - name: LDAP_TLS_CA_FILE
+          value: /bundle/ca.crt
+        # - name: LDAP_TLS_DH_PARAM_FILENAME
+        #   value: /dhparam.pem
+        lifecycle:
+          postStart:
+            exec:
+              command:
+              - sh
+              - -c
+              - |
+                for i in $(seq 1 60); do
+                  ldapsearch -H ldap://localhost:1389 \
+                    -D "cn=admin,dc=example,dc=org" -w "$LDAP_ADMIN_PASSWORD" \
+                    -b "dc=example,dc=org" -s base "(objectclass=*)" dn >/dev/null 2>&1 && break
+                  sleep 1
+                done
+                if ldapsearch -H ldap://localhost:1389 \
+                  -D "cn=admin,dc=example,dc=org" -w "$LDAP_ADMIN_PASSWORD" \
+                  -b "dc=example,dc=org" -s base "(objectclass=*)" dn 2>/dev/null | grep -q '^dn:'; then
+                  exit 0
+                fi
+                exec ldapadd -H ldap://localhost:1389 \
+                  -D cn=admin,dc=example,dc=org -w "$LDAP_ADMIN_PASSWORD" \
+                  -f /ldif/init.ldif
+        volumeMounts:
+        - name: openldap-pvc
+          mountPath: /bitnami/openldap
+        - name: openldap-ldif
+          mountPath: /ldif
+        - name: opendefence-cert-manager-certs
+          mountPath: /cert
+        - name: bundle
+          mountPath: /bundle
+      volumes:
+      - name: openldap-pvc
+        persistentVolumeClaim:
+          claimName: openldap-pvc
+      - name: openldap-ldif
+        configMap:
+          name: openldap-ldif
+      - name: opendefence-cert-manager-certs
+        secret:
+          secretName: openldap-tls
+      - name: bundle
+        secret:
+          secretName: bundle

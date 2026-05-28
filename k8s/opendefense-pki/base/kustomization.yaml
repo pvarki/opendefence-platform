@@ -1,9 +1,0 @@
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-
-resources:
-- ca-cert.yaml
-- ca-issuer.yaml
-- opendefense-ca.yaml
-- opendefense-bundle.yaml
-- intermediate-ca.yaml
