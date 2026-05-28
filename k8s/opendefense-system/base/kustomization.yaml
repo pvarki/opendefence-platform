@@ -144,5 +144,5 @@ configMapGenerator:
       - DNS_RESOLVER_IP=kube-dns.kube-system.svc.cluster.local
       - NGINX_TEMPLATE_DIR=templates_rasenmaeher
       - NGINX_UI_HOST=app-ui
-      - NGINX_BL_UPSTREAM=app-battlelog.app-battlelog
+      - NGINX_BL_UPSTREAM=battlelog.app-battlelog
       - NGINX_BL_UPSTREAM_PORT=80

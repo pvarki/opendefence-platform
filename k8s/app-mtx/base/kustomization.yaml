@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- resources/mtx-postgres.cluster.yaml
+- resources/mtx.externalsecret.yaml
+- resources/mtx-server.deployment.yaml
+- resources/mtx-data.pvc.yaml
+- resources/mtx-server.service.yaml
+
+configMapGenerator:
+  - name: mediamtx-config-files
+    files:
+      - files/mediamtx.yml
+    options:
+      disableNameSuffixHash: true

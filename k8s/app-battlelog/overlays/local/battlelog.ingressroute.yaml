@@ -1,0 +1,63 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: battlelog-mtls-pass-client-cert
+  namespace: app-battlelog
+spec:
+  passTLSClientCert:
+    info:
+      serialNumber: true
+      subject:
+        commonName: true
+        organization: true
+        organizationalUnit: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: battlelog-mtls
+  namespace: app-battlelog
+spec:
+  clientAuth:
+    secretNames:
+      - battlelog-tls
+    clientAuthType: RequireAndVerifyClientCert
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: battlelog
+  namespace: app-battlelog
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`battlelog.localhost`) || Host(`bl.localmaeher.dev.pvarki.fi`)
+      kind: Rule
+      services:
+        - name: battlelog
+          port: 80
+  tls:
+    secretName: battlelog-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: battlelog-mtls
+  namespace: app-battlelog
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`mtls.bl.localmaeher.dev.pvarki.fi`)
+      kind: Rule
+      middlewares:
+        - name: battlelog-mtls-pass-client-cert
+      services:
+        - name: battlelog
+          port: 80
+  tls:
+    secretName: battlelog-tls
+    options:
+      name: battlelog-mtls
+      namespace: app-battlelog
