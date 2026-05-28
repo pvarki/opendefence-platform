@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: cert-manager
+
+resources:
+  - ../../base
+
+images:
+- name: cfssl-api
+  newName: nexus.dev.pvarki.fi/pvarki/cfssl:api-1.2.0-d1.14.0
+- name: cfssl-ocsp
+  newName: nexus.dev.pvarki.fi/pvarki/cfssl:ocsp-1.2.0-d1.14.0
+- name: cfssl-ocsprest
+  newName: nexus.dev.pvarki.fi/pvarki/cfssl:ocsprest-1.0.4-d1.14.0
+
+configMapGenerator:
+- name: cfssl-env
+  behavior: merge
+  literals:
+    - CFSSL_CA_NAME=vast-husky-node1
+    - OCSP_HOST=###ZARF_VAR_OPENDEFENCE_HOST###
+    - OCSP_PORT=443

@@ -9,5 +9,5 @@ spec:
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-  - mtx.###ZARF_VAR_OPENDEFENSE_HOST###
-  - mtls.mtx.###ZARF_VAR_OPENDEFENSE_HOST###
+  - mtx.###ZARF_VAR_OPENDEFENCE_HOST###
+  - mtls.mtx.###ZARF_VAR_OPENDEFENCE_HOST###

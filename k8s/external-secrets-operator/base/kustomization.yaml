@@ -10,4 +10,4 @@ helmCharts:
   includeCRDs: true
 
 resources:
-- namespace.yaml
+- external-secrets-system.namespace.yaml

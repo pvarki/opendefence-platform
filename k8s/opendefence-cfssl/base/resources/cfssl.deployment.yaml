@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cfssl
+spec:
+  selector:
+    matchLabels:
+      app: cfssl-api
+  template:
+    metadata:
+      labels:
+        app: cfssl-api
+    spec:
+      containers:
+        - name: cfssl-api
+          image: cfssl-api
+          ports:
+            - containerPort: 8888
+          envFrom:
+            - configMapRef:
+                name: cfssl-env
+          volumeMounts:
+            - mountPath: /ca_public
+              name: ca-public
+            - mountPath: /data/persistent
+              name: cfssl-data
+            - mountPath: /cfssl-init.sh
+              name: init-script-volume
+              subPath: cfssl-init.sh
+            - mountPath: /certs/root
+              name: ca-secret-volume
+              readOnly: true
+            - mountPath: /certs/intermediate
+              name: intermediate-ca-secret-volume
+              readOnly: true
+      volumes:
+        - name: ca-public
+          hostPath:
+            path: /var/lib/pvarki/ca-public
+            type: DirectoryOrCreate
+        - name: cfssl-data
+          hostPath:
+            path: /var/lib/pvarki/cfssl-data
+            type: DirectoryOrCreate
+        - name: init-script-volume
+          configMap:
+            name: cfssl-scripts
+            defaultMode: 0755
+        - name: ca-secret-volume
+          secret:
+            secretName: ca-secret
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key
+        - name: intermediate-ca-secret-volume
+          secret:
+            secretName: intermediate-ca-secret
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key

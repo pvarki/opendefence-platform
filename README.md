@@ -1,4 +1,4 @@
-# OpenDefense Platform (alpha)
+# OpenDefence Platform (alpha)
 
 This repository converts
 [docker-rasenmaeher-integration](https://github.com/pvarki/docker-rasenmaeher-integration)
@@ -43,8 +43,8 @@ cluster:
 ```bash
 task zarf:package:cloud
 KUBECONFIG=k3s-azure.yaml zarf package deploy \
-  zarf-package-opendefense-cloud-amd64-1.0.0.tar.zst \
-  --set OPENDEFENSE_HOST=example.dev.pvarki.fi --confirm
+  zarf-package-opendefence-cloud-amd64-1.0.0.tar.zst \
+  --set OPENDEFENCE_HOST=example.dev.pvarki.fi --confirm
 ```
 
 See [`zarf/cloud/README.md`](zarf/cloud/README.md) for build details.
@@ -64,7 +64,7 @@ prek install  # install the git hooks locally
 To develop rmapi locally, spin up the platform here and then run  following while on rasenmaeher repo:
 
 ```bash
-mirrord exec --steal --target-namespace opendefense-system --target deployment/opendefense-rmapi -- bash -c 'JWT_PRIVKEY_PATH=./locadir/private/rm_jwtsign.key JWT_PUBKEY_PATH=./locadir/public poetry run uvicorn --reload --factory rasenmaeher_api.web.application:get_app'
+mirrord exec --steal --target-namespace opendefence-system --target deployment/opendefence-rmapi -- bash -c 'JWT_PRIVKEY_PATH=./locadir/private/rm_jwtsign.key JWT_PUBKEY_PATH=./locadir/public poetry run uvicorn --reload --factory rasenmaeher_api.web.application:get_app'
 ```
 
 Agent contributors: see [`agents.md`](agents.md) for the full working

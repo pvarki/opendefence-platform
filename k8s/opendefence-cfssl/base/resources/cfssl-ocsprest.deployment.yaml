@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cfssl-ocsprest
+spec:
+  selector:
+    matchLabels:
+      app: cfssl-ocsprest
+  template:
+    metadata:
+      labels:
+        app: cfssl-ocsprest
+    spec:
+      containers:
+      - name: cfssl-ocsprest
+        image: cfssl-ocsprest
+        ports:
+        - containerPort: 8887
+          name: http
+        envFrom:
+        - configMapRef:
+            name: cfssl-env
+        volumeMounts:
+        - mountPath: /ca_public
+          name: ca-public
+        - mountPath: /data/persistent
+          name: cfssl-data
+        - mountPath: /certs/root
+          name: ca-secret-volume
+          readOnly: true
+        - mountPath: /certs/intermediate
+          name: intermediate-ca-secret-volume
+          readOnly: true
+      volumes:
+      - name: ca-public
+        hostPath:
+          path: /var/lib/pvarki/ca-public
+          type: DirectoryOrCreate
+      - name: cfssl-data
+        hostPath:
+          path: /var/lib/pvarki/cfssl-data
+          type: DirectoryOrCreate
+      - name: ca-secret-volume
+        secret:
+          secretName: ca-secret
+          items:
+            - key: tls.crt
+              path: tls.crt
+            - key: tls.key
+              path: tls.key
+      - name: intermediate-ca-secret-volume
+        secret:
+          secretName: intermediate-ca-secret
+          items:
+            - key: tls.crt
+              path: tls.crt
+            - key: tls.key
+              path: tls.key

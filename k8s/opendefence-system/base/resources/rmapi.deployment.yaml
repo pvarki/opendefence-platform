@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rmapi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rmapi
+  template:
+    metadata:
+      labels:
+        app: rmapi
+    spec:
+      containers:
+      - name: rmapi
+        image: rmapi
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        - name: RM_DATABASE_NAME
+          valueFrom:
+            secretKeyRef:
+              name: rmapi-postgres-app
+              key: dbname
+        - name: RM_DATABASE_HOST
+          valueFrom:
+            secretKeyRef:
+              name: rmapi-postgres-app
+              key: host
+        - name: RM_DATABASE_USER
+          valueFrom:
+            secretKeyRef:
+              name: rmapi-postgres-app
+              key: username
+        - name: RM_DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: rmapi-postgres-app
+              key: password
+        - name: JWT_PRIVKEY_PASS
+          valueFrom:
+            secretKeyRef:
+              name: rmapi-runtime-secrets
+              key: JWT_PRIVKEY_PASS
+        - name: RM_KC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: keycloak-init-user
+              key: KEYCLOAK_ADMIN_PASSWORD
+        envFrom:
+        - configMapRef:
+            name: rmapi-env
+        volumeMounts:
+        - mountPath: /ca_public
+          name: ca-public
+        - mountPath: /data/persistent
+          name: rmapi-data
+        - mountPath: /pvarki
+          name: rasenmaher-shared-data
+        - mountPath: /pvarki-ca
+          name: bundle
+        - mountPath: /container-init.sh
+          subPath: container-init.sh
+          name: rmapi-container-init-hack
+      volumes:
+      - name: bundle
+        configMap:
+          name: bundle
+      - name: ca-public
+        hostPath:
+          path: /var/lib/pvarki/ca-public
+          type: DirectoryOrCreate
+      - name: rmapi-data
+        persistentVolumeClaim:
+          claimName: rmapi-data
+      - name: rasenmaher-shared-data
+        hostPath:
+          path: /var/lib/pvarki/rasenmaher-shared-data/rasenmaeher
+          type: DirectoryOrCreate
+      - name: rmapi-container-init-hack
+        configMap:
+          name: rmapi-container-init-hack
+          defaultMode: 0755

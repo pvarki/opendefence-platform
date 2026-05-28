@@ -1,11 +1,11 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: takrmapi-mtls-opendefense-dev
+  name: takrmapi-mtls-opendefence-dev
 spec:
-  secretName: takrmapi-mtls-opendefense-dev-tls
+  secretName: takrmapi-mtls-opendefence-dev-tls
   issuerRef:
-    name: opendefense-intermediate-ca-issuer
+    name: intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
   # Must match product certcn in kraftwerk manifest (tak.<domain>), not the service name.

@@ -1,0 +1,145 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: mtls-pass-client-cert
+  namespace: opendefence-system
+spec:
+  passTLSClientCert:
+    info:
+      serialNumber: true
+      subject:
+        commonName: true
+        organization: true
+        organizationalUnit: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: mtls-legacy-client-cert-headers
+  namespace: opendefence-system
+spec:
+  plugin:
+    legacymtlsheaders:
+      clientCertDNHeader: X-ClientCert-DN
+      clientCertSerialHeader: X-ClientCert-Serial
+---
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: mtls
+  namespace: opendefence-system
+spec:
+  clientAuth:
+    secretNames:
+      - bundle
+    clientAuthType: RequireAndVerifyClientCert
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: rmapi-ca-crl-rewrite
+  namespace: opendefence-system
+spec:
+  replacePathRegex:
+    regex: ^/ca/crl/?(.*)$
+    replacement: /api/v1/utils/crl/$1
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: cfssl-ocsp-strip-prefix
+  namespace: opendefence-system
+spec:
+  stripPrefix:
+    prefixes:
+      - /ca/ocsp
+      - /ca/oscp
+    forceSlash: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: mtls-ca-redirect
+  namespace: opendefence-system
+spec:
+  redirectRegex:
+    regex: '^https?://[^/]+(/ca.*)$'
+    replacement: 'https://###ZARF_VAR_OPENDEFENCE_HOST###$1'
+    permanent: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: rmui
+  namespace: opendefence-system
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api`)
+      kind: Rule
+      services:
+        - name: rmapi
+          port: 8000
+    - match: Host(`###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/ca/crl`)
+      kind: Rule
+      middlewares:
+        - name: rmapi-ca-crl-rewrite
+      services:
+        - name: rmapi
+          port: 8000
+    - match: Host(`###ZARF_VAR_OPENDEFENCE_HOST###`) && (PathPrefix(`/ca/ocsp`) || PathPrefix(`/ca/oscp`))
+      kind: Rule
+      middlewares:
+        - name: cfssl-ocsp-strip-prefix
+      services:
+        - name: cfssl-ocsp
+          namespace: cert-manager
+          port: 8889
+    - match: Host(`###ZARF_VAR_OPENDEFENCE_HOST###`)
+      kind: Rule
+      services:
+        - name: rmui
+          port: 80
+
+  tls:
+    secretName: rmui-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: rmui-mtls
+  namespace: opendefence-system
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/ca`)
+      kind: Rule
+      priority: 110
+      middlewares:
+        - name: mtls-ca-redirect
+      services:
+        - name: rmui
+          port: 80
+    - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api`)
+      kind: Rule
+      priority: 100
+      middlewares:
+        - name: mtls-pass-client-cert
+        - name: mtls-legacy-client-cert-headers
+      services:
+        - name: rmapi
+          port: 8000
+    - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`)
+      kind: Rule
+      middlewares:
+        - name: mtls-pass-client-cert
+      services:
+        - name: rmui
+          port: 80
+  tls:
+    secretName: rmui-tls
+    options:
+      name: mtls
+      namespace: opendefence-system

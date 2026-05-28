@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: rmui
+  namespace: opendefence-system
+spec:
+  secretName: rmui-tls
+  issuerRef:
+    name: letsencrypt-http01-production
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+  - "###ZARF_VAR_OPENDEFENCE_HOST###"
+  - "mtls.###ZARF_VAR_OPENDEFENCE_HOST###"

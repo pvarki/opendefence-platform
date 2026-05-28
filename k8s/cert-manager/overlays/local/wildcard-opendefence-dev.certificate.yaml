@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-opendefence-dev
+  namespace: app-battlelog
+spec:
+  secretName: wildcard-opendefence-dev-tls
+  issuerRef:
+    name: intermediate-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  commonName: "*.localmaeher.dev.pvarki.fi"
+  dnsNames:
+  - "*.localmaeher.dev.pvarki.fi"
