@@ -5,6 +5,6 @@ resources:
 - ../../../traefik/middleware/overlays/local
 - ../../../opendefense-pki/overlays/local
 - ../../../opendefense-system/overlays/local
-- ../../../battlelog/overlays/local
-- ../../../tak/overlays/local
-- ../../../mtx/overlays/local
+- ../../../app-battlelog/overlays/local
+- ../../../app-tak/overlays/local
+- ../../../app-mtx/overlays/local

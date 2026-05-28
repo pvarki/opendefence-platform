@@ -1,0 +1,15 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tak
+  namespace: app-tak
+spec:
+  secretName: tak-tls
+  issuerRef:
+    name: opendefense-intermediate-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+    - tak.localhost
+    - tak.localmaeher.dev.pvarki.fi
+    - mtls.tak.localmaeher.dev.pvarki.fi
