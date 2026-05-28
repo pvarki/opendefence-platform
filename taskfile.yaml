@@ -30,6 +30,11 @@ tasks:
     cmds:
     - task --list
 
+  lint:
+    desc: Run pre-commit hooks against all files
+    cmds:
+    - prek run --all-files
+
   up:
     desc: Create kind cluster and deploy all resources
     cmds:
