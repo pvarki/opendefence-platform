@@ -5,9 +5,9 @@ resources:
 - ../../../traefik/middleware/overlays/cloud
 - ../../../opendefense-pki/overlays/cloud
 - ../../../opendefense-system/overlays/cloud
-- ../../../battlelog/overlays/cloud
-- ../../../tak/overlays/cloud
-- ../../../mtx/overlays/cloud
+- ../../../app-battlelog/overlays/cloud
+- ../../../app-tak/overlays/cloud
+- ../../../app-mtx/overlays/cloud
 
 patches:
 - patch: |-

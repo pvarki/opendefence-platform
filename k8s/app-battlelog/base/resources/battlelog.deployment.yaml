@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: battlelog
+spec:
+  selector:
+    matchLabels:
+      app: battlelog
+  template:
+    metadata:
+      labels:
+        app: battlelog
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+      - name: battlelog
+        image: battlelog-image
+        # resources:
+        #   requests:
+        #     memory: "256Mi"
+        #     cpu: "250m"
+        #   limits:
+        #     memory: "512Mi"
+        #     cpu: "500m"
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+        ports:
+        - containerPort: 3000
+          name: http
+        livenessProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 3
+          successThreshold: 1
+        env:
+        - name: BL_POSTGRES_HOST
+          valueFrom:
+            secretKeyRef:
+              name: battlelog-postgres-app
+              key: host
+        - name: BL_POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: battlelog-postgres-app
+              key: dbname
+        - name: BL_POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: battlelog-postgres-app
+              key: username
+        - name: BL_POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: battlelog-postgres-app
+              key: password
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: battlelog-postgres-app
+              key: uri
+        envFrom:
+        - configMapRef:
+            name: battlelog-config
+        volumeMounts:
+        - name: ca-public
+          mountPath: /ca_public
+        - name: kraftwerk-shared-bl
+          mountPath: /pvarki
+        - name: blapi-data
+          mountPath: /data/persistent
+      volumes:
+      - name: ca-public
+        hostPath:
+          path: /var/lib/pvarki/ca-public
+          type: DirectoryOrCreate
+      - name: kraftwerk-shared-bl
+        hostPath:
+          path: /var/lib/pvarki/pvarki
+          type: DirectoryOrCreate
+      - name: blapi-data
+        persistentVolumeClaim:
+          claimName: battlelog-data
