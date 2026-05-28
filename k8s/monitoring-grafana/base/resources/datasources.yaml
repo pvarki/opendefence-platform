@@ -11,7 +11,7 @@ spec:
     uid: loki
     type: loki
     access: proxy
-    url: http://opendefense-loki-gateway.monitoring.svc.cluster.local
+    url: http://opendefence-loki-gateway.monitoring.svc.cluster.local
     editable: true
 
 ---

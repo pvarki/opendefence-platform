@@ -10,4 +10,4 @@ spec:
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-  - grafana.###ZARF_VAR_OPENDEFENSE_HOST###
+  - grafana.###ZARF_VAR_OPENDEFENCE_HOST###

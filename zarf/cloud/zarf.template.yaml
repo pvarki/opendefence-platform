@@ -2,16 +2,16 @@
 # updates the generated package definition with the rendered phase images.
 kind: ZarfPackageConfig
 metadata:
-  name: opendefense-cloud
+  name: opendefence-cloud
   version: 1.0.0
   description: |-
-    Deploy the OpenDefense cloud stack with the same phased order as task deploy:cloud.
+    Deploy the OpenDefence cloud stack with the same phased order as task deploy:cloud.
 
 variables:
-  - name: OPENDEFENSE_HOST
-    description: Bare OpenDefense cloud hostname used by ingress routes and app config
-    prompt: true
-    pattern: "^[A-Za-z0-9.-]+$"
+- name: OPENDEFENCE_HOST
+  description: Bare OpenDefence cloud hostname used by ingress routes and app config
+  prompt: true
+  pattern: "^[A-Za-z0-9.-]+$"
 
 components:
   - name: infra-phase1
@@ -94,12 +94,12 @@ components:
           - manifests/monitoring.yaml
         serverSideApply: "true"
 
-  - name: opendefense
+  - name: opendefence
     description: |-
       Deploy the application stack after infrastructure and monitoring are ready.
     required: true
     manifests:
-      - name: opendefense
+      - name: opendefence
         files:
-          - manifests/opendefense.yaml
+          - manifests/opendefence.yaml
         serverSideApply: "true"

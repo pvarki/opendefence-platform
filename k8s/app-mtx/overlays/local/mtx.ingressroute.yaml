@@ -6,7 +6,7 @@ metadata:
 spec:
   clientAuth:
     secretNames:
-      - opendefense-bundle
+      - bundle
     clientAuthType: RequireAndVerifyClientCert
 ---
 apiVersion: traefik.io/v1alpha1
@@ -72,5 +72,5 @@ spec:
           port: 8080
   tls:
     options:
-      name: opendefense-mtls
-      namespace: opendefense-system
+      name: mtls
+      namespace: opendefence-system

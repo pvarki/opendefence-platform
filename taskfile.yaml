@@ -3,7 +3,7 @@
 version: "3"
 
 vars:
-  KIND_CLUSTER_NAME: opendefense-kind
+  KIND_CLUSTER_NAME: opendefence-kind
   LOCAL_KUSTOMIZE_ROOT: k8s/main/local
   CLOUD_KUSTOMIZE_ROOT: k8s/main/cloud
   CLOUD_KUBECONFIG: k3s-azure.yaml
@@ -44,12 +44,12 @@ tasks:
     - task: deploy:local
 
   check-kubecontext:
-    desc: Check if the current kubecontext is the opendefense kind cluster
+    desc: Check if the current kubecontext is the opendefence kind cluster
     status:
     - kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
-    prompt: Current kubecontext is not the opendefense kind cluster, continue?
+    prompt: Current kubecontext is not the opendefence kind cluster, continue?
     cmds:
-    - echo "Current kubecontext is not the opendefense kind cluster"
+    - echo "Current kubecontext is not the opendefence kind cluster"
     - echo "Continuing anyway..."
 
   cluster:create:
@@ -136,14 +136,14 @@ tasks:
     - >-
       kubectl kustomize
       --enable-helm
-      "{{.CLOUD_KUSTOMIZE_ROOT}}/opendefense" >
-      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefense.yaml"
+      "{{.CLOUD_KUSTOMIZE_ROOT}}/opendefence" >
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefence.yaml"
     - >-
       if [ "{{.ZARF_YOLO}}" = "true" ]; then
         yq -oy --inplace 'del(.components[].images)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       else
-        zarf dev find-images "{{.ZARF_CLOUD_BUILD_DIR}}" --update --deploy-set-variables "OPENDEFENSE_HOST={{.ZARF_FIND_IMAGES_OPENDEFENSE_HOST}}";
-        yq -oy --inplace '(.components[] | select(.name == "opendefense") | .images) |= ((. // []) + ["{{.ZARF_OPENDEFENSE_EXTRA_IMAGE}}"] | unique)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
+        zarf dev find-images "{{.ZARF_CLOUD_BUILD_DIR}}" --update --deploy-set-variables "OPENDEFENCE_HOST={{.ZARF_FIND_IMAGES_OPENDEFENCE_HOST}}";
+        yq -oy --inplace '(.components[] | select(.name == "opendefence") | .images) |= ((. // []) + ["{{.ZARF_OPENDEFENCE_EXTRA_IMAGE}}"] | unique)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       fi
     - >-
       zarf package create
@@ -202,5 +202,5 @@ tasks:
     - >-
       kubectl kustomize
       --enable-helm
-      {{.KUSTOMIZE_ROOT}}/opendefense |
+      {{.KUSTOMIZE_ROOT}}/opendefence |
       kubectl {{.KUBEFLAGS}} apply --server-side -f -

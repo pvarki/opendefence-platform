@@ -1,0 +1,70 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-init
+spec:
+  ttlSecondsAfterFinished: 7200
+  backoffLimit: 100
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: keycloak-init
+        image: keycloak-init
+        envFrom:
+        - configMapRef:
+            name: keycloak-env
+        - secretRef:
+            name: keycloak-runtime-secrets
+        - secretRef:
+            name: keycloak-init-user
+        - secretRef:
+            name: keycloak-ldap-admin
+        - configMapRef:
+            name: keycloak-profile
+        env:
+        - name: KEYCLOAK_URL
+          value: http://keycloak
+        - name: KEYCLOAK_SSL-VERIFY
+          value: "false" # We are using the internal http port
+        - name: KEYCLOAK_AVAILABILITYCHECK_ENABLED
+          value: "false"
+        - name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT
+          value: 15s
+        - name: IMPORT_VAR_SUBSTITUTION_ENABLED
+          value: "true"
+        - name: LDAP_CONNECTION_URL
+          value: ldap://openldap:1389
+        - name: LOGGING_LEVEL_KEYCLOAKCONFIGCLI
+          value: debug
+        - name: KCI_SERVER_KEY_FILENAME
+          value: /cert/tls.key
+        - name: KCI_SERVER_CERT_FILENAME
+          value: /cert/tls.crt
+        volumeMounts:
+        - name: keycloak-pvc
+          mountPath: /bitnami/keycloak
+        - name: keycloak-config
+          mountPath: /config
+        - name: ca-public
+          mountPath: /ca_public
+        - name: opendefence-cert-manager-certs
+          mountPath: /cert
+      volumes:
+      - name: keycloak-pvc
+        persistentVolumeClaim:
+          claimName: keycloak-pvc
+      - name: keycloak-init-scripts
+        configMap:
+          name: keycloak-init-scripts
+          defaultMode: 0777
+      - name: keycloak-config
+        configMap:
+          name: keycloak-config
+      - name: opendefence-cert-manager-certs
+        secret:
+          secretName: keycloak-tls
+      - name: ca-public
+        hostPath:
+          path: /var/lib/pvarki/ca-public
+          type: DirectoryOrCreate

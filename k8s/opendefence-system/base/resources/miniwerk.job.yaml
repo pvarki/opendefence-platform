@@ -1,0 +1,39 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: miniwerk
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: miniwerk
+        image: miniwerk
+        envFrom:
+        - configMapRef:
+            name: miniwerk-env
+        volumeMounts:
+        - name: miniwerk-data
+          mountPath: /data/persistent
+        - name: rasenmaher-shared-data
+          mountPath: /pvarkishares
+        - name: le-certs
+          mountPath: /le_certs
+        - name: ca-public
+          mountPath: /ca_public
+      volumes:
+      - name: miniwerk-data
+        persistentVolumeClaim:
+          claimName: miniwerk-data
+      - name: rasenmaher-shared-data
+        hostPath:
+          path: /var/lib/pvarki/rasenmaher-shared-data
+          type: DirectoryOrCreate
+      - name: ca-public
+        hostPath:
+          path: /var/lib/pvarki/ca-public
+          type: DirectoryOrCreate
+      - name: le-certs
+        hostPath:
+          path: /var/lib/pvarki/le-certs
+          type: DirectoryOrCreate

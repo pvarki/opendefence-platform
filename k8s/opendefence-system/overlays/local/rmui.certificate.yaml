@@ -1,0 +1,15 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: rmui
+  namespace: opendefence-system
+spec:
+  secretName: rmui-tls
+  issuerRef:
+    name: intermediate-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+  - rmui.localhost
+  - localmaeher.dev.pvarki.fi
+  - mtls.localmaeher.dev.pvarki.fi

@@ -1,0 +1,96 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: opendefence-system
+
+resources:
+- ../../base
+- keycloak.certificate.yaml
+- openldap.certificate.yaml
+- rmui.certificate.yaml
+- rmui.ingressroute.yaml
+
+images:
+- name: keycloak
+  newName: nexus.dev.pvarki.fi/bitnamilegacy/keycloak:24.0.5
+- name: keycloak-init
+  newName: nexus.dev.pvarki.fi/adorsys/keycloak-config-cli:6.1.6-24
+- name: openldap
+  newName: nexus.dev.pvarki.fi/bitnamilegacy/openldap:2.5.14
+- name: miniwerk
+  newName: ghcr.io/pvarki/miniwerk:1.6.0-d2.4.0-225-merge
+- name: rmapi
+  newName: ghcr.io/pvarki/rasenmaeher-api:1.17.2-260603
+- name: app-ui-nginx
+  newName: ghcr.io/pvarki/rasenmaeher-fdf-ui:2.4.1-260516-pr52
+
+configMapGenerator:
+- name: keycloak-env
+  behavior: merge
+  literals:
+    - KCI_SERVER_HOSTNAME="kc.###ZARF_VAR_OPENDEFENCE_HOST###"
+    - KEYCLOAK_HOSTNAME="kc.###ZARF_VAR_OPENDEFENCE_HOST###"
+- name: miniwerk-env
+  behavior: merge
+  literals:
+    - MW_DOMAIN=###ZARF_VAR_OPENDEFENCE_HOST###
+- name: rmapi-env
+  behavior: merge
+  literals:
+    - RM_OCSCP_RESPONDER="###ZARF_VAR_OPENDEFENCE_HOST###"
+
+patches:
+- target:
+    kind: PersistentVolumeClaim
+    name: ca-public
+  patch: |-
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: ca-public
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: local-path
+- target:
+    kind: PersistentVolumeClaim
+    name: le-certs
+  patch: |-
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: le-certs
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: local-path
+- target:
+    kind: PersistentVolumeClaim
+    name: openldap-pvc
+  patch: |-
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: openldap-pvc
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: local-path
+- target:
+    kind: PersistentVolumeClaim
+    name: rasenmaher-shared-data
+  patch: |-
+    $patch: delete
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: rasenmaher-shared-data
+- target:
+    kind: ConfigMap
+    name: nginx-env.*
+  patch: |-
+    $patch: delete
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: nginx-env
