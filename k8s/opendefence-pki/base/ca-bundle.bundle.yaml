@@ -1,7 +1,7 @@
 apiVersion: trust.cert-manager.io/v1alpha1
 kind: Bundle
 metadata:
-  name: bundle
+  name: ca-bundle
 spec:
   sources:
   # Include a bundle of publicly trusted certificates which can be
@@ -19,7 +19,7 @@ spec:
 
 
   target:
-    # Sync the bundle to a ConfigMap called `bundle` in every namespace
+    # Sync the bundle to a ConfigMap called `ca-bundle` in every namespace
     # All ConfigMaps will include a PEM-formatted bundle, here named "ca-cert.pem"
     # and in this case we also request binary formatted bundles in JKS and PKCS#12 formats,
     # here named "bundle.jks" and "bundle.p12".

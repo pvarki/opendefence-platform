@@ -3,7 +3,7 @@ kind: Kustomization
 
 resources:
 - ca-cert.certificate.yaml
-- issuer.clusterissuer.yaml
+- selfsigned-issuer.clusterissuer.yaml
 - ca-issuer.clusterissuer.yaml
-- bundle.bundle.yaml
+- ca-bundle.bundle.yaml
 - intermediate-ca.certificate.yaml

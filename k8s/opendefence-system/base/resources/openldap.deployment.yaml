@@ -65,7 +65,7 @@ spec:
                   -D cn=admin,dc=example,dc=org -w "$LDAP_ADMIN_PASSWORD" \
                   -f /ldif/init.ldif
         volumeMounts:
-        - name: openldap-pvc
+        - name: openldap-data
           mountPath: /bitnami/openldap
         - name: openldap-ldif
           mountPath: /ldif
@@ -74,9 +74,9 @@ spec:
         - name: bundle
           mountPath: /bundle
       volumes:
-      - name: openldap-pvc
+      - name: openldap-data
         persistentVolumeClaim:
-          claimName: openldap-pvc
+          claimName: openldap-data
       - name: openldap-ldif
         configMap:
           name: openldap-ldif
@@ -85,4 +85,4 @@ spec:
           secretName: openldap-tls
       - name: bundle
         secret:
-          secretName: bundle
+          secretName: ca-bundle

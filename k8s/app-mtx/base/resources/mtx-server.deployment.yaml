@@ -183,7 +183,7 @@ spec:
             mountPath: /ca_public
           - name: mtx-data
             mountPath: /data/persistent
-          - name: rasenmaher-shared-data
+          - name: rasenmaeher-shared-data
             mountPath: /pvarki
           - name: rmapi-container-init-hack
             mountPath: /container-init.sh
@@ -206,7 +206,7 @@ spec:
             path: mediamtx.yml
       - name: ca-public
         configMap:
-          name: bundle
+          name: ca-bundle
           items:
           - key: ca-cert.pem
             path: ca-cert.pem
@@ -221,9 +221,9 @@ spec:
             path: privkey.pem
           - key: tls.crt
             path: fullchain.pem
-      - name: rasenmaher-shared-data
+      - name: rasenmaeher-shared-data
         hostPath:
-          path: /var/lib/pvarki/rasenmaher-shared-data/mtx
+          path: /var/lib/pvarki/rasenmaeher-shared-data/mtx
           type: DirectoryOrCreate
       - name: rmapi-container-init-hack
         configMap:

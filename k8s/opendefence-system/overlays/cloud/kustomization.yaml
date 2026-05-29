@@ -66,25 +66,25 @@ patches:
       storageClassName: local-path
 - target:
     kind: PersistentVolumeClaim
-    name: openldap-pvc
+    name: openldap-data
   patch: |-
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
-      name: openldap-pvc
+      name: openldap-data
     spec:
       accessModes:
         - ReadWriteOnce
       storageClassName: local-path
 - target:
     kind: PersistentVolumeClaim
-    name: rasenmaher-shared-data
+    name: rasenmaeher-shared-data
   patch: |-
     $patch: delete
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
-      name: rasenmaher-shared-data
+      name: rasenmaeher-shared-data
 - target:
     kind: ConfigMap
     name: nginx-env.*
