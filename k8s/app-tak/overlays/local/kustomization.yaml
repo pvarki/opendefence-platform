@@ -10,7 +10,7 @@ resources:
 - ../../base
 - app-tak.namespace.yaml
 - tak.certificate.yaml
-- takrmapi.certificate.yaml
+- takrmapi-mtls.certificate.yaml
 - tak.ingressroute.yaml
 - tak.ingressroutetcp.yaml
 

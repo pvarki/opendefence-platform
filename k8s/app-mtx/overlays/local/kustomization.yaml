@@ -4,12 +4,12 @@ kind: Kustomization
 namespace: app-mtx
 
 resources:
-  - ../../base
-  - app-mtx.namespace.yaml
-  - mtx.certificate.yaml
-  - mtxrmapi.certificate.yaml
-  - mtx.ingressroute.yaml
-  - mtx-server-debug.service.yaml
+- ../../base
+- app-mtx.namespace.yaml
+- mtx.certificate.yaml
+- mtxrmapi-mtls.certificate.yaml
+- mtx.ingressroute.yaml
+- mtx-server-debug.service.yaml
 
 images:
   - name: mediamtx-image

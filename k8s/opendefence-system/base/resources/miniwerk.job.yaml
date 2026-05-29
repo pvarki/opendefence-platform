@@ -15,7 +15,7 @@ spec:
         volumeMounts:
         - name: miniwerk-data
           mountPath: /data/persistent
-        - name: rasenmaher-shared-data
+        - name: rasenmaeher-shared-data
           mountPath: /pvarkishares
         - name: le-certs
           mountPath: /le_certs
@@ -25,9 +25,9 @@ spec:
       - name: miniwerk-data
         persistentVolumeClaim:
           claimName: miniwerk-data
-      - name: rasenmaher-shared-data
+      - name: rasenmaeher-shared-data
         hostPath:
-          path: /var/lib/pvarki/rasenmaher-shared-data
+          path: /var/lib/pvarki/rasenmaeher-shared-data
           type: DirectoryOrCreate
       - name: ca-public
         hostPath:

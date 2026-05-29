@@ -1,15 +1,15 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: takrmapi-mtls-opendefence-dev
+  name: takrmapi-mtls
 spec:
-  secretName: takrmapi-mtls-opendefence-dev-tls
+  secretName: takrmapi-mtls
   issuerRef:
     name: intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
-  # Must match product certcn in kraftwerk manifest (tak.<domain>), not the service name.
-  commonName: tak.localmaeher.dev.pvarki.fi
+  # Must match product certcn in kraftwerk manifest (tak.<host>), not the service name.
+  commonName: tak.###ZARF_VAR_OPENDEFENCE_HOST###
   usages:
     - digital signature
     - key encipherment

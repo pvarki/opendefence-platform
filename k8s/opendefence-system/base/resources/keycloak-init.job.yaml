@@ -42,7 +42,7 @@ spec:
         - name: KCI_SERVER_CERT_FILENAME
           value: /cert/tls.crt
         volumeMounts:
-        - name: keycloak-pvc
+        - name: keycloak-data
           mountPath: /bitnami/keycloak
         - name: keycloak-config
           mountPath: /config
@@ -51,9 +51,9 @@ spec:
         - name: opendefence-cert-manager-certs
           mountPath: /cert
       volumes:
-      - name: keycloak-pvc
+      - name: keycloak-data
         persistentVolumeClaim:
-          claimName: keycloak-pvc
+          claimName: keycloak-data
       - name: keycloak-init-scripts
         configMap:
           name: keycloak-init-scripts

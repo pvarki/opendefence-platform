@@ -65,7 +65,7 @@ spec:
         - mountPath: /data/persistent
           name: rmapi-data
         - mountPath: /pvarki
-          name: rasenmaher-shared-data
+          name: rasenmaeher-shared-data
         - mountPath: /pvarki-ca
           name: bundle
         - mountPath: /container-init.sh
@@ -74,7 +74,7 @@ spec:
       volumes:
       - name: bundle
         configMap:
-          name: bundle
+          name: ca-bundle
       - name: ca-public
         hostPath:
           path: /var/lib/pvarki/ca-public
@@ -82,9 +82,9 @@ spec:
       - name: rmapi-data
         persistentVolumeClaim:
           claimName: rmapi-data
-      - name: rasenmaher-shared-data
+      - name: rasenmaeher-shared-data
         hostPath:
-          path: /var/lib/pvarki/rasenmaher-shared-data/rasenmaeher
+          path: /var/lib/pvarki/rasenmaeher-shared-data/rasenmaeher
           type: DirectoryOrCreate
       - name: rmapi-container-init-hack
         configMap:

@@ -12,27 +12,27 @@ resources:
 
   # Miniwerk
   - resources/miniwerk.job.yaml
-  - resources/miniwerk-data.persistentvolumeclaim.yaml
+  - resources/miniwerk-data.pvc.yaml
 
   # Keycloak
   - resources/keycloak-postgres.cluster.yaml
   - resources/keycloak.deployment.yaml
   - resources/keycloak.service.yaml
-  - resources/keycloak-pvc.persistentvolumeclaim.yaml
+  - resources/keycloak-data.pvc.yaml
   - resources/keycloak-init.job.yaml
 
   # OpenLDAP
   - resources/openldap.deployment.yaml
   - resources/openldap.service.yaml
-  - resources/openldap-pvc.persistentvolumeclaim.yaml
+  - resources/openldap-data.pvc.yaml
   - resources/openldap-ldif.configmap.yaml
 
   # Rasenmaeher
-  - resources/rasenmaher-shared-data.persistentvolumeclaim.yaml
+  - resources/rasenmaeher-shared-data.pvc.yaml
   - resources/rmapi.deployment.yaml
   - resources/rmapi.service.yaml
   - resources/rmapi.role.yaml
-  - resources/rmapi-data.persistentvolumeclaim.yaml
+  - resources/rmapi-data.pvc.yaml
   - resources/rmapi-postgres.cluster.yaml
 
   # Rasenmaeher UI
