@@ -12,15 +12,15 @@ resources:
 - mtx-server-debug.service.yaml
 
 images:
-  - name: mediamtx-image
-    newName: bluenviron/mediamtx
-    newTag: 1.12.3
-  - name: mtx-rmapi-image
-    newName: ghcr.io/pvarki/mediamtx-integration
-    newTag: 1.6.0-260513
-  - name: mtx-ui-nginx-image
-    newName: nginxinc/nginx-unprivileged
-    newTag: alpine-slim
+- name: mediamtx-image
+  newName: bluenviron/mediamtx
+  newTag: 1.12.3
+- name: mtx-rmapi-image
+  newName: ghcr.io/pvarki/mediamtx-integration
+  newTag: 1.6.0-260513
+- name: mtx-ui-nginx-image
+  newName: nginxinc/nginx-unprivileged
+  newTag: alpine-slim
 
 configMapGenerator:
 - name: mtx-config

@@ -10,6 +10,6 @@ spec:
     group: cert-manager.io
   commonName: mtx.###ZARF_VAR_OPENDEFENCE_HOST###
   usages:
-    - digital signature
-    - key encipherment
-    - client auth
+  - digital signature
+  - key encipherment
+  - client auth

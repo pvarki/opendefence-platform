@@ -45,7 +45,7 @@ spec:
     port: 8080
     targetPort: ui
     protocol: TCP
-    
+
 # ---
 # # Optional: LoadBalancer or NodePort service for external access
 # apiVersion: v1

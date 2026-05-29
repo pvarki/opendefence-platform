@@ -5,12 +5,12 @@ metadata:
   namespace: app-tak
 spec:
   entryPoints:
-    - tak-streaming
+  - tak-streaming
   routes:
-    - match: HostSNI(`*`)
-      services:
-        - name: tak-server
-          port: 8089
+  - match: HostSNI(`*`)
+    services:
+    - name: tak-server
+      port: 8089
   tls:
     passthrough: true
 ---
@@ -21,11 +21,11 @@ metadata:
   namespace: app-tak
 spec:
   entryPoints:
-    - tak-secure
+  - tak-secure
   routes:
-    - match: HostSNI(`*`)
-      services:
-        - name: tak-server
-          port: 8443
+  - match: HostSNI(`*`)
+    services:
+    - name: tak-server
+      port: 8443
   tls:
     passthrough: true

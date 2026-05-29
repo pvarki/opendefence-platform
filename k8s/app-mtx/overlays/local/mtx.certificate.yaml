@@ -9,6 +9,6 @@ spec:
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-    - mtx.localhost
-    - mtx.localmaeher.dev.pvarki.fi
-    - mtls.mtx.localmaeher.dev.pvarki.fi
+  - mtx.localhost
+  - mtx.localmaeher.dev.pvarki.fi
+  - mtls.mtx.localmaeher.dev.pvarki.fi

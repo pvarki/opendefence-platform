@@ -1,4 +1,4 @@
-# Copied almost verbatim from 
+# Copied almost verbatim from
 # https://cloudnative-pg.io/docs/assets/files/postgis-example-665c2f2b838079a6eacc66697cab07a5.yaml
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
@@ -21,16 +21,16 @@ spec:
       - GRANT ALL ON SCHEMA public TO tak;
   postgresql:
     parameters:
-      ssl_min_protocol_version: "TLSv1.2"  
+      ssl_min_protocol_version: "TLSv1.2"
   storage:
     size: 5Gi
   managed:
     roles:
-      - name: tak
-        superuser: true
-        login: true
-        createdb: true
-        ensure: present
+    - name: tak
+      superuser: true
+      login: true
+      createdb: true
+      ensure: present
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database

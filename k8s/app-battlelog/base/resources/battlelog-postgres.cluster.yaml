@@ -1,4 +1,4 @@
-# Copied almost verbatim from 
+# Copied almost verbatim from
 # https://cloudnative-pg.io/docs/assets/files/postgis-example-665c2f2b838079a6eacc66697cab07a5.yaml
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster

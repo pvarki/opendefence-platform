@@ -5,12 +5,12 @@ metadata:
   namespace: monitoring
 spec:
   entryPoints:
-    - websecure
+  - websecure
   routes:
-    - match: Host(`grafana.localhost`) || Host(`grafana.localmaeher.dev.pvarki.fi`)
-      kind: Rule
-      services:
-        - name: grafana-service
-          port: 3000
+  - match: Host(`grafana.localhost`) || Host(`grafana.localmaeher.dev.pvarki.fi`)
+    kind: Rule
+    services:
+    - name: grafana-service
+      port: 3000
   tls:
     secretName: grafana-tls

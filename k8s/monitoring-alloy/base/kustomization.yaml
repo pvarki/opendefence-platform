@@ -4,4 +4,4 @@ kind: Kustomization
 namespace: monitoring
 
 resources:
-  - resources/alloy.yaml
+- resources/alloy.yaml
