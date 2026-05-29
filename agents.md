@@ -16,9 +16,11 @@ Use it as the default working contract for repository structure, Kustomize usage
 ```text
 k8s/
   main/
-    infra-phase1/
-    infra-phase2/
-    pvarki/
+    <env>/
+      infra-phase1/
+      infra-phase2/
+      monitoring/
+      opendefence/
   <service>/
     base/
       kustomization.yaml
@@ -31,16 +33,20 @@ k8s/
 
 Use these folders as the main reference model:
 
-- `k8s/battlelog/base/kustomization.yaml`
-- `k8s/battlelog/overlays/local/kustomization.yaml`
-- `k8s/pvarki-pki/base/kustomization.yaml`
+- `k8s/app-battlelog/base/kustomization.yaml`
+- `k8s/app-battlelog/overlays/local/kustomization.yaml`
+- `k8s/opendefence-pki/base/kustomization.yaml`
 - `k8s/traefik/base/kustomization.yaml`
 
-Top-level composition is done from:
+Top-level composition is done per environment from `k8s/main/<env>/`, applied
+in order `infra-phase1` → `infra-phase2` → `monitoring` → `opendefence`:
 
-- `k8s/main/infra-phase1/kustomization.yaml`
-- `k8s/main/infra-phase2/kustomization.yaml`
-- `k8s/main/pvarki/kustomization.yaml`
+- `k8s/main/local/infra-phase1/kustomization.yaml`
+- `k8s/main/local/infra-phase2/kustomization.yaml`
+- `k8s/main/local/monitoring/kustomization.yaml`
+- `k8s/main/local/opendefence/kustomization.yaml`
+
+The `cloud` environment mirrors this under `k8s/main/cloud/`.
 
 ## Required Kustomize Rules
 
@@ -71,7 +77,7 @@ Do not manually bundle unrelated services into one service folder.
 Compose service overlays in phase kustomizations:
 
 - infra first (`infra-phase1`, then `infra-phase2`)
-- applications after infra (`main/pvarki`)
+- applications and platform components after infra (`opendefence`)
 
 ### 4) Use `--enable-helm` for kustomizations that include `helmCharts`
 
@@ -93,11 +99,14 @@ When changing deployment phases, kustomization paths, or rollout dependencies un
 
 ## Naming And Resource Conventions
 
+- Integration folders carry an `app-` prefix (`app-tak/`); platform/operator folders keep plain names (`opendefence-system/`).
+- Name manifests `<name>.<kind>.yaml` (kind lowercase; PVCs use `.pvc.yaml`).
+- Only namespaces carry an `app-`/`opendefence-` prefix; name resources directly.
 - Prefer one logical service per `k8s/<service>/`.
 - Keep namespace naming explicit and consistent between base and overlay for that service.
 - Keep resource selectors stable (`metadata.name`, labels/selectors, service name alignment).
-- Keep file names predictable and descriptive; include service/component identity.
 - Keep generators scoped to the owning service only.
+- Linting must pass before any commit (`task lint`).
 
 ## Do / Do Not
 
@@ -124,27 +133,27 @@ Additional instructions: look at the legacy configuration (compose based) at `do
 
 Never use any compose / nginx based reference from this folder, but do check the reference architechture when in doubt how some part should work.
 
-## Legacy Exception: `k8s/pvarki-keycloak/` (Anti-Pattern Reference)
+## Legacy Exception: `k8s/opendefence-system/` (Anti-Pattern Reference)
 
-`k8s/pvarki-keycloak/` is a legacy aggregate and **must not** be used as a template for new structure.
+`k8s/opendefence-system/` (formerly `pvarki-keycloak`) is a legacy aggregate and **must not** be used as a template for new structure.
 
 Why it is an anti-pattern:
 
-- Base includes many distinct concerns in one folder (Keycloak, OpenLDAP, CFSSL variants, nginx, miniwerk, RM API, RM UI).
-- Overlay introduces `app-ui` routing/certificate resources while base namespace is `pvarki-keycloak`, which increases coupling and drift risk.
+- Base includes many distinct concerns in one folder (Keycloak, OpenLDAP, miniwerk, RM API, RM UI).
+- Overlay introduces `rmui` routing/certificate resources while base namespace is `opendefence-system`, which increases coupling and drift risk.
 - The folder has high resource volume and mixed ownership, making safe incremental changes harder.
 
 Relevant files:
 
-- `k8s/pvarki-keycloak/base/kustomization.yaml`
-- `k8s/pvarki-keycloak/overlays/local/kustomization.yaml`
-- `k8s/pvarki-keycloak/overlays/local/pvarki-rmui.ingressroute.yaml`
-- `k8s/pvarki-keycloak/overlays/local/pvarki-rmui.certificaterequest.yaml`
+- `k8s/opendefence-system/base/kustomization.yaml`
+- `k8s/opendefence-system/overlays/local/kustomization.yaml`
+- `k8s/opendefence-system/overlays/local/rmui.ingressroute.yaml`
+- `k8s/opendefence-system/overlays/local/rmui.certificate.yaml`
 
 Preferred direction for future work (documentation rule, not a required immediate refactor):
 
-- Keep `k8s/pvarki-keycloak/` focused on Keycloak (and only tightly coupled auth dependencies).
-- Split unrelated concerns into dedicated folders (for example RM API/UI, CFSSL, nginx, miniwerk) with their own base/overlays.
+- Keep `k8s/opendefence-system/` focused on Keycloak (and only tightly coupled auth dependencies).
+- Split unrelated concerns into dedicated folders (for example RM API/UI, miniwerk) with their own base/overlays.
 - Compose those services from `k8s/main/*` instead of co-locating everything in one base.
 
 ## Agent Workflow Checklist
@@ -181,24 +190,24 @@ task cluster:delete
 Build overlays/services:
 
 ```bash
-kubectl kustomize --enable-helm k8s/battlelog/overlays/local
-kubectl kustomize --enable-helm k8s/pvarki-keycloak/overlays/local
+kubectl kustomize --enable-helm k8s/app-battlelog/overlays/local
+kubectl kustomize --enable-helm k8s/opendefence-system/overlays/local
 ```
 
 Build phase aggregators:
 
 ```bash
-kubectl kustomize --enable-helm k8s/main/infra-phase1
-kubectl kustomize --enable-helm k8s/main/infra-phase2
-kubectl kustomize --enable-helm k8s/main/pvarki
+kubectl kustomize --enable-helm k8s/main/local/infra-phase1
+kubectl kustomize --enable-helm k8s/main/local/infra-phase2
+kubectl kustomize --enable-helm k8s/main/local/opendefence
 ```
 
 Apply (server-side):
 
 ```bash
-kubectl kustomize --enable-helm k8s/main/infra-phase1 | kubectl apply --server-side -f -
-kubectl kustomize --enable-helm k8s/main/infra-phase2 | kubectl apply --server-side -f -
-kubectl kustomize --enable-helm k8s/main/pvarki | kubectl apply --server-side -f -
+kubectl kustomize --enable-helm k8s/main/local/infra-phase1 | kubectl apply --server-side -f -
+kubectl kustomize --enable-helm k8s/main/local/infra-phase2 | kubectl apply --server-side -f -
+kubectl kustomize --enable-helm k8s/main/local/opendefence | kubectl apply --server-side -f -
 ```
 
 If executing phases manually, include rollout waits between phases to match `task deploy` safety behavior.
@@ -206,4 +215,4 @@ If executing phases manually, include rollout waits between phases to match `tas
 ## Decision Rule For New Kubernetes Work
 
 If a change introduces a new logical service or ownership boundary, create a new `k8s/<service>/` folder with `base/` and `overlays/<env>/`.
-Do not extend `k8s/pvarki-keycloak/` with new unrelated services.
+Do not extend `k8s/opendefence-system/` with new unrelated services.

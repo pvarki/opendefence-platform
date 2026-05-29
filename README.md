@@ -10,6 +10,10 @@ Each application is split into `base/` and `overlays/<env>/` folders.
 override environment-specific parts: image registries, pull secrets,
 hostnames, certificates, and ingress.
 
+Naming is kept consistent across the repo: integration folders use an
+`app-` prefix, manifests are named `<name>.<kind>.yaml`, only
+namespaces carry an `app-`/`opendefence-` prefix.
+
 ## Getting Started
 
 This project uses [Taskfile](https://taskfile.dev/) to manage common
@@ -84,7 +88,7 @@ prek install  # install the git hooks locally
 To develop rmapi locally, spin up the platform here and then run  following while on rasenmaeher repo:
 
 ```bash
-mirrord exec --steal --target-namespace opendefence-system --target deployment/opendefence-rmapi -- bash -c 'JWT_PRIVKEY_PATH=./locadir/private/rm_jwtsign.key JWT_PUBKEY_PATH=./locadir/public poetry run uvicorn --reload --factory rasenmaeher_api.web.application:get_app'
+mirrord exec --steal --target-namespace opendefence-system --target deployment/rmapi -- bash -c 'JWT_PRIVKEY_PATH=./locadir/private/rm_jwtsign.key JWT_PUBKEY_PATH=./locadir/public poetry run uvicorn --reload --factory rasenmaeher_api.web.application:get_app'
 ```
 
 Agent contributors: see [`agents.md`](agents.md) for the full working
