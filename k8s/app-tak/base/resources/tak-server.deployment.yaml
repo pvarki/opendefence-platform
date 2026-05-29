@@ -686,7 +686,7 @@ spec:
           mountPath: /opt/tak/data
         - name: takrmapi-data
           mountPath: /data/persistent
-        - name: rasenmaher-shared-data
+        - name: rasenmaeher-shared-data
           mountPath: /pvarki
         - name: takrmapi-mtls-client-pem
           mountPath: /data/persistent/public/mtlsclient.pem
@@ -729,9 +729,9 @@ spec:
           claimName: takrmapi-data
       - name: ui-files
         emptyDir: {}
-      - name: rasenmaher-shared-data
+      - name: rasenmaeher-shared-data
         hostPath:
-          path: /var/lib/pvarki/rasenmaher-shared-data/tak
+          path: /var/lib/pvarki/rasenmaeher-shared-data/tak
           type: DirectoryOrCreate          
       - name: update-volume
         emptyDir: {}  # Temporary volume for update files during pod lifecycle
@@ -745,19 +745,19 @@ spec:
             path: fullchain.pem
       - name: takrmapi-mtls-client-pem
         secret:
-          secretName: takrmapi-mtls-opendefence-dev-tls
+          secretName: takrmapi-mtls
           items:
           - key: tls.crt
             path: mtlsclient.pem
       - name: takrmapi-mtls-client-key
         secret:
-          secretName: takrmapi-mtls-opendefence-dev-tls
+          secretName: takrmapi-mtls
           items:
           - key: tls.key            
             path: mtlsclient.key
       - name: trust-bundle
         configMap:
-          name: bundle
+          name: ca-bundle
           items:
           - key: ca-cert.pem
             path: ca-cert.pem

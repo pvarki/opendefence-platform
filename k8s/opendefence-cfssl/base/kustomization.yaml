@@ -7,7 +7,7 @@ resources:
 - resources/cfssl-ocsprest.deployment.yaml
 - resources/cfssl.service.yaml
 - resources/cfssl-ocsp.service.yaml
-- resources/ocsprest.service.yaml
+- resources/cfssl-ocsprest.service.yaml
 
 configMapGenerator:
 - name: cfssl-scripts
@@ -25,7 +25,7 @@ configMapGenerator:
     - OCSP_PORT=4439
     - CFSSL_PERSISTENT_FOLDER=/data/persistent
     - OR_PORT=8887
-    - OR_UPSTREAM=ocsprest
+    - OR_UPSTREAM=cfssl-ocsprest
     - CFSSL_CA_EXPIRY=2016h
     - CFSSL_SIGN_CA_EXPIRY=2016h
     - CFSSL_SIGN_DEFAULT_EXPIRY=1008h

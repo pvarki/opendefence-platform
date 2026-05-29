@@ -12,26 +12,26 @@ resources:
 
   # Miniwerk
   - resources/miniwerk.job.yaml
-  - resources/miniwerk-data.persistentvolumeclaim.yaml
+  - resources/miniwerk-data.pvc.yaml
 
   # Keycloak
   - resources/keycloak-postgres.cluster.yaml
   - resources/keycloak.deployment.yaml
   - resources/keycloak.service.yaml
-  - resources/keycloak-pvc.persistentvolumeclaim.yaml
+  - resources/keycloak-data.pvc.yaml
   - resources/keycloak-init.job.yaml
 
   # OpenLDAP
   - resources/openldap.deployment.yaml
   - resources/openldap.service.yaml
-  - resources/openldap-pvc.persistentvolumeclaim.yaml
+  - resources/openldap-data.pvc.yaml
   - resources/openldap-ldif.configmap.yaml
 
   # Rasenmaeher
-  - resources/rasenmaher-shared-data.persistentvolumeclaim.yaml
+  - resources/rasenmaeher-shared-data.pvc.yaml
   - resources/rmapi.deployment.yaml
   - resources/rmapi.service.yaml
-  - resources/rmapi-data.persistentvolumeclaim.yaml
+  - resources/rmapi-data.pvc.yaml
   - resources/rmapi-postgres.cluster.yaml
 
   # Rasenmaeher UI
@@ -102,7 +102,7 @@ configMapGenerator:
       - OCSP_PORT=4439
       - CFSSL_PERSISTENT_FOLDER=/data/persistent
       - OR_PORT=8887
-      - OR_UPSTREAM=ocsprest.cert-manager
+      - OR_UPSTREAM=cfssl-ocsprest.cert-manager
       - CFSSL_CA_EXPIRY=2016h
       - CFSSL_SIGN_CA_EXPIRY=2016h
       - CFSSL_SIGN_DEFAULT_EXPIRY=1008h
@@ -114,7 +114,7 @@ configMapGenerator:
       - EXTERNAL_JWT_PUBKEY_B64=
       - RM_CFSSL_HOST="http://cfssl.cert-manager"
       - RM_CFSSL_PORT=8888
-      - RM_OCSPREST_HOST="http://ocsprest.cert-manager"
+      - RM_OCSPREST_HOST="http://cfssl-ocsprest.cert-manager"
       - RM_OCSPREST_PORT=8887
       - JWT_LIFETIME="3456000" # Long JWT lifetimes for testing
       - LOG_CONSOLE_FORMATTER="local"
