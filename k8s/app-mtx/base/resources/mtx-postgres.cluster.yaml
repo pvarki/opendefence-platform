@@ -11,6 +11,6 @@ spec:
       owner: mtx
   postgresql:
     parameters:
-      ssl_min_protocol_version: "TLSv1.2"  
+      ssl_min_protocol_version: "TLSv1.2"
   storage:
     size: 1Gi

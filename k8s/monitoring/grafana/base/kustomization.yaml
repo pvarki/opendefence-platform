@@ -4,7 +4,7 @@ kind: Kustomization
 namespace: monitoring
 
 resources:
-  - resources/grafana-secrets.yaml
-  - resources/grafana.yaml
-  - resources/dashboards.yaml
-  - resources/datasources.yaml
+- resources/grafana-secrets.yaml
+- resources/grafana.yaml
+- resources/dashboards.yaml
+- resources/datasources.yaml

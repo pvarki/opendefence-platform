@@ -29,11 +29,11 @@ images:
 configMapGenerator:
 - name: tak-config
   literals:
-    - server-address=tak.localmaeher.dev.pvarki.fi
-    - mtx-domain=mtx.localmaeher.dev.pvarki.fi
-    - ldap-url=ldap://openldap.opendefence-system.svc.cluster.local:1389
+  - server-address=tak.localmaeher.dev.pvarki.fi
+  - mtx-domain=mtx.localmaeher.dev.pvarki.fi
+  - ldap-url=ldap://openldap.opendefence-system.svc.cluster.local:1389
 - name: split-ca-script
   files:
-    - scripts/split-ca.sh
+  - scripts/split-ca.sh
   options:
     disableNameSuffixHash: true

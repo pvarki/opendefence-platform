@@ -7,10 +7,10 @@ metadata:
     app: tak-server
 spec:
   accessModes:
-    - ReadWriteOnce
+  - ReadWriteOnce
   resources:
     requests:
-      storage: 5Gi  # Adjust based on your data retention needs
+      storage: 5Gi # Adjust based on your data retention needs
 ---
 # CA public certificates volume
 apiVersion: v1
@@ -21,7 +21,7 @@ metadata:
     app: tak-server
 spec:
   accessModes:
-    - ReadWriteOnce
+  - ReadWriteOnce
   resources:
     requests:
       storage: 1Gi
@@ -35,7 +35,7 @@ metadata:
     app: tak-server
 spec:
   accessModes:
-    - ReadWriteOnce
+  - ReadWriteOnce
   resources:
     requests:
       storage: 1Gi
@@ -49,7 +49,7 @@ metadata:
     app: tak-server
 spec:
   accessModes:
-    - ReadWriteOnce
+  - ReadWriteOnce
   resources:
     requests:
       storage: 1Gi
@@ -63,7 +63,7 @@ metadata:
     app: tak-server
 spec:
   accessModes:
-    - ReadWriteOnce
+  - ReadWriteOnce
   resources:
     requests:
       storage: 1Gi

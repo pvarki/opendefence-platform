@@ -1,11 +1,11 @@
 deployment:
   additionalVolumes:
-    - name: legacymtlsheaders-plugin-source
-      configMap:
-        name: traefik-local-plugin-legacymtlsheaders-source
+  - name: legacymtlsheaders-plugin-source
+    configMap:
+      name: traefik-local-plugin-legacymtlsheaders-source
 
 additionalArguments:
-  - --providers.kubernetescrd.allowCrossNamespace=true
+- --providers.kubernetescrd.allowCrossNamespace=true
 
 ports:
   web:

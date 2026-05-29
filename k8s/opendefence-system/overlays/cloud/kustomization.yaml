@@ -34,22 +34,22 @@ configMapGenerator:
 - name: keycloak-env
   behavior: merge
   literals:
-    - KCI_SERVER_HOSTNAME="kc.###ZARF_VAR_OPENDEFENCE_HOST###"
-    - KEYCLOAK_HOSTNAME="kc.###ZARF_VAR_OPENDEFENCE_HOST###"
+  - KCI_SERVER_HOSTNAME="kc.###ZARF_VAR_OPENDEFENCE_HOST###"
+  - KEYCLOAK_HOSTNAME="kc.###ZARF_VAR_OPENDEFENCE_HOST###"
 - name: miniwerk-env
   behavior: merge
   literals:
-    - MW_DOMAIN=###ZARF_VAR_OPENDEFENCE_HOST###
+  - MW_DOMAIN=###ZARF_VAR_OPENDEFENCE_HOST###
 - name: cfssl-env
   behavior: merge
   literals:
-    - CFSSL_CA_NAME=vast-husky-node1
-    - OCSP_HOST=###ZARF_VAR_OPENDEFENCE_HOST###
-    - OCSP_PORT=443
+  - CFSSL_CA_NAME=vast-husky-node1
+  - OCSP_HOST=###ZARF_VAR_OPENDEFENCE_HOST###
+  - OCSP_PORT=443
 - name: rmapi-env
   behavior: merge
   literals:
-    - RM_OCSCP_RESPONDER="###ZARF_VAR_OPENDEFENCE_HOST###"
+  - RM_OCSCP_RESPONDER="###ZARF_VAR_OPENDEFENCE_HOST###"
 
 patches:
 - target:

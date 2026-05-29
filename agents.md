@@ -120,7 +120,7 @@ When changing deployment phases, kustomization paths, or rollout dependencies un
 
 ## Legacy reference infrastrucsture
 
-Additional instructions: look at the legacy configuration (compose based) at `docker-rasenmaeher-integration/` folder. 
+Additional instructions: look at the legacy configuration (compose based) at `docker-rasenmaeher-integration/` folder.
 
 Never use any compose / nginx based reference from this folder, but do check the reference architechture when in doubt how some part should work.
 

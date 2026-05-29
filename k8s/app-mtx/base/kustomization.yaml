@@ -9,8 +9,8 @@ resources:
 - resources/mtx-server.service.yaml
 
 configMapGenerator:
-  - name: mediamtx-config-files
-    files:
-      - files/mediamtx.yml
-    options:
-      disableNameSuffixHash: true
+- name: mediamtx-config-files
+  files:
+  - files/mediamtx.yml
+  options:
+    disableNameSuffixHash: true

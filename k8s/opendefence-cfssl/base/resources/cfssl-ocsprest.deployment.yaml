@@ -44,15 +44,15 @@ spec:
         secret:
           secretName: ca-secret
           items:
-            - key: tls.crt
-              path: tls.crt
-            - key: tls.key
-              path: tls.key
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
       - name: intermediate-ca-secret-volume
         secret:
           secretName: intermediate-ca-secret
           items:
-            - key: tls.crt
-              path: tls.crt
-            - key: tls.key
-              path: tls.key
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key

@@ -7,6 +7,3 @@ resources:
 - resources/tak-server.deployment.yaml
 - resources/tak.pvc.yaml
 - resources/tak-server.service.yaml
-
-
-

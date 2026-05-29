@@ -9,6 +9,6 @@ spec:
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-    - keycloak.localhost
-    - kc.localmaeher.dev.pvarki.fi
-    - mtls.kc.localmaeher.dev.pvarki.fi
+  - keycloak.localhost
+  - kc.localmaeher.dev.pvarki.fi
+  - mtls.kc.localmaeher.dev.pvarki.fi

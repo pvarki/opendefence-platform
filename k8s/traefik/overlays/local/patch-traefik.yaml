@@ -9,21 +9,21 @@ spec:
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       containers:
-        - name: traefik
-          ports:
-            - name: web
-              containerPort: 80
-              hostPort: 80
-              protocol: TCP
-            - name: websecure
-              containerPort: 443
-              hostPort: 443
-              protocol: TCP
-            - name: tak-streaming
-              containerPort: 8089
-              hostPort: 8089
-              protocol: TCP
-            - name: tak-secure
-              containerPort: 8443
-              hostPort: 8443
-              protocol: TCP
+      - name: traefik
+        ports:
+        - name: web
+          containerPort: 80
+          hostPort: 80
+          protocol: TCP
+        - name: websecure
+          containerPort: 443
+          hostPort: 443
+          protocol: TCP
+        - name: tak-streaming
+          containerPort: 8089
+          hostPort: 8089
+          protocol: TCP
+        - name: tak-secure
+          containerPort: 8443
+          hostPort: 8443
+          protocol: TCP

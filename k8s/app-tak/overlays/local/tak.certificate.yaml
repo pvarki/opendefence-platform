@@ -10,6 +10,6 @@ spec:
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-    - tak.localhost
-    - tak.localmaeher.dev.pvarki.fi
-    - mtls.tak.localmaeher.dev.pvarki.fi
+  - tak.localhost
+  - tak.localmaeher.dev.pvarki.fi
+  - mtls.tak.localmaeher.dev.pvarki.fi

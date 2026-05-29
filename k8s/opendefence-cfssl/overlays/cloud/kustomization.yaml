@@ -4,7 +4,7 @@ kind: Kustomization
 namespace: cert-manager
 
 resources:
-  - ../../base
+- ../../base
 
 images:
 - name: cfssl-api
@@ -18,6 +18,6 @@ configMapGenerator:
 - name: cfssl-env
   behavior: merge
   literals:
-    - CFSSL_CA_NAME=vast-husky-node1
-    - OCSP_HOST=###ZARF_VAR_OPENDEFENCE_HOST###
-    - OCSP_PORT=443
+  - CFSSL_CA_NAME=vast-husky-node1
+  - OCSP_HOST=###ZARF_VAR_OPENDEFENCE_HOST###
+  - OCSP_PORT=443

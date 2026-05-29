@@ -7,4 +7,4 @@ spec:
     requests:
       storage: 100Mi
   accessModes:
-    - ReadWriteOnce
+  - ReadWriteOnce

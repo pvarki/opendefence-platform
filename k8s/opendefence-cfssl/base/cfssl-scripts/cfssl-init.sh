@@ -185,4 +185,3 @@ then
     cat "${RUN_INTER_CA}" > "${INT_SHARED_CERT_FOLDER}/intermediate_ca.pem"
     cat "${RUN_CA}" > "${INT_SHARED_CERT_FOLDER}/root_ca.pem"
 fi
-
