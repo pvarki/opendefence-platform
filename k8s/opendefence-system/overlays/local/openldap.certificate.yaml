@@ -9,6 +9,6 @@ spec:
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-    - openldap.localhost
-    - kc.localmaeher.dev.pvarki.fi
-    - mtls.kc.localmaeher.dev.pvarki.fi
+  - openldap.localhost
+  - kc.localmaeher.dev.pvarki.fi
+  - mtls.kc.localmaeher.dev.pvarki.fi

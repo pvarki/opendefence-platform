@@ -8,16 +8,16 @@ kind: ClusterRole
 metadata:
   name: opendefence-alloy
 rules:
-  - apiGroups:
-      - ""
-    resources:
-      - namespaces
-      - pods
-      - pods/log
-    verbs:
-      - get
-      - list
-      - watch
+- apiGroups:
+  - ""
+  resources:
+  - namespaces
+  - pods
+  - pods/log
+  verbs:
+  - get
+  - list
+  - watch
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -116,29 +116,29 @@ spec:
     spec:
       serviceAccountName: opendefence-alloy
       containers:
-        - name: alloy
-          image: grafana/alloy:v1.16.1
-          args:
-            - run
-            - /etc/alloy/config.alloy
-            - --server.http.listen-addr=0.0.0.0:12345
-            - --storage.path=/var/lib/alloy
-          ports:
-            - name: http-metrics
-              containerPort: 12345
-          volumeMounts:
-            - name: config
-              mountPath: /etc/alloy
-              readOnly: true
-            - name: storage
-              mountPath: /var/lib/alloy
-          resources:
-            requests:
-              cpu: 50m
-              memory: 128Mi
-            limits:
-              cpu: 500m
-              memory: 512Mi
+      - name: alloy
+        image: grafana/alloy:v1.16.1
+        args:
+        - run
+        - /etc/alloy/config.alloy
+        - --server.http.listen-addr=0.0.0.0:12345
+        - --storage.path=/var/lib/alloy
+        ports:
+        - name: http-metrics
+          containerPort: 12345
+        volumeMounts:
+        - name: config
+          mountPath: /etc/alloy
+          readOnly: true
+        - name: storage
+          mountPath: /var/lib/alloy
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
       volumes:
       - name: config
         configMap:

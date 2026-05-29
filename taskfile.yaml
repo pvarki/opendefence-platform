@@ -66,7 +66,7 @@ tasks:
 
   cluster:delete:
     aliases:
-      - down
+    - down
     desc: Delete the kind cluster
     cmds:
     - kind delete cluster --name {{.KIND_CLUSTER_NAME}}

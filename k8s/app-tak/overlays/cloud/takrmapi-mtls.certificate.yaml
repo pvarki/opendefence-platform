@@ -11,6 +11,6 @@ spec:
   # Must match product certcn in kraftwerk manifest (tak.<host>), not the service name.
   commonName: tak.###ZARF_VAR_OPENDEFENCE_HOST###
   usages:
-    - digital signature
-    - key encipherment
-    - client auth
+  - digital signature
+  - key encipherment
+  - client auth

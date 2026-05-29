@@ -29,7 +29,7 @@ spec:
           allowPrivilegeEscalation: false
           capabilities:
             drop:
-              - ALL
+            - ALL
         ports:
         - containerPort: 3000
           name: http

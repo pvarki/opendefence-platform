@@ -12,8 +12,8 @@ spec:
     organizations: [PVARKI]
   privateKey:
     algorithm: ECDSA
-    size: 256    
-  duration: 43800h  # 5 years
+    size: 256
+  duration: 43800h # 5 years
   issuerRef:
     name: ca-issuer
     kind: ClusterIssuer

@@ -8,7 +8,7 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate  # Kill old pod before starting new one
+    type: Recreate # Kill old pod before starting new one
   selector:
     matchLabels:
       app: tak-server
@@ -27,7 +27,7 @@ spec:
         - name: server-key
           mountPath: /le_certs/rasenmaeher
         - name: ca-public
-          mountPath: /ca_public 
+          mountPath: /ca_public
         - name: trust-bundle
           mountPath: /ca-bundle
         - name: split-ca-script
@@ -93,7 +93,7 @@ spec:
           value: "true"
         volumeMounts:
         - name: server-key
-          mountPath: /le_certs/rasenmaeher  
+          mountPath: /le_certs/rasenmaeher
         - name: tak-data
           mountPath: /opt/tak/data
         - name: ca-public
@@ -110,9 +110,9 @@ spec:
         image: busybox
         imagePullPolicy: IfNotPresent
         command:
-          - /bin/sh
-          - -c
-          - mkdir -p /data/persistent/public /data/persistent/private && chmod 700 /data/persistent/private
+        - /bin/sh
+        - -c
+        - mkdir -p /data/persistent/public /data/persistent/private && chmod 700 /data/persistent/private
         volumeMounts:
         - name: takrmapi-data
           mountPath: /data/persistent
@@ -196,7 +196,7 @@ spec:
           valueFrom:
             configMapKeyRef:
               name: tak-config
-              key: ldap-url              
+              key: ldap-url
         - name: TAK_SERVER_ADDRESS
           valueFrom:
             configMapKeyRef:
@@ -206,7 +206,7 @@ spec:
           value: "true"
         volumeMounts:
         - name: server-key
-          mountPath: /le_certs/rasenmaeher          
+          mountPath: /le_certs/rasenmaeher
         - name: tak-data
           mountPath: /opt/tak/data
         - name: ca-public
@@ -219,12 +219,12 @@ spec:
           mountPath: /pvarki
         livenessProbe:
           exec:
-            command: ["true"]  # FIXME: Implement proper health check
+            command: ["true"] # FIXME: Implement proper health check
           initialDelaySeconds: 60
           periodSeconds: 10
         readinessProbe:
           exec:
-            command: ["true"]  # FIXME: Implement proper health check
+            command: ["true"] # FIXME: Implement proper health check
           initialDelaySeconds: 30
           periodSeconds: 5
         resources:
@@ -307,12 +307,12 @@ spec:
           mountPath: /pvarki
         livenessProbe:
           exec:
-            command: ["true"]  # FIXME: Implement proper health check
+            command: ["true"] # FIXME: Implement proper health check
           initialDelaySeconds: 60
           periodSeconds: 10
         readinessProbe:
           exec:
-            command: ["true"]  # FIXME: Implement proper health check
+            command: ["true"] # FIXME: Implement proper health check
           initialDelaySeconds: 30
           periodSeconds: 5
         resources:
@@ -366,7 +366,7 @@ spec:
               name: tak-config
               key: server-address
         - name: TAKSERVER_CERT_PASS
-          valueFrom:  
+          valueFrom:
             secretKeyRef:
               name: tak-secrets
               key: takserver-cert-pass
@@ -406,7 +406,7 @@ spec:
         startupProbe:
           tcpSocket:
             port: 8443
-          failureThreshold: 30  # 30 × 10s = 5 minutes to wait for takmsg/Ignite
+          failureThreshold: 30 # 30 × 10s = 5 minutes to wait for takmsg/Ignite
           periodSeconds: 10
         livenessProbe:
           tcpSocket:
@@ -495,12 +495,12 @@ spec:
           mountPath: /pvarki
         livenessProbe:
           exec:
-            command: ["true"]  # FIXME: Implement proper health check
+            command: ["true"] # FIXME: Implement proper health check
           initialDelaySeconds: 60
           periodSeconds: 10
         readinessProbe:
           exec:
-            command: ["true"]  # FIXME: Implement proper health check
+            command: ["true"] # FIXME: Implement proper health check
           initialDelaySeconds: 30
           periodSeconds: 5
         resources:
@@ -579,12 +579,12 @@ spec:
           mountPath: /pvarki
         livenessProbe:
           exec:
-            command: ["true"]  # FIXME: Implement proper health check
+            command: ["true"] # FIXME: Implement proper health check
           initialDelaySeconds: 60
           periodSeconds: 10
         readinessProbe:
           exec:
-            command: ["true"]  # FIXME: Implement proper health check
+            command: ["true"] # FIXME: Implement proper health check
           initialDelaySeconds: 30
           periodSeconds: 5
         resources:
@@ -618,7 +618,7 @@ spec:
           allowPrivilegeEscalation: false
           capabilities:
             drop:
-              - ALL
+            - ALL
       # takrmapi - TAK-Rasenmaeher integration API
       - name: takrmapi
         image: tak-rmapi-image
@@ -732,9 +732,9 @@ spec:
       - name: rasenmaeher-shared-data
         hostPath:
           path: /var/lib/pvarki/rasenmaeher-shared-data/tak
-          type: DirectoryOrCreate          
+          type: DirectoryOrCreate
       - name: update-volume
-        emptyDir: {}  # Temporary volume for update files during pod lifecycle
+        emptyDir: {} # Temporary volume for update files during pod lifecycle
       - name: server-key
         secret:
           secretName: tak-tls
@@ -753,7 +753,7 @@ spec:
         secret:
           secretName: takrmapi-mtls
           items:
-          - key: tls.key            
+          - key: tls.key
             path: mtlsclient.key
       - name: trust-bundle
         configMap:
