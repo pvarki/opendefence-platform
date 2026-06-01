@@ -16,6 +16,10 @@ nodes:
     apiServer:
       extraArgs:
         service-node-port-range: "1024-9999"
+  - |
+    kind: KubeletConfiguration
+    serializeImagePulls: false
+    maxParallelImagePulls: 6
   extraPortMappings:
   # Traefik HTTP (web)
   - containerPort: 80
