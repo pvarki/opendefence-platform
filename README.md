@@ -83,12 +83,26 @@ task lint     # run all hooks against every file
 prek install  # install the git hooks locally
 ```
 
-## Developing using mirrord
+## Local development with DevSpace
 
-To develop rmapi locally, spin up the platform here and then run  following while on rasenmaeher repo:
+[DevSpace](https://www.devspace.sh/) live-edits a deployed service against the
+running cluster: `devspace dev` swaps in a local `dev` image and syncs your
+source into the pod. Each repo needs its own `devspace.yaml`.
+
+Install the CLI globally with mise — it's needed in every repo:
 
 ```bash
-mirrord exec --steal --target-namespace opendefence-system --target deployment/rmapi -- bash -c 'JWT_PRIVKEY_PATH=./locadir/private/rm_jwtsign.key JWT_PUBKEY_PATH=./locadir/public poetry run uvicorn --reload --factory rasenmaeher_api.web.application:get_app'
+mise use -g devspace
+```
+
+Bring the cluster up here, then run DevSpace from the cloned repo:
+
+```bash
+task up
+
+cd path/to/repo
+devspace dev         # replace with dev container
+devspace reset pods  # restore original containers
 ```
 
 Agent contributors: see [`agents.md`](agents.md) for the full working
