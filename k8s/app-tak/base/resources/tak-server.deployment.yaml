@@ -90,7 +90,7 @@ spec:
               name: tak-secrets
               key: tak-ca-pass
         - name: TAK_OCSP_ENABLE
-          value: "true"
+          value: "false"
         volumeMounts:
         - name: server-key
           mountPath: /le_certs/rasenmaeher
@@ -203,7 +203,7 @@ spec:
               name: tak-config
               key: server-address
         - name: TAK_OCSP_ENABLE
-          value: "true"
+          value: "false"
         volumeMounts:
         - name: server-key
           mountPath: /le_certs/rasenmaeher
@@ -293,7 +293,7 @@ spec:
               name: tak-secrets
               key: tak-ca-pass
         - name: TAK_OCSP_ENABLE
-          value: "true"
+          value: "false"
         volumeMounts:
         - name: tak-data
           mountPath: /opt/tak/data
@@ -391,7 +391,7 @@ spec:
               name: tak-secrets
               key: tak-ca-pass
         - name: TAK_OCSP_ENABLE
-          value: "true"
+          value: "false"
         volumeMounts:
         - name: tak-data
           mountPath: /opt/tak/data
@@ -485,7 +485,7 @@ spec:
               name: tak-secrets
               key: tak-ca-pass
         - name: TAK_OCSP_ENABLE
-          value: "true"
+          value: "false"
         volumeMounts:
         - name: tak-data
           mountPath: /opt/tak/data
@@ -569,7 +569,7 @@ spec:
               name: tak-secrets
               key: tak-ca-pass
         - name: TAK_OCSP_ENABLE
-          value: "true"
+          value: "false"
         volumeMounts:
         - name: tak-data
           mountPath: /opt/tak/data

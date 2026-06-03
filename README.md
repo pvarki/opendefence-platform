@@ -14,6 +14,13 @@ Naming is kept consistent across the repo: integration folders use an
 `app-` prefix, manifests are named `<name>.<kind>.yaml`, only
 namespaces carry an `app-`/`opendefence-` prefix.
 
+## Known limitations
+
+Certificate revocation checking (OCSP) is currently **disabled** in
+Keycloak and TAK, so revoking user accounts has no effect — revoked
+certificates keep working. A fix is in progress: rmapi will serve its
+own OCSP responses, after which checking will be re-enabled.
+
 ## Getting Started
 
 This project uses [Taskfile](https://taskfile.dev/) to manage common
