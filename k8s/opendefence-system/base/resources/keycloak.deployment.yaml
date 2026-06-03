@@ -13,6 +13,7 @@ spec:
       containers:
       - name: keycloak
         image: keycloak
+        args: ["start"]
         # FIXME: just to get it running, should be removed once certs are managed by cert-manager
         securityContext:
           runAsUser: 0
@@ -25,23 +26,26 @@ spec:
         - containerPort: 9443
           protocol: TCP
           name: https
+          hostPort: 9443
         env:
-        - name: KEYCLOAK_DATABASE_NAME
-          valueFrom:
-            secretKeyRef:
-              name: keycloak-postgres-app
-              key: dbname
-        - name: KEYCLOAK_DATABASE_HOST
+        - name: KC_DB
+          value: postgres
+        - name: KC_DB_URL_HOST
           valueFrom:
             secretKeyRef:
               name: keycloak-postgres-app
               key: host
-        - name: KEYCLOAK_DATABASE_USER
+        - name: KC_DB_URL_DATABASE
+          valueFrom:
+            secretKeyRef:
+              name: keycloak-postgres-app
+              key: dbname
+        - name: KC_DB_USERNAME
           valueFrom:
             secretKeyRef:
               name: keycloak-postgres-app
               key: username
-        - name: KEYCLOAK_DATABASE_PASSWORD
+        - name: KC_DB_PASSWORD
           valueFrom:
             secretKeyRef:
               name: keycloak-postgres-app
@@ -64,7 +68,9 @@ spec:
         livenessProbe:
           exec:
             command:
-            - curl -s http://localhost:8080/health/ready | grep status | grep UP || exit 1
+            - sh
+            - -c
+            - curl -sf http://localhost:8080/health/ready | grep -q UP
           failureThreshold: 10
           initialDelaySeconds: 20
           periodSeconds: 10

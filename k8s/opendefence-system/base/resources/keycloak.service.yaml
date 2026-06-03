@@ -8,7 +8,7 @@ spec:
     port: 80
     targetPort: http
   - name: https
-    port: 443
+    port: 9443
     targetPort: https
   selector:
     app: keycloak

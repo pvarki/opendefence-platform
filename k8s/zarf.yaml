@@ -19,6 +19,7 @@ components:
     files:
     - out.yaml
   images:
+  - adorsys/keycloak-config-cli:6.1.6-24
   - busybox
   - bluenviron/mediamtx:1.12.3
   - ghcr.io/pvarki/blapi:1.0.0-d2.5.0
@@ -29,8 +30,6 @@ components:
   - ghcr.io/pvarki/rasenmaeher-fdf-ui:2.4.1-260516-pr52
   - ghcr.io/pvarki/tak-integration:1.13.0-260508
   - ghcr.io/pvarki/tak-server:5.7.32-260524
-  - nexus.dev.pvarki.fi/adorsys/keycloak-config-cli:6.1.6-24
-  - nexus.dev.pvarki.fi/bitnamilegacy/keycloak:24.0.5
   - nexus.dev.pvarki.fi/pvarki/cfssl:api-1.2.0-d1.14.0
   - nexus.dev.pvarki.fi/pvarki/cfssl:ocsp-1.2.0-d1.14.0
   - nexus.dev.pvarki.fi/pvarki/cfssl:ocsprest-1.0.4-d1.14.0
