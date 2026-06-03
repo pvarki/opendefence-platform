@@ -1,16 +1,5 @@
 #!/bin/bash
 # Add our CA to the main cacerts store
-if [[ -f "/ca_public/miniwerk_ca.pem" ]];then
-  echo "MiniWerk root to system CAs"
-  keytool -delete -cacerts \
-    -alias "MW_Root" \
-    -storepass "changeit"
-  keytool -noprompt -import -trustcacerts -cacerts \
-    -file /ca_public/miniwerk_ca.pem \
-    -alias "MW_Root" \
-    -storepass "changeit"
-fi
-
 # Remove the old root key (if exists)
 echo "RM root"
 keytool -delete -cacerts \

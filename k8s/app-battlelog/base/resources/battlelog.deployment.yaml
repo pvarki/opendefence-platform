@@ -72,21 +72,9 @@ spec:
         - configMapRef:
             name: battlelog-config
         volumeMounts:
-        - name: ca-public
-          mountPath: /ca_public
-        - name: kraftwerk-shared-bl
-          mountPath: /pvarki
         - name: blapi-data
           mountPath: /data/persistent
       volumes:
-      - name: ca-public
-        hostPath:
-          path: /var/lib/pvarki/ca-public
-          type: DirectoryOrCreate
-      - name: kraftwerk-shared-bl
-        hostPath:
-          path: /var/lib/pvarki/pvarki
-          type: DirectoryOrCreate
       - name: blapi-data
         persistentVolumeClaim:
           claimName: battlelog-data

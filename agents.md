@@ -139,7 +139,7 @@ Never use any compose / nginx based reference from this folder, but do check the
 
 Why it is an anti-pattern:
 
-- Base includes many distinct concerns in one folder (Keycloak, OpenLDAP, miniwerk, RM API, RM UI).
+- Base includes many distinct concerns in one folder (Keycloak, OpenLDAP, RM API, RM UI).
 - Overlay introduces `rmui` routing/certificate resources while base namespace is `opendefence-system`, which increases coupling and drift risk.
 - The folder has high resource volume and mixed ownership, making safe incremental changes harder.
 
@@ -153,7 +153,7 @@ Relevant files:
 Preferred direction for future work (documentation rule, not a required immediate refactor):
 
 - Keep `k8s/opendefence-system/` focused on Keycloak (and only tightly coupled auth dependencies).
-- Split unrelated concerns into dedicated folders (for example RM API/UI, miniwerk) with their own base/overlays.
+- Split unrelated concerns into dedicated folders (for example RM API/UI) with their own base/overlays.
 - Compose those services from `k8s/main/*` instead of co-locating everything in one base.
 
 ## Agent Workflow Checklist

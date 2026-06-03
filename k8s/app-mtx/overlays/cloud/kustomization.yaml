@@ -29,3 +29,8 @@ configMapGenerator:
   - RMMTX_MTX_ADDRESS=mtx.###ZARF_VAR_OPENDEFENCE_HOST###
   - RMMTX_API_URL=https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###:9997
   - LOG_CONSOLE_FORMATTER=ecs
+- name: kraftwerk-init
+  files:
+  - files/kraftwerk-init.json
+  options:
+    disableNameSuffixHash: true

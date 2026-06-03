@@ -35,3 +35,8 @@ configMapGenerator:
 - name: container-init-hack
   files:
   - scripts/container-init.sh
+- name: kraftwerk-init
+  files:
+  - files/kraftwerk-init.json
+  options:
+    disableNameSuffixHash: true
