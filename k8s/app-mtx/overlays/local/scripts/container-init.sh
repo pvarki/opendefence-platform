@@ -13,13 +13,5 @@ echo "*** BEGIN /etc/hosts ***"
 cat /etc/hosts
 echo "*** END /etc/hosts ***"
 
-if [ -f /data/persistent/firstrun.done ]
-then
-  echo "First run already done"
-else
-  if [ -f /pvarki/kraftwerk-init.json ]
-  then
-    /kw_product_init init /pvarki/kraftwerk-init.json
-    date -u +"%Y%m%dT%H%M" >/data/persistent/firstrun.done
-  fi
-fi
+# mTLS client cert is provided by the cert-manager `mtxrmapi-mtls` secret
+# (mounted as mtlsclient.pem/key); no kw_product_init bootstrap needed.

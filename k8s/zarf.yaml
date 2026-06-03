@@ -20,7 +20,6 @@ components:
     - out.yaml
   images:
   - busybox
-  - ghcr.io/pvarki/miniwerk:1.6.0-d2.4.0-225-merge
   - ghcr.io/pvarki/rmapi:1.12.2-d2.4.0-225-merge
   - group.docker.nexus.dev.pvarki.fi/pvarki/takserver:5.6-RELEASE-6-d2.3.3
   - nexus.dev.pvarki.fi/adorsys/keycloak-config-cli:6.1.6-24

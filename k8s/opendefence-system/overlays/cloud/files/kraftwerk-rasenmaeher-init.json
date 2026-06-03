@@ -1,0 +1,16 @@
+{
+  "dns": "###ZARF_VAR_OPENDEFENCE_HOST###",
+  "deployment": "opendefence",
+  "products": {
+    "tak": {
+      "api": "https://tak.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "uri": "https://tak.###ZARF_VAR_OPENDEFENCE_HOST###:8443/",
+      "certcn": "tak.###ZARF_VAR_OPENDEFENCE_HOST###"
+    },
+    "mtx": {
+      "api": "https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "uri": "https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###:9996/",
+      "certcn": "mtx.###ZARF_VAR_OPENDEFENCE_HOST###"
+    }
+  }
+}

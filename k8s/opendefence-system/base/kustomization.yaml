@@ -10,10 +10,6 @@ resources:
 - resources/opendefence-system.namespace.yaml
 - resources/opendefence-system.externalsecret.yaml
 
-# Miniwerk
-- resources/miniwerk.job.yaml
-- resources/miniwerk-data.pvc.yaml
-
 # Keycloak
 - resources/keycloak-postgres.cluster.yaml
 - resources/keycloak.deployment.yaml
@@ -28,7 +24,6 @@ resources:
 - resources/openldap-ldif.configmap.yaml
 
 # Rasenmaeher
-- resources/rasenmaeher-shared-data.pvc.yaml
 - resources/rmapi.deployment.yaml
 - resources/rmapi.service.yaml
 - resources/rmapi.role.yaml
@@ -73,27 +68,6 @@ configMapGenerator:
   literals:
   - KCP_REALM="RASENMAEHER"
   - KCP_MAIN_ID="4f88fe8c-ffa5-4ae4-97c9-3831a500d502"
-
-- name: miniwerk-env
-  literals:
-  - MW_DOMAIN=localmaeher.dev.pvarki.fi
-  # - MW_PRODUCTS=tak,kc,fake,bl,mtx
-  - MW_PRODUCTS="kc,tak,mtx"
-  # - MW_RASENMAEHER__API_PORT=443
-  # - MW_RASENMAEHER__USER_PORT=443
-  - MW_MTX__API_PORT=443
-  - MW_MTX__USER_PORT=9996
-  - MW_FAKE__API_PORT=4625
-  - MW_FAKE__USER_PORT=4625
-  - MW_TAK__API_PORT=443
-  - MW_TAK__USER_PORT=8443
-  - MW_TAK__EXTRAVAL=this should be ignored
-  - CAROOT=/data/persistent/mkcert
-  - MW_LE_EMAIL=notusedwithmkcert@example.com
-  - MW_LE_TEST=true
-  - MW_MKCERT=true
-  - MW_KEYTYPE=rsa
-  - MW_EXTCERT=true
 
 - name: rmapi-env
   literals:

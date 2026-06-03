@@ -686,7 +686,7 @@ spec:
           mountPath: /opt/tak/data
         - name: takrmapi-data
           mountPath: /data/persistent
-        - name: rasenmaeher-shared-data
+        - name: kraftwerk-init
           mountPath: /pvarki
         - name: takrmapi-mtls-client-pem
           mountPath: /data/persistent/public/mtlsclient.pem
@@ -729,10 +729,6 @@ spec:
           claimName: takrmapi-data
       - name: ui-files
         emptyDir: {}
-      - name: rasenmaeher-shared-data
-        hostPath:
-          path: /var/lib/pvarki/rasenmaeher-shared-data/tak
-          type: DirectoryOrCreate
       - name: update-volume
         emptyDir: {} # Temporary volume for update files during pod lifecycle
       - name: server-key
@@ -769,10 +765,10 @@ spec:
         configMap:
           name: rmapi-container-init-hack
           defaultMode: 0755
-      # - name: kraftwerk-init
-      #   configMap:
-      #     name: kraftwerk-init
-      #     defaultMode: 0755
+      - name: kraftwerk-init
+        configMap:
+          name: kraftwerk-init
+          defaultMode: 0755
 
 
       # Pod-level config

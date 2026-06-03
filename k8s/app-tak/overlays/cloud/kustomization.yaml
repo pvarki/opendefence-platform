@@ -36,3 +36,8 @@ configMapGenerator:
   - scripts/split-ca.sh
   options:
     disableNameSuffixHash: true
+- name: kraftwerk-init
+  files:
+  - files/kraftwerk-init.json
+  options:
+    disableNameSuffixHash: true

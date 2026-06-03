@@ -1,0 +1,17 @@
+{
+  "deployment": "opendefence",
+  "rasenmaeher": {
+    "init": {
+      "base_uri": "https://###ZARF_VAR_OPENDEFENCE_HOST###/"
+    },
+    "mtls": {
+      "base_uri": "https://mtls.###ZARF_VAR_OPENDEFENCE_HOST###/"
+    },
+    "certcn": "rasenmaeher"
+  },
+  "product": {
+    "dns": "mtx.###ZARF_VAR_OPENDEFENCE_HOST###",
+    "api": "https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###/",
+    "uri": "https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###:9996/"
+  }
+}
