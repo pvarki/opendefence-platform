@@ -20,6 +20,6 @@ images:
 - name: opendefense-miniwerk
   newName: nexus.dev.pvarki.fi/pvarki/miniwerk:1.6.0-d2.4.0-225-merge
 - name: opendefense-rmapi
-  newName: nexus.dev.pvarki.fi/pvarki/rasenmaeher-api:1.17.0-260523-pr161
+  newName: ghcr.io/pvarki/rasenmaeher-api:1.17.1-260603
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-fdf-ui:2.4.1-260516-pr52

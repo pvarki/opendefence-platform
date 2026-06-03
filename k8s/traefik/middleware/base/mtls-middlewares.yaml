@@ -1,0 +1,46 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: mtls-pass-client-cert
+  namespace: traefik-system
+spec:
+  passTLSClientCert:
+    info:
+      serialNumber: true
+      subject:
+        commonName: true
+        organization: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: mtls-legacy-client-cert-headers
+  namespace: traefik-system
+spec:
+  plugin:
+    legacymtlsheaders:
+      clientCertDNHeader: X-ClientCert-DN
+      clientCertSerialHeader: X-ClientCert-Serial
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: mtls-chain-with-legacy
+  namespace: traefik-system
+spec:
+  chain:
+    middlewares:
+      - name: mtls-pass-client-cert
+      - name: mtls-legacy-client-cert-headers
+      - name: callsign-validity
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: mtls-chain
+  namespace: traefik-system
+spec:
+  chain:
+    middlewares:
+      - name: mtls-pass-client-cert
+      - name: callsign-validity

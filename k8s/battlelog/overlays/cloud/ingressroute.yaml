@@ -1,31 +1,4 @@
 apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: battlelog-mtls-pass-client-cert
-  namespace: app-battlelog
-spec:
-  passTLSClientCert:
-    info:
-      serialNumber: true
-      subject:
-        commonName: true
-        organization: true
-        organizationalUnit: true
----
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: battlelog-callsign-validity
-  namespace: app-battlelog
-spec:
-  plugin:
-    callsignvalidity:
-      rmapiURL: http://opendefense-rmapi.opendefense-system.svc.cluster.local:8000/api/v1/internal/callsign-validity/check
-      sharedSecretEnv: RM_CALLSIGN_VALIDITY_SECRET
-      requestTimeoutSeconds: 3
-      callsignHeader: X-Callsign
----
-apiVersion: traefik.io/v1alpha1
 kind: TLSOption
 metadata:
   name: battlelog-mtls
@@ -65,8 +38,8 @@ spec:
     - match: Host(`mtls.bl.###ZARF_VAR_OPENDEFENSE_HOST###`)
       kind: Rule
       middlewares:
-        - name: battlelog-mtls-pass-client-cert
-        - name: battlelog-callsign-validity
+        - name: mtls-chain
+          namespace: traefik-system
       services:
         - name: app-battlelog
           port: 80
