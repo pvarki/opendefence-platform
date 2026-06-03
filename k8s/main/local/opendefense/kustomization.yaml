@@ -2,6 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
+- ../../../traefik/middleware/overlays/local
 - ../../../opendefense-pki/overlays/local
 - ../../../opendefense-system/overlays/local
 - ../../../battlelog/overlays/local

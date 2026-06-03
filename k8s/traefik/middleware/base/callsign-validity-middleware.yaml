@@ -1,0 +1,13 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: callsign-validity
+  namespace: traefik-system
+spec:
+  plugin:
+    callsignvalidity:
+      rmapiURL: http://opendefense-rmapi.opendefense-system.svc.cluster.local:8000/api/v1/internal/callsign-validity/check
+      sharedSecretEnv: RM_CALLSIGN_VALIDITY_SECRET
+      requestTimeoutSeconds: 3
+      callsignHeader: X-Callsign
+      failOpenOnNoCert: true
