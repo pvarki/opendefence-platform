@@ -3,6 +3,7 @@ kind: Kustomization
 
 resources:
 - ../../../traefik/middleware/overlays/cloud
+- ../../../traefik/callsign-secret-mirror
 - ../../../opendefense-pki/overlays/cloud
 - ../../../opendefense-system/overlays/cloud
 - ../../../battlelog/overlays/cloud
