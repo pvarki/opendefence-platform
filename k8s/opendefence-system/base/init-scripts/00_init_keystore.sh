@@ -19,22 +19,22 @@ openssl pkcs12 ${LEGACY_PROVIDER} -export -out kcserver.p12 \
   -inkey "${KCI_SERVER_KEY_FILENAME}" \
   -in "${KCI_SERVER_CERT_FILENAME}" \
   -name "${KCI_SERVER_HOSTNAME}" \
-  -passout pass:${KEYCLOAK_HTTPS_KEY_STORE_PASSWORD}
+  -passout pass:${KC_HTTPS_KEY_STORE_PASSWORD}
 
 # Remove the old key (if exists)
 echo "LE server cert & key"
 keytool -delete \
   -alias "${KCI_SERVER_HOSTNAME}" \
   -keystore kcserver-keys.jks \
-  -storepass "${KEYCLOAK_HTTPS_KEY_STORE_PASSWORD}"
+  -storepass "${KC_HTTPS_KEY_STORE_PASSWORD}"
 # Create the Java keystore and import kcserver.p12
 keytool -importkeystore -srcstoretype PKCS12 \
   -destkeystore kcserver-keys.jks \
   -srckeystore kcserver.p12 \
   -alias "${KCI_SERVER_HOSTNAME}" \
-  -srcstorepass "${KEYCLOAK_HTTPS_KEY_STORE_PASSWORD}" \
-  -deststorepass "${KEYCLOAK_HTTPS_KEY_STORE_PASSWORD}" \
-  -destkeypass "${KEYCLOAK_HTTPS_KEY_STORE_PASSWORD}"
+  -srcstorepass "${KC_HTTPS_KEY_STORE_PASSWORD}" \
+  -deststorepass "${KC_HTTPS_KEY_STORE_PASSWORD}" \
+  -destkeypass "${KC_HTTPS_KEY_STORE_PASSWORD}"
 
 # Put the CA certs one-by-one (can't import full chains in one go) to the truststore
 # Remove the old root key (if exists)
@@ -42,25 +42,25 @@ echo "RM root"
 keytool -delete \
   -alias "RM_Root" \
   -keystore kcserver-truststore.jks \
-  -storepass ${KEYCLOAK_HTTPS_TRUST_STORE_PASSWORD}
+  -storepass ${KC_HTTPS_TRUST_STORE_PASSWORD}
 # Add root key
 keytool -noprompt -import -trustcacerts \
-  -file "/cert/tls.crt" \
+  -file "/ca_public/root_ca.pem" \
   -alias "RM_Root" \
   -keystore kcserver-truststore.jks \
-  -storepass ${KEYCLOAK_HTTPS_TRUST_STORE_PASSWORD}
+  -storepass ${KC_HTTPS_TRUST_STORE_PASSWORD}
 
 # Remove the old intermediate key (if exists)
 echo "RM intermediate"
 keytool -delete \
   -alias "RM_Intermediate" \
   -keystore kcserver-truststore.jks \
-  -storepass ${KEYCLOAK_HTTPS_TRUST_STORE_PASSWORD}
+  -storepass ${KC_HTTPS_TRUST_STORE_PASSWORD}
 # Add intermediate key
 keytool -noprompt -import -trustcacerts \
-  -file "/cert/tls.crt" \
+  -file "/ca_public/intermediate_ca.pem" \
   -alias "RM_Intermediate" \
   -keystore kcserver-truststore.jks \
-  -storepass ${KEYCLOAK_HTTPS_TRUST_STORE_PASSWORD}
+  -storepass ${KC_HTTPS_TRUST_STORE_PASSWORD}
 
 popd

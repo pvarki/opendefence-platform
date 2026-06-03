@@ -24,9 +24,9 @@ spec:
             name: keycloak-profile
         env:
         - name: KEYCLOAK_URL
-          value: http://keycloak
-        - name: KEYCLOAK_SSL-VERIFY
-          value: "false" # We are using the internal http port
+          value: https://keycloak:9443
+        - name: KEYCLOAK_SSL_VERIFY
+          value: "false"
         - name: KEYCLOAK_AVAILABILITYCHECK_ENABLED
           value: "false"
         - name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT

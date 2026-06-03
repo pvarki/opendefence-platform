@@ -53,16 +53,15 @@ configMapGenerator:
 - name: keycloak-env
   literals:
   - KC_HEALTH_ENABLED="true"
-  - KEYCLOAK_PRODUCTION="true"
-  - KC_RUN_IN_CONTAINER="false"
+  - KC_HTTP_ENABLED="true"
   - KC_LOG_LEVEL="info"
-  - KEYCLOAK_ENABLE_HTTPS="true"
   - KCI_SERVER_HOSTNAME="localmaeher.dev.pvarki.fi"
-  - KEYCLOAK_HTTPS_TRUST_STORE_FILE="/bitnami/keycloak/kcserver-truststore.jks"
-  - KEYCLOAK_HTTPS_KEY_STORE_FILE="/bitnami/keycloak/kcserver-keys.jks"
-  - KEYCLOAK_EXTRA_ARGS="--https-client-auth=request --hostname-debug=true --cache=local"
-  - KEYCLOAK_HOSTNAME="localmaeher.dev.pvarki.fi"
-  - KEYCLOAK_HTTPS_PORT="9443"
+  - KC_HTTPS_TRUST_STORE_FILE="/bitnami/keycloak/kcserver-truststore.jks"
+  - KC_HTTPS_KEY_STORE_FILE="/bitnami/keycloak/kcserver-keys.jks"
+  - KC_EXTRA_ARGS="--https-client-auth=request"
+  - KC_HOSTNAME="kc.localmaeher.dev.pvarki.fi"
+  - KC_HTTPS_PORT="9443"
+  - KC_HOSTNAME_PORT="9443"
 
 - name: keycloak-profile
   literals:
