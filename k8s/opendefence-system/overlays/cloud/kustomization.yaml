@@ -75,12 +75,3 @@ patches:
       accessModes:
         - ReadWriteOnce
       storageClassName: local-path
-- target:
-    kind: ConfigMap
-    name: nginx-env.*
-  patch: |-
-    $patch: delete
-    apiVersion: v1
-    kind: ConfigMap
-    metadata:
-      name: nginx-env
