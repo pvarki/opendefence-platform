@@ -7,7 +7,7 @@ spec:
   clientAuth:
     secretNames:
       - opendefense-bundle
-    clientAuthType: RequireAndVerifyClientCert
+    clientAuthType: VerifyClientCertIfGiven
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
