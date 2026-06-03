@@ -10,4 +10,4 @@ resources:
 
 images:
 - name: battlelog-image
-  newName: skujala.docker.nexus.dev.pvarki.fi/skujala/blapi:1.0.0-d1.15.2
+  newName: ghcr.io/pvarki/blapi:1.0.0-d2.5.0

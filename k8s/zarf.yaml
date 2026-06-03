@@ -20,18 +20,25 @@ components:
     - out.yaml
   images:
   - busybox
-  - ghcr.io/pvarki/rmapi:1.12.2-d2.4.0-225-merge
-  - group.docker.nexus.dev.pvarki.fi/pvarki/takserver:5.6-RELEASE-6-d2.3.3
+  - bluenviron/mediamtx:1.12.3
+  - ghcr.io/pvarki/blapi:1.0.0-d2.5.0
+  - ghcr.io/pvarki/keycloak-server:1.0.0-260520-pr9-20260520T0917
+  - ghcr.io/pvarki/mediamtx-integration:1.6.0-260513-pr53
+  - ghcr.io/pvarki/openldap-server:openldap-2.5.14
+  - ghcr.io/pvarki/rasenmaeher-api:158-merge
+  - ghcr.io/pvarki/rasenmaeher-fdf-ui:2.4.1-260516-pr52
+  - ghcr.io/pvarki/tak-integration:1.13.0-260508
+  - ghcr.io/pvarki/tak-server:5.7.32-260524
   - nexus.dev.pvarki.fi/adorsys/keycloak-config-cli:6.1.6-24
   - nexus.dev.pvarki.fi/bitnamilegacy/keycloak:24.0.5
-  - nexus.dev.pvarki.fi/bitnamilegacy/openldap:2.5.14
   - nexus.dev.pvarki.fi/pvarki/cfssl:api-1.2.0-d1.14.0
   - nexus.dev.pvarki.fi/pvarki/cfssl:ocsp-1.2.0-d1.14.0
   - nexus.dev.pvarki.fi/pvarki/cfssl:ocsprest-1.0.4-d1.14.0
-  - skujala.docker.nexus.dev.pvarki.fi/rmui
-  - skujala.docker.nexus.dev.pvarki.fi/skujala/blapi:1.0.0-d1.15.2
+  - nginxinc/nginx-unprivileged:alpine-slim
   # Possible images - opendefence
   - ghcr.io/cloudnative-pg/postgis:15-3.4
   - ghcr.io/cloudnative-pg/postgis:18-3.6-system-trixie
+  - ghcr.io/cloudnative-pg/postgresql:18.0-system-trixie
+  - ghcr.io/cloudnative-pg/postgresql:18.3
   # Cosign artifacts for images - opendefence
   - ghcr.io/cloudnative-pg/postgis:sha256-5a6b6d9016f6de30cd389c8a921b8acb64de0421f125a0ed3e95ce1b978bf169.sig
