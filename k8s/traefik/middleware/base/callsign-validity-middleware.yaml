@@ -10,4 +10,4 @@ spec:
       sharedSecretEnv: RM_CALLSIGN_VALIDITY_SECRET
       requestTimeoutSeconds: 3
       callsignHeader: Callsign
-      failOpenOnNoCert: true
+      validityHeader: Callsign-Valid

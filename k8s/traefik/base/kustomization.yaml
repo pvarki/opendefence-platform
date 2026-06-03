@@ -17,6 +17,11 @@ configMapGenerator:
   - go.mod=plugins/callsign-validity/go.mod
   - .traefik.yml=plugins/callsign-validity/.traefik.yml
   - plugin.go=plugins/callsign-validity/plugin.go
+- name: traefik-local-plugin-callsignredirect-source
+  files:
+  - go.mod=plugins/callsign-redirect/go.mod
+  - .traefik.yml=plugins/callsign-redirect/.traefik.yml
+  - plugin.go=plugins/callsign-redirect/plugin.go
 
 helmCharts:
 - name: traefik-crds

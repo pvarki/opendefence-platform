@@ -6,6 +6,9 @@ deployment:
     - name: callsignvalidity-plugin-source
       configMap:
         name: traefik-local-plugin-callsignvalidity-source
+    - name: callsignredirect-plugin-source
+      configMap:
+        name: traefik-local-plugin-callsignredirect-source
 
 additionalArguments:
   - --providers.kubernetescrd.allowCrossNamespace=true
@@ -57,3 +60,8 @@ experimental:
       mountPath: /plugins-local/src/github.com/pvarki/traefik-callsign-validity
       type: localPath
       volumeName: callsignvalidity-plugin-source
+    callsignredirect:
+      moduleName: github.com/pvarki/traefik-callsign-redirect
+      mountPath: /plugins-local/src/github.com/pvarki/traefik-callsign-redirect
+      type: localPath
+      volumeName: callsignredirect-plugin-source
