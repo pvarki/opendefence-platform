@@ -18,7 +18,7 @@ spec:
   name: app
   owner: app
   cluster:
-    name: battlelog-postgres-cluster
+    name: battlelog-postgres
   extensions:
   - name: postgis
   - name: postgis_topology
