@@ -40,7 +40,7 @@ spec:
   name: tak
   owner: tak
   cluster:
-    name: tak-postgres-cluster
+    name: tak-postgres
   extensions:
   - name: postgis
   - name: postgis_topology
