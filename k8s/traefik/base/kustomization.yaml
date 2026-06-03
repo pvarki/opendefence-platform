@@ -36,4 +36,3 @@ helmCharts:
 
 resources:
   - namespace.yaml
-  - callsign-validity-shared-secret.yaml
