@@ -3,3 +3,20 @@ kind: Kustomization
 
 resources:
   - ../../base
+
+# Prevent RAM hogging in dev setups
+patches:
+  - target:
+      kind: StatefulSet
+      name: opendefense-loki-chunks-cache
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 0
+  - target:
+      kind: StatefulSet
+      name: opendefense-loki-results-cache
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 0
