@@ -1,6 +1,6 @@
 {
   "dns": "###ZARF_VAR_OPENDEFENCE_HOST###",
-  "deployment": "opendefence",
+  "deployment": "###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###",
   "products": {
     "tak": {
       "api": "https://tak.###ZARF_VAR_OPENDEFENCE_HOST###/",
