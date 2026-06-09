@@ -12,6 +12,9 @@ variables:
   description: Bare OpenDefence cloud hostname used by ingress routes and app config
   prompt: true
   pattern: "^[A-Za-z0-9.-]+$"
+- name: OPENDEFENCE_DEPLOYMENT
+  description: Friendly deployment name (automatically extracted first label of OPENDEFENCE_HOST)
+  default: opendefence
 
 components:
 - name: infra-phase1
@@ -108,6 +111,12 @@ components:
   description: |-
     Deploy the application stack after infrastructure and monitoring are ready.
   required: true
+  actions:
+    onDeploy:
+      before:
+      - cmd: echo "$ZARF_VAR_OPENDEFENCE_HOST" | cut -d. -f1
+        setVariables:
+        - name: OPENDEFENCE_DEPLOYMENT
   manifests:
   - name: opendefence
     files:

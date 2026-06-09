@@ -1,5 +1,5 @@
 {
-  "deployment": "opendefence",
+  "deployment": "###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###",
   "rasenmaeher": {
     "init": {
       "base_uri": "https://###ZARF_VAR_OPENDEFENCE_HOST###/"
