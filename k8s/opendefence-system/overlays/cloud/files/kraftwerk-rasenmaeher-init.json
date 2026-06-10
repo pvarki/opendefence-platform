@@ -11,6 +11,11 @@
       "api": "https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###/",
       "uri": "https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###:9996/",
       "certcn": "mtx.###ZARF_VAR_OPENDEFENCE_HOST###"
+    },
+    "matrix": {
+      "api": "https://matrix.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "uri": "https://matrix.###ZARF_VAR_OPENDEFENCE_HOST###:9996/",
+      "certcn": "matrix.###ZARF_VAR_OPENDEFENCE_HOST###"
     }
   }
 }

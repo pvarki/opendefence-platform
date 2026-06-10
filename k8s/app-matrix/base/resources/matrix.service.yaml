@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: matrix-integration
+  name: matrix
 spec:
   selector:
-    app: matrix-integration
+    app: matrix
   ports:
   - name: api
     port: 8012
@@ -19,7 +19,7 @@ metadata:
   name: synapse-server
 spec:
   selector:
-    app: synapse-server
+    app: matrix
   ports:
   - port: 8008
     targetPort: http

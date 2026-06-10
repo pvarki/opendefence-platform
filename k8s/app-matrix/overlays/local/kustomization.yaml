@@ -1,0 +1,36 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: app-matrix
+
+resources:
+- ../../base
+- matrix.certificate.yaml
+- matrixrmapi-mtls.certificate.yaml
+- matrix.ingressroute.yaml
+
+images:
+- name: matrixrmapi-image
+  newName: ghcr.io/pvarki/matrix-integration
+  newTag: 1.1.1-260512
+- name: matrix-ui-nginx-image
+  newName: nginxinc/nginx-unprivileged
+  newTag: alpine
+- name: synapse-server-image
+  newName: ghcr.io/pvarki/synapse-server
+  newTag: 1.1.0-260507
+
+configMapGenerator:
+- name: matrix-config
+  literals:
+  - server-domain=localmaeher.dev.pvarki.fi
+  - mtls-domain=mtls.localmaeher.dev.pvarki.fi
+  - nginx-https-port=443
+  - synapse-kc-domain=kc.localmaeher.dev.pvarki.fi
+  - kc-domain=kc.localmaeher.dev.pvarki.fi:9443
+  - kc-realm=RASENMAEHER
+  - synapse-bot-username=matrixrmapi-bot
+  - synapse-url=http://synapse-server:8008
+- name: kraftwerk-init
+  files:
+  - files/kraftwerk-init.json

@@ -1,7 +1,7 @@
 #!/bin/bash -l
 set -e
 TRAEFIK_IP="$(getent ahostsv4 traefik.traefik-system | awk '{ print $1 }' | head -1)"
-KC_IP="$(getent ahostsv4 opendefense-keycloak.opendefense-system | awk '{ print $1 }' | head -1)"
+KC_IP="$(getent ahostsv4 keycloak.opendefence-system | awk '{ print $1 }' | head -1)"
 
 awk '!/.*localmaeher.*/' /etc/hosts >/etc/hosts.new && cat /etc/hosts.new >/etc/hosts
 echo "$TRAEFIK_IP localmaeher.dev.pvarki.fi" >>/etc/hosts
@@ -26,13 +26,6 @@ fi
 cp /ca_public/intermediate_ca.pem /usr/local/share/ca-certificates/ica.crt
 cp /ca_public/root_ca.pem /usr/local/share/ca-certificates/ca.crt
 update-ca-certificates
-
-if [ -f /data/persistent/public/mtlsclient.pem ]; then
-  echo "mTLS certificates exist, skipping kw_product_init."
-else
-  /kw_product_init init /pvarki/kraftwerk-init.json
-  sleep 2
-fi
 
 if [ "${NGINX_HTTPS_PORT}" == "443" ]; then
   export MTLS_BASEURL="mtls.${SERVER_DOMAIN}"
