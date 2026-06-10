@@ -4,7 +4,7 @@ set -euo pipefail
 # In Kubernetes, resolve Traefik IP instead of host.docker.internal
 GW_IP="$(getent ahostsv4 traefik.traefik-system | awk '{ print $1 }' | head -1)"
 # Keycloak is accessed directly (not via Traefik) for OIDC token validation on port 9443
-KC_IP="$(getent ahostsv4 opendefense-keycloak.opendefense-system | awk '{ print $1 }' | head -1)"
+KC_IP="$(getent ahostsv4 keycloak.opendefence-system | awk '{ print $1 }' | head -1)"
 echo "GW_IP=$GW_IP (Traefik), KC_IP=$KC_IP"
 grep -v -F -e "localmaeher" -- /etc/hosts >/etc/hosts.new && cat /etc/hosts.new >/etc/hosts
 echo "$GW_IP localmaeher.dev.pvarki.fi" >>/etc/hosts

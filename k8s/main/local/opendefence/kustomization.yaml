@@ -8,3 +8,4 @@ resources:
 - ../../../app-battlelog/overlays/local
 - ../../../app-tak/overlays/local
 - ../../../app-mtx/overlays/local
+- ../../../app-matrix/overlays/local

@@ -1,0 +1,17 @@
+{
+  "deployment": "localmaeher",
+  "rasenmaeher": {
+    "init": {
+      "base_uri": "https://localmaeher.dev.pvarki.fi/"
+    },
+    "mtls": {
+      "base_uri": "https://mtls.localmaeher.dev.pvarki.fi/"
+    },
+    "certcn": "rasenmaeher"
+  },
+  "product": {
+    "dns": "matrix.localmaeher.dev.pvarki.fi",
+    "api": "https://matrix.localmaeher.dev.pvarki.fi/",
+    "uri": "https://matrix.localmaeher.dev.pvarki.fi:9996/"
+  }
+}

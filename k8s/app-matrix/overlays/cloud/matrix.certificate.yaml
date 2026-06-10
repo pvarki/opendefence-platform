@@ -1,27 +1,27 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: matrix-integration
-  namespace: matrix-app
+  name: matrix
+  namespace: app-matrix
 spec:
-  secretName: matrix-integration-tls
+  secretName: matrix-tls
   issuerRef:
     name: letsencrypt-http01-production
     kind: ClusterIssuer
   dnsNames:
-  - matrix.###ZARF_VAR_OPENDEFENSE_HOST###
-  - mtls.matrix.###ZARF_VAR_OPENDEFENSE_HOST###
+  - matrix.###ZARF_VAR_OPENDEFENCE_HOST###
+  - mtls.matrix.###ZARF_VAR_OPENDEFENCE_HOST###
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: synapse-server
-  namespace: matrix-app
+  namespace: app-matrix
 spec:
   secretName: synapse-server-tls
   issuerRef:
     name: letsencrypt-http01-production
     kind: ClusterIssuer
   dnsNames:
-  - synapse.###ZARF_VAR_OPENDEFENSE_HOST###
-  - mtls.synapse.###ZARF_VAR_OPENDEFENSE_HOST###
+  - synapse.###ZARF_VAR_OPENDEFENCE_HOST###
+  - mtls.synapse.###ZARF_VAR_OPENDEFENCE_HOST###

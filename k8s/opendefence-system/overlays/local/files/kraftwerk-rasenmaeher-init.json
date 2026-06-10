@@ -11,6 +11,11 @@
       "api": "https://mtx.localmaeher.dev.pvarki.fi/",
       "uri": "https://mtx.localmaeher.dev.pvarki.fi:9996/",
       "certcn": "mtx.localmaeher.dev.pvarki.fi"
+    },
+    "matrix": {
+      "api": "https://matrix.localmaeher.dev.pvarki.fi/",
+      "uri": "https://matrix.localmaeher.dev.pvarki.fi:9996/",
+      "certcn": "matrix.localmaeher.dev.pvarki.fi"
     }
   }
 }
