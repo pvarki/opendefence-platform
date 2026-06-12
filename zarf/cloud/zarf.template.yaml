@@ -43,6 +43,14 @@ components:
         files:
           - manifests/infra-phase1/grafana-operator.yaml
         serverSideApply: "true"
+      - name: infra-phase1-prometheus-operator-crds
+        files:
+          - manifests/infra-phase1/prometheus-operator-crds.yaml
+        serverSideApply: "true"
+      - name: infra-phase1-prometheus-operator
+        files:
+          - manifests/infra-phase1/prometheus-operator.yaml
+        serverSideApply: "true"
     healthChecks:
       - name: cnpg-controller-manager
         namespace: cnpg-system
