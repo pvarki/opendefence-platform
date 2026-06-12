@@ -15,6 +15,7 @@ resources:
 # Traefik
 - ../../../traefik/overlays/local
 # Prometheus Operator
-- ../../../prometheus-operator/overlays/local
+- ../../../prometheus-operator/crds/overlays/local
+- ../../../prometheus-operator/operator/overlays/local
 # Grafana Operator
 - ../../../grafana-operator/overlays/local
