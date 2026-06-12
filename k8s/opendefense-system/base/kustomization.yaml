@@ -7,7 +7,6 @@ components:
   - ../../_shared/rmapi-container-init
 
 resources:
-  - resources/namespace.yaml
   - resources/opendefense-secrets.external-secrets.yaml
 
   # Miniwerk
@@ -34,7 +33,6 @@ resources:
   - resources/opendefense-rmapi.role.yaml
   - resources/opendefense-rmapi-data.pvc.yaml
   - resources/opendefense-rmapi-postgres.yaml
-  - resources/callsign-validity-shared-secret.yaml
 
   # Rasenmaeher UI
   - resources/opendefense-rmui.deployment.yaml
