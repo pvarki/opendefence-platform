@@ -4,5 +4,10 @@ kind = "0.31"
 kubectl = "1.36"
 prek = "0.4"
 task = "3"
+uv = "0.11"
 yq = "4.53.2"
 zarf = "0.76.0"
+"pipx:bump-my-version" = "1"
+
+[settings.pipx]
+uvx = true

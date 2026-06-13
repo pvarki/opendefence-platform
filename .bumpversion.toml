@@ -1,0 +1,15 @@
+[tool.bumpversion]
+current_version = "2026.06.0"
+parse = """(?x)
+    (?P<release>
+        (?:[1-9][0-9]{3})\\.
+        (?:0[1-9]|1[0-2])
+    )
+    (?:\\.(?P<patch>\\d+))?
+"""
+serialize = ["{release}.{patch}"]
+commit = false
+tag = false
+
+[tool.bumpversion.parts.release]
+calver_format = "{YYYY}.{0M}"
