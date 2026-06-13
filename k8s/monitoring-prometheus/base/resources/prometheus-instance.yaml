@@ -12,3 +12,9 @@ spec:
   ruleSelector:
     matchLabels:
       monitoring: prometheus
+
+  alerting:
+    alertmanagers:
+    - namespace: monitoring
+      name: alertmanager-main
+      port: web

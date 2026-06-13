@@ -9,3 +9,4 @@ resources:
 - resources/service-monitor.yaml
 - resources/kube-state-metrics-service-monitor.yaml
 - resources/cluster-alerts.yaml
+- resources/alertmanager.yaml

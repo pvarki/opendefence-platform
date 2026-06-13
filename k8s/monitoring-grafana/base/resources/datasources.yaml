@@ -45,5 +45,7 @@ spec:
     uid: alertmanager
     type: alertmanager
     access: proxy
-    url: http://alertmanager-operated.monitoring.svc.cluster.local:9093
+    url: http://alertmanager-main.monitoring.svc.cluster.local:9093
+    jsonData:
+      implementation: prometheus
     editable: true
