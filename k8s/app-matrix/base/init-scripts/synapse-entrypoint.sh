@@ -15,11 +15,11 @@ echo "*** BEGIN /etc/hosts ***"
 cat /etc/hosts
 echo "*** END /etc/hosts ***"
 
-if [[ -d "/ca_public" ]]; then
-  echo "Installing custom CAs from /ca_public into OS trust store..."
+if [[ -d "/trust" ]]; then
+  echo "Installing custom CAs from /trust into OS trust store..."
   mkdir -p /usr/local/share/ca-certificates/
 
-  for pem in /ca_public/*.pem; do
+  for pem in /trust/*.pem; do
     [[ -f "$pem" ]] || continue
     base=$(basename "$pem" .pem)
     echo "  -> installing $pem as ${base}.crt"
@@ -29,7 +29,7 @@ if [[ -d "/ca_public" ]]; then
   update-ca-certificates --fresh
   echo "CA store updated."
 else
-  echo "WARNING: /ca_public directory not found."
+  echo "WARNING: /trust directory not found."
 fi
 
 export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt

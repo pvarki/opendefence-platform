@@ -82,8 +82,9 @@ spec:
           mountPath: /data/persistent/oidc
         - name: pvarki-shared
           mountPath: /pvarki
-        - name: ca-public
-          mountPath: /ca_public
+        - name: ca-bundle
+          mountPath: /trust
+          readOnly: true
         - name: container-init
           mountPath: /container-init.sh
           subPath: container-init.sh
@@ -100,8 +101,11 @@ spec:
           subPath: kraftwerk-init.json
         resources:
           requests:
-            memory: "32Mi"
+            memory: "512Mi"
             cpu: "10m"
+          limits:
+            memory: "512Mi"
+            cpu: "100m"
       # Matrix synapse server
       - name: synapse-server
         image: synapse-server-image
@@ -191,8 +195,9 @@ spec:
           mountPath: /data
         - name: synapse-config
           mountPath: /config
-        - name: ca-public
-          mountPath: /ca_public
+        - name: ca-bundle
+          mountPath: /trust
+          readOnly: true
         - name: synapse-init
           mountPath: /opt/synapse/scripts/init_certs.sh
           subPath: init_certs.sh
@@ -250,10 +255,16 @@ spec:
         hostPath:
           path: /var/lib/pvarki/rasenmaher-shared-data/matrix
           type: DirectoryOrCreate
-      - name: ca-public
-        hostPath:
-          path: /var/lib/pvarki/ca-public
-          type: DirectoryOrCreate
+      - name: ca-bundle
+        configMap:
+          # Synced into every namespace by trust-manager from the `ca-bundle` Bundle
+          # (k8s/opendefence-pki/base/ca-bundle.bundle.yaml). Concatenated root +
+          # intermediate CA, installed into each container's OS trust store by the
+          # init scripts. Replaces the /ca_public hostPath, unpopulated in cloud.
+          name: ca-bundle
+          items:
+          - key: ca-cert.pem
+            path: ca-cert.pem
       - name: container-init
         configMap:
           name: matrix-container-init

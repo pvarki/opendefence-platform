@@ -71,7 +71,7 @@ spec:
           mountPath: /ldif
         - name: opendefence-cert-manager-certs
           mountPath: /cert
-        - name: bundle
+        - name: ca-bundle
           mountPath: /bundle
       volumes:
       - name: openldap-data
@@ -83,6 +83,6 @@ spec:
       - name: opendefence-cert-manager-certs
         secret:
           secretName: openldap-tls
-      - name: bundle
+      - name: ca-bundle
         secret:
           secretName: ca-bundle

@@ -23,8 +23,10 @@ if [ -d /pvarki/publickeys ]; then
   done
 fi
 
-cp /ca_public/intermediate_ca.pem /usr/local/share/ca-certificates/ica.crt
-cp /ca_public/root_ca.pem /usr/local/share/ca-certificates/ca.crt
+# Install the trust-manager CA bundle (root + intermediate) into the OS trust store.
+# Mounted from the `ca-bundle` ConfigMap at /trust (replaces the /ca_public hostPath,
+# which is not populated in the cloud deployment).
+cp /trust/ca-cert.pem /usr/local/share/ca-certificates/opendefence-ca-bundle.crt
 update-ca-certificates
 
 if [ "${NGINX_HTTPS_PORT}" == "443" ]; then

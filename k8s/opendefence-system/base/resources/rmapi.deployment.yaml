@@ -67,14 +67,19 @@ spec:
         - mountPath: /pvarki
           name: kraftwerk-rasenmaeher-init
         - mountPath: /pvarki-ca
-          name: bundle
+          name: ca-bundle
         - mountPath: /container-init.sh
           subPath: container-init.sh
           name: rmapi-container-init-hack
       volumes:
-      - name: bundle
+      - name: ca-bundle
         configMap:
           name: ca-bundle
+          # trust-manager publishes the PEM bundle under the key `ca-cert.pem`;
+          # expose it at the filename the app + container-init.sh expect.
+          items:
+          - key: ca-cert.pem
+            path: opendefence-ca-cert.pem
       - name: ca-public
         hostPath:
           path: /var/lib/pvarki/ca-public

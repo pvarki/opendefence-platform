@@ -57,7 +57,10 @@ configMapGenerator:
   - KC_HTTP_ENABLED="true"
   - KC_LOG_LEVEL="info"
   - KCI_SERVER_HOSTNAME="localmaeher.dev.pvarki.fi"
-  - KC_HTTPS_TRUST_STORE_FILE="/bitnami/keycloak/kcserver-truststore.jks"
+  # Truststore is the trust-manager `ca-bundle` ConfigMap (bundle.jks), mounted at /trust.
+  # Password is trust-manager's default ("changeit"); the store holds only public CA certs.
+  - KC_HTTPS_TRUST_STORE_FILE="/trust/bundle.jks"
+  - KC_HTTPS_TRUST_STORE_PASSWORD="changeit"
   - KC_HTTPS_KEY_STORE_FILE="/bitnami/keycloak/kcserver-keys.jks"
   - KC_EXTRA_ARGS="--https-client-auth=request"
   - KC_HOSTNAME="kc.localmaeher.dev.pvarki.fi"
@@ -77,6 +80,7 @@ configMapGenerator:
   - RM_CERT_BACKEND="cert_manager"
   - RM_CERT_MANAGER_NAMESPACE="opendefence-system"
   - RM_CERT_MANAGER_ISSUER_NAME="intermediate-ca-issuer"
+  - RM_CERT_MANAGER_CA_BUNDLE_PATH="/pvarki-ca/opendefence-ca-cert.pem"
   - JWT_LIFETIME="3456000" # Long JWT lifetimes for testing
   - JWT_COOKIE_NAME="jwt_cookie"
   - LOG_CONSOLE_FORMATTER="local"
