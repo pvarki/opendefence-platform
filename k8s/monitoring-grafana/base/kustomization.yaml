@@ -6,5 +6,6 @@ namespace: monitoring
 resources:
 - resources/grafana-secrets.yaml
 - resources/grafana.yaml
-- resources/dashboards.yaml
 - resources/datasources.yaml
+- resources/logs-dashboard.yaml
+- resources/prometheus-dashboards.yaml
