@@ -20,7 +20,7 @@ vars:
     sh: yq -r '.metadata.name' "{{.ZARF_CLOUD_TEMPLATE}}"
   ZARF_PACKAGE_VERSION:
     sh: yq -r '.metadata.version' "{{.ZARF_CLOUD_TEMPLATE}}"
-  ZARF_PACKAGE_FILENAME: zarf-package-{{.ZARF_PACKAGE_NAME}}-{{.ZARF_PACKAGE_VERSION}}-{{.ZARF_ARCHITECTURE}}.tar.zst
+  ZARF_PACKAGE_FILENAME: zarf-package-{{.ZARF_PACKAGE_NAME}}-{{.ZARF_ARCHITECTURE}}-{{.ZARF_PACKAGE_VERSION}}.tar.zst
   ZARF_OCI_TAG: "{{.ZARF_PACKAGE_VERSION}}-{{.ZARF_ARCHITECTURE}}"
 
 tasks:
