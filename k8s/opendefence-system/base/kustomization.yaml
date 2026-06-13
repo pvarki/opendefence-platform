@@ -39,6 +39,9 @@ resources:
   - resources/rmui.deployment.yaml
   - resources/rmui.service.yaml
 
+  # Callsign validity shared secret
+  - resources/callsign-validity-shared-secret.yaml
+
 configMapGenerator:
   - name: keycloak-init-scripts
     files:

@@ -42,5 +42,3 @@ helmCharts:
 
 resources:
   - traefik-system.namespace.yaml
-  - ../../opendefence-system/base/resources/callsign-validity-shared-secret
-  - callsign-secret-mirror.yaml
