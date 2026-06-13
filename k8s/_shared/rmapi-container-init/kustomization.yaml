@@ -12,3 +12,5 @@ configMapGenerator:
 - name: rmapi-container-init-hack
   files:
   - container-init.sh
+  options:
+    disableNameSuffixHash: true

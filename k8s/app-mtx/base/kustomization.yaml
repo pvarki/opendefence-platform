@@ -1,6 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+components:
+- ../../_shared/rmapi-container-init
+
 resources:
 - resources/mtx-postgres.cluster.yaml
 - resources/mtx.externalsecret.yaml
@@ -12,5 +15,10 @@ configMapGenerator:
 - name: mediamtx-config-files
   files:
   - files/mediamtx.yml
+  options:
+    disableNameSuffixHash: true
+- name: split-ca-script
+  files:
+  - scripts/split-ca.sh
   options:
     disableNameSuffixHash: true

@@ -18,6 +18,19 @@ spec:
         app: mtx-server
     spec:
       initContainers:
+      - name: certs-handler
+        image: busybox
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sh", "-c", "/scripts/split-ca.sh /ca-bundle/ca-cert.pem"]
+        volumeMounts:
+        - name: server-key
+          mountPath: /le_certs/rasenmaeher
+        - name: ca-public
+          mountPath: /ca_public
+        - name: trust-bundle
+          mountPath: /ca-bundle
+        - name: split-ca-script
+          mountPath: /scripts
       - name: mtxrmapi-prep-dirs
         image: busybox
         imagePullPolicy: IfNotPresent
@@ -223,15 +236,12 @@ spec:
           items:
           - key: mediamtx.yml
             path: mediamtx.yml
-      - name: ca-public
-        configMap:
-          name: ca-bundle
-          items:
-          - key: ca-cert.pem
-            path: ca-cert.pem
       - name: mtx-data
         persistentVolumeClaim:
           claimName: mtx-data
+      - name: ca-public
+        persistentVolumeClaim:
+          claimName: ca-public
       - name: server-key
         secret:
           secretName: mtx-tls
@@ -258,8 +268,18 @@ spec:
           defaultMode: 0755
       - name: rmapi-container-init-hack
         configMap:
-          name: container-init-hack
+          name: rmapi-container-init-hack
           defaultMode: 0755
+      - name: split-ca-script
+        configMap:
+          name: split-ca-script
+          defaultMode: 0755
+      - name: trust-bundle
+        configMap:
+          name: ca-bundle
+          items:
+          - key: ca-cert.pem
+            path: ca-cert.pem
 
       restartPolicy: Always
       terminationGracePeriodSeconds: 30
