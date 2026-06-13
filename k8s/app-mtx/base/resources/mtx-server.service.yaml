@@ -6,7 +6,7 @@ metadata:
     app: mtx-server
 spec:
   type: LoadBalancer
-  allocateLoadBalancerNodePorts: false   # skip the pointless 30000+ nodePort alloc
+  allocateLoadBalancerNodePorts: false
   selector:
     app: mtx-server
   ports:
