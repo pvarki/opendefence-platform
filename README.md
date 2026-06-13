@@ -43,11 +43,41 @@ cluster:
 ```bash
 task zarf:package:cloud
 KUBECONFIG=k3s-azure.yaml zarf package deploy \
-  zarf-package-opendefense-cloud-amd64-1.0.0.tar.zst \
-  --set OPENDEFENSE_HOST=example.dev.pvarki.fi --confirm
+  zarf-package-opendefence-cloud-amd64-<version>.tar.zst \
+  --set OPENDEFENCE_HOST=example.dev.pvarki.fi --confirm
 ```
 
 See [`zarf/cloud/README.md`](zarf/cloud/README.md) for build details.
+
+## Versioning and releases
+
+Releases use CalVer `YYYY.MM.patch` (e.g. `2026.06.1`), managed by
+[bump-my-version](https://github.com/callowayproject/bump-my-version)
+(see [`.bumpversion.toml`](.bumpversion.toml)). Releases are tag-driven:
+
+- A push to `main` auto-creates a `vYYYY.MM.patch` git tag
+  ([`.github/workflows/tag.yml`](.github/workflows/tag.yml)).
+- The tag triggers the release workflow
+  ([`.github/workflows/release.yml`](.github/workflows/release.yml)), which builds
+  the cloud package and publishes cosign-signed online and offline OCI artifacts
+  to GHCR. No version bump commits are created.
+
+Inspect versions locally:
+
+```bash
+task version:show       # current version
+task version:preview    # next version (patch bump for today)
+```
+
+## Linting
+
+Pre-commit hooks run via [prek](https://github.com/j178/prek) (installed
+by `mise`).
+
+```bash
+task lint     # run all hooks against every file
+prek install  # install the git hooks locally
+```
 
 ## Developing using mirrord
 

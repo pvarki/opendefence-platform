@@ -31,6 +31,52 @@ task sets `metadata.yolo: true` in the generated `zarf.yaml` and removes all
 component `images` keys so the build succeeds and the connected cluster pulls
 images directly from their original registries.
 
+## Versioning
+
+Releases use CalVer in the form `YYYY.MM.patch` (zero-padded month,
+e.g. `2026.06.1`). [bump-my-version](https://github.com/callowayproject/bump-my-version)
+owns the version math, configured in [`.bumpversion.toml`](../../.bumpversion.toml).
+
+Preview or compute versions locally:
+
+```bash
+task version:show                     # current configured version
+task version:preview                  # next version (patch bump for today)
+task version:next-from -- 2026.06.3  # next version from an explicit value
+```
+
+The local default version comes from `metadata.version` in
+`zarf/cloud/zarf.template.yaml`; CI overrides it with the release tag. Override
+it locally with `ZARF_PACKAGE_VERSION`:
+
+```bash
+task zarf:package:cloud ZARF_PACKAGE_VERSION=2026.06.1
+```
+
+## Release Pipeline
+
+Releases are tag-driven and run entirely in CI:
+
+1. A push to `main` triggers [`.github/workflows/tag.yml`](../../.github/workflows/tag.yml),
+   which computes the next CalVer and pushes a `vYYYY.MM.patch` git tag.
+2. The tag push triggers [`.github/workflows/release.yml`](../../.github/workflows/release.yml),
+   which validates the tag schema, builds the package at the tagged commit, and
+   publishes two OCI artifacts to GHCR:
+   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full` (YOLO)
+   - `oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full` (full, all images embedded)
+3. Each published package is keyless-signed with cosign via the GitHub Actions
+   OIDC token. A failed release can be re-run from the same tag using the
+   workflow's `workflow_dispatch` input.
+
+Verify a published package signature:
+
+```bash
+cosign verify \
+  --certificate-identity-regexp 'https://github.com/.+/\.github/workflows/release\.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  ghcr.io/pvarki/opendefence-system/zarf-offline-full:<version>-amd64
+```
+
 ## Prerequisites
 
 - `kustomize`
@@ -60,7 +106,7 @@ The task writes generated files to:
 - `.build/zarf/cloud/manifests/monitoring.yaml`
 - `.build/zarf/cloud/manifests/opendefense.yaml`
 - `.build/zarf/cloud/zarf.yaml`
-- `$(git rev-parse --show-toplevel)/zarf-package-opendefense-cloud-<architecture>-1.0.0.tar.zst`
+- `$(git rev-parse --show-toplevel)/zarf-package-opendefence-cloud-<architecture>-<version>.tar.zst`
 
 If you need a different OCI architecture than the default `amd64`, override it
 at invocation time:
@@ -77,8 +123,17 @@ can either let Zarf prompt for `OPENDEFENSE_HOST` or provide it explicitly:
 
 ```bash
 KUBECONFIG=k3s-azure.yaml zarf package deploy \
-  "$(git rev-parse --show-toplevel)/zarf-package-opendefense-cloud-<architecture>-1.0.0.tar.zst" \
-  --set OPENDEFENSE_HOST=example.solution.dev.pvarki.fi \
+  "$(git rev-parse --show-toplevel)/zarf-package-opendefence-cloud-<architecture>-<version>.tar.zst" \
+  --set OPENDEFENCE_HOST=example.solution.dev.pvarki.fi \
+  --confirm
+```
+
+You can also deploy the signed package straight from GHCR:
+
+```bash
+KUBECONFIG=k3s-azure.yaml zarf package deploy \
+  oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full:<version>-amd64 \
+  --set OPENDEFENCE_HOST=example.solution.dev.pvarki.fi \
   --confirm
 ```
 
