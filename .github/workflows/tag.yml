@@ -1,0 +1,49 @@
+# Auto-creates a CalVer (YYYY.MM.patch) git tag on every push to main.
+# The tag push triggers the release workflow; no version bump commits are created
+# and no commit-message conventions are required.
+name: Auto tag CalVer
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zarf-auto-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+
+    - uses: jdx/mise-action@v2
+
+    - name: Compute next CalVer and push tag
+      run: |
+        set -euo pipefail
+
+        # Skip if HEAD already carries a valid CalVer tag (idempotency / re-runs).
+        if git tag --points-at HEAD | grep -Eq '^v[0-9]{4}\.[0-9]{2}\.[0-9]+$'; then
+          echo "HEAD already tagged with a CalVer tag; skipping."
+          exit 0
+        fi
+
+        latest_tag="$(git tag --list 'v[0-9][0-9][0-9][0-9].[0-9][0-9].[0-9]*' --sort=-v:refname | head -n1)"
+        if [ -n "$latest_tag" ]; then
+          current_version="${latest_tag#v}"
+        else
+          current_version="$(date -u +%Y.%m.0)"
+        fi
+
+        next_version="$(bump-my-version show --current-version "$current_version" --increment patch new_version)"
+        new_tag="v${next_version}"
+
+        echo "Creating tag $new_tag (from current version $current_version)"
+        git tag "$new_tag"
+        git push origin "$new_tag"
