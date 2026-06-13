@@ -12,7 +12,7 @@ spec:
       labels:
         app: rmapi
     spec:
-      serviceAccountName: opendefence-rmapi
+      serviceAccountName: rmapi
       containers:
       - name: rmapi
         image: rmapi
