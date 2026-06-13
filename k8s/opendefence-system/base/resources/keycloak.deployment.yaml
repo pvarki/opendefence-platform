@@ -82,8 +82,9 @@ spec:
           mountPath: /bitnami/keycloak
         - name: keycloak-init-scripts
           mountPath: /docker-entrypoint-initdb.d
-        - name: ca-public
-          mountPath: /ca_public
+        - name: ca-bundle
+          mountPath: /trust
+          readOnly: true
         - name: le-certs
           mountPath: /le_certs
         - name: opendefence-cert-manager-certs
@@ -93,7 +94,7 @@ spec:
             memory: "1Gi"
             cpu: "100m"
           limits:
-            memory: "1Gi"
+            memory: "2.2Gi"
             cpu: "1000m"
       volumes:
       - name: keycloak-data
@@ -106,9 +107,15 @@ spec:
       - name: keycloak-config
         configMap:
           name: keycloak-config
-      - name: ca-public
-        hostPath:
-          path: /var/lib/pvarki/ca-public
+      - name: ca-bundle
+        configMap:
+          # Synced into every namespace by trust-manager from the `ca-bundle` Bundle
+          # (k8s/opendefence-pki/base/ca-bundle.bundle.yaml). Holds the root + intermediate
+          # CA used to validate client certs for --https-client-auth=request.
+          name: ca-bundle
+          items:
+          - key: bundle.jks
+            path: bundle.jks
       - name: opendefence-cert-manager-certs
         secret:
           secretName: keycloak-tls
