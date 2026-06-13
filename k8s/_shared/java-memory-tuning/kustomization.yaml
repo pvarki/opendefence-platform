@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+configMapGenerator:
+- name: jvm-memory-config
+  literals:
+  # 1. JVM Core Settings: Heap Percentage, Metaspace Cap, and Thread Stack Size
+  # -Xss512k reduces the memory allocated to each thread from the 1MB default to 512KB.
+  - JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=40.0 -XX:MaxMetaspaceSize=128m -Xss512k"
+
+  # 2. Linux Native Memory Tuning
+  # Forces glibc to use fewer memory arenas. This drastically reduces native memory
+  # fragmentation and footprint for multi-threaded Java apps on Linux.
+  - MALLOC_ARENA_MAX="2"
+
+  # 3. Application Web Server Threads (Spring Boot / Tomcat Example)
+  # Reduces the maximum concurrent threads from the default of 200 down to 50.
+  # This directly lowers the native memory required for thread stacks.
+  - SERVER_TOMCAT_THREADS_MAX="50"
+
+  # 4. Virtual Threads (Only applicable if using Java 21+ and Spring Boot 3.2+)
+  # If enabled, Tomcat handles requests using lightweight Virtual Threads,
+  # virtually eliminating standard thread stack memory overhead.
+  - SPRING_THREADS_VIRTUAL_ENABLED="true"
