@@ -22,8 +22,8 @@ spec:
     kind: Rule
     priority: 110
     middlewares:
-      - name: mtls-chain-with-legacy
-        namespace: traefik-system
+    - name: mtls-chain-with-legacy
+      namespace: traefik-system
     services:
     - name: tak-server
       port: takrmapi
@@ -50,8 +50,8 @@ spec:
   - match: Host(`mtls.tak.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api`)
     kind: Rule
     middlewares:
-      - name: mtls-chain-with-legacy
-        namespace: traefik-system
+    - name: mtls-chain-with-legacy
+      namespace: traefik-system
     services:
     - name: tak-server
       port: takrmapi

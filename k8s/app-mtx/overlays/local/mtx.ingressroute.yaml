@@ -6,7 +6,7 @@ metadata:
 spec:
   clientAuth:
     secretNames:
-      - ca-bundle
+    - ca-bundle
     clientAuthType: RequireAndVerifyClientCert
 ---
 apiVersion: traefik.io/v1alpha1
@@ -16,21 +16,21 @@ metadata:
   namespace: app-mtx
 spec:
   entryPoints:
-    - websecure
+  - websecure
   routes:
-    - match: Host(`mtx.localmaeher.dev.pvarki.fi`) && PathPrefix(`/api`)
-      kind: Rule
-      priority: 110
-      middlewares:
-        - name: mtls-chain-with-legacy
-          namespace: traefik-system
-      services:
-        - name: mtx-server
-          port: mtxrmapi
+  - match: Host(`mtx.localmaeher.dev.pvarki.fi`) && PathPrefix(`/api`)
+    kind: Rule
+    priority: 110
+    middlewares:
+    - name: mtls-chain-with-legacy
+      namespace: traefik-system
+    services:
+    - name: mtx-server
+      port: mtxrmapi
   tls:
     secretName: mtx-tls
     options:
-      name: mtx-mtls    
+      name: mtx-mtls
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -39,17 +39,17 @@ metadata:
   namespace: app-mtx
 spec:
   entryPoints:
-    - websecure
+  - websecure
   routes:
-    - match: Host(`mtls.mtx.localmaeher.dev.pvarki.fi`) && PathPrefix(`/api`)
-      kind: Rule
-      priority: 110
-      middlewares:
-        - name: mtls-chain-with-legacy
-          namespace: traefik-system
-      services:
-        - name: mtx-server
-          port: mtxrmapi
+  - match: Host(`mtls.mtx.localmaeher.dev.pvarki.fi`) && PathPrefix(`/api`)
+    kind: Rule
+    priority: 110
+    middlewares:
+    - name: mtls-chain-with-legacy
+      namespace: traefik-system
+    services:
+    - name: mtx-server
+      port: mtxrmapi
   tls:
     secretName: mtx-tls
     options:
@@ -62,14 +62,14 @@ metadata:
   namespace: app-mtx
 spec:
   entryPoints:
-    - websecure
+  - websecure
   routes:
-    - match: Host(`mtls.localmaeher.dev.pvarki.fi`) && PathPrefix(`/ui/mtx`)
-      kind: Rule
-      priority: 120
-      services:
-        - name: mtx-server
-          port: 8080
+  - match: Host(`mtls.localmaeher.dev.pvarki.fi`) && PathPrefix(`/ui/mtx`)
+    kind: Rule
+    priority: 120
+    services:
+    - name: mtx-server
+      port: 8080
   tls:
     options:
       name: mtls

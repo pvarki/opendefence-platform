@@ -28,16 +28,16 @@ configMapGenerator:
 - name: keycloak-env
   behavior: merge
   literals:
-    - KCI_SERVER_HOSTNAME="kc.###ZARF_VAR_OPENDEFENCE_HOST###"
-    - KEYCLOAK_HOSTNAME="kc.###ZARF_VAR_OPENDEFENCE_HOST###"
+  - KCI_SERVER_HOSTNAME="kc.###ZARF_VAR_OPENDEFENCE_HOST###"
+  - KEYCLOAK_HOSTNAME="kc.###ZARF_VAR_OPENDEFENCE_HOST###"
 - name: miniwerk-env
   behavior: merge
   literals:
-    - MW_DOMAIN=###ZARF_VAR_OPENDEFENCE_HOST###
+  - MW_DOMAIN=###ZARF_VAR_OPENDEFENCE_HOST###
 - name: rmapi-env
   behavior: merge
   literals:
-    - RM_OCSCP_RESPONDER="###ZARF_VAR_OPENDEFENCE_HOST###"
+  - RM_OCSCP_RESPONDER="###ZARF_VAR_OPENDEFENCE_HOST###"
 
 patches:
 - target:
