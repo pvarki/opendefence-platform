@@ -5,6 +5,7 @@
 # Packages are keyless-signed with cosign using the GitHub Actions OIDC token.
 name: Zarf Cloud Release
 
+
 on:
   push:
     tags:
@@ -31,7 +32,7 @@ concurrency:
 jobs:
   release:
     name: Build and publish Zarf packages
-    runs-on: ubuntu-latest
+    runs-on: arc-runner-set
     steps:
     - uses: actions/checkout@v6
       with:
