@@ -41,4 +41,4 @@ helmCharts:
   includeCRDs: false
 
 resources:
-  - traefik-system.namespace.yaml
+- traefik-system.namespace.yaml

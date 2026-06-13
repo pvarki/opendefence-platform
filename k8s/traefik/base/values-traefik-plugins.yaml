@@ -1,17 +1,17 @@
 deployment:
   additionalVolumes:
-    - name: legacymtlsheaders-plugin-source
-      configMap:
-        name: traefik-local-plugin-legacymtlsheaders-source
-    - name: callsignvalidity-plugin-source
-      configMap:
-        name: traefik-local-plugin-callsignvalidity-source
-    - name: callsignredirect-plugin-source
-      configMap:
-        name: traefik-local-plugin-callsignredirect-source
+  - name: legacymtlsheaders-plugin-source
+    configMap:
+      name: traefik-local-plugin-legacymtlsheaders-source
+  - name: callsignvalidity-plugin-source
+    configMap:
+      name: traefik-local-plugin-callsignvalidity-source
+  - name: callsignredirect-plugin-source
+    configMap:
+      name: traefik-local-plugin-callsignredirect-source
 
 additionalArguments:
-  - --providers.kubernetescrd.allowCrossNamespace=true
+- --providers.kubernetescrd.allowCrossNamespace=true
 
 ports:
   web:
@@ -41,12 +41,12 @@ ports:
     protocol: TCP
 
 env:
-  - name: RM_CALLSIGN_VALIDITY_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: callsign-validity-shared-secret
-        key: secret
-        optional: false
+- name: RM_CALLSIGN_VALIDITY_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: callsign-validity-shared-secret
+      key: secret
+      optional: false
 
 experimental:
   localPlugins:

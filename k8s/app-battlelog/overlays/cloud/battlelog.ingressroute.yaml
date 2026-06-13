@@ -6,7 +6,7 @@ metadata:
 spec:
   clientAuth:
     secretNames:
-      - ca-bundle
+    - ca-bundle
     clientAuthType: RequireAndVerifyClientCert
 ---
 apiVersion: traefik.io/v1alpha1
@@ -16,13 +16,13 @@ metadata:
   namespace: app-battlelog
 spec:
   entryPoints:
-    - websecure
+  - websecure
   routes:
-    - match: Host(`bl.###ZARF_VAR_OPENDEFENCE_HOST###`)
-      kind: Rule
-      services:
-        - name: battlelog
-          port: 80
+  - match: Host(`bl.###ZARF_VAR_OPENDEFENCE_HOST###`)
+    kind: Rule
+    services:
+    - name: battlelog
+      port: 80
   tls:
     secretName: battlelog-tls
 ---
@@ -33,16 +33,16 @@ metadata:
   namespace: app-battlelog
 spec:
   entryPoints:
-    - websecure
+  - websecure
   routes:
-    - match: Host(`mtls.bl.###ZARF_VAR_OPENDEFENCE_HOST###`)
-      kind: Rule
-      middlewares:
-        - name: mtls-chain
-          namespace: traefik-system
-      services:
-        - name: battlelog
-          port: 80
+  - match: Host(`mtls.bl.###ZARF_VAR_OPENDEFENCE_HOST###`)
+    kind: Rule
+    middlewares:
+    - name: mtls-chain
+      namespace: traefik-system
+    services:
+    - name: battlelog
+      port: 80
   tls:
     secretName: battlelog-tls
     options:

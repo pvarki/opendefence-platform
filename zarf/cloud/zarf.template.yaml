@@ -14,92 +14,92 @@ variables:
   pattern: "^[A-Za-z0-9.-]+$"
 
 components:
-  - name: infra-phase1
-    description: |-
-      Deploy core operators and ingress prerequisites for the cloud stack.
-    required: true
-    manifests:
-      - name: infra-phase1-cloudnative-pg
-        files:
-          - manifests/infra-phase1/cloudnative-pg.yaml
-        serverSideApply: "true"
-      - name: infra-phase1-keycloak-operator
-        files:
-          - manifests/infra-phase1/keycloak-operator.yaml
-        serverSideApply: "true"
-      - name: infra-phase1-external-secrets-operator
-        files:
-          - manifests/infra-phase1/external-secrets-operator.yaml
-        serverSideApply: "true"
-      - name: infra-phase1-cert-manager
-        files:
-          - manifests/infra-phase1/cert-manager.yaml
-        serverSideApply: "true"
-      - name: infra-phase1-traefik
-        files:
-          - manifests/infra-phase1/traefik.yaml
-        serverSideApply: "true"
-      - name: infra-phase1-grafana-operator
-        files:
-          - manifests/infra-phase1/grafana-operator.yaml
-        serverSideApply: "true"
-      - name: infra-phase1-prometheus-operator-crds
-        files:
-          - manifests/infra-phase1/prometheus-operator-crds.yaml
-        serverSideApply: "true"
-      - name: infra-phase1-prometheus-operator
-        files:
-          - manifests/infra-phase1/prometheus-operator.yaml
-        serverSideApply: "true"
-    healthChecks:
-      - name: cnpg-controller-manager
-        namespace: cnpg-system
-        apiVersion: apps/v1
-        kind: Deployment
-      - name: cert-manager-webhook
-        namespace: cert-manager
-        apiVersion: apps/v1
-        kind: Deployment
-      - name: external-secrets-operator
-        namespace: external-secrets-system
-        apiVersion: apps/v1
-        kind: Deployment
-      - name: external-secrets-operator-webhook
-        namespace: external-secrets-system
-        apiVersion: apps/v1
-        kind: Deployment
+- name: infra-phase1
+  description: |-
+    Deploy core operators and ingress prerequisites for the cloud stack.
+  required: true
+  manifests:
+  - name: infra-phase1-cloudnative-pg
+    files:
+    - manifests/infra-phase1/cloudnative-pg.yaml
+    serverSideApply: "true"
+  - name: infra-phase1-keycloak-operator
+    files:
+    - manifests/infra-phase1/keycloak-operator.yaml
+    serverSideApply: "true"
+  - name: infra-phase1-external-secrets-operator
+    files:
+    - manifests/infra-phase1/external-secrets-operator.yaml
+    serverSideApply: "true"
+  - name: infra-phase1-cert-manager
+    files:
+    - manifests/infra-phase1/cert-manager.yaml
+    serverSideApply: "true"
+  - name: infra-phase1-traefik
+    files:
+    - manifests/infra-phase1/traefik.yaml
+    serverSideApply: "true"
+  - name: infra-phase1-grafana-operator
+    files:
+    - manifests/infra-phase1/grafana-operator.yaml
+    serverSideApply: "true"
+  - name: infra-phase1-prometheus-operator-crds
+    files:
+    - manifests/infra-phase1/prometheus-operator-crds.yaml
+    serverSideApply: "true"
+  - name: infra-phase1-prometheus-operator
+    files:
+    - manifests/infra-phase1/prometheus-operator.yaml
+    serverSideApply: "true"
+  healthChecks:
+  - name: cnpg-controller-manager
+    namespace: cnpg-system
+    apiVersion: apps/v1
+    kind: Deployment
+  - name: cert-manager-webhook
+    namespace: cert-manager
+    apiVersion: apps/v1
+    kind: Deployment
+  - name: external-secrets-operator
+    namespace: external-secrets-system
+    apiVersion: apps/v1
+    kind: Deployment
+  - name: external-secrets-operator-webhook
+    namespace: external-secrets-system
+    apiVersion: apps/v1
+    kind: Deployment
 
+- name: infra-phase2
+  description: |-
+    Deploy trust distribution after the core controllers are ready.
+  required: true
+  manifests:
   - name: infra-phase2
-    description: |-
-      Deploy trust distribution after the core controllers are ready.
-    required: true
-    manifests:
-      - name: infra-phase2
-        files:
-          - manifests/infra-phase2.yaml
-        serverSideApply: "true"
-    healthChecks:
-      - name: trust-manager
-        namespace: cert-manager
-        apiVersion: apps/v1
-        kind: Deployment
+    files:
+    - manifests/infra-phase2.yaml
+    serverSideApply: "true"
+  healthChecks:
+  - name: trust-manager
+    namespace: cert-manager
+    apiVersion: apps/v1
+    kind: Deployment
 
+- name: monitoring
+  description: |-
+    Deploy monitoring workloads after their operators are ready.
+  required: true
+  manifests:
   - name: monitoring
-    description: |-
-      Deploy monitoring workloads after their operators are ready.
-    required: true
-    manifests:
-      - name: monitoring
-        files:
-          - manifests/monitoring.yaml
-        serverSideApply: "true"
+    files:
+    - manifests/monitoring.yaml
+    serverSideApply: "true"
 
+- name: opendefence
+  description: |-
+    Deploy the application stack after infrastructure and monitoring are ready.
+  required: true
+  manifests:
   - name: opendefence
-    description: |-
-      Deploy the application stack after infrastructure and monitoring are ready.
-    required: true
-    manifests:
-      - name: opendefence
-        files:
-          - manifests/opendefence.yaml
-        serverSideApply: "true"
+    files:
+    - manifests/opendefence.yaml
+    serverSideApply: "true"
