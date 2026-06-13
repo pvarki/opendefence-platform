@@ -6,7 +6,7 @@ metadata:
 spec:
   plugin:
     callsignvalidity:
-      rmapiURL: http://opendefence-rmapi.opendefence-system.svc.cluster.local:8000/api/v1/internal/callsign-validity/check
+      rmapiURL: http://rmapi.opendefence-system.svc.cluster.local:8000/api/v1/internal/callsign-validity/check
       sharedSecretEnv: RM_CALLSIGN_VALIDITY_SECRET
       requestTimeoutSeconds: 3
       callsignHeader: Callsign
