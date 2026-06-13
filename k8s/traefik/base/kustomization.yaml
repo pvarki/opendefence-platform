@@ -45,21 +45,21 @@ helmCharts:
 resources:
 - traefik-system.namespace.yaml
 patches:
-  - patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: traefik
-      spec:
-        strategy:
-          type: Recreate
-    target:
-      kind: Deployment 
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
       name: traefik
-  - patch: |-
-      - op: remove
-        path: /spec/strategy/rollingUpdate
+    spec:
+      strategy:
+        type: Recreate
+  target:
+    kind: Deployment
+    name: traefik
+- patch: |-
+    - op: remove
+      path: /spec/strategy/rollingUpdate
 
-    target:
-      kind: Deployment 
-      name: traefik
+  target:
+    kind: Deployment
+    name: traefik
