@@ -6,9 +6,8 @@ metadata:
 spec:
   secretName: grafana-tls
   issuerRef:
-    name: opendefence-intermediate-ca-issuer
+    name: intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-  - grafana.localhost
   - grafana.localmaeher.dev.pvarki.fi
