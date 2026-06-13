@@ -41,24 +41,27 @@ jobs:
 
     - uses: sigstore/cosign-installer@v3
 
-    - name: Validate tag schema and export version
+    - name: Resolve release metadata
+      env:
+        RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
       run: |
         set -euo pipefail
-        ref_name="${GITHUB_REF_NAME}"
-        if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-          ref_name="${{ inputs.tag }}"
-        fi
-        ref_name="${ref_name#refs/tags/}"
-
-        if ! printf '%s' "$ref_name" | grep -Eq '^v[0-9]{4}\.[0-9]{2}\.[0-9]+$'; then
-          echo "Invalid tag schema: $ref_name" >&2
+        tag="${RELEASE_TAG#refs/tags/}"
+        if ! printf '%s' "$tag" | grep -Eq '^v[0-9]{4}\.[0-9]{2}\.[0-9]+$'; then
+          echo "Invalid tag schema: $tag" >&2
           exit 1
         fi
 
-        echo "RELEASE_VERSION=${ref_name#v}" >> "$GITHUB_ENV"
+        release_version="${tag#v}"
+        meta="$(task --silent zarf:package:cloud:meta ZARF_PACKAGE_VERSION="${release_version}")"
+        eval "$meta"
 
-    - name: Set package metadata
-      run: task --silent zarf:package:cloud:meta ZARF_PACKAGE_VERSION="${RELEASE_VERSION}" >> "$GITHUB_ENV"
+        {
+          echo "RELEASE_VERSION=${release_version}"
+          echo "ZARF_PACKAGE=${ZARF_PACKAGE}"
+          echo "ZARF_PACKAGE_NAME=${ZARF_PACKAGE_NAME}"
+          echo "ZARF_OCI_TAG=${ZARF_OCI_TAG}"
+        } >> "$GITHUB_ENV"
 
     - name: Log in to GHCR
       uses: docker/login-action@v3
@@ -67,26 +70,37 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Build and publish online (YOLO) package
+    - name: Build, publish, and sign packages
       run: |
+        set -euo pipefail
         task zarf:package:cloud ZARF_YOLO=true ZARF_PACKAGE_VERSION="${RELEASE_VERSION}"
         zarf package publish \
           "${ZARF_PACKAGE}" \
           "oci://${GHCR_PACKAGE_PREFIX}/zarf-online-full" \
+          --tag "${ZARF_OCI_TAG}" \
           --confirm
-        cosign sign --yes "${GHCR_PACKAGE_PREFIX}/zarf-online-full:${ZARF_OCI_TAG}"
-        # Preserve the online tarball before the offline build overwrites it.
+        online_ref="${GHCR_PACKAGE_PREFIX}/zarf-online-full/${ZARF_PACKAGE_NAME}:${ZARF_OCI_TAG}"
+        online_digest="${online_ref%:*}@$(zarf tools registry digest "${online_ref}")"
+        cosign sign --yes "${online_digest}"
         cp "${ZARF_PACKAGE}" "online-${ZARF_PACKAGE}"
-        echo "ONLINE_PACKAGE=online-${ZARF_PACKAGE}" >> "$GITHUB_ENV"
 
-    - name: Build and publish offline (full) package
-      run: |
         task zarf:package:cloud ZARF_PACKAGE_VERSION="${RELEASE_VERSION}"
         zarf package publish \
           "${ZARF_PACKAGE}" \
           "oci://${GHCR_PACKAGE_PREFIX}/zarf-offline-full" \
+          --tag "${ZARF_OCI_TAG}" \
           --confirm
-        cosign sign --yes "${GHCR_PACKAGE_PREFIX}/zarf-offline-full:${ZARF_OCI_TAG}"
+        offline_ref="${GHCR_PACKAGE_PREFIX}/zarf-offline-full/${ZARF_PACKAGE_NAME}:${ZARF_OCI_TAG}"
+        offline_digest="${offline_ref%:*}@$(zarf tools registry digest "${offline_ref}")"
+        cosign sign --yes "${offline_digest}"
+
+        {
+          echo "ONLINE_PACKAGE=online-${ZARF_PACKAGE}"
+          echo "ZARF_OCI_ONLINE_REF=${online_ref}"
+          echo "ZARF_OCI_ONLINE_DIGEST=${online_digest}"
+          echo "ZARF_OCI_OFFLINE_REF=${offline_ref}"
+          echo "ZARF_OCI_OFFLINE_DIGEST=${offline_digest}"
+        } >> "$GITHUB_ENV"
 
     - name: Create GitHub release with changelog
       env:
@@ -99,8 +113,10 @@ jobs:
         {
           echo "Signed OCI artifacts published to GHCR:"
           echo ""
-          echo "- \`${GHCR_PACKAGE_PREFIX}/zarf-online-full:${ZARF_OCI_TAG}\` (YOLO / online)"
-          echo "- \`${GHCR_PACKAGE_PREFIX}/zarf-offline-full:${ZARF_OCI_TAG}\` (full / offline, all images embedded)"
+          echo "- \`${ZARF_OCI_ONLINE_REF}\` (YOLO / online)"
+          echo "  - signed: \`${ZARF_OCI_ONLINE_DIGEST}\`"
+          echo "- \`${ZARF_OCI_OFFLINE_REF}\` (full / offline, all images embedded)"
+          echo "  - signed: \`${ZARF_OCI_OFFLINE_DIGEST}\`"
         } > "$notes_file"
 
         # Only the online (YOLO) package is attached to the GitHub release.
