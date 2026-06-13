@@ -36,6 +36,9 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["/opt/scripts/firstrun_rm.sh"]
+        envFrom:
+        - configMapRef:
+            name: jvm-memory-config
         env:
         # Database config
         - name: POSTGRES_DB
@@ -146,6 +149,9 @@ spec:
         - containerPort: 8443
           name: secure
           protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: jvm-memory-config
         env:
         - name: POSTGRES_DB
           valueFrom:
@@ -229,10 +235,10 @@ spec:
           periodSeconds: 5
         resources:
           requests:
-            memory: "2Gi"
+            memory: "768Mi"
             cpu: "50m"
           limits:
-            memory: "2Gi"
+            memory: "768Mi"
         securityContext:
           runAsUser: 0
 
@@ -241,6 +247,9 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "messaging"]
+        envFrom:
+        - configMapRef:
+            name: jvm-memory-config
         env:
         - name: POSTGRES_DB
           valueFrom:
@@ -317,10 +326,10 @@ spec:
           periodSeconds: 5
         resources:
           requests:
-            memory: "2Gi"
+            memory: "1256Mi"
             cpu: "50m"
           limits:
-            memory: "2Gi"
+            memory: "1256Mi"
         securityContext:
           runAsUser: 0
 
@@ -329,6 +338,9 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "api"]
+        envFrom:
+        - configMapRef:
+            name: jvm-memory-config
         env:
         - name: POSTGRES_DB
           valueFrom:
@@ -421,10 +433,10 @@ spec:
           periodSeconds: 10
         resources:
           requests:
-            memory: "2Gi"
+            memory: "768Mi"
             cpu: "50m"
           limits:
-            memory: "2Gi"
+            memory: "768Mi"
         securityContext:
           runAsUser: 0
 
@@ -433,6 +445,9 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "retention"]
+        envFrom:
+        - configMapRef:
+            name: jvm-memory-config
         env:
         - name: POSTGRES_DB
           valueFrom:
@@ -505,10 +520,10 @@ spec:
           periodSeconds: 5
         resources:
           requests:
-            memory: "1500Mi"
+            memory: "768Mi"
             cpu: "50m"
           limits:
-            memory: "1500Mi"
+            memory: "768Mi"
         securityContext:
           runAsUser: 0
 
@@ -517,6 +532,9 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "pm"]
+        envFrom:
+        - configMapRef:
+            name: jvm-memory-config
         env:
         - name: POSTGRES_DB
           valueFrom:
@@ -589,10 +607,10 @@ spec:
           periodSeconds: 5
         resources:
           requests:
-            memory: "1Gi"
+            memory: "768Mi"
             cpu: "50m"
           limits:
-            memory: "1Gi"
+            memory: "768Mi"
         securityContext:
           runAsUser: 0
 

@@ -5,6 +5,7 @@ namespace: opendefence-system
 
 components:
 - ../../_shared/rmapi-container-init
+- ../../_shared/java-memory-tuning
 
 resources:
 - resources/opendefence-system.namespace.yaml

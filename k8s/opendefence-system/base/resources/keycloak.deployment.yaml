@@ -56,6 +56,8 @@ spec:
           value: /cert/tls.crt
         envFrom:
         - configMapRef:
+            name: jvm-memory-config
+        - configMapRef:
             name: keycloak-env
         - secretRef:
             name: keycloak-runtime-secrets
@@ -88,7 +90,7 @@ spec:
           mountPath: /cert
         resources:
           requests:
-            memory: "512Mi"
+            memory: "1Gi"
             cpu: "100m"
           limits:
             memory: "1Gi"
