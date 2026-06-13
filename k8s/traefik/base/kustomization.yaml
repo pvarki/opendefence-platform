@@ -32,6 +32,7 @@ helmCharts:
   namespace: traefik-system
   valuesFile: values-crds.yaml
   includeCRDs: true
+  skipHooks: true
 - name: traefik
   repo: https://traefik.github.io/charts
   version: 38.0.1
@@ -39,6 +40,26 @@ helmCharts:
   namespace: traefik-system
   valuesFile: values-traefik-plugins.yaml
   includeCRDs: false
+  skipHooks: true
 
 resources:
 - traefik-system.namespace.yaml
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: traefik
+      spec:
+        strategy:
+          type: Recreate
+    target:
+      kind: Deployment 
+      name: traefik
+  - patch: |-
+      - op: remove
+        path: /spec/strategy/rollingUpdate
+
+    target:
+      kind: Deployment 
+      name: traefik

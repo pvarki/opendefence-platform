@@ -8,6 +8,7 @@ helmCharts:
   releaseName: external-secrets-operator
   namespace: external-secrets-system
   includeCRDs: true
+  skipHooks: true
 
 resources:
 - external-secrets-system.namespace.yaml
