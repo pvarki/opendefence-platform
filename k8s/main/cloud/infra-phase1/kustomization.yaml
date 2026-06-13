@@ -13,11 +13,9 @@ resources:
 # Traefik
 - ../../../traefik/overlays/cloud
 # Prometheus Operator
-- ../../../prometheus-operator/overlays/local
+- ../../../prometheus-operator/overlays/cloud
 # Grafana Operator
 - ../../../grafana-operator/overlays/cloud
-# Metrics Server
-- ../../../metrics-server/overlays/local
 
 patches:
 - patch: |-

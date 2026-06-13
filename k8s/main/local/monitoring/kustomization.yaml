@@ -2,8 +2,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-- ../../../monitoring/base
-- ../../../monitoring/loki/overlays/local
-- ../../../monitoring/alloy/overlays/local
-- ../../../monitoring/prometheus/overlays/local
-- ../../../monitoring/grafana/overlays/local
+- ../../../monitoring-namespace/base
+- ../../../monitoring-loki/overlays/local
+- ../../../monitoring-alloy/overlays/local
+- ../../../monitoring-prometheus/overlays/local
+- ../../../monitoring-grafana/overlays/local
