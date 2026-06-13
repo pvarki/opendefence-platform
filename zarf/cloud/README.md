@@ -62,19 +62,22 @@ Releases are tag-driven and run entirely in CI:
 2. The tag push triggers [`.github/workflows/release.yml`](../../.github/workflows/release.yml),
    which validates the tag schema, builds the package at the tagged commit, and
    publishes two OCI artifacts to GHCR:
-   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full` (YOLO)
-   - `oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full` (full, all images embedded)
+   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefense-cloud:<version>-amd64` (YOLO)
+   - `oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64` (full, all images embedded)
 3. Each published package is keyless-signed with cosign via the GitHub Actions
    OIDC token. A failed release can be re-run from the same tag using the
    workflow's `workflow_dispatch` input.
 
-Verify a published package signature:
+Verify a published package signature (resolve the digest first; cosign signs by digest, not tag):
 
 ```bash
+package_ref="ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64"
+package_digest="${package_ref%:*}@$(zarf tools registry digest "${package_ref}")"
+
 cosign verify \
   --certificate-identity-regexp 'https://github.com/.+/\.github/workflows/release\.yml@' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ghcr.io/pvarki/opendefence-system/zarf-offline-full:<version>-amd64
+  "${package_digest}"
 ```
 
 ## Prerequisites
@@ -132,7 +135,7 @@ You can also deploy the signed package straight from GHCR:
 
 ```bash
 KUBECONFIG=k3s-azure.yaml zarf package deploy \
-  oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full:<version>-amd64 \
+  oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64 \
   --set OPENDEFENCE_HOST=example.solution.dev.pvarki.fi \
   --confirm
 ```
