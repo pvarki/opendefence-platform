@@ -30,3 +30,20 @@ spec:
     access: proxy
     url: http://prometheus-operated.monitoring.svc.cluster.local:9090
     editable: true
+
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDatasource
+metadata:
+  name: alertmanager
+spec:
+  instanceSelector:
+    matchLabels:
+      dashboards: "grafana"
+  datasource:
+    name: Alertmanager
+    uid: alertmanager
+    type: alertmanager
+    access: proxy
+    url: http://alertmanager-operated.monitoring.svc.cluster.local:9093
+    editable: true
