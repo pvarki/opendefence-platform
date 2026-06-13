@@ -30,9 +30,6 @@ components:
   - ghcr.io/pvarki/rasenmaeher-fdf-ui:2.4.1-260516-pr52
   - ghcr.io/pvarki/tak-integration:1.13.0-260508
   - ghcr.io/pvarki/tak-server:5.7.32-260524
-  - nexus.dev.pvarki.fi/pvarki/cfssl:api-1.2.0-d1.14.0
-  - nexus.dev.pvarki.fi/pvarki/cfssl:ocsp-1.2.0-d1.14.0
-  - nexus.dev.pvarki.fi/pvarki/cfssl:ocsprest-1.0.4-d1.14.0
   - nginxinc/nginx-unprivileged:alpine-slim
   # Possible images - opendefence
   - ghcr.io/cloudnative-pg/postgis:15-3.4
