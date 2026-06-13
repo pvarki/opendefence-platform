@@ -5,49 +5,42 @@ metadata:
   labels:
     app: mtx-server
 spec:
-  type: NodePort
+  type: LoadBalancer
+  allocateLoadBalancerNodePorts: false   # skip the pointless 30000+ nodePort alloc
   selector:
     app: mtx-server
   ports:
   - name: rtmps
     port: 1936
     targetPort: rtmps
-    nodePort: 1936
     protocol: TCP
   - name: rtsps
     port: 8322
     targetPort: rtsps
-    nodePort: 8322
     protocol: TCP
   - name: srt-tcp
     port: 8890
     targetPort: srt-tcp
-    nodePort: 8890
     protocol: TCP
   - name: srt-udp
     port: 8890
     targetPort: srt-udp
-    nodePort: 8890
     protocol: UDP
   - name: hls
     port: 9888
     targetPort: hls
-    nodePort: 9888
     protocol: TCP
   - name: webrtc
     port: 9889
     targetPort: webrtc
-    nodePort: 9889
     protocol: TCP
   - name: playback
     port: 9996
     targetPort: playback
-    nodePort: 9996
     protocol: TCP
   - name: mediamtx-api
     port: 9997
     targetPort: mediamtx-api
-    nodePort: 9997
     protocol: TCP
   - name: mtxrmapi
     port: 8005
