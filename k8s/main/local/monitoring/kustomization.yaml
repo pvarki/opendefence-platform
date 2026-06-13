@@ -5,5 +5,6 @@ resources:
 - ../../../monitoring-namespace/base
 - ../../../monitoring-loki/overlays/local
 - ../../../monitoring-alloy/overlays/local
+- ../../../monitoring-kube-state-metrics/overlays/local
 - ../../../monitoring-prometheus/overlays/local
 - ../../../monitoring-grafana/overlays/local
