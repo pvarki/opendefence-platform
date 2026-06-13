@@ -15,3 +15,7 @@ spec:
   - port: http-metrics
     path: /metrics
     interval: 30s
+    honorLabels: true
+    relabelings:
+    - targetLabel: cluster
+      replacement: opendefence

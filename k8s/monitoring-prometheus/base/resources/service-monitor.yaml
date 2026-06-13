@@ -15,6 +15,9 @@ spec:
   - port: web
     path: /metrics
     interval: 30s
+    relabelings:
+    - targetLabel: cluster
+      replacement: opendefence
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
@@ -34,6 +37,7 @@ spec:
     path: /metrics
     scheme: https
     interval: 30s
+    honorLabels: true
     bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
     tlsConfig:
       insecureSkipVerify: true
@@ -41,10 +45,13 @@ spec:
     - sourceLabels:
       - __metrics_path__
       targetLabel: metrics_path
+    - targetLabel: cluster
+      replacement: opendefence
   - port: https-metrics
     path: /metrics/cadvisor
     scheme: https
     interval: 30s
+    honorLabels: true
     bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
     tlsConfig:
       insecureSkipVerify: true
@@ -52,10 +59,13 @@ spec:
     - sourceLabels:
       - __metrics_path__
       targetLabel: metrics_path
+    - targetLabel: cluster
+      replacement: opendefence
   - port: https-metrics
     path: /metrics/resource
     scheme: https
     interval: 30s
+    honorLabels: true
     bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
     tlsConfig:
       insecureSkipVerify: true
@@ -63,3 +73,5 @@ spec:
     - sourceLabels:
       - __metrics_path__
       targetLabel: metrics_path
+    - targetLabel: cluster
+      replacement: opendefence
