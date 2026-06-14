@@ -9,6 +9,7 @@ resources:
 - mtx.certificate.yaml
 - mtxrmapi-mtls.certificate.yaml
 - mtx.ingressroute.yaml
+- mtx-server.service.yaml
 - mtx-server-debug.service.yaml
 
 images:

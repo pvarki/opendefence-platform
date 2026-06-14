@@ -9,6 +9,7 @@ resources:
 - mtx.certificate.yaml
 - mtxrmapi-mtls.certificate.yaml
 - mtx.ingressroute.yaml
+- mtx-server.service.yaml
 
 images:
 - name: mediamtx-image
