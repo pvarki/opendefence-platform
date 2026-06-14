@@ -6,7 +6,6 @@ resources:
 - resources/mtx.externalsecret.yaml
 - resources/mtx-server.deployment.yaml
 - resources/mtx-data.pvc.yaml
-- resources/mtx-server.service.yaml
 
 configMapGenerator:
 - name: mediamtx-config-files
