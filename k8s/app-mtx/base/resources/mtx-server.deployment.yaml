@@ -240,8 +240,7 @@ spec:
         persistentVolumeClaim:
           claimName: mtx-data
       - name: ca-public
-        persistentVolumeClaim:
-          claimName: ca-public
+        emptyDir: {}
       - name: server-key
         secret:
           secretName: mtx-tls

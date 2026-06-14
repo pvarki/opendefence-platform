@@ -11,17 +11,3 @@ spec:
   resources:
     requests:
       storage: 1Gi
----
-# CA public certificates volume
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: ca-public
-  labels:
-    app: mtx-server
-spec:
-  accessModes:
-  - ReadWriteOnce
-  resources:
-    requests:
-      storage: 50Mi
