@@ -153,6 +153,8 @@ spec:
         - configMapRef:
             name: jvm-memory-config
         env:
+        - name: CONFIG_MAX_HEAP
+          value: "256"
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
@@ -251,6 +253,8 @@ spec:
         - configMapRef:
             name: jvm-memory-config
         env:
+        - name: MESSAGING_MAX_HEAP
+          value: "256"
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
@@ -326,10 +330,10 @@ spec:
           periodSeconds: 5
         resources:
           requests:
-            memory: "1256Mi"
+            memory: "1Gi"
             cpu: "50m"
           limits:
-            memory: "1256Mi"
+            memory: "1Gi"
         securityContext:
           runAsUser: 0
 
@@ -342,6 +346,8 @@ spec:
         - configMapRef:
             name: jvm-memory-config
         env:
+        - name: API_MAX_HEAP
+          value: "256"
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
@@ -433,10 +439,10 @@ spec:
           periodSeconds: 10
         resources:
           requests:
-            memory: "768Mi"
+            memory: "1Gi"
             cpu: "50m"
           limits:
-            memory: "768Mi"
+            memory: "1Gi"
         securityContext:
           runAsUser: 0
 
@@ -449,6 +455,8 @@ spec:
         - configMapRef:
             name: jvm-memory-config
         env:
+        - name: RETENTION_MAX_HEAP
+          value: "256"
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
@@ -536,6 +544,8 @@ spec:
         - configMapRef:
             name: jvm-memory-config
         env:
+        - name: PLUGIN_MANAGER_MAX_HEAP
+          value: "256"
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
@@ -631,7 +641,7 @@ spec:
             memory: "32Mi"
             cpu: "10m"
           limits:
-            memory: "64Mi"
+            memory: "32Mi"
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -721,10 +731,10 @@ spec:
           subPath: container-init.sh
         resources:
           requests:
-            memory: 2Gi
+            memory: 1536Mi
             cpu: "50m"
           limits:
-            memory: 2Gi
+            memory: 1536Mi
         securityContext:
           runAsUser: 0
 
