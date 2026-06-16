@@ -13,7 +13,7 @@ spec:
       containers:
       - name: keycloak
         image: keycloak
-        args: ["start"]
+        args: ["start", "--optimized"]
         # FIXME: just to get it running, should be removed once certs are managed by cert-manager
         securityContext:
           runAsUser: 0
@@ -91,10 +91,10 @@ spec:
           mountPath: /cert
         resources:
           requests:
-            memory: "1Gi"
+            memory: "512Mi"
             cpu: "100m"
           limits:
-            memory: "2.2Gi"
+            memory: "512Mi"
             cpu: "1000m"
       volumes:
       - name: keycloak-data
