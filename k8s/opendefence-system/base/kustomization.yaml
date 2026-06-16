@@ -53,6 +53,7 @@ configMapGenerator:
 
 - name: keycloak-env
   literals:
+  - KC_RUN_IN_CONTAINER="false"
   - KC_HEALTH_ENABLED="true"
   - KC_HTTP_ENABLED="true"
   - KC_LOG_LEVEL="info"
@@ -62,7 +63,9 @@ configMapGenerator:
   - KC_HTTPS_TRUST_STORE_FILE="/trust/bundle.jks"
   - KC_HTTPS_TRUST_STORE_PASSWORD="changeit"
   - KC_HTTPS_KEY_STORE_FILE="/bitnami/keycloak/kcserver-keys.jks"
-  - KC_EXTRA_ARGS="--https-client-auth=request"
+  # pvarki/docker-keycloak has --https-client-auth=request built-in
+  # passing breaks `start --optimized`
+  # - KC_EXTRA_ARGS="--https-client-auth=request"
   - KC_HOSTNAME="kc.localmaeher.dev.pvarki.fi"
   - KC_HTTPS_PORT="9443"
   - KC_HOSTNAME_PORT="9443"

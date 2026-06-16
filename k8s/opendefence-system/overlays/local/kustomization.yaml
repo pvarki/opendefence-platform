@@ -12,7 +12,7 @@ resources:
 
 images:
 - name: keycloak
-  newName: ghcr.io/pvarki/keycloak-server:1.0.0-260520-pr9-20260520T0917
+  newName: ghcr.io/pvarki/keycloak-server:24.0.5-260616-pr11
 - name: keycloak-init
   newName: adorsys/keycloak-config-cli:6.1.6-24
 - name: openldap
