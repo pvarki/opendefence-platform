@@ -14,6 +14,9 @@ resources:
 - tak.ingressroute.yaml
 - tak.ingressroutetcp.yaml
 
+patches:
+- path: patch-takrmapi-truststore.yaml
+
 images:
 - name: tak-image
   newName: ghcr.io/pvarki/tak-server
