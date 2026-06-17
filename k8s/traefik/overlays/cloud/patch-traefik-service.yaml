@@ -12,3 +12,10 @@
     port: 8443
     protocol: TCP
     targetPort: tak-secure
+- op: add
+  path: /spec/ports/-
+  value:
+    name: tak-ephemeral
+    port: 4626
+    protocol: TCP
+    targetPort: tak-ephemeral
