@@ -46,6 +46,11 @@ nodes:
     hostPort: 8443
     listenAddress: "127.0.0.1"
     protocol: TCP
+  # TAK ephemeral download (Traefik tak-ephemeral, no client cert)
+  - containerPort: 4626
+    hostPort: 4626
+    listenAddress: "127.0.0.1"
+    protocol: TCP
 
   # MediaMTX
 

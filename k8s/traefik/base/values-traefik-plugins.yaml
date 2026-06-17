@@ -39,6 +39,11 @@ ports:
     expose:
       default: false
     protocol: TCP
+  tak-ephemeral:
+    port: 4626
+    expose:
+      default: false
+    exposedPort: 4626
 
 env:
 - name: RM_CALLSIGN_VALIDITY_SECRET

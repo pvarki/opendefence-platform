@@ -27,3 +27,7 @@ spec:
           containerPort: 8443
           hostPort: 8443
           protocol: TCP
+        - name: tak-ephemeral
+          containerPort: 4626
+          hostPort: 4626
+          protocol: TCP
