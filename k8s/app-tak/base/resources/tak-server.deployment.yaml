@@ -785,6 +785,12 @@ spec:
           items:
           - key: ca-cert.pem
             path: ca-cert.pem
+      - name: rasenmaeher-ca
+        configMap:
+          name: ca-bundle
+          items:
+          - key: ca-cert.pem
+            path: fullchain.pem
       - name: split-ca-script
         configMap:
           name: split-ca-script

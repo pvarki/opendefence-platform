@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tak-server
+spec:
+  template:
+    spec:
+      containers:
+      # Hack to force containers be created in the right order.
+      - name: takconfig
+      - name: takmsg
+      - name: takapi
+      - name: takreten
+      - name: takplug
+      - name: tak-ui-nginx
+      - name: takrmapi
+        volumeMounts:
+        - name: rasenmaeher-certs
+          mountPath: /le_certs/rasenmaeher
+      volumes:
+      - name: rasenmaeher-certs
+        projected:
+          sources:
+          - secret:
+              name: tak-tls
+              items:
+              - key: tls.key
+                path: privkey.pem
+          - configMap:
+              name: ca-bundle
+              items:
+              - key: ca-cert.pem
+                path: fullchain.pem
