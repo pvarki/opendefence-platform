@@ -5,7 +5,7 @@ metadata:
 spec:
   secretName: keycloak-tls
   issuerRef:
-    name: ca-issuer
+    name: letsencrypt-http01-production
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
