@@ -23,11 +23,11 @@ components:
   - busybox
   - bluenviron/mediamtx:1.12.3
   - ghcr.io/pvarki/blapi:1.0.0-d2.5.0
-  - ghcr.io/pvarki/keycloak-server:24.0.5-260616-pr11
+  - ghcr.io/pvarki/keycloak-server:24.0.5-260616
   - ghcr.io/pvarki/mediamtx-integration:1.6.0-260513-pr53
   - ghcr.io/pvarki/openldap-server:openldap-2.5.14
   - ghcr.io/pvarki/rasenmaeher-api:158-merge
-  - ghcr.io/pvarki/rasenmaeher-fdf-ui:2.4.1-260516-pr52
+  - ghcr.io/pvarki/rasenmaeher-fdf-ui:2.5.0-260613
   - ghcr.io/pvarki/tak-integration:1.13.0-260508
   - ghcr.io/pvarki/tak-server:5.7.32-260524
   - nginxinc/nginx-unprivileged:alpine-slim
