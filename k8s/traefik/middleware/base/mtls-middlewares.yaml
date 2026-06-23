@@ -22,9 +22,11 @@ spec:
       clientCertDNHeader: X-ClientCert-DN
       clientCertSerialHeader: X-ClientCert-Serial
 ---
-# Single redirect/deny decision point: acts on the Callsign-Valid verdict set
-# by callsign-validity. Forwards when valid; otherwise redirects to the base
-# domain (host minus "mtls.") or denies with 403 if no target.
+# Single redirect/deny decision point: acts on the Callsign-Valid verdict and
+# Callsign-Valid-Reason set by callsign-validity. Forwards when valid; on an
+# "mtls." host redirects to the base-domain /error page with a reason-derived
+# code (no_cert -> mtls_fail, invalid -> unauthorized); on any other host (e.g.
+# product APIs) returns a bare empty 403.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
