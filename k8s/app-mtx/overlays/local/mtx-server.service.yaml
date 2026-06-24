@@ -49,11 +49,3 @@ spec:
     targetPort: mediamtx-api
     nodePort: 9997
     protocol: TCP
-  - name: mtxrmapi
-    port: 8005
-    targetPort: mtxrmapi
-    protocol: TCP
-  - name: ui
-    port: 8080
-    targetPort: ui
-    protocol: TCP

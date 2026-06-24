@@ -25,7 +25,7 @@ spec:
     - name: mtls-chain-with-legacy
       namespace: traefik-system
     services:
-    - name: mtx-server
+    - name: mtx-server-internal
       port: mtxrmapi
   tls:
     secretName: mtx-tls
@@ -48,7 +48,7 @@ spec:
     - name: mtls-chain-with-legacy
       namespace: traefik-system
     services:
-    - name: mtx-server
+    - name: mtx-server-internal
       port: mtxrmapi
   tls:
     secretName: mtx-tls
@@ -68,7 +68,7 @@ spec:
     kind: Rule
     priority: 120
     services:
-    - name: mtx-server
+    - name: mtx-server-internal
       port: 8080
   tls:
     options:

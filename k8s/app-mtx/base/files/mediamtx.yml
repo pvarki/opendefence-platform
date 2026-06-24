@@ -44,7 +44,7 @@ runOnDisconnect:
 # * jwt: an external identity server provides authentication through JWTs
 authMethod: http
 
-authHTTPAddress: http://mtx-server.app-mtx.svc.cluster.local:8005/api/v1/mediamtx/auth
+authHTTPAddress: http://mtx-server-internal.app-mtx.svc.cluster.local:8005/api/v1/mediamtx/auth
 authHTTPExclude: []
 
 
