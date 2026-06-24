@@ -12,4 +12,17 @@ spec:
   dnsNames:
   - rmui.localhost
   - localmaeher.dev.pvarki.fi
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: rmui-mtls
+  namespace: opendefence-system
+spec:
+  secretName: rmui-mtls-tls
+  issuerRef:
+    name: intermediate-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
   - mtls.localmaeher.dev.pvarki.fi

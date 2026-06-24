@@ -78,7 +78,7 @@ spec:
     - name: rmui
       port: 80
   tls:
-    secretName: rmui-tls
+    secretName: rmui-mtls-tls
     options:
       name: mtls
       namespace: opendefence-system
