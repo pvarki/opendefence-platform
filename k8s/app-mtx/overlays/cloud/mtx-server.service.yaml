@@ -6,7 +6,7 @@ metadata:
     app: mtx-server
 spec:
   type: LoadBalancer
-  allocateLoadBalancerNodePorts: false   # skip the pointless 30000+ nodePort alloc
+  allocateLoadBalancerNodePorts: false # skip the pointless 30000+ nodePort alloc
   selector:
     app: mtx-server
   ports:
@@ -41,12 +41,4 @@ spec:
   - name: mediamtx-api
     port: 9997
     targetPort: mediamtx-api
-    protocol: TCP
-  - name: mtxrmapi
-    port: 8005
-    targetPort: mtxrmapi
-    protocol: TCP
-  - name: ui
-    port: 8080
-    targetPort: ui
     protocol: TCP

@@ -123,11 +123,6 @@ nodes:
     hostPort: 9997
     listenAddress: "127.0.0.1"
     protocol: TCP
-  # MediaMTX UI
-  - containerPort: 8080
-    hostPort: 8080
-    listenAddress: "127.0.0.1"
-    protocol: TCP
 
   # MediaMTX debug ports
 
