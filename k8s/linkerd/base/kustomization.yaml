@@ -13,7 +13,7 @@ helmCharts:
   releaseName: linkerd-crds
   namespace: linkerd
   valuesInline:
-    enableHttpRoutes: false  # Traefik already installs the Gateway API CRDs
+    enableHttpRoutes: false # Traefik already installs the Gateway API CRDs
 - name: linkerd-control-plane
   repo: https://helm.linkerd.io/stable
   version: "1.16.11"

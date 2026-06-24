@@ -13,3 +13,4 @@ resources:
 - resources/kube-state-metrics-service-monitor.yaml
 - resources/cluster-alerts.yaml
 - resources/alertmanager.yaml
+- resources/linkerd-scrapeconfigs.yaml
