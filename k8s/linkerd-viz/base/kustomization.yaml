@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- linkerd-viz.namespace.yaml
+
+helmCharts:
+- name: linkerd-viz
+  repo: https://helm.linkerd.io/stable
+  version: "30.12.11"
+  releaseName: linkerd-viz
+  namespace: linkerd-viz
+  valuesInline:
+    prometheusUrl: http://prometheus-operated.monitoring.svc.cluster.local:9090
+    prometheus:
+      enabled: false

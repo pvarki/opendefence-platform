@@ -11,6 +11,11 @@ spec:
     matchLabels:
       monitoring: prometheus
 
+  # Selects the Linkerd ScrapeConfig resources (resources/linkerd-scrapeconfigs.yaml).
+  scrapeConfigSelector:
+    matchLabels:
+      monitoring: prometheus
+
   ruleSelector:
     matchLabels:
       monitoring: prometheus
