@@ -7,9 +7,9 @@ metadata:
 spec:
   isCA: true
   secretName: intermediate-ca-secret
-  commonName: PVARKI Intermediate CA
+  commonName: PVARKI localmaeher Intermediate CA
   subject:
-    organizations: [PVARKI]
+    organizations: [PVARKI localmaeher]
   privateKey:
     algorithm: ECDSA
     size: 256
