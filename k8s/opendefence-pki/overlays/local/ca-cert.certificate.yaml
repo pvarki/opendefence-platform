@@ -5,7 +5,10 @@ metadata:
   namespace: default
 spec:
   isCA: true
-  commonName: PVARKI localmaeher Root CA
+  commonName: localmaeher Root CA
+  subject:
+    organizations: [PVARKI]
+    organizationalUnits: [localmaeher]
   secretName: ca-secret
   privateKey:
     algorithm: ECDSA

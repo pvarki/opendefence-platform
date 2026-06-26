@@ -5,7 +5,10 @@ metadata:
   namespace: default
 spec:
   isCA: true
-  commonName: "PVARKI ###ZARF_VAR_OPENDEFENCE_DEPLOYMENT### Root CA"
+  commonName: "###ZARF_VAR_OPENDEFENCE_DEPLOYMENT### Root CA"
+  subject:
+    organizations: ["PVARKI"]
+    organizationalUnits: ["###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###"]
   secretName: ca-secret
   privateKey:
     algorithm: ECDSA
