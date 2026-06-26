@@ -7,9 +7,10 @@ metadata:
 spec:
   isCA: true
   secretName: intermediate-ca-secret
-  commonName: "PVARKI ###ZARF_VAR_OPENDEFENCE_DEPLOYMENT### Intermediate CA"
+  commonName: "###ZARF_VAR_OPENDEFENCE_DEPLOYMENT### Intermediate CA"
   subject:
-    organizations: ["PVARKI ###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###"]
+    organizations: ["PVARKI"]
+    organizationalUnits: ["###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###"]
   privateKey:
     algorithm: ECDSA
     size: 256
