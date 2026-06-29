@@ -10,3 +10,10 @@ resources:
 - resources/tak-server.deployment.yaml
 - resources/tak.pvc.yaml
 - resources/tak-server.service.yaml
+
+configMapGenerator:
+- name: split-ca-script
+  files:
+  - scripts/split-ca.sh
+  options:
+    disableNameSuffixHash: true
