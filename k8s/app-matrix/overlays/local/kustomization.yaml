@@ -34,3 +34,5 @@ configMapGenerator:
 - name: kraftwerk-init
   files:
   - files/kraftwerk-init.json
+  options:
+    disableNameSuffixHash: true

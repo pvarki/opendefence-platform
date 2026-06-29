@@ -60,8 +60,6 @@ spec:
         - configMapRef:
             name: rmapi-env
         volumeMounts:
-        - mountPath: /ca_public
-          name: ca-public
         - mountPath: /data/persistent
           name: rmapi-data
         - mountPath: /pvarki
@@ -80,10 +78,6 @@ spec:
           items:
           - key: ca-cert.pem
             path: opendefence-ca-cert.pem
-      - name: ca-public
-        hostPath:
-          path: /var/lib/pvarki/ca-public
-          type: DirectoryOrCreate
       - name: rmapi-data
         persistentVolumeClaim:
           claimName: rmapi-data
