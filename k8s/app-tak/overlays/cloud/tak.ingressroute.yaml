@@ -60,6 +60,7 @@ spec:
   routes:
   - match: Host(`mtls.tak.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api`)
     kind: Rule
+    priority: 110
     middlewares:
     - name: mtls-chain-with-legacy
       namespace: traefik-system
