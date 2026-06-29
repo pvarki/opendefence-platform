@@ -15,8 +15,6 @@ spec:
         - configMapRef:
             name: keycloak-env
         - secretRef:
-            name: keycloak-runtime-secrets
-        - secretRef:
             name: keycloak-init-user
         - secretRef:
             name: keycloak-ldap-admin
@@ -37,24 +35,10 @@ spec:
           value: ldap://openldap:1389
         - name: LOGGING_LEVEL_KEYCLOAKCONFIGCLI
           value: debug
-        - name: KCI_SERVER_KEY_FILENAME
-          value: /cert/tls.key
-        - name: KCI_SERVER_CERT_FILENAME
-          value: /cert/tls.crt
         volumeMounts:
-        - name: keycloak-data
-          mountPath: /bitnami/keycloak
         - name: keycloak-config
           mountPath: /config
-        - name: opendefence-cert-manager-certs
-          mountPath: /cert
       volumes:
-      - name: keycloak-data
-        persistentVolumeClaim:
-          claimName: keycloak-data
       - name: keycloak-config
         configMap:
           name: keycloak-config
-      - name: opendefence-cert-manager-certs
-        secret:
-          secretName: keycloak-tls

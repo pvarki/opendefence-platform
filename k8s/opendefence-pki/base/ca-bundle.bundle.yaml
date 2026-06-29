@@ -20,16 +20,9 @@ spec:
 
   target:
     # Sync the bundle to a ConfigMap called `ca-bundle` in every namespace
-    # All ConfigMaps will include a PEM-formatted bundle, here named "ca-cert.pem"
-    # and in this case we also request binary formatted bundles in JKS and PKCS#12 formats,
-    # here named "bundle.jks" and "bundle.p12".
+    # as a PEM-formatted bundle, here named "ca-cert.pem".
     configMap:
       key: "ca-cert.pem"
-    additionalFormats:
-      jks:
-        key: "bundle.jks"
-      pkcs12:
-        key: "bundle.p12"
     # Expose PEM trust bundle as `ca.crt` for Traefik TLSOption.clientAuth.
     secret:
       key: "ca.crt"
