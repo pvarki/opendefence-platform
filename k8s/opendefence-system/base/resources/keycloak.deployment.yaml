@@ -85,8 +85,6 @@ spec:
         - name: ca-bundle
           mountPath: /trust
           readOnly: true
-        - name: le-certs
-          mountPath: /le_certs
         - name: opendefence-cert-manager-certs
           mountPath: /cert
         resources:
@@ -119,6 +117,3 @@ spec:
       - name: opendefence-cert-manager-certs
         secret:
           secretName: keycloak-tls
-      - name: le-certs
-        hostPath:
-          path: /var/lib/pvarki/le-certs

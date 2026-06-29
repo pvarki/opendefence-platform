@@ -46,25 +46,15 @@ spec:
           mountPath: /bitnami/keycloak
         - name: keycloak-config
           mountPath: /config
-        - name: ca-public
-          mountPath: /ca_public
         - name: opendefence-cert-manager-certs
           mountPath: /cert
       volumes:
       - name: keycloak-data
         persistentVolumeClaim:
           claimName: keycloak-data
-      - name: keycloak-init-scripts
-        configMap:
-          name: keycloak-init-scripts
-          defaultMode: 0777
       - name: keycloak-config
         configMap:
           name: keycloak-config
       - name: opendefence-cert-manager-certs
         secret:
           secretName: keycloak-tls
-      - name: ca-public
-        hostPath:
-          path: /var/lib/pvarki/ca-public
-          type: DirectoryOrCreate

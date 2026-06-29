@@ -46,30 +46,6 @@ configMapGenerator:
 patches:
 - target:
     kind: PersistentVolumeClaim
-    name: ca-public
-  patch: |-
-    apiVersion: v1
-    kind: PersistentVolumeClaim
-    metadata:
-      name: ca-public
-    spec:
-      accessModes:
-        - ReadWriteOnce
-      storageClassName: local-path
-- target:
-    kind: PersistentVolumeClaim
-    name: le-certs
-  patch: |-
-    apiVersion: v1
-    kind: PersistentVolumeClaim
-    metadata:
-      name: le-certs
-    spec:
-      accessModes:
-        - ReadWriteOnce
-      storageClassName: local-path
-- target:
-    kind: PersistentVolumeClaim
     name: openldap-data
   patch: |-
     apiVersion: v1

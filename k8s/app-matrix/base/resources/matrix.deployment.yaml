@@ -252,9 +252,7 @@ spec:
         persistentVolumeClaim:
           claimName: synapse-server-config
       - name: pvarki-shared
-        hostPath:
-          path: /var/lib/pvarki/rasenmaher-shared-data/matrix
-          type: DirectoryOrCreate
+        emptyDir: {}
       - name: ca-bundle
         configMap:
           # Synced into every namespace by trust-manager from the `ca-bundle` Bundle
@@ -269,9 +267,6 @@ spec:
         configMap:
           name: matrix-container-init
           defaultMode: 0755
-      - name: nginx-config
-        configMap:
-          name: matrix-nginx-config
       - name: synapse-data
         persistentVolumeClaim:
           claimName: synapse-server-data
