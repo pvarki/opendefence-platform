@@ -27,11 +27,6 @@ components:
     - manifests/infra-phase1/cloudnative-pg.yaml
     serverSideApply: "true"
     noWait: true
-  - name: infra-phase1-keycloak-operator
-    files:
-    - manifests/infra-phase1/keycloak-operator.yaml
-    serverSideApply: "true"
-    noWait: true
   - name: infra-phase1-external-secrets-operator
     files:
     - manifests/infra-phase1/external-secrets-operator.yaml

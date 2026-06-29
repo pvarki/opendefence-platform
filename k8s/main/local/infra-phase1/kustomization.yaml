@@ -4,14 +4,10 @@ kind: Kustomization
 resources:
 # Postgres Operator
 - ../../../cloudnative-pg/overlays/local
-# Keycloak Operator
-- ../../../keycloak-operator/overlays/local
 # External Secrets Operator
 - ../../../external-secrets-operator/overlays/local
 # Cert Manager
 - ../../../cert-manager/overlays/local
-# Longhorn
-# - ../../../longhorn/overlays/local
 # Traefik
 - ../../../traefik/overlays/local
 # Prometheus Operator
