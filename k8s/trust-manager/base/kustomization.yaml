@@ -14,4 +14,5 @@ helmCharts:
         namespace: cert-manager
     secretTargets:
       enabled: true
-      authorizedSecretsAll: true # TODO: restrict this to only the secrets we need
+      authorizedSecrets:
+      - ca-bundle

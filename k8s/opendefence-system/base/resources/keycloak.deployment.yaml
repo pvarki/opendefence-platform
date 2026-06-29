@@ -14,11 +14,10 @@ spec:
       - name: keycloak
         image: keycloak
         args: ["start", "--optimized"]
-        # FIXME: just to get it running, should be removed once certs are managed by cert-manager
         securityContext:
-          runAsUser: 0
-          runAsGroup: 0
-          allowPrivilegeEscalation: true
+          runAsNonRoot: true
+          runAsUser: 1000
+          allowPrivilegeEscalation: false
         ports:
         - containerPort: 8080
           protocol: TCP
@@ -50,17 +49,11 @@ spec:
             secretKeyRef:
               name: keycloak-postgres-app
               key: password
-        - name: KCI_SERVER_KEY_FILENAME
-          value: /cert/tls.key
-        - name: KCI_SERVER_CERT_FILENAME
-          value: /cert/tls.crt
         envFrom:
         - configMapRef:
             name: jvm-memory-config
         - configMapRef:
             name: keycloak-env
-        - secretRef:
-            name: keycloak-runtime-secrets
         - secretRef:
             name: keycloak-init-user
         - secretRef:
@@ -78,8 +71,6 @@ spec:
           periodSeconds: 10
           timeoutSeconds: 3
         volumeMounts:
-        - name: keycloak-data
-          mountPath: /bitnami/keycloak
         - name: keycloak-init-scripts
           mountPath: /docker-entrypoint-initdb.d
         - name: ca-bundle
@@ -95,16 +86,10 @@ spec:
             memory: "512Mi"
             cpu: "1000m"
       volumes:
-      - name: keycloak-data
-        persistentVolumeClaim:
-          claimName: keycloak-data
       - name: keycloak-init-scripts
         configMap:
           name: keycloak-init-scripts
           defaultMode: 0777
-      - name: keycloak-config
-        configMap:
-          name: keycloak-config
       - name: ca-bundle
         configMap:
           # Synced into every namespace by trust-manager from the `ca-bundle` Bundle
@@ -112,8 +97,8 @@ spec:
           # CA used to validate client certs for --https-client-auth=request.
           name: ca-bundle
           items:
-          - key: bundle.jks
-            path: bundle.jks
+          - key: ca-cert.pem
+            path: ca-cert.pem
       - name: opendefence-cert-manager-certs
         secret:
           secretName: keycloak-tls

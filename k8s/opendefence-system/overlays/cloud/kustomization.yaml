@@ -31,7 +31,6 @@ configMapGenerator:
 - name: keycloak-env
   behavior: merge
   literals:
-  - KCI_SERVER_HOSTNAME="kc.###ZARF_VAR_OPENDEFENCE_HOST###"
   - KC_HOSTNAME="kc.###ZARF_VAR_OPENDEFENCE_HOST###"
 - name: rmapi-env
   behavior: merge

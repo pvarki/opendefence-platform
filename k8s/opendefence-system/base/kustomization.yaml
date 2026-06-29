@@ -15,7 +15,6 @@ resources:
 - resources/keycloak-postgres.cluster.yaml
 - resources/keycloak.deployment.yaml
 - resources/keycloak.service.yaml
-- resources/keycloak-data.pvc.yaml
 - resources/keycloak-init.job.yaml
 
 # OpenLDAP
@@ -41,9 +40,6 @@ resources:
 configMapGenerator:
 - name: keycloak-init-scripts
   files:
-  - init-scripts/00_init_keystore.sh
-  - init-scripts/01_localmaeher_hosts.sh
-  - init-scripts/02_system_ca_insert.sh
   - init-scripts/03_ip_options.sh
 
 - name: keycloak-config
@@ -57,12 +53,11 @@ configMapGenerator:
   - KC_HEALTH_ENABLED="true"
   - KC_HTTP_ENABLED="true"
   - KC_LOG_LEVEL="info"
-  - KCI_SERVER_HOSTNAME="localmaeher.dev.pvarki.fi"
-  # Truststore is the trust-manager `ca-bundle` ConfigMap (bundle.jks), mounted at /trust.
-  # Password is trust-manager's default ("changeit"); the store holds only public CA certs.
-  - KC_HTTPS_TRUST_STORE_FILE="/trust/bundle.jks"
-  - KC_HTTPS_TRUST_STORE_PASSWORD="changeit"
-  - KC_HTTPS_KEY_STORE_FILE="/bitnami/keycloak/kcserver-keys.jks"
+  # Truststore is the trust-manager `ca-bundle` ConfigMap (ca-cert.pem), mounted at /trust.
+  # The store holds only public CA certs; the system truststore (KC_TRUSTSTORE_PATHS)
+  - KC_TRUSTSTORE_PATHS="/trust/ca-cert.pem"
+  - KC_HTTPS_CERTIFICATE_FILE="/cert/tls.crt"
+  - KC_HTTPS_CERTIFICATE_KEY_FILE="/cert/tls.key"
   # pvarki/docker-keycloak has --https-client-auth=request built-in
   # passing breaks `start --optimized`
   # - KC_EXTRA_ARGS="--https-client-auth=request"
