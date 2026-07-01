@@ -9,6 +9,17 @@ spec:
     - ca-bundle
     clientAuthType: RequireAndVerifyClientCert
 ---
+# Cryptpad for whatever reasons does not use libpvarki, instead relying on a header.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: rmcryptpad-ssl-verify
+  namespace: app-cryptpad
+spec:
+  headers:
+    customRequestHeaders:
+      X-SSL-Client-Verify: SUCCESS
+---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -23,6 +34,9 @@ spec:
     middlewares:
     - name: mtls-chain-with-legacy
       namespace: traefik-system
+    # TODO: Remove once cryptpad uses libpvarki
+    - name: rmcryptpad-ssl-verify
+      namespace: app-cryptpad
     services:
     - name: cryptpad
       port: rmcryptpad
