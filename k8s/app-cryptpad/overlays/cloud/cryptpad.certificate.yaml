@@ -1,0 +1,29 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: cryptpad
+spec:
+  secretName: cryptpad-tls
+  issuerRef:
+    name: letsencrypt-http01-production
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+  - cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - mtls.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - mtls.sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: rmcryptpad
+spec:
+  secretName: rmcryptpad-tls
+  issuerRef:
+    name: letsencrypt-http01-production
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+  - rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - mtls.rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###

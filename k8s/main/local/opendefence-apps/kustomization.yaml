@@ -6,3 +6,4 @@ resources:
 - ../../../app-tak/overlays/local
 - ../../../app-mtx/overlays/local
 - ../../../app-matrix/overlays/local
+- ../../../app-cryptpad/overlays/local
