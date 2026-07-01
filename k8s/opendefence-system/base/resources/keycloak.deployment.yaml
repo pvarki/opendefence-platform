@@ -3,13 +3,21 @@ kind: Deployment
 metadata:
   name: keycloak
 spec:
+  strategy:
+    type: Recreate
   selector:
     matchLabels: &labels
       app: keycloak
   template:
     metadata:
       labels: *labels
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
+        # Keycloak serves its own TLS on 9443 — keep it opaque so Linkerd passes it through as TCP.
+        config.linkerd.io/opaque-ports: "9443"
     spec:
+      serviceAccountName: keycloak
       containers:
       - name: keycloak
         image: keycloak

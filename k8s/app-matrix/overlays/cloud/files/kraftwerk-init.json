@@ -5,13 +5,22 @@
       "base_uri": "https://###ZARF_VAR_OPENDEFENCE_HOST###/"
     },
     "mtls": {
-      "base_uri": "https://mtls.###ZARF_VAR_OPENDEFENCE_HOST###/"
+      "base_uri": "http://rmapi.opendefence-system.svc.cluster.local:8000"
     },
-    "certcn": "rasenmaeher"
+    "kc": {
+      "base_uri": "https://kc.###ZARF_VAR_OPENDEFENCE_HOST###:9443/",
+      "realm": "RASENMAEHER"
+    },
+    "certcn": "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
   },
   "product": {
     "dns": "matrix.###ZARF_VAR_OPENDEFENCE_HOST###",
     "api": "https://matrix.###ZARF_VAR_OPENDEFENCE_HOST###/",
     "uri": "https://matrix.###ZARF_VAR_OPENDEFENCE_HOST###:9996/"
+  },
+  "oidc": {
+    "client_registration": {
+      "client_name": "Synapse"
+    }
   }
 }

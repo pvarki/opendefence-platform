@@ -13,9 +13,9 @@
       "certcn": "mtx.###ZARF_VAR_OPENDEFENCE_HOST###"
     },
     "matrix": {
-      "api": "https://matrix.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "api": "http://matrix.app-matrix.svc.cluster.local:8012/",
       "uri": "https://matrix.###ZARF_VAR_OPENDEFENCE_HOST###:9996/",
-      "certcn": "matrix.###ZARF_VAR_OPENDEFENCE_HOST###"
+      "certcn": "matrix.app-matrix.serviceaccount.identity.linkerd.cluster.local"
     }
   }
 }

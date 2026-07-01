@@ -6,13 +6,12 @@ namespace: app-matrix
 resources:
 - ../../base
 - matrix.certificate.yaml
-- matrixrmapi-mtls.certificate.yaml
 - matrix.ingressroute.yaml
 
 images:
 - name: matrixrmapi-image
   newName: ghcr.io/pvarki/matrix-integration
-  newTag: 1.1.1-260512
+  newTag: 1.2.1-260630-pr28
 - name: matrix-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
   newTag: alpine

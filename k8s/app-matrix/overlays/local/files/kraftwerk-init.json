@@ -5,13 +5,22 @@
       "base_uri": "https://localmaeher.dev.pvarki.fi/"
     },
     "mtls": {
-      "base_uri": "https://mtls.localmaeher.dev.pvarki.fi/"
+      "base_uri": "http://rmapi.opendefence-system.svc.cluster.local:8000"
     },
-    "certcn": "rasenmaeher"
+    "kc": {
+      "base_uri": "https://kc.localmaeher.dev.pvarki.fi:9443/",
+      "realm": "RASENMAEHER"
+    },
+    "certcn": "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
   },
   "product": {
     "dns": "matrix.localmaeher.dev.pvarki.fi",
     "api": "https://matrix.localmaeher.dev.pvarki.fi/",
     "uri": "https://matrix.localmaeher.dev.pvarki.fi:9996/"
+  },
+  "oidc": {
+    "client_registration": {
+      "client_name": "Synapse"
+    }
   }
 }

@@ -15,7 +15,11 @@ spec:
     metadata:
       labels:
         app: matrix
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
     spec:
+      serviceAccountName: matrix
       securityContext:
         fsGroup: 0
       containers:
@@ -28,6 +32,8 @@ spec:
         - containerPort: 8012
           name: api
         env:
+        - name: MTLS_TRUST_L5D
+          value: "true"
         - name: SYNAPSE_URL
           valueFrom:
             configMapKeyRef:
@@ -88,14 +94,6 @@ spec:
         - name: container-init
           mountPath: /container-init.sh
           subPath: container-init.sh
-        - name: matrixrmapi-mtls-client-pem
-          mountPath: /data/persistent/public/mtlsclient.pem
-          subPath: mtlsclient.pem
-          readOnly: true
-        - name: matrixrmapi-mtls-client-key
-          mountPath: /data/persistent/private/mtlsclient.key
-          subPath: mtlsclient.key
-          readOnly: true
         - name: kraftwerk-init
           mountPath: /pvarki/kraftwerk-init.json
           subPath: kraftwerk-init.json
@@ -274,18 +272,6 @@ spec:
         configMap:
           name: synapse-server-init
           defaultMode: 0755
-      - name: matrixrmapi-mtls-client-pem
-        secret:
-          secretName: matrixrmapi-mtls
-          items:
-          - key: tls.crt
-            path: mtlsclient.pem
-      - name: matrixrmapi-mtls-client-key
-        secret:
-          secretName: matrixrmapi-mtls
-          items:
-          - key: tls.key
-            path: mtlsclient.key
       - name: kraftwerk-init
         configMap:
           name: kraftwerk-init

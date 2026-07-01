@@ -4,13 +4,20 @@ metadata:
   name: openldap
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels: &labels
       app: openldap
   template:
     metadata:
       labels: *labels
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
+        config.linkerd.io/opaque-ports: "1389,1636"
     spec:
+      serviceAccountName: openldap
       containers:
       - name: openldap
         image: openldap

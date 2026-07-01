@@ -15,6 +15,7 @@ resources:
 - resources/keycloak-postgres.cluster.yaml
 - resources/keycloak.deployment.yaml
 - resources/keycloak.service.yaml
+- resources/keycloak.serviceaccount.yaml
 - resources/keycloak-init.job.yaml
 
 # OpenLDAP
@@ -22,6 +23,7 @@ resources:
 - resources/openldap.service.yaml
 - resources/openldap-data.pvc.yaml
 - resources/openldap-ldif.configmap.yaml
+- resources/openldap.serviceaccount.yaml
 
 # Rasenmaeher
 - resources/rmapi.deployment.yaml
@@ -33,6 +35,7 @@ resources:
 # Rasenmaeher UI
 - resources/rmui.deployment.yaml
 - resources/rmui.service.yaml
+- resources/rmui.serviceaccount.yaml
 
 # Callsign validity shared secret
 - resources/callsign-validity-shared-secret.yaml
@@ -92,3 +95,4 @@ configMapGenerator:
   - RM_LOG_LEVEL_INT="10"
   - RELEASE_TAG="local"
   - RELEASE_STATUS="alpha"
+  - MTLS_TRUST_L5D=true
