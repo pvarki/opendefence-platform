@@ -16,6 +16,11 @@
       "api": "http://matrix.app-matrix.svc.cluster.local:8012/",
       "uri": "https://matrix.###ZARF_VAR_OPENDEFENCE_HOST###:9996/",
       "certcn": "matrix.app-matrix.serviceaccount.identity.linkerd.cluster.local"
+    },
+    "cryptpad": {
+      "api": "https://rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "uri": "https://mtls.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "certcn": "rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###"
     }
   }
 }
