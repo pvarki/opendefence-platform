@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cryptpad
+  labels:
+    app: cryptpad
+spec:
+  selector:
+    app: cryptpad
+  ports:
+  - name: cryptpad-http
+    port: 3000
+    targetPort: http
+  - name: cryptpad-ws
+    port: 3003
+    targetPort: ws
+  - name: rmcryptpad
+    port: 8000
+    targetPort: rmapi
+  - name: ui
+    port: 8080
+    targetPort: ui

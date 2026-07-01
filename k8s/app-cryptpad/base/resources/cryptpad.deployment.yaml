@@ -1,0 +1,287 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cryptpad
+  labels:
+    app: cryptpad
+    version: v1
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cryptpad
+  template:
+    metadata:
+      labels:
+        app: cryptpad
+    spec:
+      securityContext:
+        runAsUser: 4001
+        runAsGroup: 4001
+        fsGroup: 4001
+      initContainers:
+      - name: prep-dirs
+        image: busybox
+        imagePullPolicy: IfNotPresent
+        command:
+        - /bin/sh
+        - -c
+        - mkdir -p /cryptpad/blob /cryptpad/block /cryptpad/data /cryptpad/datastore /data/oidc
+        volumeMounts:
+        - name: cryptpad-data
+          mountPath: /cryptpad/blob
+          subPath: blob
+        - name: cryptpad-data
+          mountPath: /cryptpad/block
+          subPath: block
+        - name: cryptpad-data
+          mountPath: /cryptpad/data
+          subPath: data
+        - name: cryptpad-data
+          mountPath: /cryptpad/datastore
+          subPath: datastore
+        - name: rmcryptpad-oidc
+          mountPath: /data/oidc
+      - name: ui-sync
+        image: cryptpadrmapi-image
+        imagePullPolicy: IfNotPresent
+        command:
+        - /bin/sh
+        - -lc
+        - mkdir -p /ui_files/cryptpad && cp -r /opt/ui/cryptpad/. /ui_files/cryptpad/
+        volumeMounts:
+        - name: ui-files
+          mountPath: /ui_files
+      containers:
+      - name: cryptpad-server
+        image: cryptpad-image
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          allowPrivilegeEscalation: false
+        ports:
+        - containerPort: 3000
+          name: http
+        - containerPort: 3003
+          name: ws
+        env:
+        - name: HOME
+          value: /tmp
+        - name: NODE_EXTRA_CA_CERTS
+          value: /tmp/cryptpad-extra-ca.pem
+        - name: CPAD_SSO_NAME
+          value: rmcryptpad
+        - name: CPAD_SSO_DISCOVERY_URL
+          value: http://127.0.0.1:8000
+        - name: CPAD_SSO_CLIENT_ID
+          value: cryptpad
+        - name: CPAD_SSO_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: cryptpad-secrets
+              key: OIDC_CLIENT_SECRET
+        envFrom:
+        - configMapRef:
+            name: cryptpad-config
+        volumeMounts:
+        - name: cryptpad-data
+          mountPath: /cryptpad/blob
+          subPath: blob
+        - name: cryptpad-data
+          mountPath: /cryptpad/block
+          subPath: block
+        - name: cryptpad-data
+          mountPath: /cryptpad/data
+          subPath: data
+        - name: cryptpad-data
+          mountPath: /cryptpad/datastore
+          subPath: datastore
+        - name: ca-public
+          mountPath: /ca_public
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        startupProbe:
+          httpGet:
+            path: /
+            port: 3000
+          periodSeconds: 10
+          failureThreshold: 30
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          periodSeconds: 10
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          periodSeconds: 30
+          failureThreshold: 3
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "2Gi"
+          limits:
+            memory: "2Gi"
+
+      - name: cryptpadrmapi
+        image: cryptpadrmapi-image
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+        ports:
+        - containerPort: 8000
+          name: rmapi
+        env:
+        - name: RMCRYPTPAD_OIDC_CLIENT_ID
+          value: cryptpad
+        - name: RMCRYPTPAD_OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: cryptpad-secrets
+              key: OIDC_CLIENT_SECRET
+        - name: RMCRYPTPAD_RMCN
+          value: rasenmaeher
+        - name: RMCRYPTPAD_UI_DIR
+          value: /opt/ui/cryptpad
+        - name: RMCRYPTPAD_OIDC_KEY_DIR
+          value: /data/oidc
+        - name: RMCRYPTPAD_DATABASE_DATABASE
+          valueFrom:
+            secretKeyRef:
+              name: cryptpad-postgres-app
+              key: dbname
+        - name: RMCRYPTPAD_DATABASE_HOST
+          valueFrom:
+            secretKeyRef:
+              name: cryptpad-postgres-app
+              key: host
+        - name: RMCRYPTPAD_DATABASE_PORT
+          valueFrom:
+            secretKeyRef:
+              name: cryptpad-postgres-app
+              key: port
+        - name: RMCRYPTPAD_DATABASE_USER
+          valueFrom:
+            secretKeyRef:
+              name: cryptpad-postgres-app
+              key: username
+        - name: RMCRYPTPAD_DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: cryptpad-postgres-app
+              key: password
+        envFrom:
+        - configMapRef:
+            name: cryptpadrmapi-config
+        volumeMounts:
+        - name: rmcryptpad-oidc
+          mountPath: /data/oidc
+        - name: pvarki-shared
+          mountPath: /pvarki
+        - name: kraftwerk-init
+          mountPath: /pvarki/kraftwerk-init.json
+          subPath: kraftwerk-init.json
+        - name: rmapi-tmp
+          mountPath: /tmp
+        startupProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: 8000
+          failureThreshold: 60
+          periodSeconds: 10
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: 8000
+          failureThreshold: 3
+          periodSeconds: 10
+          timeoutSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: 8000
+          initialDelaySeconds: 30
+          failureThreshold: 3
+          periodSeconds: 30
+          timeoutSeconds: 5
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "512Mi"
+          limits:
+            memory: "512Mi"
+      - name: cryptpad-ui-nginx
+        image: cryptpad-ui-nginx-image
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          allowPrivilegeEscalation: false
+        ports:
+        - containerPort: 8080
+          name: ui
+          protocol: TCP
+        volumeMounts:
+        - name: ui-files
+          mountPath: /usr/share/nginx/html/ui/cryptpad
+          subPath: cryptpad
+          readOnly: true
+        startupProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 10
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 30
+          failureThreshold: 3
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "32Mi"
+          limits:
+            cpu: "10m"
+            memory: "32Mi"
+      volumes:
+      - name: ui-files
+        emptyDir: {}
+      - name: tmp
+        emptyDir:
+          medium: Memory
+      - name: rmapi-tmp
+        emptyDir:
+          medium: Memory
+      - name: cryptpad-data
+        persistentVolumeClaim:
+          claimName: cryptpad-data
+      - name: rmcryptpad-oidc
+        persistentVolumeClaim:
+          claimName: rmcryptpad-oidc
+      - name: ca-public
+        configMap:
+          name: ca-bundle
+          items:
+          - key: ca-cert.pem
+            path: ca_chain.pem
+      - name: pvarki-shared
+        emptyDir: {}
+      - name: kraftwerk-init
+        configMap:
+          name: kraftwerk-init
+          defaultMode: 0644
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      dnsPolicy: ClusterFirst

@@ -6,3 +6,4 @@ resources:
 - ../../../app-tak/overlays/cloud
 - ../../../app-mtx/overlays/cloud
 - ../../../app-matrix/overlays/cloud
+- ../../../app-cryptpad/overlays/cloud

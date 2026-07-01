@@ -1,0 +1,17 @@
+{
+  "deployment": "###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###",
+  "rasenmaeher": {
+    "init": {
+      "base_uri": "https://###ZARF_VAR_OPENDEFENCE_HOST###/"
+    },
+    "mtls": {
+      "base_uri": "https://mtls.###ZARF_VAR_OPENDEFENCE_HOST###/"
+    },
+    "certcn": "rasenmaeher"
+  },
+  "product": {
+    "dns": "cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###",
+    "api": "https://rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
+    "uri": "https://mtls.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/"
+  }
+}
