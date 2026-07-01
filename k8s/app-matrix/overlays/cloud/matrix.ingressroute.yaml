@@ -1,18 +1,4 @@
 apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: matrixrmapi-mtls-pass-client-cert
-  namespace: app-matrix
-spec:
-  passTLSClientCert:
-    info:
-      serialNumber: true
-      subject:
-        commonName: true
-        organization: true
-        organizationalUnit: true
----
-apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: matrixrmapi
@@ -23,8 +9,6 @@ spec:
   routes:
   - match: Host(`matrix.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api/`)
     kind: Rule
-    middlewares:
-    - name: matrixrmapi-mtls-pass-client-cert
     services:
     - name: matrix
       port: 8012

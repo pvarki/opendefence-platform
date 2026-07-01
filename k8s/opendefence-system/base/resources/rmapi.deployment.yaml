@@ -11,6 +11,9 @@ spec:
     metadata:
       labels:
         app: rmapi
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
     spec:
       serviceAccountName: rmapi
       containers:

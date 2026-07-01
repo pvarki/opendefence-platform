@@ -3,6 +3,4 @@ kind: Kustomization
 
 resources:
 - ../../../traefik/middleware/overlays/local
-- ../../../opendefence-pki/overlays/local
-- ../../../linkerd/overlays/local
 - ../../../opendefence-system/overlays/local

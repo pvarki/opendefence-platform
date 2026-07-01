@@ -131,6 +131,11 @@ tasks:
     - >-
       kubectl kustomize
       --enable-helm
+      "{{.CLOUD_KUSTOMIZE_ROOT}}/infra-phase3" >
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/infra-phase3.yaml"
+    - >-
+      kubectl kustomize
+      --enable-helm
       "{{.CLOUD_KUSTOMIZE_ROOT}}/monitoring" >
       "{{.ZARF_CLOUD_MANIFESTS_DIR}}/monitoring.yaml"
     - >-
@@ -202,6 +207,15 @@ tasks:
     - >-
       kubectl kustomize
       --enable-helm
+      {{.KUSTOMIZE_ROOT}}/infra-phase3 |
+      kubectl {{.KUBEFLAGS}} apply --server-side -f -
+    # Gate everything downstream on a ready Linkerd injector so pods are injected on creation.
+    - kubectl {{.KUBEFLAGS}} rollout status deployment linkerd-proxy-injector -n linkerd --timeout=180s
+    - kubectl {{.KUBEFLAGS}} rollout status deployment linkerd-identity       -n linkerd --timeout=180s
+    - kubectl {{.KUBEFLAGS}} rollout status deployment linkerd-destination    -n linkerd --timeout=180s
+    - >-
+      kubectl kustomize
+      --enable-helm
       {{.KUSTOMIZE_ROOT}}/monitoring |
       kubectl {{.KUBEFLAGS}} apply --server-side -f -
     - >-
@@ -209,11 +223,9 @@ tasks:
       --enable-helm
       {{.KUSTOMIZE_ROOT}}/opendefence |
       kubectl {{.KUBEFLAGS}} apply --server-side -f -
-    # Gate opendefence-apps behind a ready Linkerd: the proxy-injector webhook must
-    # be up before any meshed app pod is created, or it comes up without a sidecar.
-    - kubectl {{.KUBEFLAGS}} rollout status deployment linkerd-proxy-injector -n linkerd --timeout=180s
-    - kubectl {{.KUBEFLAGS}} rollout status deployment linkerd-identity       -n linkerd --timeout=180s
-    - kubectl {{.KUBEFLAGS}} rollout status deployment linkerd-destination    -n linkerd --timeout=180s
+    # Gate opendefence-apps behind the platform services they call.
+    - kubectl {{.KUBEFLAGS}} rollout status deployment/rmapi    -n opendefence-system --timeout=180s
+    - kubectl {{.KUBEFLAGS}} rollout status deployment/keycloak -n opendefence-system --timeout=300s
     - >-
       kubectl kustomize
       --enable-helm

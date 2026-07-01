@@ -91,6 +91,30 @@ components:
     apiVersion: apps/v1
     kind: Deployment
 
+- name: infra-phase3
+  description: |-
+    PKI + Linkerd, gated on the injector before any meshed workloads deploy.
+  required: true
+  manifests:
+  - name: infra-phase3
+    files:
+    - manifests/infra-phase3.yaml
+    serverSideApply: "true"
+    noWait: true
+  healthChecks:
+  - name: linkerd-proxy-injector
+    namespace: linkerd
+    apiVersion: apps/v1
+    kind: Deployment
+  - name: linkerd-identity
+    namespace: linkerd
+    apiVersion: apps/v1
+    kind: Deployment
+  - name: linkerd-destination
+    namespace: linkerd
+    apiVersion: apps/v1
+    kind: Deployment
+
 - name: monitoring
   description: |-
     Deploy monitoring workloads after their operators are ready.
@@ -119,18 +143,13 @@ components:
     serverSideApply: "true"
     noWait: true
   healthChecks:
-  # Gate opendefence-apps behind a ready Linkerd: the proxy-injector webhook must
-  # be up before any meshed app pod is created, or it comes up without a sidecar.
-  - name: linkerd-proxy-injector
-    namespace: linkerd
+  # Gate opendefence-apps behind the platform services they call.
+  - name: rmapi
+    namespace: opendefence-system
     apiVersion: apps/v1
     kind: Deployment
-  - name: linkerd-identity
-    namespace: linkerd
-    apiVersion: apps/v1
-    kind: Deployment
-  - name: linkerd-destination
-    namespace: linkerd
+  - name: keycloak
+    namespace: opendefence-system
     apiVersion: apps/v1
     kind: Deployment
 

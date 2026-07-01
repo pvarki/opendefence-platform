@@ -10,6 +10,9 @@ spec:
     metadata:
       labels:
         app: rmui
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
     spec:
       securityContext:
         runAsUser: 1000
