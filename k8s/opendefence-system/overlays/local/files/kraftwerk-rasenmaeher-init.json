@@ -16,6 +16,11 @@
       "api": "http://matrix.app-matrix.svc.cluster.local:8012/",
       "uri": "https://matrix.localmaeher.dev.pvarki.fi:9996/",
       "certcn": "matrix.app-matrix.serviceaccount.identity.linkerd.cluster.local"
+    },
+    "cryptpad": {
+      "api": "https://rmcryptpad.localmaeher.dev.pvarki.fi/",
+      "uri": "https://mtls.cryptpad.localmaeher.dev.pvarki.fi/",
+      "certcn": "rmcryptpad.localmaeher.dev.pvarki.fi"
     }
   }
 }
