@@ -148,10 +148,6 @@ spec:
           value: rasenmaeher
         - name: RMCRYPTPAD_OIDC_INTERNAL_URL
           value: http://127.0.0.1:8000
-        - name: RMCRYPTPAD_UI_DIR
-          value: /opt/ui/cryptpad
-        - name: RMCRYPTPAD_OIDC_KEY_DIR
-          value: /data/oidc
         - name: RMCRYPTPAD_DATABASE_DATABASE
           valueFrom:
             secretKeyRef:
