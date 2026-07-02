@@ -1,28 +1,6 @@
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: matrixrmapi
-  namespace: app-matrix
-spec:
-  entryPoints:
-  - websecure
-  routes:
-  - match: Host(`matrix.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api/`)
-    kind: Rule
-    services:
-    - name: matrix
-      port: 8012
-  - match: Host(`matrix.###ZARF_VAR_OPENDEFENCE_HOST###`)
-    kind: Rule
-    services:
-    - name: matrix
-      port: 8080
-  tls:
-    secretName: matrix-tls
----
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
-metadata:
   name: matrixrmapi-ui
   namespace: app-matrix
 spec:

@@ -6,4 +6,3 @@ resources:
 - ../../../app-tak/overlays/cloud
 - ../../../app-mtx/overlays/cloud
 - ../../../app-matrix/overlays/cloud
-- ../../../linkerd-viz/overlays/cloud

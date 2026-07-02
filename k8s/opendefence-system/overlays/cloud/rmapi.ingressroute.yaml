@@ -1,0 +1,40 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: rmapi
+  namespace: opendefence-system
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - match: Host(`###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api`)
+    kind: Rule
+    services:
+    - name: rmapi
+      port: 8000
+  tls:
+    secretName: rmui-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: rmapi-mtls
+  namespace: opendefence-system
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api`)
+    kind: Rule
+    priority: 100
+    middlewares:
+    - name: mtls-chain-with-legacy
+      namespace: traefik-system
+    services:
+    - name: rmapi
+      port: 8000
+  tls:
+    secretName: rmui-mtls-tls
+    options:
+      name: mtls
+      namespace: opendefence-system
