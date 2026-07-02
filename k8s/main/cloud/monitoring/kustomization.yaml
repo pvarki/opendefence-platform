@@ -8,6 +8,7 @@ resources:
 - ../../../monitoring-kube-state-metrics/overlays/cloud
 - ../../../monitoring-prometheus/overlays/cloud
 - ../../../monitoring-grafana/overlays/cloud
+- ../../../linkerd-viz/overlays/cloud
 
 patches:
 - patch: |-

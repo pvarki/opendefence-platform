@@ -8,6 +8,7 @@ resources:
 - keycloak.certificate.yaml
 - openldap.certificate.yaml
 - rmui.certificate.yaml
+- rmapi.ingressroute.yaml
 - rmui.ingressroute.yaml
 
 images:
@@ -22,7 +23,7 @@ images:
   newTag: openldap-2.5.14
 - name: rmapi
   newName: ghcr.io/pvarki/rasenmaeher-api
-  newTag: 1.17.7-260626
+  newTag: 1.17.7-260624-pr170
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-fdf-ui
   newTag: 2.5.0-260613

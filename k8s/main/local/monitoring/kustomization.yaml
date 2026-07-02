@@ -8,3 +8,4 @@ resources:
 - ../../../monitoring-kube-state-metrics/overlays/local
 - ../../../monitoring-prometheus/overlays/local
 - ../../../monitoring-grafana/overlays/local
+- ../../../linkerd-viz/overlays/local
