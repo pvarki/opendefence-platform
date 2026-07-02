@@ -9,9 +9,7 @@ spec:
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-  - cryptpad.localmaeher.dev.pvarki.fi
   - mtls.cryptpad.localmaeher.dev.pvarki.fi
-  - sandbox.cryptpad.localmaeher.dev.pvarki.fi
   - mtls.sandbox.cryptpad.localmaeher.dev.pvarki.fi
 ---
 apiVersion: cert-manager.io/v1
@@ -26,4 +24,3 @@ spec:
     group: cert-manager.io
   dnsNames:
   - rmcryptpad.localmaeher.dev.pvarki.fi
-  - mtls.rmcryptpad.localmaeher.dev.pvarki.fi
