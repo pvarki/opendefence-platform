@@ -16,7 +16,13 @@ spec:
     metadata:
       labels:
         app: tak-server
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
+        # Only takrmapi via linkerd for the time being
+        config.linkerd.io/skip-inbound-ports: "8089,8090,8091,8092,8093,8094,8443"
     spec:
+      serviceAccountName: tak
       # Init container for database initialization
       initContainers:
       - name: certs-handler
@@ -689,6 +695,8 @@ spec:
           name: takrmapi
           protocol: TCP
         env:
+        - name: MTLS_TRUST_L5D
+          value: "true"
         - name: UVICORN_LOG_LEVEL
           value: "info"
         - name: TI_LOG_LEVEL
