@@ -3,9 +3,9 @@
   "deployment": "localmaeher",
   "products": {
     "tak": {
-      "api": "https://tak.localmaeher.dev.pvarki.fi/",
+      "api": "http://tak-server.app-tak.svc.cluster.local:8003/",
       "uri": "https://tak.localmaeher.dev.pvarki.fi:8443/",
-      "certcn": "tak.localmaeher.dev.pvarki.fi"
+      "certcn": "tak.app-tak.serviceaccount.identity.linkerd.cluster.local"
     },
     "mtx": {
       "api": "https://mtx.localmaeher.dev.pvarki.fi/",

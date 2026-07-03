@@ -3,9 +3,9 @@
   "deployment": "###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###",
   "products": {
     "tak": {
-      "api": "https://tak.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "api": "http://tak-server.app-tak.svc.cluster.local:8003/",
       "uri": "https://tak.###ZARF_VAR_OPENDEFENCE_HOST###:8443/",
-      "certcn": "tak.###ZARF_VAR_OPENDEFENCE_HOST###"
+      "certcn": "tak.app-tak.serviceaccount.identity.linkerd.cluster.local"
     },
     "mtx": {
       "api": "https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###/",

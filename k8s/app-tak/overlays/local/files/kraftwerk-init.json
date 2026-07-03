@@ -5,9 +5,9 @@
       "base_uri": "https://localmaeher.dev.pvarki.fi/"
     },
     "mtls": {
-      "base_uri": "https://mtls.localmaeher.dev.pvarki.fi/"
+      "base_uri": "http://rmapi.opendefence-system.svc.cluster.local:8000"
     },
-    "certcn": "rasenmaeher"
+    "certcn": "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
   },
   "product": {
     "dns": "tak.localmaeher.dev.pvarki.fi",
