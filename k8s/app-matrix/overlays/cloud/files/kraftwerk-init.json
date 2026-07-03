@@ -5,7 +5,7 @@
       "base_uri": "https://###ZARF_VAR_OPENDEFENCE_HOST###/"
     },
     "mtls": {
-      "base_uri": "http://rmapi.opendefence-system.svc.cluster.local:8000"
+      "base_uri": "http://rmapi.opendefence-system.svc.cluster.local:8000/"
     },
     "kc": {
       "base_uri": "https://kc.###ZARF_VAR_OPENDEFENCE_HOST###:9443/",
