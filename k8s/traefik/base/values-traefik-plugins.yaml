@@ -29,6 +29,8 @@ ports:
     expose:
       default: true
     exposedPort: 443
+    middlewares:
+    - traefik-system-strip-identity-headers@kubernetescrd
   tak-streaming:
     port: 8089
     expose:
@@ -44,6 +46,8 @@ ports:
     expose:
       default: false
     exposedPort: 4626
+    middlewares:
+    - traefik-system-strip-identity-headers@kubernetescrd
 
 env:
 - name: RM_CALLSIGN_VALIDITY_SECRET
