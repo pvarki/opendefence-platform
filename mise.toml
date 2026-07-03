@@ -11,6 +11,7 @@ zarf = "0.76.0"
 "pipx:bump-my-version" = "1"
 cosign = "3"
 gh = "2"
+linkerd = "stable-2.14.10"
 
 [settings.pipx]
 uvx = true
