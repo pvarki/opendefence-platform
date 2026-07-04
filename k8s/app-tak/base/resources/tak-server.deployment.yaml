@@ -45,7 +45,8 @@ spec:
         envFrom:
         - configMapRef:
             name: jvm-memory-config
-        env:
+        # Env shared by takinit and all TAK server containers
+        env: &tak-env
         # Database config
         - name: POSTGRES_DB
           valueFrom:
@@ -67,6 +68,17 @@ spec:
             secretKeyRef:
               name: tak-postgres-app
               key: password
+        # LDAP config
+        - name: LDAP_URL
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: ldap-url
+        - name: LDAP_BIND_USER
+          valueFrom:
+            secretKeyRef:
+              name: tak-secrets
+              key: ldap-admin-user
         - name: LDAP_BIND_PASSWORD
           valueFrom:
             secretKeyRef:
@@ -155,72 +167,13 @@ spec:
         - containerPort: 8443
           name: secure
           protocol: TCP
-        envFrom:
+        envFrom: &tak-envfrom
         - configMapRef:
             name: jvm-memory-config
-        env:
-        - name: CONFIG_MAX_HEAP
-          value: "256"
-        - name: POSTGRES_DB
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: dbname
-        - name: POSTGRES_ADDRESS
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: host
-        - name: POSTGRES_USER
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: username
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: password
-        - name: LDAP_BIND_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: ldap-admin-password
-        - name: TAKSERVER_CERT_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: takserver-cert-pass
-        - name: TAKSERVER_KEYSTORE_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: takserver-cert-pass
-        - name: CA_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: tak-ca-pass
-        - name: KEYSTORE_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: tak-ca-pass
-        - name: LDAP_URL
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: ldap-url
-        - name: TAK_SERVER_ADDRESS
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: server-address
-        - name: TAK_OCSP_ENABLE
-          value: "false"
-        volumeMounts:
-        - name: server-key
-          mountPath: /le_certs/rasenmaeher
+        - configMapRef:
+            name: tak-heap-config
+        env: *tak-env
+        volumeMounts: &tak-mounts
         - name: tak-data
           mountPath: /opt/tak/data
         - name: ca-public
@@ -256,75 +209,9 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "messaging"]
-        envFrom:
-        - configMapRef:
-            name: jvm-memory-config
-        env:
-        - name: MESSAGING_MAX_HEAP
-          value: "256"
-        - name: POSTGRES_DB
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: dbname
-        - name: POSTGRES_ADDRESS
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: host
-        - name: POSTGRES_USER
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: username
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: password
-        - name: LDAP_BIND_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: ldap-admin-password
-        - name: TAK_SERVER_ADDRESS
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: server-address
-        - name: TAKSERVER_CERT_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: takserver-cert-pass
-        - name: TAKSERVER_KEYSTORE_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: takserver-cert-pass
-        - name: CA_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: tak-ca-pass
-        - name: KEYSTORE_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: tak-ca-pass
-        - name: TAK_OCSP_ENABLE
-          value: "false"
-        volumeMounts:
-        - name: tak-data
-          mountPath: /opt/tak/data
-        - name: ca-public
-          mountPath: /ca_public
-        - name: le-certs
-          mountPath: /le_certs
-        - name: update-volume
-          mountPath: /opt/tak/webcontent/update
-        - name: shared-tak
-          mountPath: /pvarki
+        envFrom: *tak-envfrom
+        env: *tak-env
+        volumeMounts: *tak-mounts
         livenessProbe:
           exec:
             command: ["true"] # FIXME: Implement proper health check
@@ -350,85 +237,9 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "api"]
-        envFrom:
-        - configMapRef:
-            name: jvm-memory-config
-        env:
-        - name: API_MAX_HEAP
-          value: "256"
-        - name: POSTGRES_DB
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: dbname
-        - name: POSTGRES_ADDRESS
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: host
-        - name: POSTGRES_USER
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: username
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: password
-        - name: LDAP_BIND_USER
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: ldap-admin-user
-        - name: LDAP_BIND_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: ldap-admin-password
-        - name: TAK_SERVER_ADDRESS
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: server-address
-        - name: TAKSERVER_CERT_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: takserver-cert-pass
-        - name: TAKSERVER_KEYSTORE_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: takserver-cert-pass
-        - name: LDAP_URL
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: ldap-url
-        - name: CA_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: tak-ca-pass
-        - name: KEYSTORE_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: tak-ca-pass
-        - name: TAK_OCSP_ENABLE
-          value: "false"
-        volumeMounts:
-        - name: tak-data
-          mountPath: /opt/tak/data
-        - name: ca-public
-          mountPath: /ca_public
-        - name: le-certs
-          mountPath: /le_certs
-        - name: update-volume
-          mountPath: /opt/tak/webcontent/update
-        - name: shared-tak
-          mountPath: /pvarki
+        envFrom: *tak-envfrom
+        env: *tak-env
+        volumeMounts: *tak-mounts
         startupProbe:
           tcpSocket:
             port: 8443
@@ -460,64 +271,8 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "retention"]
-        envFrom:
-        - configMapRef:
-            name: jvm-memory-config
-        env:
-        - name: RETENTION_MAX_HEAP
-          value: "256"
-        - name: POSTGRES_DB
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: dbname
-        - name: POSTGRES_ADDRESS
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: host
-        - name: POSTGRES_USER
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: username
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: password
-        - name: LDAP_BIND_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: ldap-admin-password
-        - name: TAK_SERVER_ADDRESS
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: server-address
-        - name: TAKSERVER_CERT_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: takserver-cert-pass
-        - name: TAKSERVER_KEYSTORE_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: takserver-cert-pass
-        - name: CA_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: tak-ca-pass
-        - name: KEYSTORE_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: tak-ca-pass
-        - name: TAK_OCSP_ENABLE
-          value: "false"
+        envFrom: *tak-envfrom
+        env: *tak-env
         volumeMounts:
         - name: tak-data
           mountPath: /opt/tak/data
@@ -550,64 +305,8 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "pm"]
-        envFrom:
-        - configMapRef:
-            name: jvm-memory-config
-        env:
-        - name: PLUGIN_MANAGER_MAX_HEAP
-          value: "256"
-        - name: POSTGRES_DB
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: dbname
-        - name: POSTGRES_ADDRESS
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: host
-        - name: POSTGRES_USER
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: username
-        - name: POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: tak-postgres-app
-              key: password
-        - name: LDAP_BIND_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: ldap-admin-password
-        - name: TAK_SERVER_ADDRESS
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: server-address
-        - name: TAKSERVER_CERT_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: takserver-cert-pass
-        - name: TAKSERVER_KEYSTORE_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: takserver-cert-pass
-        - name: CA_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: tak-ca-pass
-        - name: KEYSTORE_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: tak-ca-pass
-        - name: TAK_OCSP_ENABLE
-          value: "false"
+        envFrom: *tak-envfrom
+        env: *tak-env
         volumeMounts:
         - name: tak-data
           mountPath: /opt/tak/data
