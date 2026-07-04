@@ -729,17 +729,17 @@ spec:
           mountPath: /data/persistent
         - name: kraftwerk-init
           mountPath: /pvarki
-        - name: takrmapi-mtls-client-pem
+        - name: tak-server-admin-pem
           mountPath: /data/persistent/public/mtlsclient.pem
           subPath: mtlsclient.pem
           readOnly: true
-        - name: takrmapi-mtls-client-key
+        - name: tak-server-admin-key
           mountPath: /data/persistent/private/mtlsclient.key
           subPath: mtlsclient.key
           readOnly: true
         - name: ui-files
           mountPath: /ui_files/tak
-        - name: rmapi-container-init-hack
+        - name: tak-container-init
           mountPath: /container-init.sh
           subPath: container-init.sh
         resources:
@@ -780,15 +780,15 @@ spec:
             path: privkey.pem
           - key: tls.crt
             path: fullchain.pem
-      - name: takrmapi-mtls-client-pem
+      - name: tak-server-admin-pem
         secret:
-          secretName: takrmapi-mtls
+          secretName: tak-server-admin
           items:
           - key: tls.crt
             path: mtlsclient.pem
-      - name: takrmapi-mtls-client-key
+      - name: tak-server-admin-key
         secret:
-          secretName: takrmapi-mtls
+          secretName: tak-server-admin
           items:
           - key: tls.key
             path: mtlsclient.key
@@ -802,9 +802,9 @@ spec:
         configMap:
           name: split-ca-script
           defaultMode: 0755
-      - name: rmapi-container-init-hack
+      - name: tak-container-init
         configMap:
-          name: rmapi-container-init-hack
+          name: tak-container-init
           defaultMode: 0755
       - name: kraftwerk-init
         configMap:
