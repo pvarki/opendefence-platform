@@ -18,3 +18,13 @@ configMapGenerator:
   - scripts/split-ca.sh
   options:
     disableNameSuffixHash: true
+- name: tak-container-init
+  files:
+  - scripts/container-init.sh
+- name: tak-heap-config
+  literals:
+  - CONFIG_MAX_HEAP=256
+  - MESSAGING_MAX_HEAP=512
+  - API_MAX_HEAP=256
+  - RETENTION_MAX_HEAP=128
+  - PLUGIN_MANAGER_MAX_HEAP=128

@@ -1,15 +1,15 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: takrmapi-mtls
+  name: tak-server-admin
 spec:
-  secretName: takrmapi-mtls
+  secretName: tak-server-admin
   issuerRef:
     name: intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
-  # Must match product certcn in kraftwerk manifest (tak.<domain>), not the service name.
-  commonName: tak.localmaeher.dev.pvarki.fi
+  # TAK-server admin credential for takrmapi; not used towards rasenmaeher anymore (linkerd).
+  commonName: tak.###ZARF_VAR_OPENDEFENCE_HOST###
   usages:
   - digital signature
   - key encipherment
