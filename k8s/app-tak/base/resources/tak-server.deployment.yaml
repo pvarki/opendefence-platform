@@ -20,7 +20,7 @@ spec:
         linkerd.io/inject: enabled
         config.linkerd.io/proxy-await: enabled
         # Only takrmapi via linkerd for the time being
-        config.linkerd.io/skip-inbound-ports: "8089,8090,8091,8092,8093,8094,8443"
+        config.linkerd.io/skip-inbound-ports: "8089,8090,8091,8092,8093,8094,8443,9000,9001,9002"
     spec:
       serviceAccountName: tak
       # Init container for database initialization
@@ -166,6 +166,15 @@ spec:
           protocol: TCP
         - containerPort: 8443
           name: secure
+          protocol: TCP
+        - containerPort: 9000
+          name: federation-v1
+          protocol: TCP
+        - containerPort: 9001
+          name: federation-v2
+          protocol: TCP
+        - containerPort: 9002
+          name: federation-auth
           protocol: TCP
         envFrom: &tak-envfrom
         - configMapRef:
@@ -432,8 +441,6 @@ spec:
           mountPath: /scripts
         - name: server-key
           mountPath: /le_certs/rasenmaeher
-        # - name: shared-tak
-        #   mountPath: /pvarki
         - name: tak-data
           mountPath: /opt/tak/data
         - name: takrmapi-data
@@ -482,7 +489,7 @@ spec:
       - name: ui-files
         emptyDir: {}
       - name: update-volume
-        emptyDir: {} # Temporary volume for update files during pod lifecycle
+        emptyDir: {}
       - name: server-key
         secret:
           secretName: tak-tls

@@ -13,6 +13,7 @@ spec:
     port: 8089
     targetPort: config
     protocol: TCP
+  # Data feeds
   - name: datafeed-1
     port: 8090
     targetPort: datafeed-1
@@ -37,6 +38,19 @@ spec:
     port: 8443
     targetPort: secure
     protocol: TCP
+  # Federation
+  - name: federation-v1
+    port: 9000
+    targetPort: federation-v1
+    protocol: TCP
+  - name: federation-v2
+    port: 9001
+    targetPort: federation-v2
+    protocol: TCP
+  - name: federation-auth
+    port: 9002
+    targetPort: federation-auth
+    protocol: TCP
   - name: takrmapi
     port: 8003
     targetPort: takrmapi
@@ -45,46 +59,3 @@ spec:
     port: 8080
     targetPort: ui
     protocol: TCP
-
-# ---
-# # Optional: LoadBalancer or NodePort service for external access
-# apiVersion: v1
-# kind: Service
-# metadata:
-#   name: tak-server-external
-#   namespace: default
-#   labels:
-#     app: tak-server
-# spec:
-#   type: LoadBalancer  # Change to NodePort if LoadBalancer is not available
-#   selector:
-#     app: tak-server
-#   ports:
-#   - name: config
-#     port: 8089
-#     targetPort: config
-#     protocol: TCP
-#   - name: datafeed-1
-#     port: 8090
-#     targetPort: datafeed-1
-#     protocol: TCP
-#   - name: datafeed-2
-#     port: 8091
-#     targetPort: datafeed-2
-#     protocol: TCP
-#   - name: datafeed-3
-#     port: 8092
-#     targetPort: datafeed-3
-#     protocol: TCP
-#   - name: datafeed-4
-#     port: 8093
-#     targetPort: datafeed-4
-#     protocol: TCP
-#   - name: datafeed-5
-#     port: 8094
-#     targetPort: datafeed-5
-#     protocol: TCP
-#   - name: secure
-#     port: 8443
-#     targetPort: secure
-#     protocol: TCP
