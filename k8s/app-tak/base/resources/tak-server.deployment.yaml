@@ -346,6 +346,24 @@ spec:
         - name: ui-files
           mountPath: /usr/share/nginx/html/ui/tak
           readOnly: true
+        startupProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 10
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 30
+          failureThreshold: 3
         resources:
           requests:
             memory: "32Mi"
@@ -375,7 +393,6 @@ spec:
           httpGet:
             path: /api/v1/healthcheck
             port: 8003
-          # Checks healthy=true (non-empty certs dir) before sending traffic
           successThreshold: 1
           failureThreshold: 3
           periodSeconds: 10
