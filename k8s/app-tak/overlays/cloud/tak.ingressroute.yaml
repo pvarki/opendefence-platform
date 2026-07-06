@@ -9,6 +9,18 @@ spec:
     - ca-bundle
     clientAuthType: RequireAndVerifyClientCert
 ---
+# Ephemeral endpoint requires access without mTLS, middleware ensures other routes.
+apiVersion: traefik.io/v1alpha1
+kind: TLSOption
+metadata:
+  name: tak-mtls-optional
+  namespace: app-tak
+spec:
+  clientAuth:
+    secretNames:
+    - ca-bundle
+    clientAuthType: VerifyClientCertIfGiven
+---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -30,7 +42,7 @@ spec:
   tls:
     secretName: tak-tls
     options:
-      name: tak-mtls
+      name: tak-mtls-optional
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -39,15 +51,20 @@ metadata:
   namespace: app-tak
 spec:
   entryPoints:
-  - tak-ephemeral
+  - websecure
   routes:
-  - match: Host(`tak.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/ephemeral`)
+  - match: Host(`tak.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/ephemeral/api`)
     kind: Rule
+    middlewares:
+    - name: mtls-legacy-client-cert-headers
+      namespace: traefik-system
     services:
     - name: tak-server
       port: takrmapi
   tls:
     secretName: tak-tls
+    options:
+      name: tak-mtls-optional
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute

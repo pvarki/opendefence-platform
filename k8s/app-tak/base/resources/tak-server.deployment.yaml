@@ -425,7 +425,7 @@ spec:
               name: tak-config
               key: mtx-domain
         - name: TI_PRODUCT_HTTPS_EPHEMERAL_PORT
-          value: "4626"
+          value: "443"
         - name: TI_TAK_MESSAGING_API_HOST
           value: "https://127.0.0.1"
         - name: TI_TAK_MESSAGING_API_PORT

@@ -19,15 +19,3 @@ spec:
           containerPort: 443
           hostPort: 443
           protocol: TCP
-        - name: tak-streaming
-          containerPort: 8089
-          hostPort: 8089
-          protocol: TCP
-        - name: tak-secure
-          containerPort: 8443
-          hostPort: 8443
-          protocol: TCP
-        - name: tak-ephemeral
-          containerPort: 4626
-          hostPort: 4626
-          protocol: TCP

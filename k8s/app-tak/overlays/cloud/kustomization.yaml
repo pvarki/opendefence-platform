@@ -8,8 +8,8 @@ resources:
 - app-tak.namespace.yaml
 - tak.certificate.yaml
 - tak-server-admin.certificate.yaml
+- tak-server-external.service.yaml
 - tak.ingressroute.yaml
-- tak.ingressroutetcp.yaml
 
 images:
 - name: tak-image
