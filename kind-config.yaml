@@ -36,19 +36,48 @@ nodes:
     hostPort: 9443
     listenAddress: "127.0.0.1"
     protocol: TCP
-  # TAK CoT streaming (Traefik tak-streaming TCP passthrough)
+  # TAK CoT streaming
   - containerPort: 8089
     hostPort: 8089
     listenAddress: "127.0.0.1"
     protocol: TCP
-  # TAK native HTTPS (Traefik tak-secure TCP passthrough)
+  # TAK data feeds
+  - containerPort: 8090
+    hostPort: 8090
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+  - containerPort: 8091
+    hostPort: 8091
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+  - containerPort: 8092
+    hostPort: 8092
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+  - containerPort: 8093
+    hostPort: 8093
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+  - containerPort: 8094
+    hostPort: 8094
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+  # TAK native HTTPS
   - containerPort: 8443
     hostPort: 8443
     listenAddress: "127.0.0.1"
     protocol: TCP
-  # TAK ephemeral download (Traefik tak-ephemeral, no client cert)
-  - containerPort: 4626
-    hostPort: 4626
+  # TAK federation
+  - containerPort: 9000
+    hostPort: 9000
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+  - containerPort: 9001
+    hostPort: 9001
+    listenAddress: "127.0.0.1"
+    protocol: TCP
+  - containerPort: 9002
+    hostPort: 9002
     listenAddress: "127.0.0.1"
     protocol: TCP
 
