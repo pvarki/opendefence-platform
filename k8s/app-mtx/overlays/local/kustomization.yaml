@@ -11,6 +11,16 @@ resources:
 - mtx-server.service.yaml
 - mtx-server-debug.service.yaml
 
+patches:
+# Debug NodePorts (metrics/pprof) are scraped from outside the mesh; skip the proxy for them too.
+- target:
+    kind: Deployment
+    name: mtx-server
+  patch: |-
+    - op: replace
+      path: /spec/template/metadata/annotations/config.linkerd.io~1skip-inbound-ports
+      value: "1936,8322,8890,9888,9889,9996,9997,9998,9999"
+
 images:
 - name: mediamtx-image
   newName: bluenviron/mediamtx
