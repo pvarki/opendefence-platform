@@ -12,7 +12,7 @@ resources:
 - tak.ingressroute.yaml
 
 patches:
-- path: patch-takrmapi-truststore.yaml
+- path: patch-takrmapi.deployment.yaml
 
 images:
 - name: tak-image

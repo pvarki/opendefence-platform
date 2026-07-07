@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tak-server
+spec:
+  template:
+    spec:
+      containers:
+      - name: takrmapi
+        volumeMounts:
+        - name: rasenmaeher-certs
+          mountPath: /le_certs/rasenmaeher
+      volumes:
+      - name: rasenmaeher-certs
+        configMap:
+          name: ca-bundle
+          items:
+          - key: ca-cert.pem
+            path: fullchain.pem
