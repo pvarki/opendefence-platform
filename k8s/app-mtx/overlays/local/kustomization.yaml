@@ -44,9 +44,6 @@ configMapGenerator:
   - RMMTX_LOG_LEVEL=debug
   - MTLS_TRUST_L5D=true
   - RMMTX_RMCN=rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local
-- name: container-init-hack
-  files:
-  - scripts/container-init.sh
 - name: kraftwerk-init
   files:
   - files/kraftwerk-init.json
