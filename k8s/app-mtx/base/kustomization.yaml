@@ -13,5 +13,8 @@ configMapGenerator:
 - name: mediamtx-config-files
   files:
   - files/mediamtx.yml
+- name: container-init-hack
+  files:
+  - scripts/container-init.sh
   options:
     disableNameSuffixHash: true
