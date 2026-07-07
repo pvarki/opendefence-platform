@@ -8,9 +8,9 @@
       "certcn": "tak.app-tak.serviceaccount.identity.linkerd.cluster.local"
     },
     "mtx": {
-      "api": "https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "api": "http://mtx-server.app-mtx.svc.cluster.local:8005/",
       "uri": "https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###:9996/",
-      "certcn": "mtx.###ZARF_VAR_OPENDEFENCE_HOST###"
+      "certcn": "mtx.app-mtx.serviceaccount.identity.linkerd.cluster.local"
     },
     "matrix": {
       "api": "http://matrix.app-matrix.svc.cluster.local:8012/",

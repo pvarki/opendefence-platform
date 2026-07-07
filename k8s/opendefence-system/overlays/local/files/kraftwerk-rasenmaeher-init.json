@@ -8,9 +8,9 @@
       "certcn": "tak.app-tak.serviceaccount.identity.linkerd.cluster.local"
     },
     "mtx": {
-      "api": "https://mtx.localmaeher.dev.pvarki.fi/",
+      "api": "http://mtx-server.app-mtx.svc.cluster.local:8005/",
       "uri": "https://mtx.localmaeher.dev.pvarki.fi:9996/",
-      "certcn": "mtx.localmaeher.dev.pvarki.fi"
+      "certcn": "mtx.app-mtx.serviceaccount.identity.linkerd.cluster.local"
     },
     "matrix": {
       "api": "http://matrix.app-matrix.svc.cluster.local:8012/",
