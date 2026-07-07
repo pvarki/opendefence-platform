@@ -7,7 +7,6 @@ resources:
 - ../../base
 - app-mtx.namespace.yaml
 - mtx.certificate.yaml
-- mtxrmapi-mtls.certificate.yaml
 - mtx.ingressroute.yaml
 - mtx-server.service.yaml
 
@@ -17,7 +16,7 @@ images:
   newTag: 1.12.3
 - name: mtx-rmapi-image
   newName: ghcr.io/pvarki/mediamtx-integration
-  newTag: 1.6.0-260513-pr53
+  newTag: 1.6.2-260707-pr57
 - name: mtx-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
   newTag: alpine-slim
@@ -30,6 +29,8 @@ configMapGenerator:
   - RMMTX_MTX_ADDRESS=mtx.###ZARF_VAR_OPENDEFENCE_HOST###
   - RMMTX_API_URL=https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###:9997
   - LOG_CONSOLE_FORMATTER=ecs
+  - MTLS_TRUST_L5D=true
+  - RMMTX_RMCN=rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local
 - name: container-init-hack
   files:
   - scripts/container-init.sh
