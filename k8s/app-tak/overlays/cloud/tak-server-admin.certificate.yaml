@@ -8,7 +8,7 @@ spec:
     name: intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
-  # TAK-server admin credential for takrmapi; not used towards rasenmaeher anymore (linkerd).
+  # TAK-server admin credential for takrmapi; rasenmaeher traffic is authenticated by linkerd.
   commonName: tak.###ZARF_VAR_OPENDEFENCE_HOST###
   usages:
   - digital signature
