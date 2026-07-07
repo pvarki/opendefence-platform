@@ -47,6 +47,13 @@ task down      # tear the cluster down
 task           # list all available tasks
 ```
 
+## Service mesh
+
+Internal service-to-service communication is secured with
+[Linkerd](https://linkerd.io/) mTLS. The viz extension is deployed with the
+monitoring phase; `linkerd viz dashboard` opens a web UI with information
+about the mesh.
+
 ## Cloud packaging
 
 Build a Zarf package from the cloud overlays and deploy it to an external
