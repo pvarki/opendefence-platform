@@ -7,7 +7,6 @@ resources:
 - resources/mtx-server.deployment.yaml
 - resources/mtx-server-internal.service.yaml
 - resources/mtx-data.pvc.yaml
-- resources/mtx-server.service.yaml
 - resources/mtx.serviceaccount.yaml
 
 configMapGenerator:
