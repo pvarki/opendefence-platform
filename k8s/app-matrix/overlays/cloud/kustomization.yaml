@@ -25,21 +25,21 @@ images:
 configMapGenerator:
 - name: matrix-config
   literals:
-  - server-domain=###ZARF_VAR_OPENDEFENCE_HOST###
-  - deployment-name=###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###
-  - synapse-public-baseurl=https://synapse.###ZARF_VAR_OPENDEFENCE_HOST###
-  - synapse-bot-username=matrixrmapi-bot
-  - synapse-url=http://synapse-server:8008
+  - SERVER_DOMAIN=###ZARF_VAR_OPENDEFENCE_HOST###
+  - DEPLOYMENT_NAME=###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###
+  - SYNAPSE_PUBLIC_BASEURL=https://synapse.###ZARF_VAR_OPENDEFENCE_HOST###
+  - SYNAPSE_BOT_USERNAME=matrixrmapi-bot
+  - SYNAPSE_URL=http://synapse-server:8008
 - name: mas-config
   literals:
-  - server-domain=###ZARF_VAR_OPENDEFENCE_HOST###
-  - kc-issuer=https://kc.###ZARF_VAR_OPENDEFENCE_HOST###:9443/realms/RASENMAEHER
-  - mas-public-base=https://mas.###ZARF_VAR_OPENDEFENCE_HOST###
-  - mas-admin-client-id=000000000000000RASENMAEHER
-  - mas-url=http://localhost:8081
-  - mas-endpoint=http://localhost:8082
-  - mas-web-bind=[::]:8082
-  - mas-synapse-endpoint=http://localhost:8008
+  - SERVER_DOMAIN=###ZARF_VAR_OPENDEFENCE_HOST###
+  - KC_ISSUER=https://kc.###ZARF_VAR_OPENDEFENCE_HOST###:9443/realms/RASENMAEHER
+  - MAS_PUBLIC_BASE=https://mas.###ZARF_VAR_OPENDEFENCE_HOST###
+  - MAS_ADMIN_CLIENT_ID=000000000000000RASENMAEHER
+  - MAS_URL=http://localhost:8081
+  - MAS_ENDPOINT=http://localhost:8082
+  - MAS_WEB_BIND=[::]:8082
+  - MAS_SYNAPSE_ENDPOINT=http://localhost:8008
 - name: kraftwerk-init
   files:
   - files/kraftwerk-init.json
