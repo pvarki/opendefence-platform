@@ -4,7 +4,6 @@ set -e
 awk '!/.*localmaeher.*/' /etc/hosts >/etc/hosts.new && cat /etc/hosts.new >/etc/hosts
 # FIXME: resolve the product hostnames from manifest
 echo "$(getent ahostsv4 traefik.traefik-system | awk '{ print $1 }') mtls.localmaeher.dev.pvarki.fi" >>/etc/hosts
-echo "$(getent ahostsv4 traefik.traefik-system | awk '{ print $1 }') kc.localmaeher.dev.pvarki.fi" >>/etc/hosts
 echo "$(getent ahostsv4 traefik.traefik-system | awk '{ print $1 }') bl.localmaeher.dev.pvarki.fi" >>/etc/hosts
 
 # Make sure the persistent directories exist

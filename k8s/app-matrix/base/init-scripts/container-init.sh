@@ -1,14 +1,5 @@
 #!/bin/bash -l
 set -e
-KC_IP="$(getent ahostsv4 keycloak.opendefence-system | awk '{ print $1 }' | head -1)"
-
-# matrixrmapi only needs the OIDC issuer (kc) resolvable — it reaches synapse via the
-# synapse-server Service and rmapi via in-cluster svc DNS. /etc/hosts is shared pod-wide and
-# synapse-entrypoint.sh manages the matrix/synapse names, so touch ONLY the kc line here
-# (surgical clear, not a blanket wipe of the deployment domain). $SERVER_DOMAIN keeps the name
-# correct in cloud (kc.<real-host>) so it resolves to the internal Keycloak ClusterIP, not the LB.
-awk -v h="kc.${SERVER_DOMAIN}" 'index($0, h) == 0' /etc/hosts >/etc/hosts.new && cat /etc/hosts.new >/etc/hosts
-echo "$KC_IP kc.${SERVER_DOMAIN}" >>/etc/hosts
 
 test -d /data/persistent/private || ( mkdir -p /data/persistent/private && chmod og-rwx /data/persistent/private )
 test -d /data/persistent/public || mkdir -p /data/persistent/public

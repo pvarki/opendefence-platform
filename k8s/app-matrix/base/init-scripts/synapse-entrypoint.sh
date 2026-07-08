@@ -1,14 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Keycloak is accessed directly (not via Traefik) for OIDC token validation on port 9443.
-KC_IP="$(getent ahostsv4 keycloak.opendefence-system | awk '{ print $1 }' | head -1)"
-awk -v h="kc.${SERVER_DOMAIN}" 'index($0, h) == 0' /etc/hosts >/etc/hosts.new && cat /etc/hosts.new >/etc/hosts
-echo "$KC_IP kc.${SERVER_DOMAIN}" >>/etc/hosts
-echo "*** BEGIN /etc/hosts ***"
-cat /etc/hosts
-echo "*** END /etc/hosts ***"
-
 if [[ -d "/trust" ]]; then
   echo "Installing custom CAs from /trust into OS trust store..."
   mkdir -p /usr/local/share/ca-certificates/
