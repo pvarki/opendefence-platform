@@ -31,39 +31,21 @@ spec:
         ports:
         - containerPort: 8012
           name: api
+        envFrom:
+        - configMapRef:
+            name: matrix-config
+        - configMapRef:
+            name: mas-config
+        - secretRef:
+            name: matrix-secrets
         env:
         - name: MTLS_TRUST_L5D
           value: "true"
-        - name: SYNAPSE_URL
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: synapse-url
-        - name: SYNAPSE_BOT_USERNAME
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: synapse-bot-username
-        - name: MAS_URL
-          valueFrom:
-            configMapKeyRef:
-              name: mas-config
-              key: mas-url
         - name: MAS_HEALTH_URL
           valueFrom:
             configMapKeyRef:
               name: mas-config
-              key: mas-url
-        - name: MAS_ADMIN_CLIENT_ID
-          valueFrom:
-            configMapKeyRef:
-              name: mas-config
-              key: mas-admin-client-id
-        - name: MAS_ADMIN_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: matrix-secrets
-              key: mas-admin-client-secret
+              key: MAS_URL
         volumeMounts:
         - name: ui-files
           mountPath: /ui_files/matrix
@@ -103,42 +85,15 @@ spec:
           periodSeconds: 15
           timeoutSeconds: 5
           failureThreshold: 3
+        envFrom:
+        - configMapRef:
+            name: matrix-config
+        - configMapRef:
+            name: mas-config
+        - secretRef:
+            name: matrix-secrets
         env:
-        - name: SERVER_DOMAIN
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: server-domain
-        - name: SYNAPSE_PUBLIC_BASEURL
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: synapse-public-baseurl
-        - name: DEPLOYMENT_NAME
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: deployment-name
-        - name: SYNAPSE_BOT_USERNAME
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: synapse-bot-username
-        - name: SYNAPSE_MACAROON_SECRET_KEY
-          valueFrom:
-            secretKeyRef:
-              name: matrix-secrets
-              key: synapse-macaroon-secret-key
-        - name: MAS_SYNAPSE_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: matrix-secrets
-              key: mas-synapse-secret
-        - name: MAS_ENDPOINT
-          valueFrom:
-            configMapKeyRef:
-              name: mas-config
-              key: mas-endpoint
+        # CNPG-generated secret: fixed key names, not renameable
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
@@ -206,52 +161,19 @@ spec:
             port: 8081
           periodSeconds: 30
           failureThreshold: 3
+        envFrom:
+        - configMapRef:
+            name: mas-config
+        - secretRef:
+            name: matrix-secrets
         env:
-        - name: SERVER_DOMAIN
-          valueFrom:
-            configMapKeyRef:
-              name: mas-config
-              key: server-domain
-        - name: MAS_PUBLIC_BASE
-          valueFrom:
-            configMapKeyRef:
-              name: mas-config
-              key: mas-public-base
-        - name: KC_ISSUER
-          valueFrom:
-            configMapKeyRef:
-              name: mas-config
-              key: kc-issuer
-        - name: MAS_WEB_BIND
-          valueFrom:
-            configMapKeyRef:
-              name: mas-config
-              key: mas-web-bind
-        - name: MAS_SYNAPSE_ENDPOINT
-          valueFrom:
-            configMapKeyRef:
-              name: mas-config
-              key: mas-synapse-endpoint
-        - name: MAS_SYNAPSE_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: matrix-secrets
-              key: mas-synapse-secret
+        # mas expects MAS_CLIENT_ID for the same value matrixrmapi reads as MAS_ADMIN_CLIENT_ID
         - name: MAS_CLIENT_ID
           valueFrom:
             configMapKeyRef:
               name: mas-config
-              key: mas-admin-client-id
-        - name: MAS_ADMIN_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: matrix-secrets
-              key: mas-admin-client-secret
-        - name: MAS_ENCRYPTION_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: matrix-secrets
-              key: mas-encryption-secret
+              key: MAS_ADMIN_CLIENT_ID
+        # CNPG-generated secret: fixed key names, not renameable
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
