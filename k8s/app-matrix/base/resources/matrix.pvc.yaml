@@ -9,18 +9,6 @@ spec:
   accessModes:
   - ReadWriteOnce
 ---
-# Shared between matrixrmapi (writes OIDC config) and synapse-server (reads it)
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: synapse-server-config
-spec:
-  resources:
-    requests:
-      storage: 1Gi
-  accessModes:
-  - ReadWriteOnce
----
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -29,5 +17,16 @@ spec:
   resources:
     requests:
       storage: 5Gi
+  accessModes:
+  - ReadWriteOnce
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mas-data
+spec:
+  resources:
+    requests:
+      storage: 1Gi
   accessModes:
   - ReadWriteOnce

@@ -25,3 +25,17 @@ spec:
     group: cert-manager.io
   dnsNames:
   - synapse.localmaeher.dev.pvarki.fi
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mas
+  namespace: app-matrix
+spec:
+  secretName: mas-tls
+  issuerRef:
+    name: intermediate-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+  - mas.localmaeher.dev.pvarki.fi

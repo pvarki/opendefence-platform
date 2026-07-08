@@ -20,7 +20,7 @@
   },
   "oidc": {
     "client_registration": {
-      "client_name": "Synapse"
+      "client_name": "MAS"
     }
   }
 }

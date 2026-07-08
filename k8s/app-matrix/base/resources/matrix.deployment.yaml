@@ -39,53 +39,36 @@ spec:
             configMapKeyRef:
               name: matrix-config
               key: synapse-url
-        - name: SERVER_DOMAIN
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: server-domain
-        - name: MTLS_DOMAIN
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: mtls-domain
-        - name: NGINX_HTTPS_PORT
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: nginx-https-port
-        - name: KCDOMAIN
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: kc-domain
-        - name: KCREALM
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: kc-realm
         - name: SYNAPSE_BOT_USERNAME
           valueFrom:
             configMapKeyRef:
               name: matrix-config
               key: synapse-bot-username
-        - name: SYNAPSE_REGISTRATION_SECRET
+        - name: MAS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: mas-config
+              key: mas-url
+        - name: MAS_HEALTH_URL
+          valueFrom:
+            configMapKeyRef:
+              name: mas-config
+              key: mas-url
+        - name: MAS_ADMIN_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: mas-config
+              key: mas-admin-client-id
+        - name: MAS_ADMIN_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
               name: matrix-secrets
-              key: synapse-registration-secret
-        - name: SYNAPSE_MACAROON_SECRET_KEY
-          valueFrom:
-            secretKeyRef:
-              name: matrix-secrets
-              key: synapse-macaroon-secret-key
+              key: mas-admin-client-secret
         volumeMounts:
         - name: ui-files
           mountPath: /ui_files/matrix
         - name: integration-data
           mountPath: /data/persistent
-        - name: synapse-config
-          mountPath: /data/persistent/oidc
         - name: pvarki-shared
           mountPath: /pvarki
         - name: ca-bundle
@@ -126,41 +109,36 @@ spec:
             configMapKeyRef:
               name: matrix-config
               key: server-domain
-        - name: MTLS_DOMAIN
+        - name: SYNAPSE_PUBLIC_BASEURL
           valueFrom:
             configMapKeyRef:
               name: matrix-config
-              key: mtls-domain
-        - name: NGINX_HTTPS_PORT
+              key: synapse-public-baseurl
+        - name: DEPLOYMENT_NAME
           valueFrom:
             configMapKeyRef:
               name: matrix-config
-              key: nginx-https-port
-        - name: KCDOMAIN
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: synapse-kc-domain
-        - name: KCREALM
-          valueFrom:
-            configMapKeyRef:
-              name: matrix-config
-              key: kc-realm
+              key: deployment-name
         - name: SYNAPSE_BOT_USERNAME
           valueFrom:
             configMapKeyRef:
               name: matrix-config
               key: synapse-bot-username
-        - name: SYNAPSE_REGISTRATION_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: matrix-secrets
-              key: synapse-registration-secret
         - name: SYNAPSE_MACAROON_SECRET_KEY
           valueFrom:
             secretKeyRef:
               name: matrix-secrets
               key: synapse-macaroon-secret-key
+        - name: MAS_SYNAPSE_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: matrix-secrets
+              key: mas-synapse-secret
+        - name: MAS_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: mas-config
+              key: mas-endpoint
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
@@ -191,8 +169,6 @@ spec:
         volumeMounts:
         - name: synapse-data
           mountPath: /data
-        - name: synapse-config
-          mountPath: /config
         - name: ca-bundle
           mountPath: /trust
           readOnly: true
@@ -202,6 +178,119 @@ spec:
         - name: synapse-init
           mountPath: /opt/synapse/scripts/synapse-entrypoint.sh
           subPath: synapse-entrypoint.sh
+      # Matrix Authentication Service
+      - name: mas
+        image: mas-server-image
+        securityContext:
+          runAsUser: 0
+        ports:
+        - containerPort: 8082
+          name: mas-web
+        - containerPort: 8081
+          name: mas-internal
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8081
+          periodSeconds: 5
+          failureThreshold: 12
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8081
+          periodSeconds: 10
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8081
+          periodSeconds: 30
+          failureThreshold: 3
+        env:
+        - name: SERVER_DOMAIN
+          valueFrom:
+            configMapKeyRef:
+              name: mas-config
+              key: server-domain
+        - name: MAS_PUBLIC_BASE
+          valueFrom:
+            configMapKeyRef:
+              name: mas-config
+              key: mas-public-base
+        - name: KC_ISSUER
+          valueFrom:
+            configMapKeyRef:
+              name: mas-config
+              key: kc-issuer
+        - name: MAS_WEB_BIND
+          valueFrom:
+            configMapKeyRef:
+              name: mas-config
+              key: mas-web-bind
+        - name: MAS_SYNAPSE_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: mas-config
+              key: mas-synapse-endpoint
+        - name: MAS_SYNAPSE_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: matrix-secrets
+              key: mas-synapse-secret
+        - name: MAS_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: mas-config
+              key: mas-admin-client-id
+        - name: MAS_ADMIN_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: matrix-secrets
+              key: mas-admin-client-secret
+        - name: MAS_ENCRYPTION_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: matrix-secrets
+              key: mas-encryption-secret
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: mas-postgres-app
+              key: dbname
+        - name: POSTGRES_HOST
+          valueFrom:
+            secretKeyRef:
+              name: mas-postgres-app
+              key: host
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: mas-postgres-app
+              key: username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mas-postgres-app
+              key: password
+        volumeMounts:
+        - name: mas-data
+          mountPath: /data
+        - name: ca-bundle
+          mountPath: /trust
+          readOnly: true
+        - name: kraftwerk-init
+          mountPath: /pvarki/kraftwerk-init.json
+          subPath: kraftwerk-init.json
+        - name: mas-init
+          mountPath: /opt/mas/scripts/mas-entrypoint.sh
+          subPath: mas-entrypoint.sh
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "10m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
       # UI Files static hosting
       - name: matrix-ui-nginx
         image: matrix-ui-nginx-image
@@ -246,9 +335,6 @@ spec:
       - name: integration-data
         persistentVolumeClaim:
           claimName: matrix-data
-      - name: synapse-config
-        persistentVolumeClaim:
-          claimName: synapse-server-config
       - name: pvarki-shared
         emptyDir: {}
       - name: ca-bundle
@@ -271,6 +357,13 @@ spec:
       - name: synapse-init
         configMap:
           name: synapse-server-init
+          defaultMode: 0755
+      - name: mas-data
+        persistentVolumeClaim:
+          claimName: mas-data
+      - name: mas-init
+        configMap:
+          name: mas-server-init
           defaultMode: 0755
       - name: kraftwerk-init
         configMap:

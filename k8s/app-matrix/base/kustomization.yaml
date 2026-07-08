@@ -10,6 +10,7 @@ resources:
 - resources/matrix.pvc.yaml
 - resources/matrix.externalsecret.yaml
 - resources/matrix-postgres.cluster.yaml
+- resources/mas-postgres.cluster.yaml
 - resources/matrix.serviceaccount.yaml
 
 configMapGenerator:
@@ -20,3 +21,6 @@ configMapGenerator:
   files:
   - init-scripts/init_certs.sh
   - init-scripts/synapse-entrypoint.sh
+- name: mas-server-init
+  files:
+  - init-scripts/mas-entrypoint.sh
