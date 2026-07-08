@@ -20,16 +20,6 @@ fi
 cp /trust/ca-cert.pem /usr/local/share/ca-certificates/opendefence-ca-bundle.crt
 update-ca-certificates
 
-MAX_RETRIES=5
-COUNT=0
-until /kc_client_init get_jwt /pvarki/kraftwerk-init.json || [ $COUNT -eq $MAX_RETRIES ]; do
-  echo "JWT fetch failed, retrying in 2s..."
-  sleep 2
-  ((COUNT++))
-done
-
-/kc_client_init register_oidc /pvarki/kraftwerk-init.json
-
 if [ -f /data/persistent/firstrun.done ]; then
   echo "First run already done"
 else

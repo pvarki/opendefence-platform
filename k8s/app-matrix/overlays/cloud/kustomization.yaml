@@ -11,25 +11,35 @@ resources:
 images:
 - name: matrixrmapi-image
   newName: ghcr.io/pvarki/matrix-integration
-  newTag: 1.2.2-260702
+  newTag: 1.2.2-260708-pr22
 - name: matrix-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
   newTag: alpine
 - name: synapse-server-image
   newName: ghcr.io/pvarki/synapse-server
-  newTag: 1.1.0-260507
+  newTag: 1.2.0-260708-pr6
+- name: mas-server-image
+  newName: ghcr.io/pvarki/mas-server
+  newTag: 1.0.0-260708-pr1
 
 configMapGenerator:
 - name: matrix-config
   literals:
   - server-domain=###ZARF_VAR_OPENDEFENCE_HOST###
-  - mtls-domain=mtls.###ZARF_VAR_OPENDEFENCE_HOST###
-  - nginx-https-port=443
-  - synapse-kc-domain=kc.###ZARF_VAR_OPENDEFENCE_HOST###
-  - kc-domain=kc.###ZARF_VAR_OPENDEFENCE_HOST###:9443
-  - kc-realm=RASENMAEHER
+  - deployment-name=###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###
+  - synapse-public-baseurl=https://synapse.###ZARF_VAR_OPENDEFENCE_HOST###
   - synapse-bot-username=matrixrmapi-bot
   - synapse-url=http://synapse-server:8008
+- name: mas-config
+  literals:
+  - server-domain=###ZARF_VAR_OPENDEFENCE_HOST###
+  - kc-issuer=https://kc.###ZARF_VAR_OPENDEFENCE_HOST###:9443/realms/RASENMAEHER
+  - mas-public-base=https://mas.###ZARF_VAR_OPENDEFENCE_HOST###
+  - mas-admin-client-id=000000000000000RASENMAEHER
+  - mas-url=http://localhost:8081
+  - mas-endpoint=http://localhost:8082
+  - mas-web-bind=[::]:8082
+  - mas-synapse-endpoint=http://localhost:8008
 - name: kraftwerk-init
   files:
   - files/kraftwerk-init.json

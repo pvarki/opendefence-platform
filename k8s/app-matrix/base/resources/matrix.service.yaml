@@ -23,3 +23,14 @@ spec:
   ports:
   - port: 8008
     targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mas
+spec:
+  selector:
+    app: matrix
+  ports:
+  - port: 8080
+    targetPort: mas-web
