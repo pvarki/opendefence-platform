@@ -31,6 +31,7 @@ CONFIG_FILE="$DATA_DIR/homeserver.yaml"
 : "${SYNAPSE_PUBLIC_BASEURL:?SYNAPSE_PUBLIC_BASEURL must be set}"
 : "${DEPLOYMENT_NAME:?DEPLOYMENT_NAME must be set}"
 : "${MAS_ENDPOINT:?MAS_ENDPOINT must be set}"
+: "${LIVEKIT_JWT_URL:?LIVEKIT_JWT_URL must be set}"
 
 if [[ ! -f "$CONFIG_FILE" ]]; then
   echo "Creating homeserver.yaml..."

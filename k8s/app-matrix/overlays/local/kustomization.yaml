@@ -7,6 +7,7 @@ resources:
 - ../../base
 - matrix.certificate.yaml
 - matrix.ingressroute.yaml
+- matrix-rtc-media.service.yaml
 
 images:
 - name: matrixrmapi-image
@@ -21,6 +22,12 @@ images:
 - name: mas-server-image
   newName: ghcr.io/pvarki/mas-server
   newTag: 1.0.0-260708-pr1
+- name: livekit-server
+  newName: livekit/livekit-server
+  newTag: v1.13.3
+- name: matrix-rtc
+  newName: ghcr.io/element-hq/lk-jwt-service
+  newTag: 0.5.0
 
 configMapGenerator:
 - name: matrix-config
@@ -30,6 +37,7 @@ configMapGenerator:
   - SYNAPSE_PUBLIC_BASEURL=https://synapse.localmaeher.dev.pvarki.fi
   - SYNAPSE_BOT_USERNAME=matrixrmapi-bot
   - SYNAPSE_URL=http://synapse-server:8008
+  - LIVEKIT_JWT_URL=https://matrix-rtc.localmaeher.dev.pvarki.fi/livekit/jwt
 - name: mas-config
   literals:
   - SERVER_DOMAIN=localmaeher.dev.pvarki.fi
@@ -45,3 +53,35 @@ configMapGenerator:
   - files/kraftwerk-init.json
   options:
     disableNameSuffixHash: true
+- name: livekit-config
+  files:
+  - files/livekit.yaml
+- name: rtc-config
+  literals:
+  - LIVEKIT_URL=wss://matrix-rtc.localmaeher.dev.pvarki.fi/livekit/sfu
+  - LIVEKIT_KEY=opendefence
+  - LIVEKIT_FULL_ACCESS_HOMESERVERS=localmaeher.dev.pvarki.fi
+  - LIVEKIT_JWT_BIND=:6080
+- name: matrix-wellknown
+  files:
+  - client=files/wellknown-client.json
+  - server=files/wellknown-server.json
+
+patches:
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: matrix
+    spec:
+      template:
+        spec:
+          containers:
+          - name: matrix-rtc
+            env:
+            - name: SSL_CERT_FILE
+              value: /trust/ca-cert.pem
+            volumeMounts:
+            - name: ca-bundle
+              mountPath: /trust
+              readOnly: true

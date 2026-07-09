@@ -18,6 +18,7 @@ spec:
       annotations:
         linkerd.io/inject: enabled
         config.linkerd.io/proxy-await: enabled
+        config.linkerd.io/skip-inbound-ports: "3478,5349,7881,7882"
     spec:
       serviceAccountName: matrix
       securityContext:
@@ -133,6 +134,9 @@ spec:
         - name: synapse-init
           mountPath: /opt/synapse/scripts/synapse-entrypoint.sh
           subPath: synapse-entrypoint.sh
+        - name: synapse-templates
+          mountPath: /opt/synapse/templates/homeserver.yaml
+          subPath: homeserver.yaml
       # Matrix Authentication Service
       - name: mas
         image: mas-server-image
@@ -213,6 +217,91 @@ spec:
           limits:
             memory: "256Mi"
             cpu: "200m"
+      # LiveKit SFU
+      - name: livekit
+        image: livekit-server
+        args:
+        - --config
+        - /etc/livekit.yaml
+        ports:
+        - containerPort: 7880
+          name: sfu
+        - containerPort: 7881
+          name: ice-tcp
+        - containerPort: 7882
+          name: media-udp
+          protocol: UDP
+        - containerPort: 3478
+          name: turn-udp
+          protocol: UDP
+        - containerPort: 5349
+          name: turn-tls
+        env:
+        - name: LIVEKIT_SECRET_VALUE
+          valueFrom:
+            secretKeyRef:
+              name: matrix-secrets
+              key: LIVEKIT_API_SECRET
+        - name: LIVEKIT_KEYS
+          value: "opendefence: $(LIVEKIT_SECRET_VALUE)"
+        readinessProbe:
+          tcpSocket:
+            port: 7880
+          periodSeconds: 10
+          failureThreshold: 3
+        livenessProbe:
+          tcpSocket:
+            port: 7880
+          periodSeconds: 30
+          failureThreshold: 3
+        volumeMounts:
+        - name: livekit-config
+          mountPath: /etc/livekit.yaml
+          subPath: livekit.yaml
+        - name: matrix-rtc-tls-certs
+          mountPath: /certs
+          readOnly: true
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "50m"
+          limits:
+            memory: "512Mi"
+            cpu: "1"
+      # MatrixRTC Auth (lk-jwt-service)
+      - name: matrix-rtc
+        image: matrix-rtc
+        ports:
+        - containerPort: 6080
+          name: jwt
+        envFrom:
+        - configMapRef:
+            name: rtc-config
+        env:
+        - name: LIVEKIT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: matrix-secrets
+              key: LIVEKIT_API_SECRET
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 6080
+          periodSeconds: 10
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 6080
+          periodSeconds: 30
+          failureThreshold: 3
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "10m"
+          limits:
+            memory: "64Mi"
+            cpu: "100m"
       # UI Files static hosting
       - name: matrix-ui-nginx
         image: matrix-ui-nginx-image
@@ -226,6 +315,15 @@ spec:
         - name: ui-files
           mountPath: /usr/share/nginx/html/ui/matrix
           readOnly: true
+        - name: matrix-ui-nginx-conf
+          mountPath: /etc/nginx/conf.d/default.conf
+          subPath: default.conf
+        - name: matrix-wellknown
+          mountPath: /usr/share/nginx/html/.well-known/matrix/client
+          subPath: client
+        - name: matrix-wellknown
+          mountPath: /usr/share/nginx/html/.well-known/matrix/server
+          subPath: server
         startupProbe:
           httpGet:
             path: /
@@ -280,6 +378,21 @@ spec:
         configMap:
           name: synapse-server-init
           defaultMode: 0755
+      - name: synapse-templates
+        configMap:
+          name: synapse-templates
+      - name: livekit-config
+        configMap:
+          name: livekit-config
+      - name: matrix-rtc-tls-certs
+        secret:
+          secretName: matrix-rtc-tls
+      - name: matrix-ui-nginx-conf
+        configMap:
+          name: matrix-ui-nginx-conf
+      - name: matrix-wellknown
+        configMap:
+          name: matrix-wellknown
       - name: mas-data
         persistentVolumeClaim:
           claimName: mas-data

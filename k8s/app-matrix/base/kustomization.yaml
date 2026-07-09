@@ -24,3 +24,9 @@ configMapGenerator:
 - name: mas-server-init
   files:
   - init-scripts/mas-entrypoint.sh
+- name: synapse-templates
+  files:
+  - files/homeserver.yaml
+- name: matrix-ui-nginx-conf
+  files:
+  - default.conf=files/nginx-default.conf

@@ -1,0 +1,15 @@
+port: 7880
+rtc:
+  udp_port: 7882
+  tcp_port: 7881
+  use_external_ip: false
+  node_ip: "###ZARF_VAR_OPENDEFENCE_PUBLIC_IP###"
+turn:
+  enabled: true
+  domain: matrix-rtc.###ZARF_VAR_OPENDEFENCE_HOST###
+  udp_port: 3478
+  tls_port: 5349
+  cert_file: /certs/tls.crt
+  key_file: /certs/tls.key
+room:
+  auto_create: false

@@ -1,0 +1,2 @@
+exclude:
+- k8s/app-matrix/base/files/homeserver.yaml
