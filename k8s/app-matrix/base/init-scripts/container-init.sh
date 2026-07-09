@@ -14,12 +14,6 @@ if [ -d /pvarki/publickeys ]; then
   done
 fi
 
-# Install the trust-manager CA bundle (root + intermediate) into the OS trust store.
-# Mounted from the `ca-bundle` ConfigMap at /trust (replaces the /ca_public hostPath,
-# which is not populated in the cloud deployment).
-cp /trust/ca-cert.pem /usr/local/share/ca-certificates/opendefence-ca-bundle.crt
-update-ca-certificates
-
 if [ -f /data/persistent/firstrun.done ]; then
   echo "First run already done"
 else

@@ -1,26 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ -d "/trust" ]]; then
-  echo "Installing custom CAs from /trust into OS trust store..."
-  mkdir -p /usr/local/share/ca-certificates/
-
-  for pem in /trust/*.pem; do
-    [[ -f "$pem" ]] || continue
-    base=$(basename "$pem" .pem)
-    echo "  -> installing $pem as ${base}.crt"
-    cp "$pem" "/usr/local/share/ca-certificates/${base}.crt"
-  done
-
-  update-ca-certificates --fresh
-  echo "CA store updated."
-else
-  echo "WARNING: /trust directory not found."
-fi
-
-export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
-export REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
-
 DATA_DIR="/data"
 CERT_DIR="$DATA_DIR/certs"
 CONFIG_TEMPLATE="/opt/synapse/templates/homeserver.yaml"
@@ -57,9 +37,7 @@ ${DOMAIN_LINES}"
 
   mkdir -p "$DATA_DIR"
   envsubst < "$CONFIG_TEMPLATE" > "$CONFIG_FILE"
-  chown -R 991:991 "$DATA_DIR"
-  chmod 777 "$DATA_DIR"
-  chmod 666 "$CONFIG_FILE"
+  chmod 600 "$CONFIG_FILE"
 fi
 
 # In Kubernetes, postgres hostname comes from POSTGRES_HOST env var set by CNPG secret
