@@ -12,4 +12,3 @@ spec:
   dnsNames:
   - battlelog.localhost
   - bl.localmaeher.dev.pvarki.fi
-  - mtls.bl.localmaeher.dev.pvarki.fi

@@ -11,7 +11,6 @@ spec:
     group: cert-manager.io
   dnsNames:
   - matrix.localmaeher.dev.pvarki.fi
-  - mtls.matrix.localmaeher.dev.pvarki.fi
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -26,4 +25,3 @@ spec:
     group: cert-manager.io
   dnsNames:
   - synapse.localmaeher.dev.pvarki.fi
-  - mtls.synapse.localmaeher.dev.pvarki.fi
