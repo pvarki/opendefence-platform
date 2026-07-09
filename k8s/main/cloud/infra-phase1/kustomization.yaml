@@ -14,8 +14,6 @@ resources:
 - ../../../prometheus-operator/overlays/cloud
 # Grafana Operator
 - ../../../grafana-operator/overlays/cloud
-# CoreDNS rewrite
-- ../../../coredns-custom/overlays/cloud
 
 patches:
 - patch: |-
