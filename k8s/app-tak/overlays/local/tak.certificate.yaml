@@ -12,4 +12,3 @@ spec:
   dnsNames:
   - tak.localhost
   - tak.localmaeher.dev.pvarki.fi
-  - mtls.tak.localmaeher.dev.pvarki.fi

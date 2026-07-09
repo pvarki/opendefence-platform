@@ -10,4 +10,3 @@ spec:
     group: cert-manager.io
   dnsNames:
   - mtx.###ZARF_VAR_OPENDEFENCE_HOST###
-  - mtls.mtx.###ZARF_VAR_OPENDEFENCE_HOST###

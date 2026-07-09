@@ -11,4 +11,3 @@ spec:
   dnsNames:
   - mtx.localhost
   - mtx.localmaeher.dev.pvarki.fi
-  - mtls.mtx.localmaeher.dev.pvarki.fi
