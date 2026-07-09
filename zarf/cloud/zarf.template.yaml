@@ -95,6 +95,12 @@ components:
   description: |-
     PKI + Linkerd, gated on the injector before any meshed workloads deploy.
   required: true
+  actions:
+    onDeploy:
+      before:
+      - cmd: echo "$ZARF_VAR_OPENDEFENCE_HOST" | cut -d. -f1
+        setVariables:
+        - name: OPENDEFENCE_DEPLOYMENT
   manifests:
   - name: infra-phase3
     files:
