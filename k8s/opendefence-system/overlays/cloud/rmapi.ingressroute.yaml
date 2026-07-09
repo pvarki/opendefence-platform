@@ -36,5 +36,5 @@ spec:
   tls:
     secretName: rmui-mtls-tls
     options:
-      name: mtls
+      name: mtls-optional
       namespace: opendefence-system
