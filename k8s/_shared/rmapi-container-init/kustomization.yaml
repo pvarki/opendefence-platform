@@ -1,7 +1,6 @@
 # Shared kustomize Component that materialises the `rmapi-container-init-hack`
 # ConfigMap (mounted at /container-init.sh) used by Rasenmaeher-style API
-# containers — rmapi — to patch /etc/hosts
-# for in-cluster product FQDNs and bootstrap the system trust store.
+# containers — rmapi — to bootstrap the system trust store.
 #
 # Components are inlined into each parent kustomization, so the resulting
 # ConfigMap is namespaced wherever the parent overlay sets `namespace:`.

@@ -65,12 +65,25 @@ tasks:
     - kubectl wait --for=condition=Ready nodes --all --timeout=120s
 
   coredns:local:
-    desc: Point kc.localmaeher at the in-cluster Keycloak Service via CoreDNS
+    desc: Answer *.localmaeher.dev.pvarki.fi with the kind node IP via CoreDNS so in-cluster pods can call exposed services via the real entrypoint
     cmds:
     - |
       set -euo pipefail
+      ENTRYPOINT_IP="$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')"
+      test -n "$ENTRYPOINT_IP"
+      TEMPLATE="$(cat <<EOF
+      .:53 {
+          template IN A localmaeher.dev.pvarki.fi {
+              answer "{{"{{ .Name }}"}} 60 IN A $ENTRYPOINT_IP"
+          }
+          template IN AAAA localmaeher.dev.pvarki.fi {
+              rcode NOERROR
+          }
+      EOF
+      )"
       kubectl -n kube-system get configmap coredns -o json \
-        | jq 'del(.metadata.managedFields, .metadata.resourceVersion, .metadata.uid, .metadata.creationTimestamp) | .data.Corefile |= (if test("kc\\.localmaeher\\.dev\\.pvarki\\.fi") then . else sub("\\.:53 \\{"; ".:53 {\n    rewrite name kc.localmaeher.dev.pvarki.fi keycloak.opendefence-system.svc.cluster.local") end)' \
+        | jq --arg template "$TEMPLATE" 'del(.metadata.managedFields, .metadata.resourceVersion, .metadata.uid, .metadata.creationTimestamp)
+          | .data.Corefile |= (if test("template IN A localmaeher") then . else sub("\\.:53 \\{"; $template) end)' \
         | kubectl apply -f -
       kubectl -n kube-system rollout restart deployment coredns
       kubectl -n kube-system rollout status deployment coredns --timeout=60s
