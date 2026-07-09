@@ -19,6 +19,7 @@ spec:
         linkerd.io/inject: enabled
         config.linkerd.io/proxy-await: enabled
         config.linkerd.io/skip-inbound-ports: "3478,5349,7881,7882"
+        config.linkerd.io/skip-outbound-ports: "9443"
     spec:
       serviceAccountName: matrix
       securityContext:
