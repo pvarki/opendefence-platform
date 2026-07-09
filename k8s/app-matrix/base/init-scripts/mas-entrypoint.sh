@@ -1,28 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Install the trust-manager CA bundle (root + intermediate) into the OS trust store.
-if [[ -d "/trust" ]]; then
-  echo "Installing custom CAs from /trust into OS trust store..."
-  mkdir -p /usr/local/share/ca-certificates/
-
-  for pem in /trust/*.pem; do
-    [[ -f "$pem" ]] || continue
-    base=$(basename "$pem" .pem)
-    echo "  -> installing $pem as ${base}.crt"
-    cp "$pem" "/usr/local/share/ca-certificates/${base}.crt"
-  done
-
-  update-ca-certificates --fresh
-  echo "CA store updated."
-else
-  echo "WARNING: /trust directory not found."
-fi
-
-# mas-cli's HTTP client (rustls) honours SSL_CERT_FILE before the system store
-export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
-export SSL_CERT_DIR=/etc/ssl/certs
-
 DATA_DIR="/data"
 CONFIG_TEMPLATE="/opt/mas/templates/config.yaml"
 CONFIG_FILE="$DATA_DIR/config.yaml"
@@ -41,8 +19,8 @@ KC_CLIENT_ID=$(jq -r '.client_id' "$OIDC_FILE")
 KC_CLIENT_SECRET=$(jq -r '.client_secret' "$OIDC_FILE")
 export KC_CLIENT_ID KC_CLIENT_SECRET
 
-: "${MAS_CLIENT_ID:?MAS_CLIENT_ID must be set}"
-export MAS_CLIENT_SECRET="${MAS_ADMIN_CLIENT_SECRET:?MAS_ADMIN_CLIENT_SECRET must be set}"
+: "${MAS_ADMIN_CLIENT_ID:?MAS_ADMIN_CLIENT_ID must be set}"
+: "${MAS_ADMIN_CLIENT_SECRET:?MAS_ADMIN_CLIENT_SECRET must be set}"
 
 : "${MAS_PUBLIC_BASE:?MAS_PUBLIC_BASE must be set}"
 : "${KC_ISSUER:?KC_ISSUER must be set}"
