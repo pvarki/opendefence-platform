@@ -220,9 +220,9 @@ spec:
       # LiveKit SFU
       - name: livekit
         image: livekit-server
-        args:
-        - --config
-        - /etc/livekit.yaml
+        command:
+        - /bin/sh
+        - /livekit-entrypoint.sh
         ports:
         - containerPort: 7880
           name: sfu
@@ -258,6 +258,9 @@ spec:
         - name: livekit-config
           mountPath: /etc/livekit.yaml
           subPath: livekit.yaml
+        - name: livekit-init
+          mountPath: /livekit-entrypoint.sh
+          subPath: livekit-entrypoint.sh
         - name: matrix-rtc-tls-certs
           mountPath: /certs
           readOnly: true
@@ -384,6 +387,10 @@ spec:
       - name: livekit-config
         configMap:
           name: livekit-config
+      - name: livekit-init
+        configMap:
+          name: livekit-server-init
+          defaultMode: 0755
       - name: matrix-rtc-tls-certs
         secret:
           secretName: matrix-rtc-tls
