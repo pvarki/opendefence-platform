@@ -5,6 +5,7 @@ namespace: opendefence-system
 
 resources:
 - ../../base
+- mtls.tlsoption.yaml
 - keycloak.certificate.yaml
 - openldap.certificate.yaml
 - rmui.certificate.yaml

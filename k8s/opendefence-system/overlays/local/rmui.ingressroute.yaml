@@ -1,15 +1,4 @@
 apiVersion: traefik.io/v1alpha1
-kind: TLSOption
-metadata:
-  name: mtls
-  namespace: opendefence-system
-spec:
-  clientAuth:
-    secretNames:
-    - ca-bundle
-    clientAuthType: VerifyClientCertIfGiven
----
-apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
   name: mtls-ca-redirect
@@ -65,5 +54,5 @@ spec:
   tls:
     secretName: rmui-mtls-tls
     options:
-      name: mtls
+      name: mtls-optional
       namespace: opendefence-system

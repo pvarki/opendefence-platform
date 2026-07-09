@@ -24,7 +24,7 @@ spec:
   tls:
     secretName: matrix-tls
     options:
-      name: mtls
+      name: mtls-strict
       namespace: opendefence-system
 ---
 apiVersion: traefik.io/v1alpha1
@@ -44,7 +44,7 @@ spec:
       port: 8080
   tls:
     options:
-      name: mtls
+      name: mtls-optional
       namespace: opendefence-system
 ---
 apiVersion: traefik.io/v1alpha1
