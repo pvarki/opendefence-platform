@@ -16,11 +16,6 @@ spec:
     services:
     - name: matrix
       port: 8012
-  - match: Host(`matrix.###ZARF_VAR_OPENDEFENCE_HOST###`)
-    kind: Rule
-    services:
-    - name: matrix
-      port: 8080
   tls:
     secretName: matrix-tls
     options:
@@ -87,3 +82,56 @@ spec:
       port: 8080
   tls:
     secretName: mas-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: matrix-rtc-stripprefix
+  namespace: app-matrix
+spec:
+  stripPrefix:
+    prefixes:
+    - /livekit/jwt
+    - /livekit/sfu
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: matrix-rtc
+  namespace: app-matrix
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - match: Host(`matrix-rtc.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/livekit/jwt`)
+    kind: Rule
+    middlewares:
+    - name: matrix-rtc-stripprefix
+    services:
+    - name: matrix-rtc
+      port: 6080
+  - match: Host(`matrix-rtc.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/livekit/sfu`)
+    kind: Rule
+    middlewares:
+    - name: matrix-rtc-stripprefix
+    services:
+    - name: matrix-rtc
+      port: 7880
+  tls:
+    secretName: matrix-rtc-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: matrix-wellknown
+  namespace: app-matrix
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - match: Host(`###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/.well-known/matrix`)
+    kind: Rule
+    services:
+    - name: matrix
+      port: 8080
+  tls: {}

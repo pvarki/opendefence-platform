@@ -1,0 +1,1 @@
+{"m.homeserver":{"base_url":"https://synapse.###ZARF_VAR_OPENDEFENCE_HOST###"},"org.matrix.msc4143.rtc_foci":[{"type":"livekit","livekit_service_url":"https://matrix-rtc.###ZARF_VAR_OPENDEFENCE_HOST###/livekit/jwt"}]}

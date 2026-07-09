@@ -136,3 +136,26 @@ nodes:
     hostPort: 9999
     listenAddress: "127.0.0.1"
     protocol: TCP
+
+  # MatrixRTC (LiveKit)
+
+  # ICE (TCP)
+  - containerPort: 7881
+    hostPort: 7881
+    listenAddress: "0.0.0.0"
+    protocol: TCP
+  # Media (UDP)
+  - containerPort: 7882
+    hostPort: 7882
+    listenAddress: "0.0.0.0"
+    protocol: UDP
+  # TURN (UDP)
+  - containerPort: 3478
+    hostPort: 3478
+    listenAddress: "0.0.0.0"
+    protocol: UDP
+  # TURN-TLS
+  - containerPort: 5349
+    hostPort: 5349
+    listenAddress: "0.0.0.0"
+    protocol: TCP
