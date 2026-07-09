@@ -38,6 +38,7 @@ configMapGenerator:
   - SYNAPSE_BOT_USERNAME=matrixrmapi-bot
   - SYNAPSE_URL=http://synapse-server:8008
   - LIVEKIT_JWT_URL=https://matrix-rtc.localmaeher.dev.pvarki.fi/livekit/jwt
+  - SYNAPSE_FEDERATION=off
 - name: mas-config
   literals:
   - SERVER_DOMAIN=localmaeher.dev.pvarki.fi
