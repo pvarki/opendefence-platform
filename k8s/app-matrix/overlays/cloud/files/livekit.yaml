@@ -3,7 +3,8 @@ rtc:
   udp_port: 7882
   tcp_port: 7881
   use_external_ip: false
-  node_ip: "###ZARF_VAR_OPENDEFENCE_PUBLIC_IP###"
+  # rendered by livekit-entrypoint.sh
+  node_ip: "__NODE_IP__"
 turn:
   enabled: true
   domain: matrix-rtc.###ZARF_VAR_OPENDEFENCE_HOST###
