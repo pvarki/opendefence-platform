@@ -65,7 +65,7 @@ tasks:
     - kubectl wait --for=condition=Ready nodes --all --timeout=120s
 
   coredns:local:
-    desc: Point kc.localmaeher at the in-cluster Keycloak Service via CoreDNS (replaces per-pod /etc/hosts hacks)
+    desc: Point kc.localmaeher at the in-cluster Keycloak Service via CoreDNS
     cmds:
     - |
       set -euo pipefail
