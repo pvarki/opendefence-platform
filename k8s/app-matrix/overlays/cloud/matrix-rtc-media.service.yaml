@@ -5,6 +5,8 @@ metadata:
 spec:
   type: LoadBalancer
   allocateLoadBalancerNodePorts: false
+  # Preserve the real client source IP for TURN / LiveKit;
+  externalTrafficPolicy: Local
   selector:
     app: matrix
   ports:
