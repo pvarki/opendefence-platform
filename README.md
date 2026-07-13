@@ -66,7 +66,9 @@ KUBECONFIG=k3s-azure.yaml zarf package deploy \
   --set OPENDEFENCE_HOST=example.dev.pvarki.fi --confirm
 ```
 
-See [`zarf/cloud/README.md`](zarf/cloud/README.md) for build details.
+See [`zarf/cloud/README.md`](zarf/cloud/README.md) for build details, and
+[`docs/endpoints.md`](docs/endpoints.md) for the domains and ports the deployment
+uses.
 
 ## Versioning and releases
 
