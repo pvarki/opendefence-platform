@@ -274,7 +274,6 @@ spec:
             cpu: "50m"
           limits:
             memory: "512Mi"
-            cpu: "1"
       # MatrixRTC Auth (lk-jwt-service)
       - name: matrix-rtc
         image: matrix-rtc
@@ -308,10 +307,10 @@ spec:
           failureThreshold: 3
         resources:
           requests:
-            memory: "64Mi"
+            memory: "128Mi"
             cpu: "10m"
           limits:
-            memory: "64Mi"
+            memory: "128Mi"
             cpu: "100m"
       # UI Files static hosting
       - name: matrix-ui-nginx
