@@ -43,6 +43,16 @@ spec:
       namespace: opendefence-system
 ---
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: synapse-admin-deny
+  namespace: app-matrix
+spec:
+  ipAllowList:
+    sourceRange:
+    - 127.0.0.1/32
+---
+apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: synapse-server
@@ -51,6 +61,16 @@ spec:
   entryPoints:
   - websecure
   routes:
+  # Only allow traffic from the cluster to access admin API
+  # Access is protected by a token in addition to this.
+  - match: Host(`synapse.localmaeher.dev.pvarki.fi`) && PathPrefix(`/_synapse/admin`)
+    kind: Rule
+    priority: 130
+    middlewares:
+    - name: synapse-admin-deny
+    services:
+    - name: synapse-server
+      port: 8008
   # MAS compability with legacy clients
   - match: Host(`synapse.localmaeher.dev.pvarki.fi`) && PathRegexp(`^/_matrix/client/.*/(login|logout|refresh)`)
     kind: Rule
