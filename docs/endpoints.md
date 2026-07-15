@@ -14,6 +14,9 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 | `bl.<domain>`         | Battlelog integration |
 | `mtx.<domain>`        | MediaMTX integration API |
 | `tak.<domain>`        | TAK integration API / Admin UI |
+| `cryptpad.<domain>`         | CryptPad app |
+| `sandbox.cryptpad.<domain>` | CryptPad sandbox |
+| `rmcryptpad.<domain>`       | CryptPad integration API / OIDC issuer |
 | `kc.<domain>`         | Keycloak (on 9443) |
 | `matrix.<domain>`     | Matrix integration API |
 | `synapse.<domain>`    | Synapse homeserver |
