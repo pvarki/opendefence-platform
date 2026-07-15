@@ -31,6 +31,7 @@ ports:
     exposedPort: 443
     middlewares:
     - traefik-system-strip-identity-headers@kubernetescrd
+    - traefik-system-hsts@kubernetescrd
 
 env:
 - name: RM_CALLSIGN_VALIDITY_SECRET
