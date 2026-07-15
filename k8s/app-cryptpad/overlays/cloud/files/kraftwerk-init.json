@@ -12,6 +12,6 @@
   "product": {
     "dns": "cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###",
     "api": "https://rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
-    "uri": "https://mtls.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/"
+    "uri": "https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/"
   }
 }

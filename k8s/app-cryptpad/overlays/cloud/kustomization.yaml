@@ -22,13 +22,13 @@ images:
 configMapGenerator:
 - name: cryptpad-config
   literals:
-  - CPAD_MAIN_DOMAIN=https://mtls.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
-  - CPAD_SANDBOX_DOMAIN=https://mtls.sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - CPAD_MAIN_DOMAIN=https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - CPAD_SANDBOX_DOMAIN=https://sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
   - CPAD_SSO_ISSUER=https://rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
 - name: cryptpadrmapi-config
   literals:
-  - RMCRYPTPAD_PUBLIC_URL=https://mtls.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
-  - RMCRYPTPAD_PUBLIC_SANDBOX_URL=https://mtls.sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - RMCRYPTPAD_PUBLIC_URL=https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - RMCRYPTPAD_PUBLIC_SANDBOX_URL=https://sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
   - RMCRYPTPAD_OIDC_ISSUER=https://rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
   - LOG_CONSOLE_FORMATTER=ecs
 - name: kraftwerk-init
