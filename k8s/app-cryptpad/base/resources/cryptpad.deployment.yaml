@@ -44,16 +44,6 @@ spec:
         - containerPort: 3003
           name: ws
         env:
-        - name: HOME
-          value: /tmp
-        - name: NODE_EXTRA_CA_CERTS
-          value: /tmp/cryptpad-extra-ca.pem
-        - name: CPAD_SSO_NAME
-          value: rmcryptpad
-        - name: CPAD_SSO_DISCOVERY_URL
-          value: http://127.0.0.1:8000
-        - name: CPAD_SSO_CLIENT_ID
-          value: cryptpad
         - name: CPAD_SSO_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
@@ -115,17 +105,11 @@ spec:
         - containerPort: 8000
           name: rmapi
         env:
-        - name: RMCRYPTPAD_OIDC_CLIENT_ID
-          value: cryptpad
         - name: RMCRYPTPAD_OIDC_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
               name: cryptpad-secrets
               key: OIDC_CLIENT_SECRET
-        - name: RMCRYPTPAD_RMCN
-          value: rasenmaeher
-        - name: RMCRYPTPAD_OIDC_INTERNAL_URL
-          value: http://127.0.0.1:8000
         - name: RMCRYPTPAD_DATABASE_DATABASE
           valueFrom:
             secretKeyRef:
