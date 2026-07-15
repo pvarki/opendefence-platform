@@ -29,7 +29,7 @@ spec:
       namespace: app-cryptpad
     services:
     - name: cryptpad
-      port: rmcryptpad
+      port: cryptpadrmapi
   tls:
     secretName: rmcryptpad-tls
     options:
@@ -53,7 +53,7 @@ spec:
       namespace: traefik-system
     services:
     - name: cryptpad
-      port: cryptpad-ws
+      port: ws
   - match: Host(`cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###`)
     kind: Rule
     priority: 100
@@ -62,7 +62,7 @@ spec:
       namespace: traefik-system
     services:
     - name: cryptpad
-      port: cryptpad-http
+      port: http
   tls:
     secretName: cryptpad-tls
     options:
@@ -85,7 +85,7 @@ spec:
       namespace: traefik-system
     services:
     - name: cryptpad
-      port: cryptpad-http
+      port: http
   tls:
     secretName: cryptpad-tls
     options:

@@ -8,13 +8,13 @@ spec:
   selector:
     app: cryptpad
   ports:
-  - name: cryptpad-http
+  - name: http
     port: 3000
     targetPort: http
-  - name: cryptpad-ws
+  - name: ws
     port: 3003
     targetPort: ws
-  - name: rmcryptpad
+  - name: cryptpadrmapi
     port: 8000
     targetPort: rmapi
   - name: ui
