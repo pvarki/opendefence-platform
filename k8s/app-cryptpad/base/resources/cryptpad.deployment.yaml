@@ -22,30 +22,8 @@ spec:
         runAsGroup: 4001
         fsGroup: 4001
       initContainers:
-      - name: prep-dirs
-        image: busybox
-        imagePullPolicy: IfNotPresent
-        command:
-        - /bin/sh
-        - -c
-        - mkdir -p /cryptpad/blob /cryptpad/block /cryptpad/data /cryptpad/datastore /data/oidc
-        volumeMounts:
-        - name: cryptpad-data
-          mountPath: /cryptpad/blob
-          subPath: blob
-        - name: cryptpad-data
-          mountPath: /cryptpad/block
-          subPath: block
-        - name: cryptpad-data
-          mountPath: /cryptpad/data
-          subPath: data
-        - name: cryptpad-data
-          mountPath: /cryptpad/datastore
-          subPath: datastore
-        - name: rmcryptpad-oidc
-          mountPath: /data/oidc
       - name: ui-sync
-        image: cryptpadrmapi-image
+        image: cryptpad-rmapi-image
         imagePullPolicy: IfNotPresent
         command:
         - /bin/sh
@@ -128,7 +106,7 @@ spec:
             memory: "2Gi"
 
       - name: cryptpadrmapi
-        image: cryptpadrmapi-image
+        image: cryptpad-rmapi-image
         imagePullPolicy: IfNotPresent
         securityContext:
           readOnlyRootFilesystem: true
@@ -179,11 +157,8 @@ spec:
         volumeMounts:
         - name: rmcryptpad-oidc
           mountPath: /data/oidc
-        - name: pvarki-shared
-          mountPath: /pvarki
         - name: kraftwerk-init
-          mountPath: /pvarki/kraftwerk-init.json
-          subPath: kraftwerk-init.json
+          mountPath: /pvarki
         - name: rmapi-tmp
           mountPath: /tmp
         startupProbe:
@@ -251,7 +226,6 @@ spec:
             cpu: "10m"
             memory: "32Mi"
           limits:
-            cpu: "10m"
             memory: "32Mi"
       volumes:
       - name: ui-files
@@ -274,8 +248,6 @@ spec:
           items:
           - key: ca-cert.pem
             path: ca_chain.pem
-      - name: pvarki-shared
-        emptyDir: {}
       - name: kraftwerk-init
         configMap:
           name: kraftwerk-init
