@@ -9,8 +9,8 @@ spec:
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-  - mtls.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
-  - mtls.sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate

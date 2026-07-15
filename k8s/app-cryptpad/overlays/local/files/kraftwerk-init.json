@@ -12,6 +12,6 @@
   "product": {
     "dns": "cryptpad.localmaeher.dev.pvarki.fi",
     "api": "https://rmcryptpad.localmaeher.dev.pvarki.fi/",
-    "uri": "https://mtls.cryptpad.localmaeher.dev.pvarki.fi/"
+    "uri": "https://cryptpad.localmaeher.dev.pvarki.fi/"
   }
 }

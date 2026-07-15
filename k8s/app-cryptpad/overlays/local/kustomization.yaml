@@ -22,13 +22,13 @@ images:
 configMapGenerator:
 - name: cryptpad-config
   literals:
-  - CPAD_MAIN_DOMAIN=https://mtls.cryptpad.localmaeher.dev.pvarki.fi
-  - CPAD_SANDBOX_DOMAIN=https://mtls.sandbox.cryptpad.localmaeher.dev.pvarki.fi
+  - CPAD_MAIN_DOMAIN=https://cryptpad.localmaeher.dev.pvarki.fi
+  - CPAD_SANDBOX_DOMAIN=https://sandbox.cryptpad.localmaeher.dev.pvarki.fi
   - CPAD_SSO_ISSUER=https://rmcryptpad.localmaeher.dev.pvarki.fi
 - name: cryptpadrmapi-config
   literals:
-  - RMCRYPTPAD_PUBLIC_URL=https://mtls.cryptpad.localmaeher.dev.pvarki.fi
-  - RMCRYPTPAD_PUBLIC_SANDBOX_URL=https://mtls.sandbox.cryptpad.localmaeher.dev.pvarki.fi
+  - RMCRYPTPAD_PUBLIC_URL=https://cryptpad.localmaeher.dev.pvarki.fi
+  - RMCRYPTPAD_PUBLIC_SANDBOX_URL=https://sandbox.cryptpad.localmaeher.dev.pvarki.fi
   - RMCRYPTPAD_OIDC_ISSUER=https://rmcryptpad.localmaeher.dev.pvarki.fi
   - LOG_CONSOLE_FORMATTER=local
   - UVICORN_LOG_LEVEL=debug
