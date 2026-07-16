@@ -1,0 +1,22 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: rmapi-ocsp-signer
+rules:
+- apiGroups: [""]
+  resources: ["secrets"]
+  resourceNames: ["intermediate-ca-secret"]
+  verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rmapi-ocsp-signer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: rmapi-ocsp-signer
+subjects:
+- kind: ServiceAccount
+  name: rmapi
+  namespace: opendefence-system

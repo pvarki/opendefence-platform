@@ -85,7 +85,7 @@ configMapGenerator:
   - JWT_LIFETIME="3456000" # Long JWT lifetimes for testing
   - JWT_COOKIE_NAME="jwt_cookie"
   - LOG_CONSOLE_FORMATTER="local"
-  - RM_OCSCP_RESPONDER="localmaeher.dev.pvarki.fi"
+  - RM_OCSP_RESPONDER_URL="https://localmaeher.dev.pvarki.fi/api/v1/ocsp"
   - RM_TILAUSPALVELU_JWT=
   - RM_KC_URL="http://keycloak"
   - RM_KC_USERNAME="admin"

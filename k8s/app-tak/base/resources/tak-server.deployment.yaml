@@ -111,7 +111,7 @@ spec:
               name: tak-secrets
               key: tak-ca-pass
         - name: TAK_OCSP_ENABLE
-          value: "false"
+          value: "true"
         volumeMounts:
         - name: server-key
           mountPath: /le_certs/rasenmaeher
