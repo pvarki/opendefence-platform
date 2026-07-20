@@ -34,7 +34,6 @@ components:
   # Possible images - opendefence
   - ghcr.io/cloudnative-pg/postgis:15-3.4
   - ghcr.io/cloudnative-pg/postgis:18-3.6-system-trixie
-  - ghcr.io/cloudnative-pg/postgresql:18.0-system-trixie
   - ghcr.io/cloudnative-pg/postgresql:18.3
   # Cosign artifacts for images - opendefence
   - ghcr.io/cloudnative-pg/postgis:sha256-5a6b6d9016f6de30cd389c8a921b8acb64de0421f125a0ed3e95ce1b978bf169.sig
