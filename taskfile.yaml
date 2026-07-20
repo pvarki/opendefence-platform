@@ -15,7 +15,7 @@ vars:
   ZARF_ARCHITECTURE: amd64
   ZARF_YOLO: "false"
   ZARF_FIND_IMAGES_OPENDEFENCE_HOST: placeholder.invalid
-  ZARF_OPENDEFENCE_EXTRA_IMAGE: ghcr.io/cloudnative-pg/postgresql:18.0-system-trixie
+  ZARF_OPENDEFENCE_EXTRA_IMAGE: ghcr.io/cloudnative-pg/postgresql:18.3
   ZARF_PACKAGE_NAME:
     sh: yq -r '.metadata.name' "{{.ZARF_CLOUD_TEMPLATE}}"
   ZARF_PACKAGE_VERSION:
@@ -249,7 +249,9 @@ tasks:
       {{.KUSTOMIZE_ROOT}}/opendefence |
       kubectl {{.KUBEFLAGS}} apply --server-side -f -
     # Gate opendefence-apps behind the platform services they call.
-    - kubectl {{.KUBEFLAGS}} rollout status deployment/rmapi    -n opendefence-system --timeout=180s
+    - kubectl {{.KUBEFLAGS}} wait --for=condition=Ready cluster.postgresql.cnpg.io/rmapi-postgres    -n opendefence-system --timeout=420s
+    - kubectl {{.KUBEFLAGS}} wait --for=condition=Ready cluster.postgresql.cnpg.io/keycloak-postgres -n opendefence-system --timeout=420s
+    - kubectl {{.KUBEFLAGS}} rollout status deployment/rmapi    -n opendefence-system --timeout=300s
     - kubectl {{.KUBEFLAGS}} rollout status deployment/keycloak -n opendefence-system --timeout=300s
     - >-
       kubectl kustomize
