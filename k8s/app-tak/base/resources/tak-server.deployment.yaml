@@ -205,10 +205,7 @@ spec:
           periodSeconds: 5
         resources:
           requests:
-            memory: "768Mi"
             cpu: "50m"
-          limits:
-            memory: "768Mi"
         securityContext:
           runAsUser: 0
 
@@ -232,10 +229,7 @@ spec:
           periodSeconds: 5
         resources:
           requests:
-            memory: "1280Mi"
             cpu: "50m"
-          limits:
-            memory: "1280Mi"
         securityContext:
           runAsUser: 0
 
@@ -265,10 +259,7 @@ spec:
           periodSeconds: 10
         resources:
           requests:
-            memory: "1Gi"
             cpu: "50m"
-          limits:
-            memory: "1Gi"
         securityContext:
           runAsUser: 0
 
@@ -298,10 +289,7 @@ spec:
           periodSeconds: 5
         resources:
           requests:
-            memory: "512Mi"
             cpu: "50m"
-          limits:
-            memory: "512Mi"
         securityContext:
           runAsUser: 0
 
@@ -331,10 +319,7 @@ spec:
           periodSeconds: 5
         resources:
           requests:
-            memory: "512Mi"
             cpu: "50m"
-          limits:
-            memory: "512Mi"
         securityContext:
           runAsUser: 0
 
@@ -370,10 +355,7 @@ spec:
           failureThreshold: 3
         resources:
           requests:
-            memory: "32Mi"
             cpu: "10m"
-          limits:
-            memory: "32Mi"
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -462,10 +444,7 @@ spec:
           subPath: container-init.sh
         resources:
           requests:
-            memory: 1Gi
             cpu: "50m"
-          limits:
-            memory: 1Gi
         securityContext:
           runAsUser: 0
 
@@ -531,6 +510,11 @@ spec:
 
 
       # Pod-level config
+      resources:
+        requests:
+          memory: "3Gi"
+        limits:
+          memory: "3Gi"
       restartPolicy: Always
       terminationGracePeriodSeconds: 30
       dnsPolicy: ClusterFirst

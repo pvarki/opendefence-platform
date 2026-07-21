@@ -6,7 +6,8 @@ configMapGenerator:
   literals:
   # 1. JVM Core Settings: Heap Percentage, Metaspace Cap, and Thread Stack Size
   # -Xss512k reduces the memory allocated to each thread from the 1MB default to 512KB.
-  - JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=40.0 -XX:MaxMetaspaceSize=256m -Xss512k"
+  # -XX:ActiveProcessorCount=2 instead of using the system core count straight
+  - JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=40.0 -XX:MaxMetaspaceSize=256m -Xss512k -XX:G1PeriodicGCInterval=60000 -XX:ActiveProcessorCount=2"
 
   # 2. Linux Native Memory Tuning
   # Forces glibc to use fewer memory arenas. This drastically reduces native memory
