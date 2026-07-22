@@ -8,8 +8,3 @@ resources:
 - resources/cryptpad.pvc.yaml
 - resources/cryptpad.deployment.yaml
 - resources/cryptpad.service.yaml
-
-configMapGenerator:
-- name: cryptpad-configjs
-  files:
-  - config.js=config/config.js

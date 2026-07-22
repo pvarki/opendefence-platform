@@ -53,10 +53,6 @@ spec:
         - configMapRef:
             name: cryptpad-config
         volumeMounts:
-        - name: cryptpad-configjs
-          mountPath: /cryptpad/config/config.js
-          subPath: config.js
-          readOnly: true
         - name: cryptpad-data
           mountPath: /cryptpad/blob
           subPath: blob
@@ -216,9 +212,6 @@ spec:
           limits:
             memory: "32Mi"
       volumes:
-      - name: cryptpad-configjs
-        configMap:
-          name: cryptpad-configjs
       - name: ui-files
         emptyDir: {}
       - name: tmp
