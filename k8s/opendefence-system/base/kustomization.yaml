@@ -31,14 +31,14 @@ resources:
 - resources/rmapi.role.yaml
 - resources/rmapi-data.pvc.yaml
 - resources/rmapi-postgres.cluster.yaml
+- resources/rmapi.server.yaml
 
 # Rasenmaeher UI
 - resources/rmui.deployment.yaml
 - resources/rmui.service.yaml
 - resources/rmui.serviceaccount.yaml
 
-# Callsign validity shared secret
-- resources/callsign-validity-shared-secret.yaml
+
 
 configMapGenerator:
 - name: keycloak-init-scripts

@@ -7,7 +7,7 @@ spec:
   entryPoints:
   - websecure
   routes:
-  - match: Host(`localmaeher.dev.pvarki.fi`) && PathPrefix(`/api`)
+  - match: Host(`localmaeher.dev.pvarki.fi`) && PathPrefix(`/api`) && !PathPrefix(`/api/v1/internal`)
     kind: Rule
     services:
     - name: rmapi
@@ -24,7 +24,7 @@ spec:
   entryPoints:
   - websecure
   routes:
-  - match: Host(`mtls.localmaeher.dev.pvarki.fi`) && PathPrefix(`/api`)
+  - match: Host(`mtls.localmaeher.dev.pvarki.fi`) && PathPrefix(`/api`) && !PathPrefix(`/api/v1/internal`)
     kind: Rule
     priority: 100
     middlewares:

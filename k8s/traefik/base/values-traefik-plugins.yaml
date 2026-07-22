@@ -33,14 +33,6 @@ ports:
     - traefik-system-strip-identity-headers@kubernetescrd
     - traefik-system-hsts@kubernetescrd
 
-env:
-- name: RM_CALLSIGN_VALIDITY_SECRET
-  valueFrom:
-    secretKeyRef:
-      name: callsign-validity-shared-secret
-      key: secret
-      optional: false
-
 experimental:
   localPlugins:
     legacymtlsheaders:
