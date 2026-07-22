@@ -7,7 +7,7 @@ spec:
   entryPoints:
   - websecure
   routes:
-  - match: Host(`###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api`)
+  - match: Host(`###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api`) && !PathPrefix(`/api/v1/internal`)
     kind: Rule
     services:
     - name: rmapi
@@ -24,7 +24,7 @@ spec:
   entryPoints:
   - websecure
   routes:
-  - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api`)
+  - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api`) && !PathPrefix(`/api/v1/internal`)
     kind: Rule
     priority: 100
     middlewares:

@@ -53,6 +53,11 @@ patches:
     spec:
       strategy:
         type: Recreate
+      template:
+        metadata:
+          annotations:
+            linkerd.io/inject: enabled
+            config.linkerd.io/proxy-await: enabled
   target:
     kind: Deployment
     name: traefik

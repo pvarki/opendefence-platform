@@ -23,12 +23,6 @@ spec:
         - containerPort: 8000
           name: http
         env:
-        - name: RM_CALLSIGN_VALIDITY_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: callsign-validity-shared-secret
-              key: secret
-              optional: false
         - name: RM_DATABASE_NAME
           valueFrom:
             secretKeyRef:
