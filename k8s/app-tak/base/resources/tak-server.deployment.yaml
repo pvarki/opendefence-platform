@@ -512,9 +512,9 @@ spec:
       # Pod-level config
       resources:
         requests:
-          memory: "3Gi"
+          memory: "4Gi"
         limits:
-          memory: "3Gi"
+          memory: "4Gi"
       restartPolicy: Always
       terminationGracePeriodSeconds: 30
       dnsPolicy: ClusterFirst
