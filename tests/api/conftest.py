@@ -84,7 +84,7 @@ async def session_with_tpjwt(
 async def admin_jwt_session(
     session_with_testcas: aiohttp.ClientSession, tp_issuer: Issuer
 ) -> AsyncGenerator[aiohttp.ClientSession, None]:
-    """JWT session for existing test user"""
+    """JWT session for existing test user (seeded by `rasenmaeher_api addtestusers` in test:setup)"""
     session = session_with_testcas
     token = tp_issuer.issue(
         {
@@ -139,11 +139,11 @@ def error_messages() -> Dict[str, str]:
         "NO_USERS_FOUND": "No users found...",
         "FIRSTUSER_API_IS_DISABLED": "/firstuser API is disabled",
         "NOT_FOUND": "Not Found",
-        "INVITECODE_NOT_VALID": "Not found",
+        "INVITECODE_NOT_VALID": "Invite code not found",
         "WORK_ID_NOT_FOUND": "Not found",
-        "EXTRA_FIELDS": "extra fields not permitted",
-        "FIELD_REQUIRED": "field required",
-        "VALUE_MISSING": "value_error.missing",
+        "EXTRA_FIELDS": "Extra inputs are not permitted",
+        "FIELD_REQUIRED": "Field required",
+        "VALUE_MISSING": "missing",
         "BODY_TEMP_ADMIN_CODE": "body temp_admin_code",
         "BODY_INVITE_CODE": "body invite_code",
         "FORBIDDEN": "Forbidden",

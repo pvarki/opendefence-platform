@@ -8,7 +8,6 @@ from pathlib import Path
 import aiohttp
 import pytest
 import pytest_asyncio
-from flaky import flaky  # type: ignore
 from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives import serialization
@@ -363,7 +362,6 @@ async def user_mtls_session(
         yield client, newapi
 
 
-@flaky(max_runs=3, min_passes=1)  # type: ignore
 @pytest.mark.asyncio
 @pytest.mark.parametrize("productname", ["tak"])
 async def test_11_check_product_healths(user_mtls_session: Tuple[aiohttp.ClientSession, str], productname: str) -> None:
@@ -371,8 +369,8 @@ async def test_11_check_product_healths(user_mtls_session: Tuple[aiohttp.ClientS
     # Wait a moment so we have less of race issues
     await asyncio.sleep(2.0)
     client, api = user_mtls_session
-    base = api.replace(":4439/api", ":4626/").replace("mtls.", f"{productname}.")
-    url = f"{base}api/v1/healthcheck"
+    base = api.replace("mtls.", f"{productname}.")  # https://tak.localmaeher.dev.pvarki.fi/api
+    url = f"{base}/{VER}/healthcheck"
     LOGGER.debug("Fetching {} (for {})".format(url, ValueStorage.call_sign))
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
@@ -394,7 +392,6 @@ async def test_12_check_user_revoke(
     assert payload["success"]
 
 
-@flaky(max_runs=3, min_passes=1)  # type: ignore
 @pytest.mark.asyncio
 async def test_13_user_is_revoked(
     session_with_testcas: aiohttp.ClientSession,

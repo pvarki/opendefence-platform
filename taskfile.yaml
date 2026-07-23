@@ -41,7 +41,7 @@ tasks:
     - task: test:api
 
   test:setup:
-    desc: Fetch the test CA and signing key from the local cluster
+    desc: Fetch the test CA and signing key from the local cluster and seed the test users
     preconditions:
     - sh: kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
       msg: "test:setup only runs against the local kind cluster ({{.KIND_CLUSTER_NAME}})"
@@ -59,6 +59,10 @@ tasks:
       kubectl -n opendefence-system exec deploy/rmapi -c rmapi -- \
         cat /data/persistent/private/rm_jwtsign.key \
         | openssl pkey -passin "pass:$PASS" -out tests/api/testjwts/miniwerk.key
+
+      # Test users (pyteststuff = approved admin)
+      kubectl -n opendefence-system exec deploy/rmapi -c rmapi -- \
+        rasenmaeher_api addtestusers >/dev/null 2>&1 || true
 
   test:api:
     desc: "Run the Python API tests against the local cluster"
