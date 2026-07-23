@@ -40,10 +40,34 @@ tasks:
     cmds:
     - task: test:api
 
-  test:api:
-    desc: "Run the Python API tests against a running cluster"
-    dir: tests/api
+  test:setup:
+    desc: Fetch the test CA and signing key from the local cluster
+    preconditions:
+    - sh: kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
+      msg: "test:setup only runs against the local kind cluster ({{.KIND_CLUSTER_NAME}})"
     cmds:
+    - |
+      set -euo pipefail
+      mkdir -p tests/api/testcas tests/api/testjwts
+      # CA certs
+      kubectl -n opendefence-system get configmap ca-bundle \
+        -o jsonpath='{.data.ca-cert\.pem}' > tests/api/testcas/opendefence-ca.pem
+
+      # JWT signing key
+      PASS="$(kubectl -n opendefence-system get secret rmapi-runtime-secrets \
+        -o jsonpath='{.data.JWT_PRIVKEY_PASS}' | base64 -d)"
+      kubectl -n opendefence-system exec deploy/rmapi -c rmapi -- \
+        cat /data/persistent/private/rm_jwtsign.key \
+        | openssl pkey -passin "pass:$PASS" -out tests/api/testjwts/miniwerk.key
+
+  test:api:
+    desc: "Run the Python API tests against the local cluster"
+    dir: tests/api
+    preconditions:
+    - sh: kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
+      msg: "test:api only runs against the local kind cluster ({{.KIND_CLUSTER_NAME}})"
+    cmds:
+    - task: test:setup
     - uv run pytest {{.CLI_ARGS}}
 
   up:

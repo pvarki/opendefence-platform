@@ -96,7 +96,7 @@ prek install  # install the git hooks locally
 ## Testing
 
 Tests live in `tests/` and are managed with `uv`. Run them against a fresh
-cluster.
+cluster. The API tests first run `test:setup`, which extracts required variables for tests.
 
 ```bash
 task test              # Run all tests
