@@ -4,3 +4,9 @@ charts/
 *.tar.zst
 
 k3s-azure.yaml
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv
