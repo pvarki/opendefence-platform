@@ -25,14 +25,6 @@ configMapGenerator:
   - plugin.go=plugins/callsign-redirect/plugin.go
 
 helmCharts:
-- name: traefik-crds
-  repo: https://traefik.github.io/charts
-  version: 1.13.0
-  releaseName: traefik-crds
-  namespace: traefik-system
-  valuesFile: values-crds.yaml
-  includeCRDs: true
-  skipHooks: true
 - name: traefik
   repo: https://traefik.github.io/charts
   version: 38.0.1
