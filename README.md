@@ -93,6 +93,17 @@ task lint     # run all hooks against every file
 prek install  # install the git hooks locally
 ```
 
+## Testing
+
+Tests live in `tests/` and are managed with `uv`. Run them against a fresh
+cluster.
+
+```bash
+task test              # Run all tests
+task test:api          # Python API tests only
+task test:api -- -k invite_code -v   # args after -- go to pytest
+```
+
 ## Local development with DevSpace
 
 [DevSpace](https://www.devspace.sh/) live-edits a deployed service against the

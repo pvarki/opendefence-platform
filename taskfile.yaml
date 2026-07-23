@@ -35,6 +35,17 @@ tasks:
     cmds:
     - prek run --all-files
 
+  test:
+    desc: Run all test suites
+    cmds:
+    - task: test:api
+
+  test:api:
+    desc: "Run the Python API tests against a running cluster"
+    dir: tests/api
+    cmds:
+    - uv run pytest {{.CLI_ARGS}}
+
   up:
     desc: Create kind cluster and deploy all resources
     cmds:
