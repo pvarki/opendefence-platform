@@ -8,8 +8,8 @@ resources:
 - ../../../external-secrets-operator/overlays/cloud
 # Cert Manager
 - ../../../cert-manager/overlays/cloud
-# Traefik
-- ../../../traefik/overlays/cloud
+# Traefik CRDs
+- ../../../traefik/crds
 # Prometheus Operator
 - ../../../prometheus-operator/overlays/cloud
 # Grafana Operator

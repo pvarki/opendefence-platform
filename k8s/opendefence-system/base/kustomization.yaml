@@ -95,3 +95,5 @@ configMapGenerator:
   - RELEASE_TAG="local"
   - RELEASE_STATUS="alpha"
   - MTLS_TRUST_L5D=true
+  # Meshed Traefik is a trusted ingress: use the forwarded cert/JWT for user auth, not its l5d id.
+  - MTLS_TRUSTED_INGRESS_IDENTITIES=traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local

@@ -37,9 +37,9 @@ components:
     - manifests/infra-phase1/cert-manager.yaml
     serverSideApply: "true"
     noWait: true
-  - name: infra-phase1-traefik
+  - name: infra-phase1-traefik-crds
     files:
-    - manifests/infra-phase1/traefik.yaml
+    - manifests/infra-phase1/traefik-crds.yaml
     noWait: true
     serverSideApply: "true"
   - name: infra-phase1-grafana-operator

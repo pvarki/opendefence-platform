@@ -8,8 +8,8 @@ resources:
 - ../../../external-secrets-operator/overlays/local
 # Cert Manager
 - ../../../cert-manager/overlays/local
-# Traefik
-- ../../../traefik/overlays/local
+# Traefik CRDs (Gateway API CRDs must exist before Linkerd; runtime deploys in the opendefence phase)
+- ../../../traefik/crds
 # Prometheus Operator
 - ../../../prometheus-operator/crds/overlays/local
 - ../../../prometheus-operator/operator/overlays/local

@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Traefik CRDs (traefik.io + Gateway API), separate from the runtime so they install before Linkerd.
+helmCharts:
+- name: traefik-crds
+  repo: https://traefik.github.io/charts
+  version: 1.13.0
+  releaseName: traefik-crds
+  namespace: traefik-system
+  valuesFile: values-crds.yaml
+  includeCRDs: true
+  skipHooks: true
