@@ -11,17 +11,13 @@ import pytest_asyncio
 from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives import serialization
-from libadvian.testhelpers import nice_tmpdir  # pylint: disable=W0611
 from libpvarki.mtlshelp import get_session
 
 from ..conftest import DEFAULT_TIMEOUT, API, VER, CA_PATH
 
 LOGGER = logging.getLogger(__name__)
 
-# pylint: disable=W0621
 
-
-# pylint: disable=too-few-public-methods
 class ValueStorage:
     """Storage for values generated and used in this testsuite"""
 

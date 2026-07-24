@@ -10,10 +10,8 @@ from ..conftest import DEFAULT_TIMEOUT, API, VER
 
 
 LOGGER = logging.getLogger(__name__)
-# pylint: disable=R0801
 
 
-# pylint: disable=too-few-public-methods
 class ValueStorage:
     """Storage for invite_code generated in this testsuite"""
 

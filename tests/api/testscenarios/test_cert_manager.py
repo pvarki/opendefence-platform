@@ -21,10 +21,7 @@ from ..conftest import DEFAULT_TIMEOUT, API, VER, CA_PATH
 
 LOGGER = logging.getLogger(__name__)
 
-# pylint: disable=W0621
 
-
-# pylint: disable=too-few-public-methods
 class ValueStorage:
     """Storage for values generated and used in this testsuite"""
 
@@ -227,6 +224,7 @@ async def test_7_ocsp_signature_valid(
     assert ocsp_resp.response_status == ocsp.OCSPResponseStatus.SUCCESSFUL
     issuer_pubkey = issuer.public_key()
     assert isinstance(issuer_pubkey, ec.EllipticCurvePublicKey)
+    assert ocsp_resp.signature_hash_algorithm is not None
     # verify() raises InvalidSignature on mismatch
     issuer_pubkey.verify(
         ocsp_resp.signature,
