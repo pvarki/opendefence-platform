@@ -16,6 +16,7 @@ import aiohttp
 import pytest
 import pytest_asyncio
 from libadvian.logging import init_logging
+from libadvian.testhelpers import nice_tmpdir  # noqa: F401
 from multikeyjwt import Issuer
 
 
@@ -25,16 +26,14 @@ CA_PATH = Path(__file__).parent / "testcas"
 JWT_PATH = Path(__file__).parent / "testjwts"
 DEFAULT_TIMEOUT = aiohttp.ClientTimeout(total=25.0)
 OPENAPI_VER = "3.1.0"
-API = os.environ.get("RM_API_BASE", "https://localmaeher.dev.pvarki.fi/api")  # pylint: disable=E1101
+API = os.environ.get("RM_API_BASE", "https://localmaeher.dev.pvarki.fi/api")
 VER = "v1"
 
-# pylint: disable=W0621
 
-# mypy: disable-error-code="attr-defined"
 if platform.system() == "Windows":
     # Workaround for 'RuntimeError: Event Loop is closed'
     # https://github.com/encode/httpx/issues/914
-    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())  # type: ignore[attr-defined]
 
 
 @pytest_asyncio.fixture

@@ -11,7 +11,6 @@ from ..conftest import DEFAULT_TIMEOUT, API, VER
 LOGGER = logging.getLogger(__name__)
 
 
-# pylint: disable=too-few-public-methods
 class ValueStorage:
     """Storage for values generated and used in this testsuite"""
 
