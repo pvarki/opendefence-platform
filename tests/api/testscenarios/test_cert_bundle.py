@@ -96,6 +96,7 @@ async def test_0_create_login_token_for_first_admin(
         }
     }
     response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
+    response.raise_for_status()
     payload = await response.json()
     ValueStorage.first_user_admin_jwt_exchange_code = payload["code"]
     client2 = session_with_testcas
@@ -104,6 +105,7 @@ async def test_0_create_login_token_for_first_admin(
         json={"code": ValueStorage.first_user_admin_jwt_exchange_code},
         timeout=DEFAULT_TIMEOUT,
     )
+    resp2.raise_for_status()
     payload2 = await resp2.json()
     ValueStorage.tp_logintoken_jwt = payload2["jwt"]
 
@@ -143,6 +145,7 @@ async def test_1_firstuser_add_admin(
     resp2 = await client2.post(
         f"{API}/{VER}/token/code/exchange", json={"code": payload["jwt_exchange_code"]}, timeout=DEFAULT_TIMEOUT
     )
+    resp2.raise_for_status()
     payload2 = await resp2.json()
     ValueStorage.first_user_admin_jwt = payload2["jwt"]
 
@@ -152,7 +155,8 @@ async def test_1_1_check_admin_mtls(first_admin_mtls_session: Tuple[aiohttp.Clie
     """Test that the mTLS client session works"""
     client, api = first_admin_mtls_session
     url = f"{api}/{VER}/check-auth/validuser/admin"
-    resp = await client.get(url)
+    resp = await client.get(url, timeout=DEFAULT_TIMEOUT)
+    resp.raise_for_status()
     payload = await resp.json()
     assert payload["type"] == "mtls"
 
@@ -250,9 +254,8 @@ async def test_5_enrollment_list_for_available_call_sign(
     LOGGER.debug("payload={}".format(payload))
     found_enroll_call_sign = False
     for item in payload["callsign_list"]:
-        assert item["callsign"] != "" or item["callsign"] == ""
         assert item["approvecode"] == ""  # API got changed we do not return approvecodes anymore
-        assert item["state"] == 0 or item["state"] == 1
+        assert item["state"] in (0, 1)
         if item["callsign"] == ValueStorage.call_sign and item["state"] == 0:
             found_enroll_call_sign = True
     assert found_enroll_call_sign is True
@@ -293,6 +296,8 @@ async def test_7_enrollment_accept_call_sign(
     response.raise_for_status()
     payload = await response.json()
     LOGGER.debug("payload={}".format(payload))
+    assert payload["success"] is True
+    assert ValueStorage.call_sign in payload["extra"]
 
 
 @pytest.mark.asyncio
@@ -411,4 +416,3 @@ async def test_13_user_is_revoked(
     client.headers.update({"Authorization": f"Bearer {ValueStorage.call_sign_jwt}"})
     resp = await client.get(f"{API}/{VER}/instructions/user")
     assert resp.status == 403
-    # TODO: Test the cert revocation too once we get OCSP working
