@@ -9,4 +9,5 @@ k3s-azure.yaml
 __pycache__/
 *.pyc
 .pytest_cache/
+.ruff_cache/
 .venv

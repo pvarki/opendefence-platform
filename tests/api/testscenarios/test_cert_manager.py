@@ -2,22 +2,21 @@
 
 import asyncio
 import base64
-import secrets
-from datetime import datetime, timedelta, timezone
-from typing import Optional, Tuple
 import logging
+import secrets
+from datetime import UTC, datetime, timedelta
 
 import aiohttp
 import pytest
 from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509 import ocsp
 from cryptography.x509.oid import AuthorityInformationAccessOID, ExtendedKeyUsageOID, NameOID
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.serialization import pkcs12
-from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from yarl import URL
 
-from ..conftest import DEFAULT_TIMEOUT, API, VER, CA_PATH
+from ..conftest import API, CA_PATH, DEFAULT_TIMEOUT, VER
 
 LOGGER = logging.getLogger(__name__)
 
@@ -32,7 +31,7 @@ class ValueStorage:
     user_pfx = b""
 
 
-def _leaf_and_issuer(pfx_bytes: bytes, password: str) -> Tuple[x509.Certificate, x509.Certificate]:
+def _leaf_and_issuer(pfx_bytes: bytes, password: str) -> tuple[x509.Certificate, x509.Certificate]:
     """Load a PFX and return (leaf cert, its issuer cert) from the bundled chain or the CA dir"""
     data = pkcs12.load_pkcs12(pfx_bytes, password.encode("utf-8"))
     assert data.cert
@@ -47,7 +46,7 @@ def _leaf_and_issuer(pfx_bytes: bytes, password: str) -> Tuple[x509.Certificate,
 
 
 @pytest.fixture(scope="module")
-def leaf_and_issuer() -> Tuple[x509.Certificate, x509.Certificate]:
+def leaf_and_issuer() -> tuple[x509.Certificate, x509.Certificate]:
     """(leaf, issuer) for the enrolled user, parsed once for the whole module"""
     assert ValueStorage.user_pfx, "Cached user PFX required, test_3 must run first"
     return _leaf_and_issuer(ValueStorage.user_pfx, ValueStorage.call_sign)
@@ -57,7 +56,7 @@ def _ocsp_der(
     leaf: x509.Certificate,
     issuer: x509.Certificate,
     nonce: bytes = b"",
-    algorithm: Optional[hashes.HashAlgorithm] = None,
+    algorithm: hashes.HashAlgorithm | None = None,
 ) -> bytes:
     """Build a DER OCSP request for leaf/issuer, optionally with a nonce extension"""
     builder = ocsp.OCSPRequestBuilder().add_certificate(leaf, issuer, algorithm or hashes.SHA256())
@@ -66,7 +65,7 @@ def _ocsp_der(
     return builder.build().public_bytes(serialization.Encoding.DER)
 
 
-async def _post_ocsp_raw(session: aiohttp.ClientSession, der: bytes) -> Tuple[aiohttp.ClientResponse, bytes]:
+async def _post_ocsp_raw(session: aiohttp.ClientSession, der: bytes) -> tuple[aiohttp.ClientResponse, bytes]:
     """POST a DER OCSP request, return (http response, raw body)"""
     resp = await session.post(
         f"{API}/{VER}/ocsp",
@@ -77,13 +76,13 @@ async def _post_ocsp_raw(session: aiohttp.ClientSession, der: bytes) -> Tuple[ai
     return resp, await resp.read()
 
 
-async def _post_ocsp(session: aiohttp.ClientSession, der: bytes) -> Tuple[aiohttp.ClientResponse, ocsp.OCSPResponse]:
+async def _post_ocsp(session: aiohttp.ClientSession, der: bytes) -> tuple[aiohttp.ClientResponse, ocsp.OCSPResponse]:
     """POST a DER OCSP request, return (http response, parsed OCSP response)"""
     resp, body = await _post_ocsp_raw(session, der)
     return resp, ocsp.load_der_ocsp_response(body)
 
 
-async def _get_ocsp(session: aiohttp.ClientSession, der: bytes) -> Tuple[aiohttp.ClientResponse, ocsp.OCSPResponse]:
+async def _get_ocsp(session: aiohttp.ClientSession, der: bytes) -> tuple[aiohttp.ClientResponse, ocsp.OCSPResponse]:
     """GET an OCSP request (base64 DER in the path), return (http response, parsed OCSP response)"""
     # Raw base64 in the path: its alphabet (A-Za-z0-9+/=) is path-safe and the route captures
     # slashes; percent-encoding the '/' to %2F instead gets rejected as an encoded slash by the ingress.
@@ -103,8 +102,8 @@ def _make_foreign_cert() -> x509.Certificate:
         .issuer_name(name)
         .public_key(key.public_key())
         .serial_number(x509.random_serial_number())
-        .not_valid_before(datetime.now(timezone.utc) - timedelta(days=1))
-        .not_valid_after(datetime.now(timezone.utc) + timedelta(days=1))
+        .not_valid_before(datetime.now(UTC) - timedelta(days=1))
+        .not_valid_after(datetime.now(UTC) + timedelta(days=1))
         .sign(key, hashes.SHA256())
     )
 
@@ -160,7 +159,7 @@ async def test_3_fetch_user_pfx(session_with_testcas: aiohttp.ClientSession) -> 
 
 
 @pytest.mark.asyncio
-async def test_4_cert_manager_issued_properties(leaf_and_issuer: Tuple[x509.Certificate, x509.Certificate]) -> None:
+async def test_4_cert_manager_issued_properties(leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]) -> None:
     """The cert-manager backend issues a client cert for the callsign, chained to the intermediate CA"""
     leaf, issuer = leaf_and_issuer
     # Raises InvalidSignature if the issuer did not actually sign the leaf
@@ -189,13 +188,13 @@ async def test_4_cert_manager_issued_properties(leaf_and_issuer: Tuple[x509.Cert
 
 @pytest.mark.asyncio
 async def test_5_cert_advertises_ocsp_responder(
-    leaf_and_issuer: Tuple[x509.Certificate, x509.Certificate],
+    leaf_and_issuer: tuple[x509.Certificate, x509.Certificate],
 ) -> None:
     """The issued cert carries the AIA OCSP URL from the ClusterIssuer's ocspServers"""
     leaf, _ = leaf_and_issuer
     aia = leaf.extensions.get_extension_for_class(x509.AuthorityInformationAccess).value
     ocsp_urls = [desc.access_location.value for desc in aia if desc.access_method == AuthorityInformationAccessOID.OCSP]
-    LOGGER.debug("AIA OCSP URLs: {}".format(ocsp_urls))
+    LOGGER.debug(f"AIA OCSP URLs: {ocsp_urls}")
     # Without this the in-cluster consumers (Keycloak, TAK) cannot discover the responder
     assert ocsp_urls, "no OCSP responder in the AIA extension"
     assert any(str(url).endswith(f"/api/{VER}/ocsp") for url in ocsp_urls)
@@ -203,7 +202,7 @@ async def test_5_cert_advertises_ocsp_responder(
 
 @pytest.mark.asyncio
 async def test_6_ocsp_good(
-    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: Tuple[x509.Certificate, x509.Certificate]
+    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """OCSP reports GOOD for the active enrolled user's certificate"""
     leaf, issuer = leaf_and_issuer
@@ -216,7 +215,7 @@ async def test_6_ocsp_good(
 
 @pytest.mark.asyncio
 async def test_7_ocsp_signature_valid(
-    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: Tuple[x509.Certificate, x509.Certificate]
+    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """The OCSP response is signed by the issuing (intermediate) CA"""
     leaf, issuer = leaf_and_issuer
@@ -235,7 +234,7 @@ async def test_7_ocsp_signature_valid(
 
 @pytest.mark.asyncio
 async def test_8_ocsp_get_post_equivalence(
-    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: Tuple[x509.Certificate, x509.Certificate]
+    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """OCSP over GET (base64) matches OCSP over POST"""
     der = _ocsp_der(*leaf_and_issuer)
@@ -251,7 +250,7 @@ async def test_8_ocsp_get_post_equivalence(
 
 @pytest.mark.asyncio
 async def test_9_ocsp_nonce_echo(
-    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: Tuple[x509.Certificate, x509.Certificate]
+    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """A request nonce is echoed back and the response is marked non-cacheable"""
     leaf, issuer = leaf_and_issuer
@@ -265,7 +264,7 @@ async def test_9_ocsp_nonce_echo(
 
 @pytest.mark.asyncio
 async def test_10_ocsp_unknown_serial(
-    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: Tuple[x509.Certificate, x509.Certificate]
+    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """A serial not issued by us resolves to UNKNOWN"""
     real = ocsp.load_der_ocsp_request(_ocsp_der(*leaf_and_issuer))
@@ -296,13 +295,13 @@ async def test_12_ocsp_malformed(session_with_testcas: aiohttp.ClientSession) ->
         ocsp_resp = ocsp.load_der_ocsp_response(body)
     except ValueError:
         # An HTTP-level error body instead of a signed OCSP response
-        pytest.fail("responder returned a non-OCSP body (HTTP {}): {!r}".format(resp.status, body[:200]))
+        pytest.fail(f"responder returned a non-OCSP body (HTTP {resp.status}): {body[:200]!r}")
     assert ocsp_resp.response_status == ocsp.OCSPResponseStatus.MALFORMED_REQUEST
 
 
 @pytest.mark.asyncio
 async def test_13_ocsp_cache_headers(
-    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: Tuple[x509.Certificate, x509.Certificate]
+    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """Without a nonce the response is cacheable until nextUpdate"""
     resp, ocsp_resp = await _post_ocsp(session_with_testcas, _ocsp_der(*leaf_and_issuer))
@@ -318,7 +317,7 @@ async def test_13_ocsp_cache_headers(
 
 @pytest.mark.asyncio
 async def test_14_ocsp_nonce_too_large(
-    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: Tuple[x509.Certificate, x509.Certificate]
+    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """A nonce over the RFC 8954 32-byte maximum is rejected"""
     leaf, issuer = leaf_and_issuer
@@ -329,7 +328,7 @@ async def test_14_ocsp_nonce_too_large(
 
 @pytest.mark.asyncio
 async def test_15_ocsp_sha1_certid(
-    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: Tuple[x509.Certificate, x509.Certificate]
+    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """SHA-1 CertIDs are still answered; many clients default to them"""
     leaf, issuer = leaf_and_issuer
@@ -342,7 +341,7 @@ async def test_15_ocsp_sha1_certid(
 
 @pytest.mark.asyncio
 async def test_16_ocsp_unsupported_certid_hash(
-    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: Tuple[x509.Certificate, x509.Certificate]
+    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """Only sha1/sha256 CertIDs are precomputed, anything else is UNAUTHORIZED"""
     der = _ocsp_der(*leaf_and_issuer, algorithm=hashes.SHA384())
@@ -363,7 +362,7 @@ async def test_17_revoke_user(admin_jwt_session: aiohttp.ClientSession) -> None:
 
 @pytest.mark.asyncio
 async def test_18_ocsp_revoked(
-    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: Tuple[x509.Certificate, x509.Certificate]
+    session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """After revocation OCSP reports REVOKED with a reason and timestamp"""
     der = _ocsp_der(*leaf_and_issuer)
