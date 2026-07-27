@@ -1,17 +1,18 @@
 """The conftest.py provides fixtures for the entire directory.
 Fixtures defined can be used by any test in that package without needing to import them."""
 
-from typing import Awaitable, Callable, Dict, AsyncGenerator, List, NamedTuple, Optional, Tuple
-import platform
+import asyncio
 import logging
-import string
+import os
+import platform
 import random
+import ssl
+import string
+import uuid
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import AsyncExitStack
 from pathlib import Path
-import ssl
-import asyncio
-import uuid
-import os
+from typing import NamedTuple
 
 import aiohttp
 import pytest
@@ -22,7 +23,6 @@ from libadvian.logging import init_logging
 from libpvarki.mtlshelp import get_session
 from multikeyjwt import Issuer
 from yarl import URL
-
 
 init_logging(logging.DEBUG)
 LOGGER = logging.getLogger(__name__)
@@ -46,7 +46,7 @@ MTLS_API = _mtls_base(API)
 
 # Integration-API host per product shortname.
 PRODUCT_API_HOSTS = {"tak": "tak", "mtx": "mtx", "matrix": "matrix", "cryptpad": "rmcryptpad"}
-PRODUCTS: List[str] = [name.strip() for name in os.environ.get("TEST_PRODUCTS", "").split(",") if name.strip()]
+PRODUCTS: list[str] = [name.strip() for name in os.environ.get("TEST_PRODUCTS", "").split(",") if name.strip()]
 if not PRODUCTS:
     PRODUCTS = sorted(PRODUCT_API_HOSTS)
 _UNKNOWN_PRODUCTS = set(PRODUCTS) - set(PRODUCT_API_HOSTS)
@@ -69,17 +69,17 @@ if platform.system() == "Windows":
 def new_testcas_session() -> aiohttp.ClientSession:
     """aiohttp session trusting the deployment CA, for use outside a fixture"""
     ssl_ctx = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
-    LOGGER.info("Loading local CA certs from {}".format(CA_PATH))
+    LOGGER.info(f"Loading local CA certs from {CA_PATH}")
     for cafile in CA_PATH.glob("*ca*.pem"):
         if not cafile.is_file():
             continue
-        LOGGER.debug("Adding cert {}".format(cafile))
+        LOGGER.debug(f"Adding cert {cafile}")
         ssl_ctx.load_verify_locations(str(cafile))
     return aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=ssl_ctx))
 
 
 @pytest_asyncio.fixture
-async def session_with_testcas() -> AsyncGenerator[aiohttp.ClientSession, None]:
+async def session_with_testcas() -> AsyncGenerator[aiohttp.ClientSession]:
     """aiohttp session with the mkcert CA enabled"""
     async with new_testcas_session() as session:
         yield session
@@ -99,7 +99,7 @@ def tp_issuer() -> Issuer:
 @pytest_asyncio.fixture
 async def session_with_tpjwt(
     session_with_testcas: aiohttp.ClientSession, tp_issuer: Issuer
-) -> AsyncGenerator[aiohttp.ClientSession, None]:
+) -> AsyncGenerator[aiohttp.ClientSession]:
     """Add 'tilauspalvelu' single use JWT to session"""
     session = session_with_testcas
     token = tp_issuer.issue(
@@ -116,7 +116,7 @@ async def session_with_tpjwt(
 @pytest_asyncio.fixture
 async def admin_jwt_session(
     session_with_testcas: aiohttp.ClientSession, tp_issuer: Issuer
-) -> AsyncGenerator[aiohttp.ClientSession, None]:
+) -> AsyncGenerator[aiohttp.ClientSession]:
     """JWT session for existing test user (seeded by `rasenmaeher_api addtestusers` in test:setup)"""
     session = session_with_testcas
     token = tp_issuer.issue(
@@ -131,7 +131,7 @@ async def admin_jwt_session(
 @pytest_asyncio.fixture
 async def session_with_invalid_tpjwt(
     session_with_testcas: aiohttp.ClientSession, tp_issuer: Issuer
-) -> AsyncGenerator[aiohttp.ClientSession, None]:
+) -> AsyncGenerator[aiohttp.ClientSession]:
     """Add a correctly signed 'tilauspalvelu' JWT for a subject that does not exist"""
     session = session_with_testcas
     token = tp_issuer.issue(
@@ -182,16 +182,16 @@ def _write_pfx_pem(pfx_bytes: bytes, callsign: str, keypath: Path, certpath: Pat
     certpath.write_bytes(pfxdata.cert.certificate.public_bytes(encoding=serialization.Encoding.PEM))
 
 
-MTLSSessionFactory = Callable[[bytes, str], Awaitable[Tuple[aiohttp.ClientSession, str]]]
+MTLSSessionFactory = Callable[[bytes, str], Awaitable[tuple[aiohttp.ClientSession, str]]]
 
 
 @pytest_asyncio.fixture
-async def mtls_session_factory(tmp_path: Path) -> AsyncGenerator[MTLSSessionFactory, None]:
+async def mtls_session_factory(tmp_path: Path) -> AsyncGenerator[MTLSSessionFactory]:
     """Build mTLS sessions from PFX bundles, yielding (session, mtls api base). Closed at teardown"""
     async with AsyncExitStack() as stack:
         created = 0
 
-        async def _factory(pfx_bytes: bytes, callsign: str) -> Tuple[aiohttp.ClientSession, str]:
+        async def _factory(pfx_bytes: bytes, callsign: str) -> tuple[aiohttp.ClientSession, str]:
             nonlocal created
             created += 1
             keypath = tmp_path / f"mtls_{created}.key"
@@ -246,7 +246,7 @@ async def fresh_enrolled_user(tp_issuer: Issuer) -> EnrolledUser:
         return await enroll_user(client, tp_issuer)
 
 
-_SHARED_USER: Optional[EnrolledUser] = None
+_SHARED_USER: EnrolledUser | None = None
 
 
 @pytest_asyncio.fixture
@@ -261,7 +261,7 @@ async def enrolled_user(tp_issuer: Issuer) -> EnrolledUser:
 
 # FIXME: if duplicate firstuser, it returns only HTTP Error 500
 @pytest.fixture
-def error_messages() -> Dict[str, str]:
+def error_messages() -> dict[str, str]:
     """Error strings and pydantic validation details the API is expected to return"""
     return {
         "INVITECODE_NOT_VALID": "Invite code not found",

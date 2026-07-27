@@ -5,7 +5,7 @@ import logging
 import aiohttp
 import pytest
 
-from .conftest import DEFAULT_TIMEOUT, API, VER, OPENAPI_VER
+from .conftest import API, DEFAULT_TIMEOUT, OPENAPI_VER, VER
 
 LOGGER = logging.getLogger(__name__)
 
@@ -17,11 +17,11 @@ async def test_get_openapi_json(
     """Fetch openapi spec and check certain things exist"""
     client = session_with_testcas
     url = f"{API}/openapi.json"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["openapi"] == f"{OPENAPI_VER}"
     assert payload["info"] is not None
     assert payload["info"]["title"] == "FastAPI"

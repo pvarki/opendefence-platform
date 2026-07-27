@@ -1,12 +1,11 @@
 """Tests the firstuser"""
 
-from typing import Dict
 import logging
 
 import aiohttp
 import pytest
 
-from ..conftest import DEFAULT_TIMEOUT, API, VER
+from ..conftest import API, DEFAULT_TIMEOUT, VER
 
 LOGGER = logging.getLogger(__name__)
 
@@ -28,11 +27,11 @@ async def test_token_code_generate(
     client = session_with_tpjwt
     url = f"{API}/{VER}/token/code/generate"
     data = {"claims": {"anon_admin_session": True}}
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["code"] != ""
     ValueStorage.code = payload["code"]
 
@@ -44,11 +43,11 @@ async def test_check_valid_token_code(
     """Tests that we can check valid temp_admin_code"""
     client = session_with_testcas
     url = f"{API}/{VER}/firstuser/check-code?temp_admin_code={ValueStorage.code}"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert response.status == 200
     assert payload["code_ok"] is True
 
@@ -61,11 +60,11 @@ async def test_token_code_exchange_to_jwt(
     client = session_with_testcas
     url = f"{API}/{VER}/token/code/exchange"
     data = {"code": f"{ValueStorage.code}"}
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["jwt"] != ""
     ValueStorage.jwt = payload["jwt"]
 
@@ -82,12 +81,12 @@ async def test_firstuser_add_admin(
     data = {
         "callsign": f"{call_sign_generator}",
     }
-    LOGGER.debug("Fetching {}".format(url))
-    LOGGER.debug("Authorization Bearer {}".format({ValueStorage.jwt}))
+    LOGGER.debug(f"Fetching {url}")
+    LOGGER.debug(f"Authorization Bearer { ({ValueStorage.jwt}) }")
     response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["admin_added"] is True
     assert payload["jwt_exchange_code"] != ""
     ValueStorage.jwt_exchange_code = payload["jwt_exchange_code"]
@@ -97,7 +96,7 @@ async def test_firstuser_add_admin(
 @pytest.mark.asyncio
 async def test_duplicate_firstuser_admin(
     session_with_testcas: aiohttp.ClientSession,
-    error_messages: Dict[str, str],
+    error_messages: dict[str, str],
 ) -> None:
     """Tests failure if firstuser admin already exists"""
     client = session_with_testcas
@@ -106,10 +105,10 @@ async def test_duplicate_firstuser_admin(
     data = {
         "callsign": f"{ValueStorage.call_sign}",
     }
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert response.status == 403
     assert payload["detail"] == error_messages["FORBIDDEN"]
 
@@ -117,14 +116,14 @@ async def test_duplicate_firstuser_admin(
 @pytest.mark.asyncio
 async def test_check_invalid_token_code(
     session_with_testcas: aiohttp.ClientSession,
-    error_messages: Dict[str, str],
+    error_messages: dict[str, str],
 ) -> None:
     """Tests that we can check valid temp_admin_code"""
     client = session_with_testcas
     url = f"{API}/{VER}/firstuser/check-code?temp_admin_code={ValueStorage.code}"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert response.status == 403
     assert payload["detail"] == error_messages["CODE_ALREADY_USED"]

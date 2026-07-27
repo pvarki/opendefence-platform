@@ -1,13 +1,11 @@
 """Tests enrollment invitecode validations"""
 
-from typing import Dict
 import logging
 
 import aiohttp
 import pytest
 
-from ..conftest import DEFAULT_TIMEOUT, API, VER
-
+from ..conftest import API, DEFAULT_TIMEOUT, VER
 
 LOGGER = logging.getLogger(__name__)
 
@@ -29,18 +27,18 @@ async def test_not_used_invite_code(
     """Tests that a code that was never issued is reported inactive"""
     client = session_with_testcas
     url = f"{API}/{VER}/enrollment/invitecode?invitecode={UNISSUED_CODE}"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["invitecode_is_active"] is False
 
 
 @pytest.mark.asyncio
 async def test_invalid_invite_code_enroll(
     admin_jwt_session: aiohttp.ClientSession,
-    error_messages: Dict[str, str],
+    error_messages: dict[str, str],
 ) -> None:
     """Tests that we cannot enroll non-existent work_id and invite_code"""
     client = admin_jwt_session
@@ -49,10 +47,10 @@ async def test_invalid_invite_code_enroll(
         "invite_code": UNISSUED_CODE,
         "callsign": UNKNOWN_CALLSIGN,
     }
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert response.status == 404
     assert payload["detail"] == error_messages["INVITECODE_NOT_VALID"]
 
@@ -60,7 +58,7 @@ async def test_invalid_invite_code_enroll(
 @pytest.mark.asyncio
 async def test_missing_invite_code_enroll(
     admin_jwt_session: aiohttp.ClientSession,
-    error_messages: Dict[str, str],
+    error_messages: dict[str, str],
 ) -> None:
     """Tests that we cannot enroll if invite_code is missing"""
     client = admin_jwt_session
@@ -69,10 +67,10 @@ async def test_missing_invite_code_enroll(
         "invitecode": UNISSUED_CODE,
         "callsign": UNKNOWN_CALLSIGN,
     }
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert response.status == 422
     assert " ".join(payload["detail"][0]["loc"]) == error_messages["BODY_INVITE_CODE"]
     assert payload["detail"][0]["msg"] == error_messages["FIELD_REQUIRED"]
@@ -87,10 +85,10 @@ async def test_invalid_session_in_invite_code_create(
     """Tests that we cannot create new invite code invalid jwt"""
     client = session_with_invalid_tpjwt
     url = f"{API}/{VER}/enrollment/invitecode/create"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.post(url, json=None, timeout=DEFAULT_TIMEOUT)
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert response.status == 403
 
 
@@ -101,12 +99,12 @@ async def test_valid_invite_code_create(
     """Tests that we can create a new invite code using jwt"""
     client = admin_jwt_session
     url = f"{API}/{VER}/enrollment/invitecode/create"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.post(url, timeout=DEFAULT_TIMEOUT)
-    LOGGER.debug("response={}".format(response))
+    LOGGER.debug(f"response={response}")
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["invite_code"] != ""
     ValueStorage.invite_code = payload["invite_code"]
 
@@ -118,11 +116,11 @@ async def test_validity_of_invalid_special_char_invite_code(
     """Tests that we can verify invalid invite code containing special characters"""
     client = session_with_testcas
     url = f"{API}/{VER}/enrollment/invitecode?invitecode={UNISSUED_CODE_SPECIAL_CHARS}"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["invitecode_is_active"] is False
 
 
@@ -133,11 +131,11 @@ async def test_validity_of_invalid_invite_code(
     """Tests that we can verify invalid invite code"""
     client = session_with_testcas
     url = f"{API}/{VER}/enrollment/invitecode?invitecode={UNISSUED_CODE}"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["invitecode_is_active"] is False
 
 
@@ -148,11 +146,11 @@ async def test_validity_of_valid_invite_code(
     """Tests that we can verify valid invite code"""
     client = session_with_testcas
     url = f"{API}/{VER}/enrollment/invitecode?invitecode={ValueStorage.invite_code}"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["invitecode_is_active"] is True
 
 
@@ -166,11 +164,11 @@ async def test_deactivate_valid_invite_code(
     data = {
         "invite_code": f"{ValueStorage.invite_code}",
     }
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.put(url, json=data, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["success"] is True
 
 
@@ -181,11 +179,11 @@ async def test_valid_invite_code_is_not_active(
     """Tests that we can verify valid invite code"""
     client = session_with_testcas
     url = f"{API}/{VER}/enrollment/invitecode?invitecode={ValueStorage.invite_code}"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["invitecode_is_active"] is False
 
 
@@ -199,11 +197,11 @@ async def test_activate_valid_invite_code(
     data = {
         "invite_code": f"{ValueStorage.invite_code}",
     }
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.put(url, json=data, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["success"] is True
 
 
@@ -214,9 +212,9 @@ async def test_valid_invite_code_is_active(
     """Tests that we can verify valid invite code"""
     client = session_with_testcas
     url = f"{API}/{VER}/enrollment/invitecode?invitecode={ValueStorage.invite_code}"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["invitecode_is_active"] is True

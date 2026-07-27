@@ -1,15 +1,15 @@
 """Tests in sequence to simulate an end-to-end scenario"""
 
 import asyncio
-from typing import AsyncGenerator, Tuple
 import logging
+from collections.abc import AsyncGenerator
 
 import aiohttp
 import pytest
 import pytest_asyncio
 from cryptography.hazmat.primitives.serialization import pkcs12
 
-from ..conftest import DEFAULT_TIMEOUT, API, VER, MTLSSessionFactory
+from ..conftest import API, DEFAULT_TIMEOUT, VER, MTLSSessionFactory
 
 LOGGER = logging.getLogger(__name__)
 
@@ -32,7 +32,7 @@ class ValueStorage:
 @pytest_asyncio.fixture
 async def first_admin_jwt_session(
     session_with_testcas: aiohttp.ClientSession,
-) -> AsyncGenerator[aiohttp.ClientSession, None]:
+) -> AsyncGenerator[aiohttp.ClientSession]:
     """Client with JWT"""
     session = session_with_testcas
     session.headers.update({"Authorization": f"Bearer {ValueStorage.first_user_admin_jwt}"})
@@ -43,7 +43,7 @@ async def first_admin_jwt_session(
 async def first_admin_mtls_session(
     first_admin_jwt_session: aiohttp.ClientSession,
     mtls_session_factory: MTLSSessionFactory,
-) -> Tuple[aiohttp.ClientSession, str]:
+) -> tuple[aiohttp.ClientSession, str]:
     """mTLS session for the first admin"""
     if not ValueStorage.first_user_admin_pfx:
         jwtclient = first_admin_jwt_session
@@ -86,7 +86,7 @@ async def test_0_create_login_token_for_first_admin(
 @pytest_asyncio.fixture
 async def session_with_logintoken_jwt(
     session_with_testcas: aiohttp.ClientSession,
-) -> AsyncGenerator[aiohttp.ClientSession, None]:
+) -> AsyncGenerator[aiohttp.ClientSession]:
     """Use first_user_admin_jwt_exchange_code to get anon_admin JWT to create the first user"""
     client = session_with_testcas
     client.headers.update({"Authorization": f"Bearer {ValueStorage.tp_logintoken_jwt}"})
@@ -105,12 +105,12 @@ async def test_1_firstuser_add_admin(
     data = {
         "callsign": f"{call_sign_generator}",
     }
-    LOGGER.debug("Fetching {}".format(url))
-    LOGGER.debug("Data: {}".format(data))
+    LOGGER.debug(f"Fetching {url}")
+    LOGGER.debug(f"Data: {data}")
     response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["admin_added"] is True
     assert payload["jwt_exchange_code"] != ""
     ValueStorage.first_user_admin_call_sign = call_sign_generator
@@ -124,7 +124,7 @@ async def test_1_firstuser_add_admin(
 
 
 @pytest.mark.asyncio
-async def test_1_1_check_admin_mtls(first_admin_mtls_session: Tuple[aiohttp.ClientSession, str]) -> None:
+async def test_1_1_check_admin_mtls(first_admin_mtls_session: tuple[aiohttp.ClientSession, str]) -> None:
     """Test that the mTLS client session works"""
     client, api = first_admin_mtls_session
     url = f"{api}/{VER}/check-auth/validuser/admin"
@@ -136,33 +136,33 @@ async def test_1_1_check_admin_mtls(first_admin_mtls_session: Tuple[aiohttp.Clie
 
 @pytest.mark.asyncio
 async def test_2_invite_code_create(
-    first_admin_mtls_session: Tuple[aiohttp.ClientSession, str],
+    first_admin_mtls_session: tuple[aiohttp.ClientSession, str],
 ) -> None:
     """Tests that we can create a new invite code"""
     client, api = first_admin_mtls_session
     url = f"{api}/{VER}/enrollment/invitecode/create"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.post(url, json=None, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["invite_code"] != ""
     ValueStorage.invite_code = payload["invite_code"]
 
 
 @pytest.mark.asyncio
 async def test_2_5_invite_code_create_many_and_list(
-    first_admin_mtls_session: Tuple[aiohttp.ClientSession, str],
+    first_admin_mtls_session: tuple[aiohttp.ClientSession, str],
 ) -> None:
     """Tests that we can create a new invite code"""
     client, api = first_admin_mtls_session
     url = f"{api}/{VER}/enrollment/invitecode/create"
     for _ in range(5):
-        LOGGER.debug("Fetching {}".format(url))
+        LOGGER.debug(f"Fetching {url}")
         response = await client.post(url, json=None, timeout=DEFAULT_TIMEOUT)
         response.raise_for_status()
         payload = await response.json()
-        LOGGER.debug("payload={}".format(payload))
+        LOGGER.debug(f"payload={payload}")
         assert payload["invite_code"] != ""
     url = f"{api}/{VER}/enrollment/pools"
     response = await client.get(url, json=None, timeout=DEFAULT_TIMEOUT)
@@ -180,11 +180,11 @@ async def test_3_invite_code_is_ok(
     """Tests that we can verify that the given invite code is ok"""
     client = session_with_testcas
     url = f"{API}/{VER}/enrollment/invitecode?invitecode={ValueStorage.invite_code}"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["invitecode_is_active"] is True
 
 
@@ -202,12 +202,12 @@ async def test_4_invite_code_enroll(
         "invite_code": f"{ValueStorage.invite_code}",
         "callsign": f"{call_sign_generator}",
     }
-    LOGGER.debug("Fetching {}".format(url))
-    LOGGER.debug("Data: {}".format(data))
+    LOGGER.debug(f"Fetching {url}")
+    LOGGER.debug(f"Data: {data}")
     response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     ValueStorage.call_sign = payload["callsign"]
     ValueStorage.call_sign_jwt = payload["jwt"]
     ValueStorage.approve_code = payload["approvecode"]
@@ -215,16 +215,16 @@ async def test_4_invite_code_enroll(
 
 @pytest.mark.asyncio
 async def test_5_enrollment_list_for_available_call_sign(
-    first_admin_mtls_session: Tuple[aiohttp.ClientSession, str],
+    first_admin_mtls_session: tuple[aiohttp.ClientSession, str],
 ) -> None:
     """Tests that we have call_sign available for enrollment"""
     client, api = first_admin_mtls_session
     url = f"{api}/{VER}/enrollment/list"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     found_enroll_call_sign = False
     for item in payload["callsign_list"]:
         assert item["approvecode"] == ""  # API got changed we do not return approvecodes anymore
@@ -242,17 +242,17 @@ async def test_6_call_sign_not_accepted(
     client = session_with_testcas
     client.headers.update({"Authorization": f"Bearer {ValueStorage.call_sign_jwt}"})
     url = f"{API}/{VER}/enrollment/have-i-been-accepted"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["have_i_been_accepted"] is False
 
 
 @pytest.mark.asyncio
 async def test_7_enrollment_accept_call_sign(
-    first_admin_mtls_session: Tuple[aiohttp.ClientSession, str],
+    first_admin_mtls_session: tuple[aiohttp.ClientSession, str],
 ) -> None:
     """
     Tests that we can accept call_sign
@@ -263,12 +263,12 @@ async def test_7_enrollment_accept_call_sign(
         "callsign": f"{ValueStorage.call_sign}",
         "approvecode": f"{ValueStorage.approve_code}",
     }
-    LOGGER.debug("Fetching {}".format(url))
-    LOGGER.debug("Data: {}".format(data))
+    LOGGER.debug(f"Fetching {url}")
+    LOGGER.debug(f"Data: {data}")
     response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["success"] is True
     assert ValueStorage.call_sign in payload["extra"]
 
@@ -281,11 +281,11 @@ async def test_8_call_sign_accepted(
     client = session_with_testcas
     client.headers.update({"Authorization": f"Bearer {ValueStorage.call_sign_jwt}"})
     url = f"{API}/{VER}/enrollment/have-i-been-accepted"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     payload = await response.json()
-    LOGGER.debug("payload={}".format(payload))
+    LOGGER.debug(f"payload={payload}")
     assert payload["have_i_been_accepted"] is True
 
 
@@ -297,7 +297,7 @@ async def test_9_check_if_enduser_pfx_available(
     client = session_with_testcas
     client.headers.update({"Authorization": f"Bearer {ValueStorage.call_sign_jwt}"})
     url = f"{API}/{VER}/enduserpfx/{ValueStorage.call_sign}.pfx"
-    LOGGER.debug("Fetching {}".format(url))
+    LOGGER.debug(f"Fetching {url}")
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
     pfxdata = pkcs12.load_pkcs12(await response.read(), ValueStorage.call_sign.encode("utf-8"))
@@ -307,13 +307,13 @@ async def test_9_check_if_enduser_pfx_available(
 
 @pytest.mark.asyncio
 async def test_12_check_user_revoke(
-    first_admin_mtls_session: Tuple[aiohttp.ClientSession, str],
+    first_admin_mtls_session: tuple[aiohttp.ClientSession, str],
 ) -> None:
     """Test revoking the user"""
     admin, api = first_admin_mtls_session
     url = f"{api}/{VER}/people/{ValueStorage.call_sign}"
     resp = await admin.delete(url)
-    LOGGER.debug("got response {} from {}".format(resp, url))
+    LOGGER.debug(f"got response {resp} from {url}")
     resp.raise_for_status()
     payload = await resp.json()
     assert payload["success"]
@@ -322,13 +322,13 @@ async def test_12_check_user_revoke(
 @pytest.mark.asyncio
 async def test_13_user_is_revoked(
     session_with_testcas: aiohttp.ClientSession,
-    first_admin_mtls_session: Tuple[aiohttp.ClientSession, str],
+    first_admin_mtls_session: tuple[aiohttp.ClientSession, str],
 ) -> None:
     """Test that the user is indeed revoked"""
     admin, api = first_admin_mtls_session
     url = f"{api}/{VER}/people/{ValueStorage.call_sign}"
     resp = await admin.delete(url)
-    LOGGER.debug("got response {} from {}".format(resp, url))
+    LOGGER.debug(f"got response {resp} from {url}")
     assert resp.status == 404
 
     await asyncio.sleep(1)
