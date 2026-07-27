@@ -9,9 +9,11 @@ import pytest
 import pytest_asyncio
 from cryptography.hazmat.primitives.serialization import pkcs12
 
-from ..conftest import API, DEFAULT_TIMEOUT, VER, MTLSSessionFactory
+from ..conftest import API, DEFAULT_TIMEOUT, VER, MTLSSessionFactory, new_testcas_session
 
 LOGGER = logging.getLogger(__name__)
+
+RMAPI_L5D_IDENTITY = "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
 
 
 class ValueStorage:
@@ -132,6 +134,47 @@ async def test_1_1_check_admin_mtls(first_admin_mtls_session: tuple[aiohttp.Clie
     resp.raise_for_status()
     payload = await resp.json()
     assert payload["type"] == "mtls"
+
+
+@pytest.mark.asyncio
+async def test_1_2_real_identity_headers_do_not_authenticate() -> None:
+    """Test that replaying a real user's cert details without their key does not authenticate"""
+    callsign = ValueStorage.first_user_admin_call_sign
+    leaf = pkcs12.load_pkcs12(ValueStorage.first_user_admin_pfx, callsign.encode("utf-8")).cert
+    assert leaf
+    headers = {
+        "X-ClientCert-DN": f"CN={callsign}",
+        "X-ClientCert-Serial": f"{leaf.certificate.serial_number:x}",
+        "X-SSL-Client-Verify": "SUCCESS",
+        "l5d-client-id": callsign,
+        "Callsign": callsign,
+        "Callsign-Valid": "true",
+        "Callsign-Valid-Reason": "ok",
+    }
+    url = f"{API}/{VER}/check-auth/validuser"
+    LOGGER.debug(f"Fetching {url} as {callsign} without their key")
+    # Fresh session -> no jwt/mTLS to auth with.
+    async with new_testcas_session() as client:
+        resp = await client.get(url, headers=headers, timeout=DEFAULT_TIMEOUT, allow_redirects=False)
+    LOGGER.debug(f"got response {resp} from {url}")
+
+    assert resp.status == 403
+
+
+@pytest.mark.asyncio
+async def test_1_3_valid_user_cannot_claim_rasenmaeher_identity(
+    first_admin_mtls_session: tuple[aiohttp.ClientSession, str],
+) -> None:
+    """Test that a real cert cannot escalate by claiming to be rmapi"""
+    client, api = first_admin_mtls_session
+    url = f"{api}/{VER}/check-auth/validuser"
+    LOGGER.debug(f"Fetching {url} claiming to be {RMAPI_L5D_IDENTITY}")
+    resp = await client.get(url, headers={"l5d-client-id": RMAPI_L5D_IDENTITY}, timeout=DEFAULT_TIMEOUT)
+    resp.raise_for_status()
+    payload = await resp.json()
+    LOGGER.debug(f"payload={payload}")
+    assert payload["type"] == "mtls"
+    assert payload["userid"] == ValueStorage.first_user_admin_call_sign
 
 
 @pytest.mark.asyncio
