@@ -131,11 +131,11 @@ async def admin_jwt_session(
 async def session_with_invalid_tpjwt(
     session_with_testcas: aiohttp.ClientSession, tp_issuer: Issuer
 ) -> AsyncGenerator[aiohttp.ClientSession, None]:
-    """Add 'tilauspalvelu' single use JWT to session"""
+    """Add a correctly signed 'tilauspalvelu' JWT for a subject that does not exist"""
     session = session_with_testcas
     token = tp_issuer.issue(
         {
-            "sub": "invalidasdfar33",
+            "sub": "nosuchuser",
             "anon_admin_session": True,
             "nonce": str(uuid.uuid4()),
         }
@@ -257,32 +257,16 @@ async def enrolled_user(tp_issuer: Issuer) -> EnrolledUser:
     return _SHARED_USER
 
 
-# FIXME: rename this, or if only needed in one test file=module, move it there
-@pytest.fixture
-def testdata() -> Dict[str, str]:
-    """Return values needed for tests"""
-    return {
-        "permit_str": "PaulinTaikaKaulinOnKaunis_PaulisMagicPinIsBuuutiful!11!1",
-        "user_hash": "PerPerPerjantaiPulloParisee",
-    }
-
-
 # FIXME: if duplicate firstuser, it returns only HTTP Error 500
 @pytest.fixture
 def error_messages() -> Dict[str, str]:
-    """Return values needed for verifying error messages in tests"""
+    """Error strings and pydantic validation details the API is expected to return"""
     return {
-        "NO_USERS_FOUND": "No users found...",
-        "FIRSTUSER_API_IS_DISABLED": "/firstuser API is disabled",
-        "NOT_FOUND": "Not Found",
         "INVITECODE_NOT_VALID": "Invite code not found",
-        "WORK_ID_NOT_FOUND": "Not found",
         "EXTRA_FIELDS": "Extra inputs are not permitted",
         "FIELD_REQUIRED": "Field required",
         "VALUE_MISSING": "missing",
-        "BODY_TEMP_ADMIN_CODE": "body temp_admin_code",
         "BODY_INVITE_CODE": "body invite_code",
         "FORBIDDEN": "Forbidden",
         "CODE_ALREADY_USED": "Code already used",
-        "INVITECODE_TAKEN": "Error. callsign/callsign already taken.",
     }

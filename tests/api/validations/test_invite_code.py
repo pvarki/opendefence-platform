@@ -11,6 +11,10 @@ from ..conftest import DEFAULT_TIMEOUT, API, VER
 
 LOGGER = logging.getLogger(__name__)
 
+UNISSUED_CODE = "notarealinvitecode"
+UNISSUED_CODE_SPECIAL_CHARS = "åäöÅÄÖ<>\"'"
+UNKNOWN_CALLSIGN = "NOSUCH_01"
+
 
 class ValueStorage:
     """Storage for invite_code generated in this testsuite"""
@@ -22,9 +26,9 @@ class ValueStorage:
 async def test_not_used_invite_code(
     session_with_testcas: aiohttp.ClientSession,
 ) -> None:
-    """Tests that we can check invite_code is usable"""
+    """Tests that a code that was never issued is reported inactive"""
     client = session_with_testcas
-    url = f"{API}/{VER}/enrollment/invitecode?invitecode=asdölfjasfrei33424äxcxc"
+    url = f"{API}/{VER}/enrollment/invitecode?invitecode={UNISSUED_CODE}"
     LOGGER.debug("Fetching {}".format(url))
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
@@ -42,8 +46,8 @@ async def test_invalid_invite_code_enroll(
     client = admin_jwt_session
     url = f"{API}/{VER}/enrollment/invitecode/enroll"
     data = {
-        "invite_code": "adf32423sfa432",
-        "callsign": "asfsafasdfasdfa",
+        "invite_code": UNISSUED_CODE,
+        "callsign": UNKNOWN_CALLSIGN,
     }
     LOGGER.debug("Fetching {}".format(url))
     response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
@@ -62,8 +66,8 @@ async def test_missing_invite_code_enroll(
     client = admin_jwt_session
     url = f"{API}/{VER}/enrollment/invitecode/enroll"
     data = {
-        "invitecode": "adf32423sfa432",
-        "callsign": "asfsafasdfasdfa",
+        "invitecode": UNISSUED_CODE,
+        "callsign": UNKNOWN_CALLSIGN,
     }
     LOGGER.debug("Fetching {}".format(url))
     response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
@@ -113,7 +117,7 @@ async def test_validity_of_invalid_special_char_invite_code(
 ) -> None:
     """Tests that we can verify invalid invite code containing special characters"""
     client = session_with_testcas
-    url = f"{API}/{VER}/enrollment/invitecode?invitecode=älåpåp234a'ät4grfdpgo"
+    url = f"{API}/{VER}/enrollment/invitecode?invitecode={UNISSUED_CODE_SPECIAL_CHARS}"
     LOGGER.debug("Fetching {}".format(url))
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
@@ -128,7 +132,7 @@ async def test_validity_of_invalid_invite_code(
 ) -> None:
     """Tests that we can verify invalid invite code"""
     client = session_with_testcas
-    url = f"{API}/{VER}/enrollment/invitecode?invitecode=aerersd3434"
+    url = f"{API}/{VER}/enrollment/invitecode?invitecode={UNISSUED_CODE}"
     LOGGER.debug("Fetching {}".format(url))
     response = await client.get(url, timeout=DEFAULT_TIMEOUT)
     response.raise_for_status()
