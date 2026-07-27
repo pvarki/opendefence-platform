@@ -1,19 +1,15 @@
 """Tests in sequence to simulate an end-to-end scenario"""
 
 import asyncio
-from typing import AsyncGenerator, cast, Tuple
+from typing import AsyncGenerator, Tuple
 import logging
-from pathlib import Path
 
 import aiohttp
 import pytest
 import pytest_asyncio
 from cryptography.hazmat.primitives.serialization import pkcs12
-from cryptography.hazmat.primitives.asymmetric import rsa
-from cryptography.hazmat.primitives import serialization
-from libpvarki.mtlshelp import get_session
 
-from ..conftest import DEFAULT_TIMEOUT, API, VER, CA_PATH
+from ..conftest import DEFAULT_TIMEOUT, API, VER, MTLSSessionFactory
 
 LOGGER = logging.getLogger(__name__)
 
@@ -46,36 +42,17 @@ async def first_admin_jwt_session(
 @pytest_asyncio.fixture
 async def first_admin_mtls_session(
     first_admin_jwt_session: aiohttp.ClientSession,
-    nice_tmpdir: str,
-) -> AsyncGenerator[Tuple[aiohttp.ClientSession, str], None]:
+    mtls_session_factory: MTLSSessionFactory,
+) -> Tuple[aiohttp.ClientSession, str]:
     """mTLS session for the first admin"""
     if not ValueStorage.first_user_admin_pfx:
         jwtclient = first_admin_jwt_session
-        pfxresponse = await jwtclient.get(f"{API}/{VER}/enduserpfx/{ValueStorage.first_user_admin_call_sign}")
-        ValueStorage.first_user_admin_pfx = await pfxresponse.read()
-    datadir = Path(nice_tmpdir)
-    keypath = datadir / "mtls.key"
-    certpath = datadir / "mtls.cert"
-    pfxdata = pkcs12.load_pkcs12(
-        ValueStorage.first_user_admin_pfx, ValueStorage.first_user_admin_call_sign.encode("utf-8")
-    )
-    private_key = cast(rsa.RSAPrivateKey, pfxdata.key)
-    keypath.write_bytes(
-        private_key.private_bytes(
-            encoding=serialization.Encoding.PEM,
-            format=serialization.PrivateFormat.TraditionalOpenSSL,
-            encryption_algorithm=serialization.NoEncryption(),
+        pfxresponse = await jwtclient.get(
+            f"{API}/{VER}/enduserpfx/{ValueStorage.first_user_admin_call_sign}.pfx", timeout=DEFAULT_TIMEOUT
         )
-    )
-    assert pfxdata.cert
-    cert = pfxdata.cert.certificate
-    certpath.write_bytes(cert.public_bytes(encoding=serialization.Encoding.PEM))
-    async with get_session((certpath, keypath), CA_PATH) as client:
-        if "localmaeher" in API:
-            newapi = API.replace("localmaeher", "mtls.localmaeher")
-        else:
-            newapi = API.replace("https://", "https://mtls.")
-        yield client, newapi
+        pfxresponse.raise_for_status()
+        ValueStorage.first_user_admin_pfx = await pfxresponse.read()
+    return await mtls_session_factory(ValueStorage.first_user_admin_pfx, ValueStorage.first_user_admin_call_sign)
 
 
 @pytest.mark.asyncio
@@ -331,36 +308,17 @@ async def test_9_check_if_enduser_pfx_available(
 @pytest_asyncio.fixture
 async def user_mtls_session(
     session_with_testcas: aiohttp.ClientSession,
-    nice_tmpdir: str,
-) -> AsyncGenerator[Tuple[aiohttp.ClientSession, str], None]:
+    mtls_session_factory: MTLSSessionFactory,
+) -> Tuple[aiohttp.ClientSession, str]:
     """mTLS session for the enrolled user"""
     client = session_with_testcas
     if not ValueStorage.user_pfx:
         client.headers.update({"Authorization": f"Bearer {ValueStorage.call_sign_jwt}"})
         pfxresponse = await client.get(f"{API}/{VER}/enduserpfx/{ValueStorage.call_sign}.pfx", timeout=DEFAULT_TIMEOUT)
+        pfxresponse.raise_for_status()
         ValueStorage.user_pfx = await pfxresponse.read()
         del client.headers["Authorization"]
-    datadir = Path(nice_tmpdir)
-    keypath = datadir / "user_mtls.key"
-    certpath = datadir / "user_mtls.cert"
-    pfxdata = pkcs12.load_pkcs12(ValueStorage.user_pfx, ValueStorage.call_sign.encode("utf-8"))
-    private_key = cast(rsa.RSAPrivateKey, pfxdata.key)
-    keypath.write_bytes(
-        private_key.private_bytes(
-            encoding=serialization.Encoding.PEM,
-            format=serialization.PrivateFormat.TraditionalOpenSSL,
-            encryption_algorithm=serialization.NoEncryption(),
-        )
-    )
-    assert pfxdata.cert
-    cert = pfxdata.cert.certificate
-    certpath.write_bytes(cert.public_bytes(encoding=serialization.Encoding.PEM))
-    async with get_session((certpath, keypath), CA_PATH) as client:
-        if "localmaeher" in API:
-            newapi = API.replace("localmaeher", "mtls.localmaeher")
-        else:
-            newapi = API.replace("https://", "https://mtls.")
-        yield client, newapi
+    return await mtls_session_factory(ValueStorage.user_pfx, ValueStorage.call_sign)
 
 
 @pytest.mark.asyncio
