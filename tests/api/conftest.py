@@ -32,6 +32,7 @@ DEFAULT_TIMEOUT = aiohttp.ClientTimeout(total=25.0)
 OPENAPI_VER = "3.1.0"
 API = os.environ.get("RM_API_BASE", "https://localmaeher.dev.pvarki.fi/api")
 VER = "v1"
+VER_V2 = "v2"
 
 
 def _mtls_base(api: str) -> str:
@@ -219,6 +220,7 @@ async def enroll_user(client: aiohttp.ClientSession, issuer: Issuer) -> Enrolled
     )
     resp.raise_for_status()
     enrollment = await resp.json()
+    client.cookie_jar.clear()
 
     resp = await client.post(
         f"{API}/{VER}/enrollment/accept",

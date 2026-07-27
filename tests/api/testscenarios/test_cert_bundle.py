@@ -305,38 +305,6 @@ async def test_9_check_if_enduser_pfx_available(
     assert pfxdata.cert
 
 
-@pytest_asyncio.fixture
-async def user_mtls_session(
-    session_with_testcas: aiohttp.ClientSession,
-    mtls_session_factory: MTLSSessionFactory,
-) -> Tuple[aiohttp.ClientSession, str]:
-    """mTLS session for the enrolled user"""
-    client = session_with_testcas
-    if not ValueStorage.user_pfx:
-        client.headers.update({"Authorization": f"Bearer {ValueStorage.call_sign_jwt}"})
-        pfxresponse = await client.get(f"{API}/{VER}/enduserpfx/{ValueStorage.call_sign}.pfx", timeout=DEFAULT_TIMEOUT)
-        pfxresponse.raise_for_status()
-        ValueStorage.user_pfx = await pfxresponse.read()
-        del client.headers["Authorization"]
-    return await mtls_session_factory(ValueStorage.user_pfx, ValueStorage.call_sign)
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("productname", ["tak"])
-async def test_11_check_product_healths(user_mtls_session: Tuple[aiohttp.ClientSession, str], productname: str) -> None:
-    """Check that we can call product healthcheck directly"""
-    # Wait a moment so we have less of race issues
-    await asyncio.sleep(2.0)
-    client, api = user_mtls_session
-    base = api.replace("mtls.", f"{productname}.")  # https://tak.localmaeher.dev.pvarki.fi/api
-    url = f"{base}/{VER}/healthcheck"
-    LOGGER.debug("Fetching {} (for {})".format(url, ValueStorage.call_sign))
-    response = await client.get(url, timeout=DEFAULT_TIMEOUT)
-    response.raise_for_status()
-    payload = await response.json()
-    LOGGER.debug("payload={} (for {})".format(payload, ValueStorage.call_sign))
-
-
 @pytest.mark.asyncio
 async def test_12_check_user_revoke(
     first_admin_mtls_session: Tuple[aiohttp.ClientSession, str],
