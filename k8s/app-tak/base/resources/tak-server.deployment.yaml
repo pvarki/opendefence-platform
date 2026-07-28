@@ -363,18 +363,16 @@ spec:
         imagePullPolicy: IfNotPresent
         restartPolicy: Always
         startupProbe:
-          httpGet:
-            path: /api/v1/healthcheck
-            port: 8003
+          exec:
+            command: ["takrmapi", "healthcheck", "--port", "8003"]
           # Allow up to 10min for TAK API polling + init work
           # (60 × 5s TAK poll + setup_tak_defaults + get_tak_defaults)
           failureThreshold: 60
           periodSeconds: 10
           timeoutSeconds: 5
         readinessProbe:
-          httpGet:
-            path: /api/v1/healthcheck
-            port: 8003
+          exec:
+            command: ["takrmapi", "healthcheck", "--port", "8003"]
           successThreshold: 1
           failureThreshold: 3
           periodSeconds: 10

@@ -137,17 +137,14 @@ spec:
         image: mtx-rmapi-image
         imagePullPolicy: IfNotPresent
         startupProbe:
-          httpGet:
-            path: /api/v1/healthcheck
-            port: 8005
+          exec:
+            command: ["rmmtxauthz", "healthcheck", "--port", "8005"]
           failureThreshold: 60
           periodSeconds: 10
           timeoutSeconds: 5
         readinessProbe:
-          httpGet:
-            path: /api/v1/healthcheck
-            port: 8005
-          # Checks healthy=true (non-empty certs dir) before sending traffic
+          exec:
+            command: ["rmmtxauthz", "healthcheck", "--port", "8005"]
           successThreshold: 1
           failureThreshold: 3
           periodSeconds: 10
