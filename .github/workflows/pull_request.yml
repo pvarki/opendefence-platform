@@ -7,5 +7,57 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v6
-    - uses: jdx/mise-action@v2
+    - uses: jdx/mise-action@v4
     - run: task lint
+
+  test:
+    name: Tests
+    needs: [lint]
+    runs-on: arc-runner-set
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    steps:
+    - uses: actions/checkout@v6
+    - uses: jdx/mise-action@v4
+
+    - name: Create the kind cluster and deploy
+      run: task --yes up || task --yes up
+
+    - name: Wait for the integrations to start
+      run: |
+        set -euo pipefail
+        for ns in opendefence-system app-battlelog app-tak app-mtx app-matrix app-cryptpad; do
+          kubectl -n "$ns" wait --for=condition=Available deployment --all --timeout=900s
+        done
+
+    - name: Test with pytest
+      run: task test:api -- -v --junitxml=pytest-api.xml
+
+    - name: Publish test report
+      if: success() || failure()
+      uses: mikepenz/action-junit-report@v6
+      with:
+        report_paths: tests/api/pytest*.xml
+        detailed_summary: true
+        include_passed: true
+        check_name: Pytest Results
+
+    - name: Upload test report
+      if: success() || failure()
+      uses: actions/upload-artifact@v6
+      with:
+        name: pytest-api
+        path: tests/api/pytest*.xml
+
+    - name: Cluster state on failure
+      if: failure()
+      run: |
+        kubectl get pods -A
+        kubectl get events -A --sort-by=.lastTimestamp | tail -50
+
+    - name: Tear down the cluster
+      if: always()
+      run: task down
