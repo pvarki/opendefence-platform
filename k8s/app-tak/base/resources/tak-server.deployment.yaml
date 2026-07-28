@@ -121,8 +121,6 @@ spec:
           mountPath: /ca_public
         - name: le-certs
           mountPath: /le_certs
-        - name: update-volume
-          mountPath: /opt/tak/webcontent/update
         - name: shared-tak
           mountPath: /pvarki
         securityContext:
@@ -189,8 +187,6 @@ spec:
           mountPath: /ca_public
         - name: le-certs
           mountPath: /le_certs
-        - name: update-volume
-          mountPath: /opt/tak/webcontent/update
         - name: shared-tak
           mountPath: /pvarki
         livenessProbe:
@@ -466,8 +462,6 @@ spec:
         persistentVolumeClaim:
           claimName: takrmapi-data
       - name: ui-files
-        emptyDir: {}
-      - name: update-volume
         emptyDir: {}
       - name: server-key
         secret:
