@@ -12,6 +12,7 @@ resources:
 - resources/matrix-postgres.cluster.yaml
 - resources/mas-postgres.cluster.yaml
 - resources/matrix.serviceaccount.yaml
+- resources/synapse.server.yaml
 
 configMapGenerator:
 - name: matrix-container-init
