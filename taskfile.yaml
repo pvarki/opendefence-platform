@@ -38,7 +38,23 @@ tasks:
   test:
     desc: Run all test suites
     cmds:
+    - task: test:go
     - task: test:api
+
+  test:go:
+    desc: 'Run the Traefik plugin unit tests'
+    vars:
+      # Discover tests per plugin directory
+      PLUGIN_TEST_DIRS:
+        sh: find k8s/traefik/base/plugins -name '*_test.go' -exec dirname {} \; | sort -u
+    preconditions:
+    - sh: command -v go >/dev/null 2>&1
+      msg: go is required to run the plugin tests
+    cmds:
+    - for:
+        var: PLUGIN_TEST_DIRS
+        split: "\n"
+      cmd: go test -C "{{.ITEM}}" -count=1 {{.CLI_ARGS}} ./...
 
   test:setup:
     desc: Fetch the test CA and signing key from the local cluster and seed the test users
