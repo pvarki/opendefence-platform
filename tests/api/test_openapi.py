@@ -1,4 +1,4 @@
-"""Get the openapi.json from the API container via NGinx proxy"""
+"""Get the openapi.json from rmapi via the Traefik ingress"""
 
 import logging
 
@@ -32,4 +32,3 @@ async def test_get_openapi_json(
     assert payload["components"]["schemas"]["CertificatesRequest"] is not None
     assert payload["components"]["securitySchemes"] is not None
     assert payload["components"]["securitySchemes"]["JWTBearer"] is not None
-    # TODO: Read version from api submodule if we want to check the fastapi version

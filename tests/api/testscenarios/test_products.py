@@ -1,6 +1,7 @@
 """Tests product integration apis for each deployed product"""
 
 import logging
+import ssl
 import warnings
 from typing import Any
 
@@ -8,12 +9,22 @@ import aiohttp
 import pytest
 import pytest_asyncio
 
-from ..conftest import API, DEFAULT_TIMEOUT, PRODUCTS, VER, VER_V2, EnrolledUser, MTLSSessionFactory, product_url
+from ..conftest import (
+    API,
+    DEFAULT_TIMEOUT,
+    PRODUCTS,
+    VER,
+    VER_V2,
+    EnrolledUser,
+    MTLSSessionFactory,
+    new_testcas_session,
+    product_url,
+)
 
 LOGGER = logging.getLogger(__name__)
 
 LANGUAGES = ("fi", "en", "sv")
-REQUIRED_LANGUAGE = "en"
+REQUIRED_LANGUAGE = "fi"
 
 
 @pytest_asyncio.fixture
@@ -36,6 +47,24 @@ async def test_product_healthcheck(user_mtls_client: aiohttp.ClientSession, prod
     payload = await response.json()
     LOGGER.debug(f"payload={payload}")
     assert payload["healthy"] is True
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("product", PRODUCTS)
+async def test_product_api_needs_client_cert(product: str) -> None:
+    """Tests that a product integration api is not reachable without a client cert"""
+    url = product_url(product, "healthcheck")
+    LOGGER.debug(f"Fetching {url} without a client cert")
+    try:
+        async with new_testcas_session() as client:
+            response = await client.get(url, timeout=DEFAULT_TIMEOUT, allow_redirects=False)
+    except (aiohttp.ClientError, ssl.SSLError) as exc:
+        # mtls-strict
+        LOGGER.debug(f"{url} refused the connection: {exc!r}")
+        return
+    # mtls-optional ( for apis that have ephermeral / public paths also )
+    LOGGER.debug(f"got response {response} from {url}")
+    assert response.status == 403, f"{product} answered {response.status} without a client cert"
 
 
 @pytest.mark.asyncio
