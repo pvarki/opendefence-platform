@@ -8,12 +8,26 @@ import aiohttp
 import pytest
 import pytest_asyncio
 from cryptography.hazmat.primitives.serialization import pkcs12
+from yarl import URL
 
-from ..conftest import API, DEFAULT_TIMEOUT, VER, MTLSSessionFactory, new_testcas_session
+from ..conftest import (
+    API,
+    DEFAULT_TIMEOUT,
+    MTLS_API,
+    VER,
+    EnrolledUser,
+    MTLSSessionFactory,
+    new_testcas_session,
+)
 
 LOGGER = logging.getLogger(__name__)
 
 RMAPI_L5D_IDENTITY = "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
+
+
+def error_redirect_url(code: str) -> str:
+    """Where callsign-redirect sends a failed mTLS request: the base domain's /error page"""
+    return str(URL(API).with_path("/error").with_query({"code": code}))
 
 
 class ValueStorage:
@@ -175,6 +189,19 @@ async def test_1_3_valid_user_cannot_claim_rasenmaeher_identity(
     LOGGER.debug(f"payload={payload}")
     assert payload["type"] == "mtls"
     assert payload["userid"] == ValueStorage.first_user_admin_call_sign
+
+
+@pytest.mark.asyncio
+async def test_1_4_no_client_cert_redirects_to_error_page() -> None:
+    """Test that a certless request to the mTLS host is bounced to the error page, not served"""
+    url = f"{MTLS_API}/{VER}/check-auth/validuser"
+    LOGGER.debug(f"Fetching {url} without a client cert")
+    async with new_testcas_session() as client:
+        resp = await client.get(url, timeout=DEFAULT_TIMEOUT, allow_redirects=False)
+    LOGGER.debug(f"got response {resp} from {url}")
+
+    assert resp.status == 302
+    assert resp.headers["Location"] == error_redirect_url("mtls_fail")
 
 
 @pytest.mark.asyncio
@@ -376,8 +403,40 @@ async def test_13_user_is_revoked(
 
     await asyncio.sleep(1)
 
-    # FIXME: Use mTLS for the end-user too.
     client = session_with_testcas
     client.headers.update({"Authorization": f"Bearer {ValueStorage.call_sign_jwt}"})
     resp = await client.get(f"{API}/{VER}/instructions/user")
     assert resp.status == 403
+
+
+@pytest.mark.asyncio
+async def test_14_revoked_cert_is_refused_at_mtls_edge(
+    fresh_enrolled_user: EnrolledUser,
+    admin_jwt_session: aiohttp.ClientSession,
+    mtls_session_factory: MTLSSessionFactory,
+) -> None:
+    """Test that revoking a user stops their client cert at Traefik"""
+
+    client, api = await mtls_session_factory(fresh_enrolled_user.pfx, fresh_enrolled_user.callsign)
+    url = f"{api}/{VER}/check-auth/validuser"
+    resp = await client.get(url, timeout=DEFAULT_TIMEOUT, allow_redirects=False)
+    resp.raise_for_status()
+    payload = await resp.json()
+    LOGGER.debug(f"payload={payload}")
+    assert payload["type"] == "mtls"
+
+    revoke_url = f"{API}/{VER}/people/{fresh_enrolled_user.callsign}"
+    LOGGER.debug(f"Revoking {fresh_enrolled_user.callsign} via {revoke_url}")
+    resp = await admin_jwt_session.delete(revoke_url, timeout=DEFAULT_TIMEOUT)
+    resp.raise_for_status()
+
+    # Wait for response
+    for _ in range(5):
+        resp = await client.get(url, timeout=DEFAULT_TIMEOUT, allow_redirects=False)
+        LOGGER.debug(f"got response {resp} from {url}")
+        if resp.status != 200:
+            break
+        await asyncio.sleep(1.0)
+
+    assert resp.status == 302
+    assert resp.headers["Location"] == error_redirect_url("unauthorized")

@@ -8,27 +8,31 @@ from datetime import UTC, datetime, timedelta
 
 import aiohttp
 import pytest
+import pytest_asyncio
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509 import ocsp
 from cryptography.x509.oid import AuthorityInformationAccessOID, ExtendedKeyUsageOID, NameOID
+from multikeyjwt import Issuer
 from yarl import URL
 
-from ..conftest import API, CA_PATH, DEFAULT_TIMEOUT, VER
+from ..conftest import API, CA_PATH, DEFAULT_TIMEOUT, VER, EnrolledUser, enroll_user, new_testcas_session
 
 LOGGER = logging.getLogger(__name__)
 
+_MODULE_USER: EnrolledUser | None = None
 
-class ValueStorage:
-    """Storage for values generated and used in this testsuite"""
 
-    invite_code = ""
-    call_sign = ""
-    call_sign_jwt = ""
-    approve_code = ""
-    user_pfx = b""
+@pytest_asyncio.fixture
+async def module_user(tp_issuer: Issuer) -> EnrolledUser:
+    """The user this module inspects and finally revokes, enrolled once per run"""
+    global _MODULE_USER
+    if _MODULE_USER is None:
+        async with new_testcas_session() as client:
+            _MODULE_USER = await enroll_user(client, tp_issuer)
+    return _MODULE_USER
 
 
 def _leaf_and_issuer(pfx_bytes: bytes, password: str) -> tuple[x509.Certificate, x509.Certificate]:
@@ -45,11 +49,10 @@ def _leaf_and_issuer(pfx_bytes: bytes, password: str) -> tuple[x509.Certificate,
     raise AssertionError("issuer certificate not found in PFX chain or CA bundle")
 
 
-@pytest.fixture(scope="module")
-def leaf_and_issuer() -> tuple[x509.Certificate, x509.Certificate]:
-    """(leaf, issuer) for the enrolled user, parsed once for the whole module"""
-    assert ValueStorage.user_pfx, "Cached user PFX required, test_3 must run first"
-    return _leaf_and_issuer(ValueStorage.user_pfx, ValueStorage.call_sign)
+@pytest.fixture
+def leaf_and_issuer(module_user: EnrolledUser) -> tuple[x509.Certificate, x509.Certificate]:
+    """(leaf, issuer) for the enrolled user"""
+    return _leaf_and_issuer(module_user.pfx, module_user.callsign)
 
 
 def _ocsp_der(
@@ -109,57 +112,17 @@ def _make_foreign_cert() -> x509.Certificate:
 
 
 @pytest.mark.asyncio
-async def test_0_create_invite_code(admin_jwt_session: aiohttp.ClientSession) -> None:
-    """Create an invite code as the seeded admin"""
-    client = admin_jwt_session
-    url = f"{API}/{VER}/enrollment/invitecode/create"
-    response = await client.post(url, timeout=DEFAULT_TIMEOUT)
-    response.raise_for_status()
-    payload = await response.json()
-    assert payload["invite_code"] != ""
-    ValueStorage.invite_code = payload["invite_code"]
-
-
-@pytest.mark.asyncio
-async def test_1_enroll_user(session_with_testcas: aiohttp.ClientSession, call_sign_generator: str) -> None:
-    """Self-enroll a user with the invite code"""
-    client = session_with_testcas
-    url = f"{API}/{VER}/enrollment/invitecode/enroll"
-    data = {"invite_code": ValueStorage.invite_code, "callsign": call_sign_generator}
-    response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
-    response.raise_for_status()
-    payload = await response.json()
-    ValueStorage.call_sign = payload["callsign"]
-    ValueStorage.call_sign_jwt = payload["jwt"]
-    ValueStorage.approve_code = payload["approvecode"]
-
-
-@pytest.mark.asyncio
-async def test_2_accept_enrollment(admin_jwt_session: aiohttp.ClientSession) -> None:
-    """Admin accepts the enrollment"""
-    client = admin_jwt_session
-    url = f"{API}/{VER}/enrollment/accept"
-    data = {"callsign": ValueStorage.call_sign, "approvecode": ValueStorage.approve_code}
-    response = await client.post(url, json=data, timeout=DEFAULT_TIMEOUT)
-    response.raise_for_status()
-
-
-@pytest.mark.asyncio
-async def test_3_fetch_user_pfx(session_with_testcas: aiohttp.ClientSession) -> None:
-    """Fetch the enrolled user's PFX (contains the cert-manager-issued cert)"""
-    client = session_with_testcas
-    client.headers.update({"Authorization": f"Bearer {ValueStorage.call_sign_jwt}"})
-    url = f"{API}/{VER}/enduserpfx/{ValueStorage.call_sign}.pfx"
-    response = await client.get(url, timeout=DEFAULT_TIMEOUT)
-    response.raise_for_status()
-    ValueStorage.user_pfx = await response.read()
-    pfxdata = pkcs12.load_pkcs12(ValueStorage.user_pfx, ValueStorage.call_sign.encode("utf-8"))
+async def test_1_enduser_pfx_is_complete(module_user: EnrolledUser) -> None:
+    """The enrolled user's PFX (containing the cert-manager-issued cert) has both key and cert"""
+    pfxdata = pkcs12.load_pkcs12(module_user.pfx, module_user.callsign.encode("utf-8"))
     assert pfxdata.key
     assert pfxdata.cert
 
 
 @pytest.mark.asyncio
-async def test_4_cert_manager_issued_properties(leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]) -> None:
+async def test_2_cert_manager_issued_properties(
+    module_user: EnrolledUser, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
+) -> None:
     """The cert-manager backend issues a client cert for the callsign, chained to the intermediate CA"""
     leaf, issuer = leaf_and_issuer
     # Raises InvalidSignature if the issuer did not actually sign the leaf
@@ -171,7 +134,7 @@ async def test_4_cert_manager_issued_properties(leaf_and_issuer: tuple[x509.Cert
     assert isinstance(issuer_cn, str) and issuer_cn.endswith("Intermediate CA")
 
     common_names = leaf.subject.get_attributes_for_oid(NameOID.COMMON_NAME)
-    assert common_names and common_names[0].value == ValueStorage.call_sign
+    assert common_names and common_names[0].value == module_user.callsign
 
     eku = leaf.extensions.get_extension_for_class(x509.ExtendedKeyUsage).value
     assert ExtendedKeyUsageOID.CLIENT_AUTH in eku
@@ -187,7 +150,7 @@ async def test_4_cert_manager_issued_properties(leaf_and_issuer: tuple[x509.Cert
 
 
 @pytest.mark.asyncio
-async def test_5_cert_advertises_ocsp_responder(
+async def test_3_cert_advertises_ocsp_responder(
     leaf_and_issuer: tuple[x509.Certificate, x509.Certificate],
 ) -> None:
     """The issued cert carries the AIA OCSP URL from the ClusterIssuer's ocspServers"""
@@ -201,7 +164,7 @@ async def test_5_cert_advertises_ocsp_responder(
 
 
 @pytest.mark.asyncio
-async def test_6_ocsp_good(
+async def test_4_ocsp_good(
     session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """OCSP reports GOOD for the active enrolled user's certificate"""
@@ -214,7 +177,7 @@ async def test_6_ocsp_good(
 
 
 @pytest.mark.asyncio
-async def test_7_ocsp_signature_valid(
+async def test_5_ocsp_signature_valid(
     session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """The OCSP response is signed by the issuing (intermediate) CA"""
@@ -233,7 +196,7 @@ async def test_7_ocsp_signature_valid(
 
 
 @pytest.mark.asyncio
-async def test_8_ocsp_get_post_equivalence(
+async def test_6_ocsp_get_post_equivalence(
     session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """OCSP over GET (base64) matches OCSP over POST"""
@@ -249,7 +212,7 @@ async def test_8_ocsp_get_post_equivalence(
 
 
 @pytest.mark.asyncio
-async def test_9_ocsp_nonce_echo(
+async def test_7_ocsp_nonce_echo(
     session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """A request nonce is echoed back and the response is marked non-cacheable"""
@@ -263,7 +226,7 @@ async def test_9_ocsp_nonce_echo(
 
 
 @pytest.mark.asyncio
-async def test_10_ocsp_unknown_serial(
+async def test_8_ocsp_unknown_serial(
     session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """A serial not issued by us resolves to UNKNOWN"""
@@ -280,7 +243,7 @@ async def test_10_ocsp_unknown_serial(
 
 
 @pytest.mark.asyncio
-async def test_11_ocsp_unauthorized_foreign_ca(session_with_testcas: aiohttp.ClientSession) -> None:
+async def test_9_ocsp_unauthorized_foreign_ca(session_with_testcas: aiohttp.ClientSession) -> None:
     """A request about a certificate from a foreign CA is UNAUTHORIZED"""
     foreign = _make_foreign_cert()
     _, ocsp_resp = await _post_ocsp(session_with_testcas, _ocsp_der(foreign, foreign))
@@ -288,7 +251,7 @@ async def test_11_ocsp_unauthorized_foreign_ca(session_with_testcas: aiohttp.Cli
 
 
 @pytest.mark.asyncio
-async def test_12_ocsp_malformed(session_with_testcas: aiohttp.ClientSession) -> None:
+async def test_10_ocsp_malformed(session_with_testcas: aiohttp.ClientSession) -> None:
     """Garbage in the request body yields MALFORMED_REQUEST"""
     resp, body = await _post_ocsp_raw(session_with_testcas, b"this is not a proper OCSP request")
     try:
@@ -300,7 +263,7 @@ async def test_12_ocsp_malformed(session_with_testcas: aiohttp.ClientSession) ->
 
 
 @pytest.mark.asyncio
-async def test_13_ocsp_cache_headers(
+async def test_11_ocsp_cache_headers(
     session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """Without a nonce the response is cacheable until nextUpdate"""
@@ -316,7 +279,7 @@ async def test_13_ocsp_cache_headers(
 
 
 @pytest.mark.asyncio
-async def test_14_ocsp_nonce_too_large(
+async def test_12_ocsp_nonce_too_large(
     session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """A nonce over the RFC 8954 32-byte maximum is rejected"""
@@ -327,7 +290,7 @@ async def test_14_ocsp_nonce_too_large(
 
 
 @pytest.mark.asyncio
-async def test_15_ocsp_sha1_certid(
+async def test_13_ocsp_sha1_certid(
     session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """SHA-1 CertIDs are still answered; many clients default to them"""
@@ -340,7 +303,7 @@ async def test_15_ocsp_sha1_certid(
 
 
 @pytest.mark.asyncio
-async def test_16_ocsp_unsupported_certid_hash(
+async def test_14_ocsp_unsupported_certid_hash(
     session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """Only sha1/sha256 CertIDs are precomputed, anything else is UNAUTHORIZED"""
@@ -350,10 +313,10 @@ async def test_16_ocsp_unsupported_certid_hash(
 
 
 @pytest.mark.asyncio
-async def test_17_revoke_user(admin_jwt_session: aiohttp.ClientSession) -> None:
-    """Admin revokes (deletes) the user"""
+async def test_15_revoke_user(module_user: EnrolledUser, admin_jwt_session: aiohttp.ClientSession) -> None:
+    """Admin revokes (deletes) the user, test_16 then checks OCSP caught up"""
     client = admin_jwt_session
-    url = f"{API}/{VER}/people/{ValueStorage.call_sign}"
+    url = f"{API}/{VER}/people/{module_user.callsign}"
     resp = await client.delete(url, timeout=DEFAULT_TIMEOUT)
     resp.raise_for_status()
     payload = await resp.json()
@@ -361,7 +324,7 @@ async def test_17_revoke_user(admin_jwt_session: aiohttp.ClientSession) -> None:
 
 
 @pytest.mark.asyncio
-async def test_18_ocsp_revoked(
+async def test_16_ocsp_revoked(
     session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:
     """After revocation OCSP reports REVOKED with a reason and timestamp"""

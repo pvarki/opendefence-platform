@@ -80,15 +80,15 @@ def new_testcas_session() -> aiohttp.ClientSession:
 
 @pytest_asyncio.fixture
 async def session_with_testcas() -> AsyncGenerator[aiohttp.ClientSession]:
-    """aiohttp session with the mkcert CA enabled"""
+    """aiohttp session trusting the deployment CA fetched by `task test:setup`"""
     async with new_testcas_session() as session:
         yield session
 
 
 @pytest.fixture(scope="session")
 def tp_issuer() -> Issuer:
-    """Issuer initialized with miniwerk key"""
-    keyfile = JWT_PATH / "miniwerk.key"
+    """Issuer initialized with rmapi's JWT signing key, so the API trusts tokens we mint"""
+    keyfile = JWT_PATH / "rm_jwtsign.key"
     issuer = Issuer(
         privkeypath=keyfile,
         keypasswd=None,
@@ -259,7 +259,6 @@ async def enrolled_user(tp_issuer: Issuer) -> EnrolledUser:
     return _SHARED_USER
 
 
-# FIXME: if duplicate firstuser, it returns only HTTP Error 500
 @pytest.fixture
 def error_messages() -> dict[str, str]:
     """Error strings and pydantic validation details the API is expected to return"""
