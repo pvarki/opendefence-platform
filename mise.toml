@@ -12,6 +12,7 @@ zarf = "0.76.0"
 cosign = "3"
 gh = "2"
 linkerd = "stable-2.14.10"
+go = "1"
 
 [settings.pipx]
 uvx = true
