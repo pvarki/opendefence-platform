@@ -7,6 +7,7 @@ vars:
   PLUGIN_TEST_DIRS:
     sh: find k8s/traefik/base/plugins -name '*_test.go' -exec dirname {} \; | sort -u
   TEST_REPORT_DIR: tests/reports
+  COVERAGE_MIN: 75
   LOCAL_KUSTOMIZE_ROOT: k8s/main/local
   CLOUD_KUSTOMIZE_ROOT: k8s/main/cloud
   CLOUD_KUBECONFIG: k3s-azure.yaml
@@ -45,7 +46,7 @@ tasks:
     - task: test:api
 
   test:go:
-    desc: 'Run the Traefik plugin unit tests, writing JUnit reports to {{.TEST_REPORT_DIR}}'
+    desc: 'Run the Traefik plugin unit tests with a {{.COVERAGE_MIN}}% coverage floor, writing JUnit reports to {{.TEST_REPORT_DIR}}'
     preconditions:
     - sh: command -v go >/dev/null 2>&1
       msg: go is required to run the plugin tests
@@ -53,14 +54,23 @@ tasks:
       msg: go-junit-report is required to write the JUnit reports
     cmds:
     - mkdir -p {{.TEST_REPORT_DIR}}
-    - for:
-        var: PLUGIN_TEST_DIRS
-        split: "\n"
-      cmd: |
-        set -o pipefail
-        go test -C "{{.ITEM}}" -count=1 -v {{.CLI_ARGS}} ./... \
-          | go-junit-report -iocopy -set-exit-code \
-            -out "{{.TEST_REPORT_DIR}}/gotest-$(basename "{{.ITEM}}").xml"
+    - |
+      status=0
+      for dir in {{.PLUGIN_TEST_DIRS | catLines}}; do
+        plugin="$(basename "$dir")"
+        output="$(go test -C "$dir" -count=1 -v -cover {{.CLI_ARGS}} ./... 2>&1)" || status=1
+        printf '%s\n' "$output"
+        printf '%s\n' "$output" | go-junit-report -out "{{.TEST_REPORT_DIR}}/gotest-$plugin.xml"
+        printf '%s\n' "$output" | awk -v plugin="$plugin" -v min={{.COVERAGE_MIN}} '
+          $1 == "coverage:" { covered = $2; gsub("%", "", covered) }
+          END {
+            if (covered == "") { printf "%s coverage: none reported\n", plugin; exit 1 }
+            printf "%s coverage: %s%% (minimum %s%%)\n", plugin, covered, min
+            if (covered + 0 < min) exit 1
+          }' || status=1
+      done
+      test "$status" -eq 0 || echo "plugin tests or coverage floor of {{.COVERAGE_MIN}}% failed, see the per-plugin lines above"
+      exit $status
 
   test:setup:
     desc: Fetch the test CA and signing key from the local cluster and seed the test users
