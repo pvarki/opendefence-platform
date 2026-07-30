@@ -4,6 +4,9 @@ version: "3"
 
 vars:
   KIND_CLUSTER_NAME: opendefence-kind
+  PLUGIN_TEST_DIRS:
+    sh: find k8s/traefik/base/plugins -name '*_test.go' -exec dirname {} \; | sort -u
+  TEST_REPORT_DIR: tests/reports
   LOCAL_KUSTOMIZE_ROOT: k8s/main/local
   CLOUD_KUSTOMIZE_ROOT: k8s/main/cloud
   CLOUD_KUBECONFIG: k3s-azure.yaml
@@ -42,19 +45,22 @@ tasks:
     - task: test:api
 
   test:go:
-    desc: 'Run the Traefik plugin unit tests'
-    vars:
-      # Discover tests per plugin directory
-      PLUGIN_TEST_DIRS:
-        sh: find k8s/traefik/base/plugins -name '*_test.go' -exec dirname {} \; | sort -u
+    desc: 'Run the Traefik plugin unit tests, writing JUnit reports to {{.TEST_REPORT_DIR}}'
     preconditions:
     - sh: command -v go >/dev/null 2>&1
       msg: go is required to run the plugin tests
+    - sh: command -v go-junit-report >/dev/null 2>&1
+      msg: go-junit-report is required to write the JUnit reports
     cmds:
+    - mkdir -p {{.TEST_REPORT_DIR}}
     - for:
         var: PLUGIN_TEST_DIRS
         split: "\n"
-      cmd: go test -C "{{.ITEM}}" -count=1 {{.CLI_ARGS}} ./...
+      cmd: |
+        set -o pipefail
+        go test -C "{{.ITEM}}" -count=1 -v {{.CLI_ARGS}} ./... \
+          | go-junit-report -iocopy -set-exit-code \
+            -out "{{.TEST_REPORT_DIR}}/gotest-$(basename "{{.ITEM}}").xml"
 
   test:setup:
     desc: Fetch the test CA and signing key from the local cluster and seed the test users
