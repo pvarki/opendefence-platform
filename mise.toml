@@ -13,6 +13,7 @@ cosign = "3"
 gh = "2"
 linkerd = "stable-2.14.10"
 go = "1"
+go-junit-report = "2"
 
 [settings.pipx]
 uvx = true
