@@ -1,0 +1,39 @@
+FROM mcr.microsoft.com/playwright:v1.62.1-noble
+
+ARG GEIST_VERSION=1.8.0
+ARG GEIST_SHA256=ee309b6b0762f89c3e8a799f700bee0323315ff047df3a587af978f8180daa28
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        fonts-jetbrains-mono \
+        fonts-liberation \
+        fonts-noto-core \
+        fonts-noto-color-emoji \
+        fonts-dejavu-core \
+        curl \
+        unzip \
+        ca-certificates; \
+    rm -rf /var/lib/apt/lists/*; \
+    mkdir -p /usr/local/share/fonts/geist-mono; \
+    curl -fsSL -o /tmp/geist.zip \
+        "https://github.com/vercel/geist-font/releases/download/${GEIST_VERSION}/geist-font-${GEIST_VERSION}.zip"; \
+    echo "${GEIST_SHA256}  /tmp/geist.zip" | sha256sum -c -; \
+    unzip -j /tmp/geist.zip \
+        "geist-font-${GEIST_VERSION}/fonts/GeistMono/otf/*.otf" \
+        -d /usr/local/share/fonts/geist-mono; \
+    rm /tmp/geist.zip; \
+    fc-cache -f
+
+WORKDIR /workspace
+
+COPY package.json pnpm-lock.yaml ./
+RUN corepack enable && corepack prepare pnpm@10.26.0 --activate
+RUN pnpm install --frozen-lockfile
+
+COPY . /workspace
+
+RUN mkdir -p results && chmod 777 results
+
+ENTRYPOINT ["/workspace/node_modules/.bin/playwright", "test", \
+            "--config", "/workspace/playwright.config.ts"]

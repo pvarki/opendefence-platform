@@ -44,6 +44,7 @@ tasks:
     cmds:
     - task: test:go
     - task: test:api
+    - task: test:ui
 
   test:go:
     desc: 'Run the Traefik plugin unit tests with a {{.COVERAGE_MIN}}% coverage floor, writing JUnit reports to {{.PLUGIN_REPORT_DIR}}'
@@ -113,6 +114,24 @@ tasks:
     cmds:
     - task: test:setup
     - uv run pytest {{.CLI_ARGS}}
+
+  test:ui:
+    desc: "Run the Playwright UI tests against the local cluster"
+    deps:
+    - test:setup
+    preconditions:
+    - sh: kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
+      msg: "test:ui only runs against the local kind cluster ({{.KIND_CLUSTER_NAME}})"
+    cmds:
+    - docker build -t opendefence-platform-ui-tests tests/ui
+    - mkdir -p tests/ui/results
+    - |
+      docker run --rm --network host --ipc=host \
+        -u "$(id -u):$(id -g)" -e HOME=/tmp \
+        -v "$PWD/tests/ui/testcerts:/workspace/testcerts:ro" \
+        -v "$PWD/tests/ui/results:/workspace/results" \
+        -e RM_BASE_URL -e SCREENSHOTS -e CI \
+        opendefence-platform-ui-tests {{.CLI_ARGS}}
 
   up:
     desc: Create kind cluster and deploy all resources
