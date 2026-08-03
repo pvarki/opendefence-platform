@@ -36,9 +36,9 @@ spec:
         startupProbe:
           exec:
             command: ["matrixrmapi", "healthcheck", "--port", "8012", "--timeout", "10"]
-          failureThreshold: 30
-          periodSeconds: 20
-          timeoutSeconds: 15
+          failureThreshold: 60
+          periodSeconds: 10
+          timeoutSeconds: 10
         readinessProbe:
           exec:
             command: ["matrixrmapi", "healthcheck", "--port", "8012", "--timeout", "10"]
@@ -47,13 +47,11 @@ spec:
           periodSeconds: 20
           timeoutSeconds: 15
         livenessProbe:
-          httpGet:
-            path: /api/v1/healthcheck
-            port: 8012
-          initialDelaySeconds: 30
-          failureThreshold: 3
+          exec:
+            command: ["matrixrmapi", "healthcheck", "--port", "8012", "--timeout", "10"]
+          failureThreshold: 6
           periodSeconds: 30
-          timeoutSeconds: 5
+          timeoutSeconds: 15
         ports:
         - containerPort: 8012
           name: api
