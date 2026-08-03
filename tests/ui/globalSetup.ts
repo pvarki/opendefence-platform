@@ -12,53 +12,44 @@ type ProductDescription = {
   component: { type: Product["componentType"] };
 };
 
+/**
+ * Mints the throwaway state the specs need, using the admin client certificate as the
+ * only credential. Published through process.env so workers inherit it; nothing is
+ * written to disk, so there is no stale state between runs.
+ */
 export default async function globalSetup(): Promise<void> {
   const api = await request.newContext({
     clientCertificates,
     ignoreHTTPSErrors: true,
+    failOnStatusCode: true,
   });
 
-  try {
-    const inviteUrl = `${MTLS_BASE_URL}/api/v1/enrollment/invitecode/create`;
-    const inviteResponse = await api.post(inviteUrl);
-    if (!inviteResponse.ok()) {
-      throw new Error(
-        `POST ${inviteUrl} failed (${inviteResponse.status()}): ${await inviteResponse.text()}`,
-      );
-    }
-    const { invite_code: inviteCode } = (await inviteResponse.json()) as {
-      invite_code?: string;
-    };
-    if (!inviteCode) {
-      throw new Error(`No invite_code in the response from ${inviteUrl}`);
-    }
+  // Reusable, unlike the single-use admin login codes, so specs can redeem it repeatedly.
+  const invite = await api.post(
+    `${MTLS_BASE_URL}/api/v1/enrollment/invitecode/create`,
+  );
+  const { invite_code: inviteCode } = (await invite.json()) as {
+    invite_code: string;
+  };
 
-    const descriptionsUrl = `${BASE_URL}/api/v2/descriptions/en`;
-    const descriptionsResponse = await api.get(descriptionsUrl);
-    if (!descriptionsResponse.ok()) {
-      throw new Error(
-        `GET ${descriptionsUrl} failed (${descriptionsResponse.status()})`,
-      );
-    }
-    const descriptions =
-      (await descriptionsResponse.json()) as ProductDescription[];
-    const products: Product[] = descriptions.map((description) => ({
-      shortname: description.shortname,
-      componentType: description.component.type,
-    }));
-    if (products.length === 0) {
-      throw new Error(
-        `No integrations registered at ${descriptionsUrl}, the product specs would silently cover nothing`,
-      );
-    }
-
-    process.env.RM_INVITE_CODE = inviteCode;
-    process.env.RM_PRODUCTS = JSON.stringify(products);
-
-    console.log(
-      `Invite code ${inviteCode}, products: ${products.map((p) => p.shortname).join(", ")}`,
+  const descriptions = (await (
+    await api.get(`${BASE_URL}/api/v2/descriptions/en`)
+  ).json()) as ProductDescription[];
+  const products: Product[] = descriptions.map(({ shortname, component }) => ({
+    shortname,
+    componentType: component.type,
+  }));
+  if (products.length === 0) {
+    throw new Error(
+      "No integrations are registered, so the product specs would silently cover nothing",
     );
-  } finally {
-    await api.dispose();
   }
+
+  process.env.RM_INVITE_CODE = inviteCode;
+  process.env.RM_PRODUCTS = JSON.stringify(products);
+
+  await api.dispose();
+  console.log(
+    `Invite code ${inviteCode}, products: ${products.map((p) => p.shortname).join(", ")}`,
+  );
 }

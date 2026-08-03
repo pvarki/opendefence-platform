@@ -61,5 +61,6 @@ export function inviteCode(): string {
 }
 
 export function products(): Product[] {
-  return JSON.parse(fromGlobalSetup("RM_PRODUCTS")) as Product[];
+  const raw = process.env.RM_PRODUCTS;
+  return raw ? (JSON.parse(raw) as Product[]) : [];
 }
