@@ -14,7 +14,7 @@ export default defineConfig({
   retries: 1,
   timeout: 30_000,
   expect: { timeout: 15_000 },
-  workers: 1,
+  workers: 4,
   outputDir: "results/artifacts",
   reporter: [
     ["list"],
