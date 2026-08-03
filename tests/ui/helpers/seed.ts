@@ -26,3 +26,18 @@ export async function suppressWalkthroughDialogs(page: Page): Promise<void> {
     };
   });
 }
+
+export async function openSidebar(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    window.localStorage.setItem("sidebar-open", "true");
+  });
+}
+
+export async function seedCallsign(
+  page: Page,
+  callsign: string,
+): Promise<void> {
+  await page.addInitScript((value: string) => {
+    window.localStorage.setItem("callsign", value);
+  }, callsign);
+}
