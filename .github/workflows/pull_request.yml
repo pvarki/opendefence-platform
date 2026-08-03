@@ -78,6 +78,26 @@ jobs:
         name: pytest-api
         path: tests/api/pytest*.xml
 
+    - name: Test with Playwright
+      if: success() || failure()
+      run: task test:ui
+
+    - name: Publish Playwright report
+      if: success() || failure()
+      uses: mikepenz/action-junit-report@v6
+      with:
+        report_paths: tests/ui/results/junit.xml
+        detailed_summary: true
+        include_passed: true
+        check_name: Playwright Results
+
+    - name: Upload Playwright report
+      if: success() || failure()
+      uses: actions/upload-artifact@v6
+      with:
+        name: playwright-ui
+        path: tests/ui/results/
+
     - name: Cluster state on failure
       if: failure()
       run: |
