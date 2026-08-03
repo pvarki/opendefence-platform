@@ -1,0 +1,20 @@
+{
+  "name": "opendefence-platform-ui-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright end-to-end tests for the rasenmaeher UI deployed by this platform.",
+  "packageManager": "pnpm@10.26.0",
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.6.3"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "screenshots": "SCREENSHOTS=1 playwright test",
+    "report": "playwright show-report"
+  }
+}
