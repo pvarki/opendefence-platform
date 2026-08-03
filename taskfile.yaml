@@ -73,14 +73,14 @@ tasks:
       exit $status
 
   test:setup:
-    desc: Fetch the test CA and signing key from the local cluster and seed the test users
+    desc: Fetch the test CA, signing key and UI client certificate from the local cluster and seed the test users
     preconditions:
     - sh: kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
       msg: "test:setup only runs against the local kind cluster ({{.KIND_CLUSTER_NAME}})"
     cmds:
     - |
       set -euo pipefail
-      mkdir -p tests/api/testcas tests/api/testjwts
+      mkdir -p tests/api/testcas tests/api/testjwts tests/ui/testcerts
       # CA certs
       kubectl -n opendefence-system get configmap ca-bundle \
         -o jsonpath='{.data.ca-cert\.pem}' > tests/api/testcas/opendefence-ca.pem
@@ -96,6 +96,13 @@ tasks:
       kubectl -n opendefence-system exec deploy/rmapi -c rmapi -- \
         rasenmaeher_api addtestusers \
         || echo "WARNING: addtestusers failed, test might fail if the user does not exist!" >&2
+
+      # Admin client certificate
+      UI_CALLSIGN=PLAYWRIGHTADMIN
+      kubectl -n opendefence-system exec deploy/rmapi -c rmapi -- \
+        rasenmaeher_api getpfx --admin "$UI_CALLSIGN" >/dev/null
+      kubectl -n opendefence-system exec deploy/rmapi -c rmapi -- \
+        base64 -w0 "/app/$UI_CALLSIGN.pfx" | base64 -d > "tests/ui/testcerts/$UI_CALLSIGN.pfx"
 
   test:api:
     desc: "Run the Python API tests against the local cluster"
