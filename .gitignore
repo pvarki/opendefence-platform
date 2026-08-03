@@ -4,6 +4,17 @@ charts/
 *.tar.zst
 tests/plugin-reports/*
 
+# Tests
+tests/api/testcas/*.pem
+tests/api/testjwts/*.key
+tests/ui/testcerts/*.pfx
+tests/ui/node_modules/
+tests/ui/test-results/
+tests/ui/playwright-report/
+tests/ui/blob-report/
+tests/ui/screenshots/
+tests/ui/playwright/.cache/
+
 k3s-azure.yaml
 
 # Python
