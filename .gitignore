@@ -2,7 +2,7 @@ charts/
 .build/zarf/
 .build/cache/
 *.tar.zst
-tests/reports/*
+tests/plugin-reports/*
 
 k3s-azure.yaml
 
