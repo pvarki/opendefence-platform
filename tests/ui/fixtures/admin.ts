@@ -6,7 +6,11 @@ import {
 } from "@playwright/test";
 
 import { BASE_URL, clientCertificates } from "@helpers/deployment";
-import { setLanguage, suppressWalkthroughDialogs } from "@helpers/seed";
+import {
+  openSidebar,
+  setLanguage,
+  suppressWalkthroughDialogs,
+} from "@helpers/seed";
 
 type AdminFixtures = {
   adminContext: BrowserContext;
@@ -27,6 +31,7 @@ export const test = base.extend<AdminFixtures>({
     const page = await adminContext.newPage();
     await setLanguage(page, "en");
     await suppressWalkthroughDialogs(page);
+    await openSidebar(page);
     await use(page);
   },
 });
