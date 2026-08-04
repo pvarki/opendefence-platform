@@ -1,7 +1,7 @@
 charts/
-.build/zarf/
-.build/cache/
+.build
 *.tar.zst
+*.pfx
 tests/plugin-reports/*
 
 # Tests
