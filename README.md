@@ -95,12 +95,18 @@ prek install  # install the git hooks locally
 
 ## Testing
 
-Tests live in `tests/` and are managed with `uv`. Run them against a fresh
-cluster. The API tests first run `test:setup`, which extracts required variables for tests.
+Python API tests live in `tests/api/` and are managed with `uv`. Run them
+against a fresh cluster. They first run `test:setup`, which extracts required
+variables for tests.
+
+Traefik plugin unit tests live next to each plugin in
+`k8s/traefik/base/plugins/`. `task test:go` fails below
+75% coverage per plugin.
 
 ```bash
 task test              # Run all tests
 task test:api          # Python API tests only
+task test:go           # Traefik plugin tests only
 task test:api -- -k invite_code -v   # args after -- go to pytest
 ```
 
