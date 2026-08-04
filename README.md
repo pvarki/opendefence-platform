@@ -22,6 +22,7 @@ management.
 
 ### Prerequisites
 
+- [Docker](https://docs.docker.com/engine/install/) - runs the kind nodes and the UI test image
 - [kind](https://kind.sigs.k8s.io/) - Kubernetes in Docker
 - [kubectl](https://kubernetes.io/docs/tasks/tools/) - Kubernetes CLI
 - [mise](https://mise.jdx.dev/getting-started.html) - Tool version manager (recommended)
@@ -38,6 +39,43 @@ management.
 task up        # create a kind cluster and deploy all resources
 task down      # tear the cluster down
 task           # list all available tasks
+```
+
+## First admin
+
+A fresh deployment has no users. Get a single-use login code:
+
+```bash
+kubectl exec -n opendefence-system deployment/rmapi -c rmapi -- rasenmaeher_api addcode
+```
+
+Or use a script to import an admin certificate straight into a Firefox profile:
+
+```bash
+scripts/setup-firefox.sh --list             # list profiles
+scripts/setup-firefox.sh <callsign>         # pick one, import, open the UI
+scripts/setup-firefox.sh -p <id> <callsign> # skip the prompt, use that profile
+scripts/setup-firefox.sh --clear[=NAME]     # remove OpenDefence certificates, or one deployment's
+```
+
+### DNS
+
+The `*.localmaeher.dev.pvarki.fi` names resolve to `127.0.0.1`. When developing a
+product whose hostname is not in DNS yet, add it to `/etc/hosts`:
+
+```text
+127.0.0.1   <product>.localmaeher.dev.pvarki.fi
+```
+
+Current domains and ports in use: [`docs/endpoints.md`](docs/endpoints.md).
+
+## Grafana
+
+The admin password is generated at deploy time. Log in as `admin` at
+`https://grafana.<domain>` with:
+
+```bash
+kubectl get secret -n monitoring grafana-admin-password -o jsonpath='{.data.password}' | base64 -d
 ```
 
 ## Service mesh
@@ -142,5 +180,5 @@ devspace dev         # replace with dev container
 devspace reset pods  # restore original containers
 ```
 
-Agent contributors: see [`agents.md`](agents.md) for the full working
+Agent contributors: see [`AGENTS.md`](AGENTS.md) for the full working
 contract under `k8s/`.
