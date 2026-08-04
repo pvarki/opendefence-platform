@@ -18,9 +18,12 @@ k8s/
   main/
     <env>/
       infra-phase1/
+        bundles/<bundle>/
       infra-phase2/
+      infra-phase3/
       monitoring/
       opendefence/
+      opendefence-apps/
   <service>/
     base/
       kustomization.yaml
@@ -38,15 +41,20 @@ Use these folders as the main reference model:
 - `k8s/opendefence-pki/base/kustomization.yaml`
 - `k8s/traefik/base/kustomization.yaml`
 
-Top-level composition is done per environment from `k8s/main/<env>/`, applied
-in order `infra-phase1` → `infra-phase2` → `monitoring` → `opendefence`:
+Top-level composition is done per environment from `k8s/main/<env>/`, applied in order:
 
-- `k8s/main/local/infra-phase1/kustomization.yaml`
-- `k8s/main/local/infra-phase2/kustomization.yaml`
-- `k8s/main/local/monitoring/kustomization.yaml`
-- `k8s/main/local/opendefence/kustomization.yaml`
+- `infra-phase1` (operators and CRDs)
+- `infra-phase2` (trust-manager)
+- `infra-phase3` (Linkerd)
+- `monitoring` (monitoring stack, linkerd-viz)
+- `opendefence` (Traefik runtime, middleware, `opendefence-system`)
+- `opendefence-apps` (the `app-*` integrations)
 
-The `cloud` environment mirrors this under `k8s/main/cloud/`.
+`task deploy` gates each phase on the previous one's rollouts (`deploy:_apply` in `taskfile.yaml`).
+
+The `cloud` environment mirrors this under `k8s/main/cloud/`, plus
+`infra-phase1/bundles/<bundle>/`, which `task zarf:package:cloud` renders one manifest
+file each.
 
 ## Required Kustomize Rules
 
@@ -76,8 +84,10 @@ Every new environment must have its own `overlays/<env>/kustomization.yaml`.
 Do not manually bundle unrelated services into one service folder.
 Compose service overlays in phase kustomizations:
 
-- infra first (`infra-phase1`, then `infra-phase2`)
-- applications and platform components after infra (`opendefence`)
+- infra first (`infra-phase1`, `infra-phase2`, `infra-phase3`)
+- monitoring next (`monitoring`)
+- platform components after infra (`opendefence`)
+- integrations last (`opendefence-apps`)
 
 ### 4) Use `--enable-helm` for kustomizations that include `helmCharts`
 
@@ -90,6 +100,7 @@ Use predefined tasks as the first choice for local operations:
 
 - `task up` (create kind cluster + deploy full stack)
 - `task deploy` (phased deploy of infra + apps with readiness gates between phases)
+- `task deploy:cloud` (same phases against the k3s VM via `k3s-azure.yaml`)
 - `task cluster:create`, `task cluster:wait`, `task check-kubecontext`, `task cluster:delete`
 
 These tasks are ordered safety gates: they wait for critical deployments to become ready before applying the next manifest phase.
@@ -106,7 +117,7 @@ When changing deployment phases, kustomization paths, or rollout dependencies un
 - Keep namespace naming explicit and consistent between base and overlay for that service.
 - Keep resource selectors stable (`metadata.name`, labels/selectors, service name alignment).
 - Keep generators scoped to the owning service only.
-- Linting must pass before any commit (`task lint`).
+- Linting must pass before any commit (`task lint`); Traefik plugin changes also need `task test:go` (75% coverage floor).
 
 ## Do / Do Not
 
@@ -127,11 +138,11 @@ When changing deployment phases, kustomization paths, or rollout dependencies un
 - Do not create cross-service "god" ConfigMaps/Secrets that couple unrelated apps.
 - Do not run ad-hoc multi-phase `kubectl apply` flows that skip readiness/rollout waits.
 
-## Legacy reference infrastrucsture
+## Legacy reference infrastructure
 
 Additional instructions: look at the legacy configuration (compose based) at `docker-rasenmaeher-integration/` folder.
 
-Never use any compose / nginx based reference from this folder, but do check the reference architechture when in doubt how some part should work.
+Never use any compose / nginx based reference from this folder, but do check the reference architecture when in doubt how some part should work.
 
 ## Legacy Exception: `k8s/opendefence-system/` (Anti-Pattern Reference)
 
@@ -197,9 +208,9 @@ kubectl kustomize --enable-helm k8s/opendefence-system/overlays/local
 Build phase aggregators:
 
 ```bash
-kubectl kustomize --enable-helm k8s/main/local/infra-phase1
-kubectl kustomize --enable-helm k8s/main/local/infra-phase2
-kubectl kustomize --enable-helm k8s/main/local/opendefence
+for phase in infra-phase1 infra-phase2 infra-phase3 monitoring opendefence opendefence-apps; do
+  kubectl kustomize --enable-helm "k8s/main/local/$phase" >/dev/null
+done
 ```
 
 Apply (server-side):
@@ -207,7 +218,10 @@ Apply (server-side):
 ```bash
 kubectl kustomize --enable-helm k8s/main/local/infra-phase1 | kubectl apply --server-side -f -
 kubectl kustomize --enable-helm k8s/main/local/infra-phase2 | kubectl apply --server-side -f -
+kubectl kustomize --enable-helm k8s/main/local/infra-phase3 | kubectl apply --server-side -f -
+kubectl kustomize --enable-helm k8s/main/local/monitoring | kubectl apply --server-side -f -
 kubectl kustomize --enable-helm k8s/main/local/opendefence | kubectl apply --server-side -f -
+kubectl kustomize --enable-helm k8s/main/local/opendefence-apps | kubectl apply --server-side -f -
 ```
 
 If executing phases manually, include rollout waits between phases to match `task deploy` safety behavior.
