@@ -4,20 +4,14 @@
     "module": "ES2022",
     "moduleResolution": "bundler",
     "paths": {
-      "@fixtures/*": [
-        "./fixtures/*"
-      ],
-      "@helpers/*": [
-        "./helpers/*"
-      ]
+      "@fixtures/*": ["./fixtures/*"],
+      "@helpers/*": ["./helpers/*"]
     },
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
     "target": "ES2022",
-    "types": [
-      "node"
-    ]
+    "types": ["node"]
   },
   "include": [
     "fixtures/**/*.ts",

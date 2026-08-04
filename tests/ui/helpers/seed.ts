@@ -9,7 +9,7 @@ export async function setLanguage(page: Page, lang: string): Promise<void> {
 /** The onboarding tour and per-page walkthroughs open over the UI on first visit. */
 export async function suppressWalkthroughDialogs(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    const originalGetItem = Storage.prototype.getItem;
+    const originalGetItem = Storage.prototype.getItem.bind(window.localStorage);
     Storage.prototype.getItem = function patchedGetItem(
       key: string,
     ): string | null {
@@ -22,7 +22,7 @@ export async function suppressWalkthroughDialogs(page: Page): Promise<void> {
       ) {
         return "true";
       }
-      return originalGetItem.call(this, key);
+      return originalGetItem(key);
     };
   });
 }

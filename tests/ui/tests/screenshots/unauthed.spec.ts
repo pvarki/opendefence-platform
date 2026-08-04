@@ -1,15 +1,14 @@
 import { test, expect } from "@playwright/test";
 
 import { inviteCode } from "@helpers/deployment";
-import { LANGUAGES, SCREENSHOTS_ENABLED, capture } from "@helpers/screenshots";
+import { LANGUAGES, capture } from "@helpers/screenshots";
 import { setLanguage } from "@helpers/seed";
 
 const CALLSIGN = "Echo507";
 const APPROVAL_CODE = "HQ6AB7RC";
 
+// playwright.config.ts ignores this directory unless SCREENSHOTS=1.
 test.describe("screenshots: public", () => {
-  test.skip(!SCREENSHOTS_ENABLED, "set SCREENSHOTS=1 to capture screenshots");
-
   for (const language of LANGUAGES) {
     test.describe(language, () => {
       test.beforeEach(async ({ page }) => {
@@ -35,8 +34,8 @@ test.describe("screenshots: public", () => {
       test("waiting-room", async ({ page }, testInfo) => {
         await page.addInitScript(
           ([callsign, code]) => {
-            window.localStorage.setItem("callsign", callsign!);
-            window.localStorage.setItem("approveCode", code!);
+            window.localStorage.setItem("callsign", callsign);
+            window.localStorage.setItem("approveCode", code);
           },
           [CALLSIGN, APPROVAL_CODE],
         );

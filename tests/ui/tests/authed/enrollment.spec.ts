@@ -15,7 +15,7 @@ async function fillApprovalCode(page: Page, code: string): Promise<void> {
   const chars = page.locator("[data-testid^='approval-code-char-']");
   await expect(chars).toHaveCount(code.length);
   for (let i = 0; i < code.length; i += 1) {
-    await chars.nth(i).fill(code[i]!);
+    await chars.nth(i).fill(code[i]);
   }
 }
 

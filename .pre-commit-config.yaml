@@ -112,6 +112,31 @@ repos:
     files: ^tests/api/
     stages: [pre-commit]
 
+# Playwright UI tests
+- repo: local
+  hooks:
+  - id: prettier
+    name: Prettier (tests/ui)
+    entry: pnpm -C tests/ui exec prettier --write .
+    language: system
+    pass_filenames: false
+    files: ^tests/ui/
+    stages: [pre-commit]
+  - id: eslint
+    name: ESLint (tests/ui)
+    entry: pnpm -C tests/ui exec eslint --fix --max-warnings 0
+    language: system
+    pass_filenames: false
+    files: ^tests/ui/
+    stages: [pre-commit]
+  - id: tsc
+    name: TypeScript type check (tests/ui)
+    entry: pnpm -C tests/ui exec tsc --noEmit
+    language: system
+    pass_filenames: false
+    files: ^tests/ui/
+    stages: [pre-commit]
+
 # Traefik Go plugins
 - repo: https://github.com/tekwizely/pre-commit-golang
   rev: v1.0.0-rc.4
@@ -138,3 +163,5 @@ repos:
     types: [go]
     files: ^k8s/traefik/base/plugins/
     stages: [pre-commit]
+
+exclude: ^tests/ui/pnpm-lock\.yaml$

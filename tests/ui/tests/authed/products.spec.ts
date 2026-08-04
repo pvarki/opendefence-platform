@@ -1,11 +1,29 @@
+import type { Page } from "@playwright/test";
+
 import { test, expect } from "@fixtures/admin";
-import { gotoMtls, products } from "@helpers/deployment";
+import { gotoMtls, products, type Product } from "@helpers/deployment";
 
 const DEPLOYED = products();
 
 function productCard(shortname: string): string {
   return `[data-testid="product-card"][data-product-shortname="${shortname}"]`;
 }
+
+const expectRendered: Record<
+  Exclude<Product["componentType"], "link">,
+  (page: Page, shortname: string) => Promise<void>
+> = {
+  component: async (page, shortname) => {
+    await expect(page.getByTestId("product-remote-loading")).toHaveCount(0);
+    await expect(
+      page.getByTestId("remote-component-fallback"),
+      `${shortname} federated remote should have loaded`,
+    ).toHaveCount(0);
+  },
+  markdown: async (page) => {
+    await expect(page.getByTestId("markdown-renderer")).toBeVisible();
+  },
+};
 
 test("the deployment registered at least one integration", () => {
   expect(DEPLOYED.length).toBeGreaterThan(0);
@@ -45,6 +63,7 @@ for (const { shortname, componentType } of DEPLOYED) {
       await expect(adminPage.getByTestId("exit-confirm-url")).not.toBeEmpty();
       await expect(adminPage).toHaveURL(/\/$/);
     });
+
     continue;
   }
 
@@ -65,16 +84,6 @@ for (const { shortname, componentType } of DEPLOYED) {
     );
     await expect(adminPage.getByTestId("product-error")).toHaveCount(0);
 
-    if (componentType === "component") {
-      await expect(adminPage.getByTestId("product-remote-loading")).toHaveCount(0);
-      await expect(
-        adminPage.getByTestId("remote-component-fallback"),
-        `${shortname} federated remote should have loaded`,
-      ).toHaveCount(0);
-    }
-
-    if (componentType === "markdown") {
-      await expect(adminPage.getByTestId("markdown-renderer")).toBeVisible();
-    }
+    await expectRendered[componentType](adminPage, shortname);
   });
 }

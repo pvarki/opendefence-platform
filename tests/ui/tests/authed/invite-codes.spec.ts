@@ -76,7 +76,9 @@ test.describe("invite codes", () => {
     try {
       await expect(adminPage.getByTestId("invite-code-page")).toBeVisible();
       await expect(adminPage.getByTestId("invite-code-value")).toHaveText(code);
-      await expect(adminPage.getByTestId("invite-export-pdf-button")).toBeVisible();
+      await expect(
+        adminPage.getByTestId("invite-export-pdf-button"),
+      ).toBeVisible();
 
       const qrCard = adminPage.getByTestId("invite-qr-card");
       await expect(qrCard).toHaveAttribute(

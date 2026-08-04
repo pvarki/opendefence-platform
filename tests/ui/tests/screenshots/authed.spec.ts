@@ -1,16 +1,15 @@
 import { test, expect } from "@fixtures/admin";
 import { gotoMtls } from "@helpers/deployment";
-import {
-  CAPTURE_TIME,
-  LANGUAGES,
-  SCREENSHOTS_ENABLED,
-  capture,
-} from "@helpers/screenshots";
+import { CAPTURE_TIME, LANGUAGES, capture } from "@helpers/screenshots";
 import { setLanguage } from "@helpers/seed";
 
 const PAGES = [
   { name: "home", path: "/", waitFor: "home-page" },
-  { name: "admin-tools", path: "/admin-tools", waitFor: "admin-tools-type-selector" },
+  {
+    name: "admin-tools",
+    path: "/admin-tools",
+    waitFor: "admin-tools-type-selector",
+  },
   {
     name: "admin-tools-services",
     path: "/admin-tools?type=services",
@@ -18,12 +17,15 @@ const PAGES = [
   },
   { name: "manage-users", path: "/manage-users", waitFor: "manage-users-page" },
   { name: "add-users", path: "/add-users", waitFor: "create-invite-button" },
-  { name: "approve-users", path: "/approve-users", waitFor: "how-it-works-section" },
+  {
+    name: "approve-users",
+    path: "/approve-users",
+    waitFor: "how-it-works-section",
+  },
 ] as const;
 
+// playwright.config.ts ignores this directory unless SCREENSHOTS=1.
 test.describe("screenshots: admin", () => {
-  test.skip(!SCREENSHOTS_ENABLED, "set SCREENSHOTS=1 to capture screenshots");
-
   for (const language of LANGUAGES) {
     test.describe(language, () => {
       for (const page of PAGES) {

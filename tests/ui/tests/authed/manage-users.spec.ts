@@ -8,7 +8,9 @@ test.describe("manage users page", () => {
   test.beforeEach(async ({ adminPage }) => {
     await gotoMtls(adminPage, "/manage-users");
     await expect(adminPage.getByTestId("manage-users-page")).toBeVisible();
-    await expect(adminPage.getByTestId("manage-users-forbidden")).toHaveCount(0);
+    await expect(adminPage.getByTestId("manage-users-forbidden")).toHaveCount(
+      0,
+    );
   });
 
   test("the administrators list marks exactly one row as you", async ({
