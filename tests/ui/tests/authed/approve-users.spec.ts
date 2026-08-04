@@ -16,7 +16,9 @@ test.describe("approve users page", () => {
     const before = await toggle.getAttribute("aria-expanded");
 
     await toggle.click();
-    await expect.poll(() => toggle.getAttribute("aria-expanded")).not.toBe(before);
+    await expect
+      .poll(() => toggle.getAttribute("aria-expanded"))
+      .not.toBe(before);
   });
 });
 

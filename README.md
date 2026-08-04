@@ -103,12 +103,22 @@ Traefik plugin unit tests live next to each plugin in
 `k8s/traefik/base/plugins/`. `task test:go` fails below
 75% coverage per plugin.
 
+Playwright UI tests live in `tests/ui/` and run in a container built from
+`tests/ui/Dockerfile`. To work on the suite itself, install its dependencies
+with `pnpm -C tests/ui install`.
+
 ```bash
 task test              # Run all tests
 task test:api          # Python API tests only
 task test:go           # Traefik plugin tests only
+task test:ui           # Playwright UI tests only
 task test:api -- -k invite_code -v   # args after -- go to pytest
+task test:ui -- --project chromium   # args after -- go to playwright
 ```
+
+The screenshot specs are excluded unless `SCREENSHOTS=1` is set:
+`SCREENSHOTS=1 task test:ui` captures authenticated and unauthenticated pages in English,
+Finnish and Swedish to `tests/ui/results/screenshots/`.
 
 ## Local development with DevSpace
 

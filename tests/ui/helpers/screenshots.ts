@@ -2,10 +2,9 @@ import path from "node:path";
 
 import { expect, type Page, type TestInfo } from "@playwright/test";
 
-export const SCREENSHOTS_ENABLED = process.env.SCREENSHOTS === "1";
 export const LANGUAGES = ["en", "fi", "sv"] as const;
 
-// Affects
+// Affects UI content. Pinned to have identical screenshots across runs.
 export const CAPTURE_TIME = new Date("2026-01-05T09:00:00");
 
 const SCREENSHOT_DIR = path.resolve(
@@ -21,7 +20,12 @@ function screenshotPath(
   language: string,
   name: string,
 ): string {
-  return path.join(SCREENSHOT_DIR, testInfo.project.name, language, `${name}.png`);
+  return path.join(
+    SCREENSHOT_DIR,
+    testInfo.project.name,
+    language,
+    `${name}.png`,
+  );
 }
 
 async function settle(page: Page): Promise<void> {
@@ -42,7 +46,9 @@ async function settle(page: Page): Promise<void> {
     .catch(() => undefined);
 
   const toasts = page.locator("[data-sonner-toast]");
-  await expect(toasts).toHaveCount(0, { timeout: 10_000 }).catch(() => undefined);
+  await expect(toasts)
+    .toHaveCount(0, { timeout: 10_000 })
+    .catch(() => undefined);
 }
 
 export async function capture(

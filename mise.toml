@@ -1,6 +1,8 @@
 [tools]
 helm = "3"
 kind = "0.31"
+node = "22"
+pnpm = "10"
 kubectl = "1.36"
 prek = "0.4"
 task = "3"
