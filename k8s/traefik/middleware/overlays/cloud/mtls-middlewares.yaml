@@ -21,6 +21,7 @@ spec:
     legacymtlsheaders:
       clientCertDNHeader: X-ClientCert-DN
       clientCertSerialHeader: X-ClientCert-Serial
+      clientCertFingerprintHeader: X-SSL-Client-Fingerprint
 ---
 # Single redirect/deny decision point: acts on the Callsign-Valid verdict and
 # Callsign-Valid-Reason set by callsign-validity. Forwards when valid; on
