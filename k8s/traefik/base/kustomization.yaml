@@ -23,6 +23,12 @@ configMapGenerator:
   - go.mod=plugins/callsign-redirect/go.mod
   - .traefik.yml=plugins/callsign-redirect/.traefik.yml
   - plugin.go=plugins/callsign-redirect/plugin.go
+- name: traefik-local-plugin-requestid-source
+  namespace: traefik-system
+  files:
+  - go.mod=plugins/request-id/go.mod
+  - .traefik.yml=plugins/request-id/.traefik.yml
+  - plugin.go=plugins/request-id/plugin.go
 
 helmCharts:
 - name: traefik

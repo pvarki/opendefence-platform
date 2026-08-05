@@ -9,9 +9,16 @@ deployment:
   - name: callsignredirect-plugin-source
     configMap:
       name: traefik-local-plugin-callsignredirect-source
+  - name: requestid-plugin-source
+    configMap:
+      name: traefik-local-plugin-requestid-source
 
 additionalArguments:
 - --providers.kubernetescrd.allowCrossNamespace=true
+
+service:
+  spec:
+    externalTrafficPolicy: Local
 
 ports:
   web:
@@ -31,6 +38,7 @@ ports:
     exposedPort: 443
     middlewares:
     - traefik-system-strip-identity-headers@kubernetescrd
+    - traefik-system-request-id@kubernetescrd
     - traefik-system-hsts@kubernetescrd
 
 experimental:
@@ -50,3 +58,8 @@ experimental:
       mountPath: /plugins-local/src/github.com/pvarki/traefik-callsign-redirect
       type: localPath
       volumeName: callsignredirect-plugin-source
+    requestid:
+      moduleName: github.com/pvarki/traefik-request-id
+      mountPath: /plugins-local/src/github.com/pvarki/traefik-request-id
+      type: localPath
+      volumeName: requestid-plugin-source
