@@ -3,3 +3,4 @@ go 1.20
 use ./k8s/traefik/base/plugins/callsign-redirect
 use ./k8s/traefik/base/plugins/callsign-validity
 use ./k8s/traefik/base/plugins/legacy-mtls-headers
+use ./k8s/traefik/base/plugins/request-id

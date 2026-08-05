@@ -13,6 +13,7 @@ spec:
       X-ClientCert-Serial: ""
       X-SSL-Client-Verify: ""
       X-SSL-Client-Fingerprint: ""
+      X-Request-ID: ""
       Callsign: ""
       Callsign-Valid: ""
       Callsign-Valid-Reason: ""
