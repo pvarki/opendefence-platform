@@ -39,7 +39,7 @@ spec:
         - name: LDAP_ROOT
           value: "dc=example,dc=org"
         - name: LDAP_LOGLEVEL
-          value: "-1"
+          value: "0"
         - name: LDAP_ENABLE_TLS
           value: "yes"
         - name: LDAP_TLS_CERT_FILE
