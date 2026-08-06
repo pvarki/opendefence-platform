@@ -16,6 +16,15 @@ deployment:
 additionalArguments:
 - --providers.kubernetescrd.allowCrossNamespace=true
 
+logs:
+  access:
+    enabled: true
+    format: json
+    fields:
+      headers:
+        names:
+          X-Request-ID: keep
+
 service:
   spec:
     externalTrafficPolicy: Local
