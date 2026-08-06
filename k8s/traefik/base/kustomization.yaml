@@ -56,6 +56,7 @@ patches:
           annotations:
             linkerd.io/inject: enabled
             config.linkerd.io/proxy-await: enabled
+            config.linkerd.io/skip-inbound-ports: "80,443"
   target:
     kind: Deployment
     name: traefik
