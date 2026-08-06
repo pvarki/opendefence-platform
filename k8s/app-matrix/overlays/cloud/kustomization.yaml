@@ -39,6 +39,7 @@ configMapGenerator:
   - SYNAPSE_URL=http://localhost:8008
   - LIVEKIT_JWT_URL=https://matrix-rtc.###ZARF_VAR_OPENDEFENCE_HOST###/livekit/jwt
   - SYNAPSE_FEDERATION=off
+  - LOG_CONSOLE_FORMATTER=ecs
 - name: mas-config
   literals:
   - SERVER_DOMAIN=###ZARF_VAR_OPENDEFENCE_HOST###

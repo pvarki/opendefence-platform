@@ -393,12 +393,21 @@ spec:
         env:
         - name: MTLS_TRUST_L5D
           value: "true"
-        - name: UVICORN_LOG_LEVEL
-          value: "info"
-        - name: TI_LOG_LEVEL
-          value: "20"
         - name: LOG_CONSOLE_FORMATTER
-          value: "local"
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: log-console-formatter
+        - name: UVICORN_LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: uvicorn-log-level
+        - name: TI_LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: tak-config
+              key: ti-log-level
         - name: TI_MTX_SERVER_FQDN
           valueFrom:
             configMapKeyRef:

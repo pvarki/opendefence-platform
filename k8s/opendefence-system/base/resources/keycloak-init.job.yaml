@@ -33,8 +33,6 @@ spec:
           value: "true"
         - name: LDAP_CONNECTION_URL
           value: ldap://openldap:1389
-        - name: LOGGING_LEVEL_KEYCLOAKCONFIGCLI
-          value: debug
         volumeMounts:
         - name: keycloak-config
           mountPath: /config

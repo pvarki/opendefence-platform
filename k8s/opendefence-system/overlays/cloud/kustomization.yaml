@@ -38,6 +38,8 @@ configMapGenerator:
   behavior: merge
   literals:
   - RM_OCSP_RESPONDER_URL="https://###ZARF_VAR_OPENDEFENCE_HOST###/api/v1/ocsp"
+  - LOG_CONSOLE_FORMATTER="ecs"
+  - RM_LOG_LEVEL="INFO"
 - name: kraftwerk-rasenmaeher-init
   files:
   - files/kraftwerk-rasenmaeher-init.json
