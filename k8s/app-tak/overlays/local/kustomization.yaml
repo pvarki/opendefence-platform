@@ -32,6 +32,9 @@ configMapGenerator:
   - server-address=tak.localmaeher.dev.pvarki.fi
   - mtx-domain=mtx.localmaeher.dev.pvarki.fi
   - ldap-url=ldap://openldap.opendefence-system.svc.cluster.local:1389
+  - log-console-formatter=local
+  - uvicorn-log-level=info
+  - ti-log-level=20
 - name: kraftwerk-init
   files:
   - files/kraftwerk-init.json

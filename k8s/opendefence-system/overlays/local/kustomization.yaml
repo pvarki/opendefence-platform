@@ -30,6 +30,16 @@ images:
   newTag: 2.5.0-260613
 
 configMapGenerator:
+- name: keycloak-env
+  behavior: merge
+  literals:
+  - LOGGING_LEVEL_KEYCLOAKCONFIGCLI="debug"
+- name: rmapi-env
+  behavior: merge
+  literals:
+  - LOG_CONSOLE_FORMATTER="local"
+  - RM_LOG_LEVEL="DEBUG"
+  - UVICORN_LOG_LEVEL="debug"
 - name: kraftwerk-rasenmaeher-init
   files:
   - files/kraftwerk-rasenmaeher-init.json
