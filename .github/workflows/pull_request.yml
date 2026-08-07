@@ -10,6 +10,7 @@ jobs:
     - uses: jdx/mise-action@v4
     - run: pnpm -C tests/ui install --frozen-lockfile
     - run: task lint
+    - run: task kustomize:build
 
   plugin-tests:
     name: Traefik Plugin Tests
