@@ -5,6 +5,7 @@ components:
 - ../../_shared/java-memory-tuning
 
 resources:
+- resources/app-tak.namespace.yaml
 - resources/tak-postgres.cluster.yaml
 - resources/tak.externalsecret.yaml
 - resources/tak-server.deployment.yaml
