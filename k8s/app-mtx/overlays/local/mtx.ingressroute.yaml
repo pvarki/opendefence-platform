@@ -34,6 +34,9 @@ spec:
   - match: Host(`mtls.localmaeher.dev.pvarki.fi`) && PathPrefix(`/ui/mtx`)
     kind: Rule
     priority: 120
+    middlewares:
+    - name: mtls-chain
+      namespace: traefik-system
     services:
     - name: mtx-server-internal
       port: 8080

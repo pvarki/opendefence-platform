@@ -34,6 +34,9 @@ spec:
   - match: Host(`mtls.localmaeher.dev.pvarki.fi`) && PathPrefix(`/ui/matrix`)
     kind: Rule
     priority: 120
+    middlewares:
+    - name: mtls-chain
+      namespace: traefik-system
     services:
     - name: matrix
       port: 8080
