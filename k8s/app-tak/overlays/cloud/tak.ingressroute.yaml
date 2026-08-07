@@ -57,6 +57,9 @@ spec:
   - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/ui/tak`)
     kind: Rule
     priority: 120
+    middlewares:
+    - name: mtls-chain
+      namespace: traefik-system
     services:
     - name: tak-server
       port: 8080
