@@ -10,6 +10,8 @@ vars:
   COVERAGE_MIN: 75
   LOCAL_KUSTOMIZE_ROOT: k8s/main/local
   CLOUD_KUSTOMIZE_ROOT: k8s/main/cloud
+  KUSTOMIZE_TARGETS:
+    sh: find k8s/main -name kustomization.yaml -exec dirname {} \; | sort
   CLOUD_KUBECONFIG: k3s-azure.yaml
   ZARF_CLOUD_TEMPLATE: zarf/cloud/zarf.template.yaml
   ZARF_CLOUD_BUILD_DIR: .build/zarf/cloud
@@ -38,6 +40,23 @@ tasks:
     desc: Run pre-commit hooks against all files
     cmds:
     - prek run --all-files
+
+  kustomize:build:
+    desc: Render every kustomization under k8s/main, catching build errors
+    preconditions:
+    - sh: command -v kubectl >/dev/null 2>&1
+      msg: kubectl is required to render the kustomizations
+    cmds:
+    - |
+      status=0
+      for target in {{.KUSTOMIZE_TARGETS | catLines}}; do
+        if ! output="$(kubectl kustomize --enable-helm "$target" 2>&1 >/dev/null)"; then
+          printf '%s\n%s\n' "FAIL $target" "$output" >&2
+          status=1
+        fi
+      done
+      test "$status" -eq 0 || echo "kustomize build failed, see the targets above" >&2
+      exit $status
 
   test:
     desc: Run all test suites
