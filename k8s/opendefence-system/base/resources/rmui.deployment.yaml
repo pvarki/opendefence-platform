@@ -14,6 +14,7 @@ spec:
         linkerd.io/inject: enabled
         config.linkerd.io/proxy-await: enabled
     spec:
+      serviceAccountName: rmui
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
@@ -21,13 +22,12 @@ spec:
       containers:
       - name: app-ui-nginx
         image: app-ui-nginx
-        # resources:
-        #   requests:
-        #     memory: "256Mi"
-        #     cpu: "250m"
-        #   limits:
-        #     memory: "512Mi"
-        #     cpu: "500m"
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "128Mi"
+          limits:
+            memory: "128Mi"
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
@@ -36,3 +36,21 @@ spec:
         ports:
         - containerPort: 8080
           name: http
+        startupProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 10
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          periodSeconds: 30
+          failureThreshold: 3
