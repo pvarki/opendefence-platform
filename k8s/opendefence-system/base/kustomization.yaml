@@ -65,7 +65,6 @@ configMapGenerator:
   # pvarki/docker-keycloak has --https-client-auth=request built-in
   # passing breaks `start --optimized`
   # - KC_EXTRA_ARGS="--https-client-auth=request"
-  - KC_HOSTNAME="kc.localmaeher.dev.pvarki.fi"
   - KC_HTTPS_PORT="9443"
   - KC_HOSTNAME_PORT="9443"
 
