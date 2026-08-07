@@ -32,6 +32,7 @@ configMapGenerator:
 - name: keycloak-env
   behavior: merge
   literals:
+  - KC_HOSTNAME="kc.localmaeher.dev.pvarki.fi"
   - LOGGING_LEVEL_KEYCLOAKCONFIGCLI="debug"
 - name: rmapi-env
   behavior: merge
