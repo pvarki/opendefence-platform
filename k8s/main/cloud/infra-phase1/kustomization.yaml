@@ -11,7 +11,8 @@ resources:
 # Traefik CRDs
 - ../../../traefik/crds
 # Prometheus Operator
-- ../../../prometheus-operator/overlays/cloud
+- ../../../prometheus-operator/crds/overlays/cloud
+- ../../../prometheus-operator/operator/overlays/cloud
 # Grafana Operator
 - ../../../grafana-operator/overlays/cloud
 
