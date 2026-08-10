@@ -34,5 +34,5 @@ spec:
   alerting:
     alertmanagers:
     - namespace: monitoring
-      name: alertmanager-main
+      name: alertmanager-operated
       port: web
