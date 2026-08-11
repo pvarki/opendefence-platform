@@ -26,7 +26,7 @@ images:
   newTag: 1.18.1-260728
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-fdf-ui
-  newTag: 2.5.0-260613
+  newTag: 2.6.2-260811
 
 configMapGenerator:
 - name: keycloak-env
