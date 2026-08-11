@@ -23,7 +23,7 @@ patches:
 images:
 - name: mediamtx-image
   newName: bluenviron/mediamtx
-  newTag: 1.12.3
+  newTag: 1.18.2
 - name: mtx-rmapi-image
   newName: ghcr.io/pvarki/mediamtx-integration
   newTag: 1.6.2-260707
