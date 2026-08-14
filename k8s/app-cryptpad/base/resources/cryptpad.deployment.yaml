@@ -48,12 +48,6 @@ spec:
           name: http
         - containerPort: 3003
           name: ws
-        env:
-        - name: CPAD_SSO_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: cryptpad-secrets
-              key: OIDC_CLIENT_SECRET
         envFrom:
         - configMapRef:
             name: cryptpad-config
@@ -73,6 +67,9 @@ spec:
         - name: ca-public
           mountPath: /ca_public
           readOnly: true
+        - name: kraftwerk-init
+          mountPath: /pvarki/kraftwerk-init.json
+          subPath: kraftwerk-init.json
         - name: tmp
           mountPath: /tmp
         startupProbe:

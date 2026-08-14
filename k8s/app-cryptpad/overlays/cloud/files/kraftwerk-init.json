@@ -5,13 +5,22 @@
       "base_uri": "https://###ZARF_VAR_OPENDEFENCE_HOST###/"
     },
     "mtls": {
-      "base_uri": "https://mtls.###ZARF_VAR_OPENDEFENCE_HOST###/"
+      "base_uri": "http://rmapi.opendefence-system.svc.cluster.local:8000/"
     },
-    "certcn": "rasenmaeher"
+    "kc": {
+      "base_uri": "https://kc.###ZARF_VAR_OPENDEFENCE_HOST###:9443/",
+      "realm": "RASENMAEHER"
+    },
+    "certcn": "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
   },
   "product": {
     "dns": "cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###",
-    "api": "https://rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
+    "api": "http://cryptpad.app-cryptpad.svc.cluster.local:8000/",
     "uri": "https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/"
+  },
+  "oidc": {
+    "client_registration": {
+      "client_name": "CryptPad"
+    }
   }
 }

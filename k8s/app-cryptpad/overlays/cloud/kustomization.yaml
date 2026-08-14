@@ -24,10 +24,7 @@ configMapGenerator:
   literals:
   - CPAD_MAIN_DOMAIN=https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
   - CPAD_SANDBOX_DOMAIN=https://sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
-  - CPAD_SSO_ISSUER=https://rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
-  - CPAD_SSO_NAME=rmcryptpad
-  - CPAD_SSO_DISCOVERY_URL=http://127.0.0.1:8000
-  - CPAD_SSO_CLIENT_ID=cryptpad
+  - CPAD_SSO_DISCOVERY_URL=https://kc.###ZARF_VAR_OPENDEFENCE_HOST###:9443/realms/RASENMAEHER
   - HOME=/tmp
   - NODE_EXTRA_CA_CERTS=/tmp/cryptpad-extra-ca.pem
 - name: cryptpadrmapi-config
