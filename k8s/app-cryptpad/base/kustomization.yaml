@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
 - resources/app-cryptpad.namespace.yaml
 - resources/cryptpad-postgres.cluster.yaml
-- resources/cryptpad.externalsecret.yaml
 - resources/cryptpad.pvc.yaml
 - resources/cryptpad.deployment.yaml
 - resources/cryptpad.service.yaml

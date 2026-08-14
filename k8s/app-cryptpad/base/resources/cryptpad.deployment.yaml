@@ -107,11 +107,6 @@ spec:
         - containerPort: 8000
           name: rmapi
         env:
-        - name: RMCRYPTPAD_OIDC_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: cryptpad-secrets
-              key: OIDC_CLIENT_SECRET
         - name: RMCRYPTPAD_DATABASE_DATABASE
           valueFrom:
             secretKeyRef:
@@ -141,10 +136,6 @@ spec:
         - configMapRef:
             name: cryptpadrmapi-config
         volumeMounts:
-        - name: rmcryptpad-oidc
-          mountPath: /data/oidc
-        - name: kraftwerk-init
-          mountPath: /pvarki
         - name: rmapi-tmp
           mountPath: /tmp
         startupProbe:
@@ -225,9 +216,6 @@ spec:
       - name: cryptpad-data
         persistentVolumeClaim:
           claimName: cryptpad-data
-      - name: rmcryptpad-oidc
-        persistentVolumeClaim:
-          claimName: rmcryptpad-oidc
       - name: ca-public
         configMap:
           name: ca-bundle
