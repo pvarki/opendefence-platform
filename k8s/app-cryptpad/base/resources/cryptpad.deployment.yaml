@@ -16,7 +16,12 @@ spec:
     metadata:
       labels:
         app: cryptpad
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
+        config.linkerd.io/skip-outbound-ports: "9443"
     spec:
+      serviceAccountName: cryptpad
       securityContext:
         runAsUser: 4001
         runAsGroup: 4001

@@ -8,3 +8,4 @@ resources:
 - resources/cryptpad.pvc.yaml
 - resources/cryptpad.deployment.yaml
 - resources/cryptpad.service.yaml
+- resources/cryptpad.serviceaccount.yaml
