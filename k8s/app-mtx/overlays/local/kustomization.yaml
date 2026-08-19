@@ -26,7 +26,7 @@ images:
   newTag: 1.18.2
 - name: mtx-rmapi-image
   newName: ghcr.io/pvarki/mediamtx-integration
-  newTag: 1.6.2-260707
+  newTag: 1.6.3-260818
 - name: mtx-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
   newTag: alpine-slim
