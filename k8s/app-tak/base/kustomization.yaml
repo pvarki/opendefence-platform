@@ -22,10 +22,22 @@ configMapGenerator:
 - name: tak-container-init
   files:
   - scripts/container-init.sh
-- name: tak-heap-config
+- name: takserver-heap-config
   literals:
   - CONFIG_MAX_HEAP=256
   - MESSAGING_MAX_HEAP=512
   - API_MAX_HEAP=256
   - RETENTION_MAX_HEAP=128
   - PLUGIN_MANAGER_MAX_HEAP=128
+- name: takserver-config
+  literals:
+  - LDAP_URL=ldap://openldap.opendefence-system.svc.cluster.local:1389
+  - TAK_OCSP_ENABLE=true
+- name: takrmapi-config
+  literals:
+  - MTLS_TRUST_L5D=true
+  - UVICORN_LOG_LEVEL=info
+  - TI_LOG_LEVEL=20
+  - TI_TAK_MESSAGING_API_HOST=https://127.0.0.1
+  - TI_TAK_MESSAGING_API_PORT=8443
+  - TI_PRODUCT_HTTPS_EPHEMERAL_PORT=443
