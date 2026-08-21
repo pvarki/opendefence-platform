@@ -42,12 +42,16 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["/opt/scripts/firstrun_rm.sh"]
+        # No takserver-heap-config: firstrun_rm.sh only runs SchemaManager.jar
         envFrom:
         - configMapRef:
             name: jvm-memory-config
-        # Env shared by takinit and all TAK server containers
-        env: &tak-env
-        # Database config
+        - configMapRef:
+            name: takserver-config
+        - secretRef:
+            name: tak-secrets
+        # CloudNativePG owns the key names in tak-postgres-app
+        env: &takserver-env
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
@@ -68,50 +72,6 @@ spec:
             secretKeyRef:
               name: tak-postgres-app
               key: password
-        # LDAP config
-        - name: LDAP_URL
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: ldap-url
-        - name: LDAP_BIND_USER
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: ldap-admin-user
-        - name: LDAP_BIND_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: ldap-admin-password
-        # TAK server config
-        - name: TAK_SERVER_ADDRESS
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: server-address
-        - name: TAKSERVER_CERT_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: takserver-cert-pass
-        - name: TAKSERVER_KEYSTORE_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: takserver-cert-pass
-        - name: CA_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: tak-ca-pass
-        - name: KEYSTORE_PASS
-          valueFrom:
-            secretKeyRef:
-              name: tak-secrets
-              key: tak-ca-pass
-        - name: TAK_OCSP_ENABLE
-          value: "true"
         volumeMounts:
         - name: server-key
           mountPath: /le_certs/rasenmaeher
@@ -174,12 +134,16 @@ spec:
         - containerPort: 9002
           name: federation-auth
           protocol: TCP
-        envFrom: &tak-envfrom
+        envFrom:
         - configMapRef:
             name: jvm-memory-config
         - configMapRef:
-            name: tak-heap-config
-        env: *tak-env
+            name: takserver-heap-config
+        - configMapRef:
+            name: takserver-config
+        - secretRef:
+            name: tak-secrets
+        env: *takserver-env
         volumeMounts: &tak-mounts
         - name: tak-data
           mountPath: /opt/tak/data
@@ -210,8 +174,16 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "messaging"]
-        envFrom: *tak-envfrom
-        env: *tak-env
+        envFrom:
+        - configMapRef:
+            name: jvm-memory-config
+        - configMapRef:
+            name: takserver-heap-config
+        - configMapRef:
+            name: takserver-config
+        - secretRef:
+            name: tak-secrets
+        env: *takserver-env
         volumeMounts: *tak-mounts
         livenessProbe:
           exec:
@@ -234,8 +206,16 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "api"]
-        envFrom: *tak-envfrom
-        env: *tak-env
+        envFrom:
+        - configMapRef:
+            name: jvm-memory-config
+        - configMapRef:
+            name: takserver-heap-config
+        - configMapRef:
+            name: takserver-config
+        - secretRef:
+            name: tak-secrets
+        env: *takserver-env
         volumeMounts: *tak-mounts
         startupProbe:
           tcpSocket:
@@ -264,8 +244,16 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "retention"]
-        envFrom: *tak-envfrom
-        env: *tak-env
+        envFrom:
+        - configMapRef:
+            name: jvm-memory-config
+        - configMapRef:
+            name: takserver-heap-config
+        - configMapRef:
+            name: takserver-config
+        - secretRef:
+            name: tak-secrets
+        env: *takserver-env
         volumeMounts:
         - name: tak-data
           mountPath: /opt/tak/data
@@ -294,8 +282,16 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "pm"]
-        envFrom: *tak-envfrom
-        env: *tak-env
+        envFrom:
+        - configMapRef:
+            name: jvm-memory-config
+        - configMapRef:
+            name: takserver-heap-config
+        - configMapRef:
+            name: takserver-config
+        - secretRef:
+            name: tak-secrets
+        env: *takserver-env
         volumeMounts:
         - name: tak-data
           mountPath: /opt/tak/data
@@ -390,35 +386,9 @@ spec:
         - containerPort: 8003
           name: takrmapi
           protocol: TCP
-        env:
-        - name: MTLS_TRUST_L5D
-          value: "true"
-        - name: LOG_CONSOLE_FORMATTER
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: log-console-formatter
-        - name: UVICORN_LOG_LEVEL
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: uvicorn-log-level
-        - name: TI_LOG_LEVEL
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: ti-log-level
-        - name: TI_MTX_SERVER_FQDN
-          valueFrom:
-            configMapKeyRef:
-              name: tak-config
-              key: mtx-domain
-        - name: TI_PRODUCT_HTTPS_EPHEMERAL_PORT
-          value: "443"
-        - name: TI_TAK_MESSAGING_API_HOST
-          value: "https://127.0.0.1"
-        - name: TI_TAK_MESSAGING_API_PORT
-          value: "8443"
+        envFrom:
+        - configMapRef:
+            name: takrmapi-config
         volumeMounts:
         - name: ca-public
           mountPath: /ca_public

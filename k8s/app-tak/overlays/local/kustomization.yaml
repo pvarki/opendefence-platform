@@ -20,21 +20,23 @@ images:
   newTag: 5.7.43-260728
 - name: tak-rmapi-image
   newName: ghcr.io/pvarki/tak-integration
-  newTag: 1.13.3-260810
+  newTag: 1.13.4-260822-pr142
 - name: tak-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
   newTag: alpine-slim
 
 
 configMapGenerator:
-- name: tak-config
+- name: takserver-config
+  behavior: merge
   literals:
-  - server-address=tak.localmaeher.dev.pvarki.fi
-  - mtx-domain=mtx.localmaeher.dev.pvarki.fi
-  - ldap-url=ldap://openldap.opendefence-system.svc.cluster.local:1389
-  - log-console-formatter=local
-  - uvicorn-log-level=info
-  - ti-log-level=20
+  - TAK_SERVER_ADDRESS=tak.localmaeher.dev.pvarki.fi
+- name: takrmapi-config
+  behavior: merge
+  literals:
+  - LOG_CONSOLE_FORMATTER=local
+  - TI_MTX_SERVER_FQDN=mtx.localmaeher.dev.pvarki.fi
+  - TI_PRODUCT_HTTPS_EPHEMERAL_FQDN=tak-ephemeral.localmaeher.dev.pvarki.fi
 - name: kraftwerk-init
   files:
   - files/kraftwerk-init.json
