@@ -9,6 +9,7 @@ resources:
 - tak-server-admin.certificate.yaml
 - tak-server-external.service.yaml
 - tak.ingressroute.yaml
+- tak-ephemeral.ingressroute.yaml
 
 patches:
 - path: patch-takrmapi.deployment.yaml

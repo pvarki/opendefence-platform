@@ -11,3 +11,4 @@ spec:
     group: cert-manager.io
   dnsNames:
   - tak.###ZARF_VAR_OPENDEFENCE_HOST###
+  - tak-ephemeral.###ZARF_VAR_OPENDEFENCE_HOST###

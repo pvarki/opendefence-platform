@@ -12,3 +12,5 @@ spec:
   dnsNames:
   - tak.localhost
   - tak.localmaeher.dev.pvarki.fi
+  - tak-ephemeral.localhost
+  - tak-ephemeral.localmaeher.dev.pvarki.fi
