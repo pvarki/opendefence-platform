@@ -36,6 +36,18 @@ spec:
         ports:
         - containerPort: 8080
           name: http
+        # Serve the deployment CA so it can be downloaded and trusted. Without trusting
+        # it the browser rejects every platform certificate, and background fetches --
+        # such as Element's homeserver discovery -- fail with no way to accept an
+        # exception. The /ca* paths already redirect here via mtls-ca-redirect.
+        #
+        # Path and filename match the compose deployment, which serves /ca_public at
+        # `location ~ ^/ca/public/(.*)$`, so the published URL is identical and only the
+        # path inside the container differs.
+        volumeMounts:
+        - name: ca-bundle
+          mountPath: /usr/share/nginx/html/ca/public
+          readOnly: true
         startupProbe:
           httpGet:
             path: /
@@ -54,3 +66,24 @@ spec:
             port: 8080
           periodSeconds: 30
           failureThreshold: 3
+      volumes:
+      - name: ca-bundle
+        # The same three files the compose deployment writes into /ca_public via
+        # cfssl-init.sh, projected into one directory from the trust-manager Bundles.
+        projected:
+          sources:
+          - configMap:
+              name: ca-bundle
+              items:
+              - key: ca-cert.pem
+                path: ca_chain.pem
+          - configMap:
+              name: ca-intermediate
+              items:
+              - key: intermediate_ca.pem
+                path: intermediate_ca.pem
+          - configMap:
+              name: ca-root
+              items:
+              - key: root_ca.pem
+                path: root_ca.pem
