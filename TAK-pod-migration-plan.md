@@ -1,5 +1,34 @@
 # TAK Server Pod Migration Plan
 
+## Decision: Defer TAK Server process-per-Pod migration.
+
+Reason:
+The investigation confirmed that separation is technically plausible but would
+introduce dedicated Ignite, RBAC, networking, storage, certificate, probe and
+Linkerd complexity. Current measurements indicate that it would probably
+increase baseline memory, while not addressing the transient UserManager JVM
+memory that initiated the investigation.
+
+Retained findings:
+- TAK Server 5.7.43 uses Ignite 2.17.0.
+- Kubernetes discovery uses takserver-ignite in namespace takserver.
+- UserManager is an Ignite client of the messaging-hosted
+  distributed-user-file-manager service.
+- The current combined workload consumes approximately 2.3–2.4 GiB in
+  disposable measurements.
+- The current startup scripts have signal-handling, probe and shared-file
+  generation improvement opportunities.
+
+Near-term action:
+Keep the single-Pod topology. Measure UserManager JVM memory and reduce
+concurrent UserManager invocations if this safely controls peak consumption.
+Only implement startup or probe improvements that have an independently
+demonstrated operational benefit.
+
+Revisit when:
+Process isolation becomes an explicit requirement, memory capacity increases,
+or a supported TAK deployment model makes the split substantially simpler.
+
 ## Execution update — 2026-08-22
 
 The exact local image `ghcr.io/pvarki/tak-server:5.7.43-260728` was inspected read-only. Its digest was `sha256:c90842d7d16396fdf085fd1db8039c761e471b80ebcdd56b840f5b5a4b8299f8`.
@@ -56,7 +85,7 @@ A second `kubectl top` snapshot after the stack stabilized reported approximatel
 
 The snapshots vary materially by process and time, reinforcing that requests and limits must be based on a longer steady-state/peak observation window. A later repository `task up` run recreated `kind-opendefence-kind` and reached the existing TAK deployment successfully. Its current snapshot was: `takapi` 596MiB, `takmsg` 676MiB, `takconfig` 337MiB, `takplug` 285MiB, `takreten` 293MiB, `takrmapi` 215MiB, nginx 7MiB, and Linkerd 5MiB. This remains baseline-only and does not include a dedicated Ignite JVM or extra proxies.
 
-The minimum discovery prerequisite was then added as a standalone cross-namespace component under `k8s/tak-ignite-discovery/base`. It creates namespace `takserver`, a namespace-scoped Role with only `get` on core `endpoints`, and a RoleBinding for `app-tak/tak`. It is composed by both local and cloud app aggregators rather than the namespace-transformed `app-tak` overlay. The app-tak overlay and both app aggregators render successfully.
+The discovery RBAC component exists under `k8s/tak-ignite-discovery/base` only as disposable-test material. It is intentionally not composed by the local or cloud production app aggregators. Until migration approval, it must be rendered into a disposable overlay or generated under `/tmp` and must not be applied to a shared environment.
 
 No TAK workload split has been applied. The full split remains gated by the dedicated-Ignite/UserManager functional test and a representative measured memory baseline that includes a dedicated Ignite JVM and additional Linkerd proxies. Exact 5.7.43 image inspection has confirmed both TAK Server and TAKCL/UserManager use `takserver-ignite` and namespace `takserver` in their Kubernetes discovery paths; functional compatibility across separated Pods is still unproven.
 
@@ -67,6 +96,52 @@ The split is technically plausible, and the exact local `5.7.43-260728` image ha
 Proceed independently with deterministic startup, `exec`, probe work, runtime port ownership, and memory measurement. Do not begin the full Pod split until TAK Server discovery, TAKCL/UserManager discovery, and a measured memory budget are resolved.
 
 Only supporting monitoring and discovery-RBAC resources have been added so far. No TAK workload split, TAK configuration change, production configuration change, or production deployment has been performed.
+
+## Decision update — pause the migration
+
+The current recommendation is to pause the full Pod split. The investigation produced useful compatibility and operational evidence, but it did not establish that separation provides enough benefit to justify the additional Ignite, ServiceAccount, storage, networking, Linkerd, probe, and memory complexity.
+
+The strongest reasons to pause are:
+
+- The current single Pod is operationally simple and already runs the TAK processes together with embedded Ignite.
+- The measured TAK workload is approximately 2.3–2.4GiB across containers, with material variation between snapshots. A dedicated Ignite JVM and additional proxies would increase the budget before process-isolation benefits are demonstrated.
+- UserManager compatibility is not proven by a bare Ignite test. `enable_user.sh` requires the messaging-hosted `distributed-user-file-manager` Ignite service.
+- The exact official 5.7-RELEASE-43 Helm and Ignite build artifacts requested for a faithful dedicated-Ignite test were not present in the workspace. The local TAK image exposes TAK cluster startup scripts but no standalone Ignite entrypoint.
+- Runtime port ownership in the current shared network namespace remains unresolved; declared `containerPort` values are insufficient for a safe split design.
+- Shared generated files, certificates, authentication state, logs, and RWO storage would become explicit ownership and migration problems.
+
+This pause does not show that separation is impossible. It shows that the current evidence supports retaining the single-Pod topology while improving startup determinism, probes, observability, and memory measurement independently.
+
+### Findings retained for future reassessment
+
+- Exact local image inspection confirmed Ignite 2.17.0, Kubernetes discovery classes, the `takserver-ignite` Service name, and the `takserver` discovery namespace for both TAK Server and TAKCL/UserManager paths.
+- The minimum observed Kubernetes discovery permission for the bundled resolver is `get` on core `endpoints`; discovery clients still need permissions through their actual separate ServiceAccounts.
+- The empty `TAKIgniteConfig.tpl` works because messaging hosts embedded Ignite and the other processes use the shared Pod network namespace and loopback connectivity.
+- `start-tak.sh` regenerates shared files and launches Java in the foreground without `exec`; cluster-specific scripts use `exec`. This remains an independent hardening opportunity.
+- Metrics Server and the disposable kind workflow are available for future measurements.
+- Production local and cloud aggregators do not include the disposable discovery RBAC component.
+
+### Open questions before reconsidering a split
+
+1. Can the exact official 5.7-RELEASE-43 source/build archive be made available, including the Ignite Helm chart, Ignite Dockerfile, `ignite.sh`, RBAC templates, values, and extension-JAR build task?
+2. Does the official `.43` Ignite chart produce the expected `takserver` StatefulSet and headless `takserver-ignite` Service, and how does its image differ from the local TAK image?
+3. Is a dedicated Ignite server required for the desired separation, or is keeping messaging as the embedded Ignite host preferable?
+4. Can messaging reliably deploy `distributed-user-file-manager` and can `enable_user.sh` complete from a separated `takrmapi` Pod with the required files, certificates, and truststores?
+5. Which exact processes perform Kubernetes discovery, and what ServiceAccount, API resource, verb, and egress requirements does each use?
+6. What are the measured socket owners after correlating socket inodes, process IDs, `/proc/*/fd`, and startup logs inside the current shared Pod?
+7. Which files are authoritative state versus generated or temporary output, and can each be assigned a single owner without RWX storage or unsafe concurrent writers?
+8. What steady-state and peak memory budget is available after adding a dedicated Ignite JVM and one Linkerd proxy per separated Pod?
+9. Does process isolation outweigh the loss of single-Pod simplicity and the availability impact of one Ignite server?
+10. Which improvements should proceed regardless of the split decision: `exec`, fresh per-start markers, dependency-safe probes, stdout logging, memory metrics, or port attribution?
+
+### Recommended near-term work while paused
+
+- Keep the current single-Pod topology unchanged.
+- Measure longer steady-state and peak memory windows, including UserManager operations and representative TAK traffic.
+- Improve startup determinism and process signal handling independently, subject to normal review.
+- Replace placeholder probes with fresh per-start markers and local process checks; keep dependency-sensitive checks in readiness.
+- Capture runtime port ownership evidence before designing any future Service or NetworkPolicy split.
+- Obtain the official `.43` Ignite artifacts only if process isolation becomes a priority again.
 
 ## 1. Current state
 
@@ -117,7 +192,7 @@ The official TAK README states that configuration, messaging, and API are separa
 
 After Pod separation, loopback cannot reach the messaging Pod. A dedicated Ignite server or explicitly networked Ignite topology is therefore required.
 
-The official TAK issue on Kubernetes clustering reports that the Kubernetes discovery finder uses:
+The official TAK issue on Kubernetes clustering is supporting evidence from another source/version, not confirmation of 5.7.43 behavior. Exact 5.7.43 image inspection is the authority for the findings below. It reports that the Kubernetes discovery finder uses:
 
 ```text
 Service: takserver-ignite
@@ -136,14 +211,14 @@ This is a critical compatibility concern because this repository uses namespace 
     igniteClusterNamespace="app-tak"/>
 ```
 
-Changing `TAKIgniteConfig.xml` alone must not be assumed sufficient. TAK Server's `IgniteConfigurationHolder` and TAKCL/UserManager may not use the same discovery configuration. The public issue evidence about a hardcoded `takserver` namespace must not be generalized from UserManager to TAK Server without checking both implementations in 5.7.43.
+Changing `TAKIgniteConfig.xml` alone must not be assumed sufficient. Exact 5.7.43 inspection confirms that TAK Server's `IgniteConfigurationHolder` and TAKCL/UserManager both select `takserver-ignite` and namespace `takserver` in their Kubernetes discovery paths, but they remain separate clients with separate ServiceAccount and mounted-file requirements.
 
 ### Separate TAK Server versus UserManager discovery gate
 
 The exact 5.7.43 artifacts must be inspected separately for:
 
-- TAK Server `IgniteConfigurationHolder`: confirm whether `igniteClusterNamespace` is honored and whether the Service name remains hardcoded.
-- TAKCL/UserManager classes and launch scripts: confirm namespace, Service name, discovery mode, Ignite ports, and whether they read `TAKIgniteConfig.xml` or use independent defaults.
+- TAK Server `IgniteConfigurationHolder`: confirmed exact 5.7.43 Kubernetes path and hardcoded Service/namespace behavior; functional separated-Pod operation remains to test.
+- TAKCL/UserManager classes and launch scripts: confirmed exact 5.7.43 Service, namespace, client mode, and Ignite helper behavior; mounted-file and functional requirements remain to test.
 - `UserManager.jar` invocation from `takrmapi`: confirm working directory, mounted `CoreConfig.xml`, `TAKIgniteConfig.xml`, certificates, truststore, and database configuration.
 - `enable_user.sh`: run it from the separated `takrmapi` Pod and verify it reaches the same Ignite topology and database.
 
@@ -156,19 +231,19 @@ Until this is proven, UserManager connectivity is a release blocker for the spli
 | TAK has separate configuration, messaging, and API processes | Confirmed by official TAK source |
 | Messaging can host embedded Ignite | Confirmed by official TAK README |
 | API may connect to messaging-hosted Ignite | Confirmed by official TAK README |
-| Kubernetes discovery uses `takserver-ignite` | Evidence from an official TAK issue/source version; unverified for 5.7.43 |
-| Kubernetes namespace may be hardcoded as `takserver` | Evidence from an official TAK issue/source version; unverified for 5.7.43 |
+| Kubernetes discovery uses `takserver-ignite` | Confirmed in the inspected 5.7.43 image for TAK Server and TAKCL/UserManager |
+| Kubernetes namespace is `takserver` | Confirmed in the inspected 5.7.43 image for TAK Server and TAKCL/UserManager |
 | Dedicated Ignite is needed after Pod separation | Source-supported inference |
 | Retention and plugin-manager cluster support | Unresolved for 5.7.43 |
-| Discovery uses Pods, Endpoints, or EndpointSlices | Unresolved; inspect bundled Ignite classes |
-| Exact Ignite discovery and communication ports | Unresolved for 5.7.43 |
-| Ignite Kubernetes dependencies are in the image | Unresolved |
-| `start-tak.sh` uses `exec` and makes Java PID 1 | Supplied 5.7.43 artifact fact says false; exact deployed-image option ordering remains unresolved |
-| Official startup markers and health scripts | Unresolved for deployed image |
+| Discovery uses core Endpoints | Confirmed for the inspected Ignite 2.17.0 Kubernetes resolver; other clients still require independent verification |
+| Exact Ignite discovery and communication ports | Ignite 2.17.0 defaults and runtime listeners observed; final separated-Pod allow-list still requires test evidence |
+| Ignite Kubernetes dependencies are in the image | Confirmed in the inspected image |
+| `start-tak.sh` uses `exec` and makes Java PID 1 | Confirmed false in the inspected image; cluster startup scripts use `exec` |
+| Official startup markers and health scripts | Confirmed in the inspected image; stale-log handling still requires redesign |
 | `TAKIgniteConfig.tpl` is an empty root element | Confirmed artifact fact supplied for this assessment |
 | `start-tak.sh` runs Java foreground without `exec` | Confirmed artifact fact supplied for this assessment |
 | Each TAK container regenerates shared files | Confirmed artifact fact supplied for this assessment |
-| TAK Server and UserManager use the same namespace/discovery settings | Unresolved; must verify independently in 5.7.43 |
+| TAK Server and UserManager use the same namespace/discovery settings | Confirmed for Service/namespace in inspected 5.7.43 bytecode; functional separated-Pod compatibility remains unresolved |
 | `enable_user.sh` works from separated `takrmapi` Pod | Unresolved |
 
 Public official source exposes 5.7-RELEASE-14, not the deployed build 43:
@@ -306,7 +381,7 @@ For each client, document:
 - NetworkPolicy egress to the Kubernetes API;
 - whether the target namespace is `app-tak` or `takserver`.
 
-If discovery targets namespace `takserver` while workloads run in `app-tak`, create the minimum required RoleBindings in `takserver` for the specific `app-tak` ServiceAccounts, subject to Kubernetes authorization semantics. For the confirmed resolver this means namespace-scoped `get endpoints` access, plus NetworkPolicy egress to the Kubernetes API Service. Do not grant broad cluster-wide permissions based on examples from another TAK version.
+If discovery targets namespace `takserver` while workloads run in `app-tak`, create the minimum required RoleBindings in `takserver` for every actual discovery client, subject to Kubernetes authorization semantics. The disposable test must cover separate ServiceAccounts for the Ignite server in `takserver`, configuration, messaging, `takrmapi`/UserManager, and each later TAK process that performs discovery. For the confirmed resolver this means namespace-scoped `get endpoints` access. Do not make NetworkPolicy part of the first discovery test; add Kubernetes API and Ignite egress restrictions only in a later, independently observed step.
 
 ## 8. Probes and startup
 
@@ -421,22 +496,24 @@ Acceptance: Java is PID 1, SIGTERM produces clean shutdown, and probes cannot be
 
 Rollback: restore prior startup script/probes.
 
-### Phase 4 — Dedicated Ignite and UserManager proof
+### Phase 4 — Dedicated Ignite, messaging, and UserManager proof
 
-Add one Ignite workload and a headless Service named `takserver-ignite`. Enable cluster mode only after Phase 0 confirms the exact TAK Server and UserManager semantics. Do not rename the Service to `tak-ignite` based on repository naming preferences.
+Create a disposable test topology, not a production overlay, with this minimum sequence: PostgreSQL; one dedicated Ignite workload and headless Service named `takserver-ignite`; configuration if required by the supported startup path; messaging; `takrmapi`; then `enable_user.sh`/UserManager. Add API only afterward with the atomic DNS migration, followed by retention and plugin manager. A bare-Ignite test may validate discovery and RBAC, but is not evidence that UserManager works because `TakclIgniteHelper` requires the `distributed-user-file-manager` service deployed by messaging.
 
 Acceptance:
 
 - Ignite Pod is ready.
 - RBAC is minimal and correct.
-- TAK processes join Ignite.
+- Ignite discovery and direct Pod-IP communication work without NetworkPolicy.
+- Every discovery client uses its intended ServiceAccount and has only the required `get endpoints` permission.
+- Messaging deploys `distributed-user-file-manager`.
 - Discovery retries stop.
 - UserManager/TAKCL operations, including `enable_user.sh`, succeed from `takrmapi`.
-- Messaging and API functional tests pass.
+- PostgreSQL effects are attributed to the messaging-hosted distributed service unless runtime evidence shows UserManager opens PostgreSQL directly.
 
 This is the first phase that performs the functional UserManager test against dedicated Ignite. Phase 0 is static verification only unless a separate disposable test topology is deliberately created.
 
-Rollback: restore empty standalone Ignite configuration and remove Ignite resources.
+Rollback: delete the disposable test topology. No production rollback is involved.
 
 ### Phase 5 — API separation and atomic `takrmapi` migration
 
@@ -474,7 +551,7 @@ Rollback: restore the affected process to the aggregate Pod or temporarily disab
 
 ### Phase 9 — NetworkPolicy and Linkerd hardening
 
-Add only verified flows and exact Ignite port exclusions.
+After Phase 4 proves discovery and direct Ignite communication without NetworkPolicy, add restrictive policies as a separate disposable test step. Add only verified flows and exact Ignite port exclusions so RBAC, connectivity, and policy failures remain distinguishable.
 
 Acceptance: allowed flows work, denied flows are denied, TAK TLS/mTLS remains intact, and Linkerd metrics are normal.
 
@@ -534,13 +611,13 @@ This validates rendering and partial admission only. It does not validate startu
 
 | Risk | Likelihood | Impact |
 |---|---:|---:|
-| 5.7.43 hardcodes incompatible namespace/service | High | Critical |
+| UserManager cannot reach messaging's `distributed-user-file-manager` across the separated topology | High | Critical |
 | RWO PVCs cannot be shared across Pods/nodes | High | Critical |
 | Shared startup-generation races | High | High |
 | Total memory exceeds cluster budget after dedicated Ignite and proxies | High | High |
 | Incomplete Ignite port exclusions | Medium | Critical |
 | Retention/plugin behavior differs in cluster mode | Medium | High |
-| UserManager/TAKCL hardcodes incompatible namespace or Service | High | Critical |
+| A discovery client receives no `get endpoints` permission because it uses a distinct ServiceAccount | High | Critical |
 | `enable_user.sh` loses required files or connectivity after separation | High | Critical |
 | API certificate hostname mismatch | Medium | High |
 | Missing Ignite Kubernetes RBAC | Medium | High |
@@ -549,21 +626,20 @@ This validates rendering and partial admission only. It does not validate startu
 
 ## 14. Human decisions required
 
-1. Can the exact 5.7.43 image, TAKCL/UserManager artifacts, and startup scripts be inspected?
-2. Does TAK Server honor `igniteClusterNamespace` while UserManager/TAKCL hardcodes `takserver`?
-3. Is namespace `app-tak` fixed, or may TAK use the namespace expected by UserManager?
-4. What memory budget is actually available, and what baseline observation window is representative?
-5. Is one-Ignite availability acceptable?
-6. Which TAK listeners must remain externally reachable?
-7. Is federation in scope?
-8. Can configuration and certificate state be converted from RWO files to Secrets/ConfigMaps?
-9. Can logs move from shared files to stdout?
-10. Is controlled downtime acceptable for migration phases?
+1. Is a disposable test topology with PostgreSQL, messaging, and `distributed-user-file-manager` available for the UserManager test?
+2. What memory budget is actually available, and what baseline observation window is representative?
+3. Is one-Ignite availability acceptable?
+4. Which TAK listeners must remain externally reachable?
+5. Is federation in scope?
+6. Can configuration and certificate state be converted from RWO files to Secrets/ConfigMaps?
+7. Can logs move from shared files to stdout?
+8. Can the exact official 5.7-RELEASE-43 Ignite source/build archive be supplied if the split is reconsidered?
+9. Is controlled downtime acceptable for migration phases?
 
 ## Recommendation
 
-Proceed with artifact verification, deterministic startup, `exec`, improved probes, runtime port ownership measurement, and memory baseline collection in a disposable or non-production environment. These phases may proceed independently.
+Proceed only with low-risk, independently useful work: deterministic startup, `exec`, improved probes, runtime port ownership measurement, and longer memory baseline collection in a disposable or non-production environment. These do not commit the project to a Pod split.
 
 Do not begin the full Pod split until exact 5.7.43 TAK Server and UserManager/Ignite behavior, the required `takserver-ignite` Service/namespace handling, `enable_user.sh` from the separated `takrmapi` Pod, storage ownership, runtime port ownership, measured memory capacity, and Linkerd/NetworkPolicy connectivity are proven.
 
-The smallest supportable target is one Pod per TAK process, one Ignite server, and `takrmapi` plus nginx together—but only after those prerequisites are satisfied.
+The smallest previously proposed target remains one Pod per TAK process, one Ignite server, and `takrmapi` plus nginx together, but it is no longer the immediate recommendation. Reconsider it only if the open questions are answered and the measured operational benefit justifies the added complexity.
