@@ -14,6 +14,7 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 | `bl.<domain>`         | Battlelog integration |
 | `mtx.<domain>`        | MediaMTX integration API |
 | `tak.<domain>`        | TAK integration API / Admin UI |
+| `tak-ephemeral.<domain>`    | TAK ephemeral API |
 | `cryptpad.<domain>`         | CryptPad app |
 | `sandbox.cryptpad.<domain>` | CryptPad sandbox |
 | `rmcryptpad.<domain>`       | CryptPad integration API / OIDC issuer |
