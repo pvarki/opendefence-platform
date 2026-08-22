@@ -298,6 +298,20 @@ tasks:
         KUBEFLAGS: "--kubeconfig {{.CLOUD_KUBECONFIG}}"
         KUSTOMIZE_ROOT: "{{.CLOUD_KUSTOMIZE_ROOT}}"
 
+  admin_code:
+    desc: "Mint a single-use admin login code from the deployed rmapi (usage: task admin_code [-- CLAIMS_JSON])"
+    preconditions:
+    - sh: command -v kubectl >/dev/null 2>&1
+      msg: kubectl is required to reach rmapi
+    cmds:
+    # Which cluster this lands on is worth seeing; it goes to stderr so stdout stays
+    # just the code and can be piped.
+    - echo "minting an admin code on $(kubectl config current-context)" >&2
+    # Without claims rmapi defaults to {"anon_admin_session": true}, the admin enrolment code.
+    - >-
+      kubectl {{.KUBEFLAGS}} exec -n opendefence-system deployment/rmapi -c rmapi --
+      rasenmaeher_api addcode {{.CLI_ARGS}}
+
   zarf:package:cloud:
     desc: Build the cloud Zarf package from the phased cloud kustomizations
     vars:
