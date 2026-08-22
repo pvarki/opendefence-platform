@@ -24,6 +24,38 @@ Disposable kind observations:
 - Metrics Server was unavailable, so `kubectl top` measurements could not be collected.
 - Port attribution remains limited by the shared network namespace; socket inode/PID correlation confirms Java ownership for some listeners but does not produce container-level ownership in the current Pod.
 
+Metrics Server was subsequently added under `k8s/monitoring-metrics-server` and validated in the disposable kind workflow. The Metrics API became available and `kubectl top` succeeded. A ready current-Pod snapshot reported approximately:
+
+| Container | Memory |
+|---|---:|
+| `takapi` | 610–625MiB |
+| `takmsg` | 655–692MiB |
+| `takconfig` | 341MiB |
+| `takreten` | 221–251MiB |
+| `takplug` | 222–241MiB |
+| `takrmapi` | 235–268MiB |
+| `tak-ui-nginx` | 7MiB |
+| Linkerd proxy | 4–6MiB |
+
+The current combined TAK Pod therefore measured approximately 2.3–2.4GiB across containers during this snapshot. This is a baseline, not a target budget or acceptance threshold. It excludes the future dedicated Ignite JVM and additional Linkerd proxies and needs longer steady-state and peak observations.
+
+The follow-up disposable-kind run validated the proposed authorization shape: a temporary ServiceAccount in `app-tak`, bound through a RoleBinding in temporary namespace `takserver`, was authorized for `get/list/watch` on Pods, Services, Endpoints, and EndpointSlices. Every check returned `yes`. The test resources were deleted afterward. This proves the Kubernetes authorization pattern only; it does not prove that Ignite uses every listed resource or that live discovery succeeds.
+
+A second `kubectl top` snapshot after the stack stabilized reported approximately:
+
+| Container | Memory |
+|---|---:|
+| `takapi` | 635MiB |
+| `takmsg` | 618MiB |
+| `takconfig` | 344MiB |
+| `takplug` | 288MiB |
+| `takreten` | 302MiB |
+| `takrmapi` | 196MiB |
+| `tak-ui-nginx` | 7MiB |
+| Linkerd proxy | 4MiB |
+
+The snapshots vary materially by process and time, reinforcing that requests and limits must be based on a longer steady-state/peak observation window. The disposable cluster was destroyed after validation.
+
 Execution stopped before changing application manifests. The full split remains gated by the namespace/RBAC decision for workloads in `app-tak` discovering the required `takserver` namespace and by a representative measured memory baseline that includes a dedicated Ignite JVM and additional Linkerd proxies.
 
 ## Executive conclusion
