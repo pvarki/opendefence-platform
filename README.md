@@ -46,8 +46,11 @@ task           # list all available tasks
 A fresh deployment has no users. Get a single-use login code:
 
 ```bash
-kubectl exec -n opendefence-system deployment/rmapi -c rmapi -- rasenmaeher_api addcode
+task admin_code
 ```
+
+It runs against the current kubecontext, which it prints on stderr, so piping gets you
+just the code. Different claims can be passed through: `task admin_code -- '{...}'`.
 
 Or use a script to import an admin certificate straight into a Firefox profile:
 
