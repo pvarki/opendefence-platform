@@ -54,19 +54,19 @@ A second `kubectl top` snapshot after the stack stabilized reported approximatel
 | `tak-ui-nginx` | 7MiB |
 | Linkerd proxy | 4MiB |
 
-The snapshots vary materially by process and time, reinforcing that requests and limits must be based on a longer steady-state/peak observation window. The disposable cluster was destroyed after validation.
+The snapshots vary materially by process and time, reinforcing that requests and limits must be based on a longer steady-state/peak observation window. A later repository `task up` run recreated `kind-opendefence-kind` and reached the existing TAK deployment successfully. Its current snapshot was: `takapi` 596MiB, `takmsg` 676MiB, `takconfig` 337MiB, `takplug` 285MiB, `takreten` 293MiB, `takrmapi` 215MiB, nginx 7MiB, and Linkerd 5MiB. This remains baseline-only and does not include a dedicated Ignite JVM or extra proxies.
 
 The minimum discovery prerequisite was then added as a standalone cross-namespace component under `k8s/tak-ignite-discovery/base`. It creates namespace `takserver`, a namespace-scoped Role with only `get` on core `endpoints`, and a RoleBinding for `app-tak/tak`. It is composed by both local and cloud app aggregators rather than the namespace-transformed `app-tak` overlay. The app-tak overlay and both app aggregators render successfully.
 
-No TAK workload split has been applied. The full split remains gated by the dedicated-Ignite/UserManager functional test, exact 5.7.43 discovery compatibility, and a representative measured memory baseline that includes a dedicated Ignite JVM and additional Linkerd proxies.
+No TAK workload split has been applied. The full split remains gated by the dedicated-Ignite/UserManager functional test and a representative measured memory baseline that includes a dedicated Ignite JVM and additional Linkerd proxies. Exact 5.7.43 image inspection has confirmed both TAK Server and TAKCL/UserManager use `takserver-ignite` and namespace `takserver` in their Kubernetes discovery paths; functional compatibility across separated Pods is still unproven.
 
 ## Executive conclusion
 
-The split is technically plausible, but implementation should not begin until the exact `5.7-RELEASE-43` image artifacts are inspected. The repository does not contain `start-tak.sh`, `firstrun_rm.sh`, the deployed `TAKIgniteConfig.tpl`, or the bundled Ignite version. The current artifact facts supplied for this assessment are that `TAKIgniteConfig.tpl` is an empty root element, `start-tak.sh` runs Java in the foreground without `exec`, and each TAK container regenerates shared files. The unusual JVM option ordering still requires verification against the deployed image.
+The split is technically plausible, and the exact local `5.7.43-260728` image has now been inspected. Its digest is `sha256:c90842d7d16396fdf085fd1db8039c761e471b80ebcdd56b840f5b5a4b8299f8`. The image confirms the empty Ignite template, foreground Java without `exec`, regeneration of shared files by each TAK container, unusual `java -jar -Xmx...` ordering in `start-tak.sh`, Ignite 2.17.0, and hardcoded Kubernetes discovery Service `takserver-ignite`/namespace `takserver` in both TAK Server and TAKCL/UserManager paths.
 
 Proceed independently with deterministic startup, `exec`, probe work, runtime port ownership, and memory measurement. Do not begin the full Pod split until TAK Server discovery, TAKCL/UserManager discovery, and a measured memory budget are resolved.
 
-No manifests were modified during planning.
+Only supporting monitoring and discovery-RBAC resources have been added so far. No TAK workload split, TAK configuration change, production configuration change, or production deployment has been performed.
 
 ## 1. Current state
 
