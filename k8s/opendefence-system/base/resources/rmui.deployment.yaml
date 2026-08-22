@@ -36,14 +36,7 @@ spec:
         ports:
         - containerPort: 8080
           name: http
-        # Serve the deployment CA so it can be downloaded and trusted. Without trusting
-        # it the browser rejects every platform certificate, and background fetches --
-        # such as Element's homeserver discovery -- fail with no way to accept an
-        # exception. The /ca* paths already redirect here via mtls-ca-redirect.
-        #
-        # Path and filename match the compose deployment, which serves /ca_public at
-        # `location ~ ^/ca/public/(.*)$`, so the published URL is identical and only the
-        # path inside the container differs.
+        # Serve the deployment CA so it can be downloaded and trusted.
         volumeMounts:
         - name: ca-bundle
           mountPath: /usr/share/nginx/html/ca/public
