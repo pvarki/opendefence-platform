@@ -153,16 +153,32 @@ spec:
           mountPath: /le_certs
         - name: shared-tak
           mountPath: /pvarki
+        # The image script is not executable and checks /logs, while this Pod's
+        # log symlink resolves under /opt/tak/data/logs. This marker is still
+        # persistent, so stale logs can satisfy the probe after a restart.
+        startupProbe:
+          exec:
+            command: ["/bin/sh", "-c", "grep -q 'Started TAK Server config Microservice' /opt/tak/data/logs/takserver-config.log"]
+          failureThreshold: 60
+          periodSeconds: 5
+          timeoutSeconds: 5
+        # Confirms the TAK Java process exists; it does not prove dependency or
+        # application health. Dependency failures belong in readiness checks.
         livenessProbe:
           exec:
-            command: ["true"] # FIXME: Implement proper health check
+            command: ["/bin/sh", "-c", "pgrep -f 'takserver.war' >/dev/null"]
           initialDelaySeconds: 60
-          periodSeconds: 10
+          periodSeconds: 15
+          failureThreshold: 3
+          timeoutSeconds: 5
+        # Confirms the configuration startup marker, but is not a fresh
+        # per-process marker and therefore has the stale-log caveat above.
         readinessProbe:
           exec:
-            command: ["true"] # FIXME: Implement proper health check
-          initialDelaySeconds: 30
-          periodSeconds: 5
+            command: ["/bin/sh", "-c", "grep -q 'Started TAK Server config Microservice' /opt/tak/data/logs/takserver-config.log"]
+          periodSeconds: 10
+          failureThreshold: 3
+          timeoutSeconds: 5
         resources:
           requests:
             cpu: "50m"
@@ -185,14 +201,25 @@ spec:
             name: tak-secrets
         env: *takserver-env
         volumeMounts: *tak-mounts
+        # 8089 is assumed to be messaging-owned. This proves the listener is
+        # accepting connections, not that every messaging dependency is ready.
+        startupProbe:
+          tcpSocket:
+            port: 8089
+          failureThreshold: 30 # 30 × 10s = 5 minutes to wait for takmsg/Ignite
+          periodSeconds: 10
+        # Listener liveness avoids restarting messaging for transient Ignite or
+        # PostgreSQL outages; those conditions should affect readiness instead.
         livenessProbe:
-          exec:
-            command: ["true"] # FIXME: Implement proper health check
+          tcpSocket:
+            port: 8089
           initialDelaySeconds: 60
           periodSeconds: 10
+        # TCP readiness is intentionally limited to the observed messaging
+        # listener and is not a functional TAK message-flow check.
         readinessProbe:
-          exec:
-            command: ["true"] # FIXME: Implement proper health check
+          tcpSocket:
+            port: 8089
           initialDelaySeconds: 30
           periodSeconds: 5
         resources:
@@ -217,17 +244,22 @@ spec:
             name: tak-secrets
         env: *takserver-env
         volumeMounts: *tak-mounts
+        # 8443 is assumed to be API-owned. This proves the API listener starts,
+        # but not that authentication, Ignite, or PostgreSQL operations work.
         startupProbe:
           tcpSocket:
             port: 8443
           failureThreshold: 30 # 30 × 10s = 5 minutes to wait for takmsg/Ignite
           periodSeconds: 10
+        # Listener liveness avoids restart loops during temporary dependency
+        # outages; dependency-sensitive validation belongs in readiness.
         livenessProbe:
           tcpSocket:
             port: 8443
           initialDelaySeconds: 0
           periodSeconds: 15
           failureThreshold: 3
+        # TCP readiness is not a functional API or external TAK-client check.
         readinessProbe:
           tcpSocket:
             port: 8443
@@ -261,16 +293,32 @@ spec:
           mountPath: /ca_public
         - name: shared-tak
           mountPath: /pvarki
+        # No retention endpoint or bundled readiness script exists. The JAR
+        # process is the only image-level startup evidence currently available.
+        startupProbe:
+          exec:
+            command: ["/bin/sh", "-c", "pgrep -f 'takserver-retention.jar' >/dev/null"]
+          failureThreshold: 60
+          periodSeconds: 5
+          timeoutSeconds: 5
+        # Confirms the retention JVM remains alive, not that cleanup work is
+        # succeeding. A future fresh startup marker would provide stronger
+        # readiness evidence.
         livenessProbe:
           exec:
-            command: ["true"] # FIXME: Implement proper health check
+            command: ["/bin/sh", "-c", "pgrep -f 'takserver-retention.jar' >/dev/null"]
           initialDelaySeconds: 60
-          periodSeconds: 10
+          periodSeconds: 15
+          failureThreshold: 3
+          timeoutSeconds: 5
+        # Process presence is a conservative readiness signal only; it does not
+        # prove retention initialization or successful database work.
         readinessProbe:
           exec:
-            command: ["true"] # FIXME: Implement proper health check
-          initialDelaySeconds: 30
-          periodSeconds: 5
+            command: ["/bin/sh", "-c", "pgrep -f 'takserver-retention.jar' >/dev/null"]
+          periodSeconds: 10
+          failureThreshold: 3
+          timeoutSeconds: 5
         resources:
           requests:
             cpu: "50m"
@@ -299,16 +347,31 @@ spec:
           mountPath: /ca_public
         - name: shared-tak
           mountPath: /pvarki
+        # No plugin-manager endpoint or bundled readiness script exists. The
+        # plugin-manager JAR process is the available startup signal.
+        startupProbe:
+          exec:
+            command: ["/bin/sh", "-c", "pgrep -f 'takserver-pm.jar' >/dev/null"]
+          failureThreshold: 60
+          periodSeconds: 5
+          timeoutSeconds: 5
+        # Confirms the plugin-manager JVM remains alive, not plugin operation.
+        # Do not use dependency failures as a liveness reason.
         livenessProbe:
           exec:
-            command: ["true"] # FIXME: Implement proper health check
+            command: ["/bin/sh", "-c", "pgrep -f 'takserver-pm.jar' >/dev/null"]
           initialDelaySeconds: 60
-          periodSeconds: 10
+          periodSeconds: 15
+          failureThreshold: 3
+          timeoutSeconds: 5
+        # Process presence is conservative and does not prove plugin-manager
+        # initialization or plugin deployment success.
         readinessProbe:
           exec:
-            command: ["true"] # FIXME: Implement proper health check
-          initialDelaySeconds: 30
-          periodSeconds: 5
+            command: ["/bin/sh", "-c", "pgrep -f 'takserver-pm.jar' >/dev/null"]
+          periodSeconds: 10
+          failureThreshold: 3
+          timeoutSeconds: 5
         resources:
           requests:
             cpu: "50m"
