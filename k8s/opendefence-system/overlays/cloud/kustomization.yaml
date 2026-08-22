@@ -23,7 +23,7 @@ images:
   newTag: openldap-2.5.14
 - name: rmapi
   newName: ghcr.io/pvarki/rasenmaeher-api
-  newTag: 1.18.3-260822-pr176
+  newTag: 1.18.3-260822
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-fdf-ui
   newTag: 2.6.2-260811
