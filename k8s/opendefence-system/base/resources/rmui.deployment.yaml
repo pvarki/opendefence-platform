@@ -61,8 +61,6 @@ spec:
           failureThreshold: 3
       volumes:
       - name: ca-bundle
-        # The same three files the compose deployment writes into /ca_public via
-        # cfssl-init.sh, projected into one directory from the trust-manager Bundles.
         projected:
           sources:
           - configMap:
