@@ -39,7 +39,7 @@ Metrics Server was subsequently added under `k8s/monitoring-metrics-server` and 
 
 The current combined TAK Pod therefore measured approximately 2.3–2.4GiB across containers during this snapshot. This is a baseline, not a target budget or acceptance threshold. It excludes the future dedicated Ignite JVM and additional Linkerd proxies and needs longer steady-state and peak observations.
 
-The follow-up disposable-kind run validated the proposed authorization shape: a temporary ServiceAccount in `app-tak`, bound through a RoleBinding in temporary namespace `takserver`, was authorized for `get/list/watch` on Pods, Services, Endpoints, and EndpointSlices. Every check returned `yes`. The test resources were deleted afterward. This proves the Kubernetes authorization pattern only; it does not prove that Ignite uses every listed resource or that live discovery succeeds.
+The follow-up disposable-kind run validated the proposed cross-namespace authorization shape: a temporary ServiceAccount in `app-tak`, bound through a RoleBinding in temporary namespace `takserver`, was authorized for `get/list/watch` on Pods, Services, Endpoints, and EndpointSlices. Every check returned `yes`. The test resources were deleted afterward. Exact Ignite bytecode inspection subsequently narrowed the confirmed resolver requirement to authenticated `get` on `endpoints` for `takserver-ignite`; the broader disposable permission test remains conservative evidence only.
 
 A second `kubectl top` snapshot after the stack stabilized reported approximately:
 
@@ -56,7 +56,9 @@ A second `kubectl top` snapshot after the stack stabilized reported approximatel
 
 The snapshots vary materially by process and time, reinforcing that requests and limits must be based on a longer steady-state/peak observation window. The disposable cluster was destroyed after validation.
 
-Execution stopped before changing application manifests. The full split remains gated by the namespace/RBAC decision for workloads in `app-tak` discovering the required `takserver` namespace and by a representative measured memory baseline that includes a dedicated Ignite JVM and additional Linkerd proxies.
+The minimum discovery prerequisite was then added as a standalone cross-namespace component under `k8s/tak-ignite-discovery/base`. It creates namespace `takserver`, a namespace-scoped Role with only `get` on core `endpoints`, and a RoleBinding for `app-tak/tak`. It is composed by both local and cloud app aggregators rather than the namespace-transformed `app-tak` overlay. The app-tak overlay and both app aggregators render successfully.
+
+No TAK workload split has been applied. The full split remains gated by the dedicated-Ignite/UserManager functional test, exact 5.7.43 discovery compatibility, and a representative measured memory baseline that includes a dedicated Ignite JVM and additional Linkerd proxies.
 
 ## Executive conclusion
 
@@ -284,12 +286,15 @@ Keep TAK binary/TLS listener ports skipped inbound in Linkerd until verified. In
 
 Use namespace-scoped RBAC unless exact source inspection proves otherwise.
 
-Kubernetes discovery may be performed by every TAK JVM and by UserManager/TAKCL, not only by the Ignite server. Each discovery client must therefore be assigned an explicit ServiceAccount and independently verified Kubernetes API egress. The exact resource set must be verified from each bundled implementation:
+Kubernetes discovery may be performed by every TAK JVM and by UserManager/TAKCL, not only by the Ignite server. Each discovery client must therefore be assigned an explicit ServiceAccount and independently verified Kubernetes API egress.
 
-- Pods
-- Services
-- Endpoints
-- EndpointSlices, only if actually used
+The exact Ignite 2.17.0 Kubernetes service resolver in the 5.7.43 image constructs an authenticated Kubernetes API request to:
+
+```text
+/api/v1/namespaces/<namespace>/endpoints/<service>
+```
+
+The confirmed minimum permission for this resolver is `get` on the core `endpoints` resource in the discovery namespace. The resolver does not query Pods, Services, or EndpointSlices in this path. Pods, Services, or EndpointSlices must be added only if another client demonstrably queries them.
 
 For each client, document:
 
@@ -301,7 +306,7 @@ For each client, document:
 - NetworkPolicy egress to the Kubernetes API;
 - whether the target namespace is `app-tak` or `takserver`.
 
-If discovery targets namespace `takserver` while workloads run in `app-tak`, create the minimum required RoleBindings in `takserver` for the specific `app-tak` ServiceAccounts, subject to Kubernetes authorization semantics. Do not grant broad cluster-wide permissions based on examples from another TAK version.
+If discovery targets namespace `takserver` while workloads run in `app-tak`, create the minimum required RoleBindings in `takserver` for the specific `app-tak` ServiceAccounts, subject to Kubernetes authorization semantics. For the confirmed resolver this means namespace-scoped `get endpoints` access, plus NetworkPolicy egress to the Kubernetes API Service. Do not grant broad cluster-wide permissions based on examples from another TAK version.
 
 ## 8. Probes and startup
 
@@ -521,7 +526,7 @@ Observed:
 - No Pods were started.
 - Private images, credentials, certificates, PostgreSQL, Linkerd, and external DNS were unavailable for functional validation.
 - The disposable cluster was destroyed successfully.
-- No repository files were modified.
+- The later RBAC prerequisite change was rendered and checked statically; no application workload was deployed or split.
 
 This validates rendering and partial admission only. It does not validate startup, Ignite discovery, TAK inter-process communication, or end-to-end operation.
 
