@@ -1,0 +1,39 @@
+# The individual CAs, published alongside the combined chain so the Kubernetes
+# deployment exposes the same three files as the compose one, which cfssl-init.sh
+# writes into /ca_public: ca_chain.pem, intermediate_ca.pem and root_ca.pem.
+#
+# Scoped with namespaceSelector: unlike ca-bundle these are not general trust material,
+# only the UI serves them, so there is no reason to sync them into every namespace.
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  name: ca-root
+spec:
+  sources:
+  - useDefaultCAs: false
+  - secret:
+      name: "ca-secret"
+      key: "tls.crt"
+  target:
+    configMap:
+      key: "root_ca.pem"
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: opendefence-system
+---
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  name: ca-intermediate
+spec:
+  sources:
+  - useDefaultCAs: false
+  - secret:
+      name: "intermediate-ca-secret"
+      key: "tls.crt"
+  target:
+    configMap:
+      key: "intermediate_ca.pem"
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: opendefence-system

@@ -164,6 +164,53 @@ async def test_3_cert_advertises_ocsp_responder(
 
 
 @pytest.mark.asyncio
+async def test_3_1_ca_files_are_published(
+    leaf_and_issuer: tuple[x509.Certificate, x509.Certificate],
+) -> None:
+    """The CA files are published so a browser can be made to trust the deployment
+
+    Without a trusted CA the browser rejects every platform certificate. A warning can
+    be click-through accepted for a page, but not for a background fetch, so things
+    like Element's homeserver discovery fail with a misleading error.
+    """
+    # Same three files, at the same URLs, the compose deployment writes into /ca_public
+    # via cfssl-init.sh, so instructions and tooling work against either deployment.
+    base = f"{URL(API).origin()}/ca/public"
+    fetched: dict[str, list[x509.Certificate]] = {}
+    async with new_testcas_session() as client:
+        for name in ("ca_chain.pem", "intermediate_ca.pem", "root_ca.pem"):
+            resp = await client.get(f"{base}/{name}", timeout=DEFAULT_TIMEOUT)
+            resp.raise_for_status()
+            ctype = resp.headers.get("content-type", "")
+            body = await resp.text()
+            LOGGER.debug(f"{name}: content-type={ctype} bytes={len(body)}")
+            # The UI is a SPA whose catch-all answers unknown paths with index.html and
+            # a 200, so a status-only check would pass with nothing published at all.
+            assert "BEGIN CERTIFICATE" in body, f"{name} is not a PEM, got: {body[:120]!r}"
+            # Offered as a certificate by the browser rather than rendered as text.
+            assert "x509" in ctype, f"{name} has unexpected content-type {ctype!r}"
+            fetched[name] = x509.load_pem_x509_certificates(body.encode("utf-8"))
+
+    chain, intermediate, root = (fetched[k] for k in ("ca_chain.pem", "intermediate_ca.pem", "root_ca.pem"))
+    assert len(intermediate) == 1, "intermediate_ca.pem should hold exactly one certificate"
+    assert len(root) == 1, "root_ca.pem should hold exactly one certificate"
+    # cfssl-init.sh writes `cat intermediate root`, so order is part of the contract.
+    assert [c.subject for c in chain] == [intermediate[0].subject, root[0].subject], (
+        f"chain is not intermediate+root: {[c.subject.rfc4514_string() for c in chain]}"
+    )
+    assert root[0].subject == root[0].issuer, "root_ca.pem is not self-signed"
+
+    # The published chain must be the one actually in use. `task up` mints a fresh CA,
+    # so a stale bundle here would be trusted and still fail every connection.
+    _leaf, issuer = leaf_and_issuer
+    served_subjects = {c.subject.rfc4514_string() for c in chain}
+    assert issuer.subject.rfc4514_string() in served_subjects, (
+        f"the CA that signed the user cert is not in the published chain: "
+        f"{issuer.subject.rfc4514_string()} not in {served_subjects}"
+    )
+
+
+@pytest.mark.asyncio
 async def test_4_ocsp_good(
     session_with_testcas: aiohttp.ClientSession, leaf_and_issuer: tuple[x509.Certificate, x509.Certificate]
 ) -> None:

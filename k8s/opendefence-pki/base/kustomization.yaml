@@ -5,4 +5,5 @@ resources:
 - selfsigned-issuer.clusterissuer.yaml
 - ca-issuer.clusterissuer.yaml
 - ca-bundle.bundle.yaml
+- ca-split.bundle.yaml
 - rmapi-ocsp-signer.role.yaml
