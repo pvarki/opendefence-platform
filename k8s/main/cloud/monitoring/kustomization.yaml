@@ -6,7 +6,6 @@ resources:
 - ../../../monitoring-loki/overlays/cloud
 - ../../../monitoring-alloy/overlays/cloud
 - ../../../monitoring-kube-state-metrics/overlays/cloud
-- ../../../monitoring-metrics-server/overlays/cloud
 - ../../../monitoring-prometheus/overlays/cloud
 - ../../../monitoring-grafana/overlays/cloud
 - ../../../linkerd-viz/overlays/cloud
