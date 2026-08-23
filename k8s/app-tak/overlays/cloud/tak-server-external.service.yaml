@@ -10,9 +10,9 @@ spec:
   selector:
     app: tak-server
   ports:
-  - name: config
+  - name: takmsg
     port: 8089
-    targetPort: config
+    targetPort: takmsg
     protocol: TCP
   - name: datafeed-1
     port: 8090
@@ -34,9 +34,9 @@ spec:
     port: 8094
     targetPort: datafeed-5
     protocol: TCP
-  - name: secure
+  - name: takapi
     port: 8443
-    targetPort: secure
+    targetPort: takapi
     protocol: TCP
   - name: federation-v1
     port: 9000
