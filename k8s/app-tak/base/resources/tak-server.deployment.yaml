@@ -103,37 +103,6 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "config"]
-        ports:
-        - containerPort: 8089
-          name: config
-          protocol: TCP
-        - containerPort: 8090
-          name: datafeed-1
-          protocol: TCP
-        - containerPort: 8091
-          name: datafeed-2
-          protocol: TCP
-        - containerPort: 8092
-          name: datafeed-3
-          protocol: TCP
-        - containerPort: 8093
-          name: datafeed-4
-          protocol: TCP
-        - containerPort: 8094
-          name: datafeed-5
-          protocol: TCP
-        - containerPort: 8443
-          name: secure
-          protocol: TCP
-        - containerPort: 9000
-          name: federation-v1
-          protocol: TCP
-        - containerPort: 9001
-          name: federation-v2
-          protocol: TCP
-        - containerPort: 9002
-          name: federation-auth
-          protocol: TCP
         envFrom:
         - configMapRef:
             name: jvm-memory-config
@@ -199,6 +168,34 @@ spec:
             name: takserver-config
         - secretRef:
             name: tak-secrets
+        ports:
+        - containerPort: 8089
+          name: takmsg
+          protocol: TCP
+        - containerPort: 8090
+          name: datafeed-1
+          protocol: TCP
+        - containerPort: 8091
+          name: datafeed-2
+          protocol: TCP
+        - containerPort: 8092
+          name: datafeed-3
+          protocol: TCP
+        - containerPort: 8093
+          name: datafeed-4
+          protocol: TCP
+        - containerPort: 8094
+          name: datafeed-5
+          protocol: TCP
+        - containerPort: 9000
+          name: federation-v1
+          protocol: TCP
+        - containerPort: 9001
+          name: federation-v2
+          protocol: TCP
+        - containerPort: 9002
+          name: federation-auth
+          protocol: TCP
         env: *takserver-env
         volumeMounts: *tak-mounts
         # 8089 is assumed to be messaging-owned. This proves the listener is
@@ -233,6 +230,10 @@ spec:
         image: tak-image
         imagePullPolicy: IfNotPresent
         command: ["./opt/scripts/start-tak.sh", "api"]
+        ports:
+        - containerPort: 8443
+          name: takapi
+          protocol: TCP
         envFrom:
         - configMapRef:
             name: jvm-memory-config
