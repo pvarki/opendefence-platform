@@ -11,3 +11,4 @@ spec:
     group: cert-manager.io
   dnsNames:
   - grafana.localmaeher.dev.pvarki.fi
+  - grafana.localhost
