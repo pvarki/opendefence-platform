@@ -87,7 +87,7 @@ spec:
     - name: synapse-server
       port: 8008
   tls:
-    secretName: synapse-server-tls
+    secretName: matrix-tls
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -104,7 +104,7 @@ spec:
     - name: mas
       port: 8080
   tls:
-    secretName: mas-tls
+    secretName: matrix-tls
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
@@ -141,7 +141,7 @@ spec:
     - name: matrix-rtc
       port: 7880
   tls:
-    secretName: matrix-rtc-tls
+    secretName: matrix-tls
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
