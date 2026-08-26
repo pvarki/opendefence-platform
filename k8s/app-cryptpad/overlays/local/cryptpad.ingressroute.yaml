@@ -31,7 +31,7 @@ spec:
     - name: cryptpad
       port: cryptpadrmapi
   tls:
-    secretName: rmcryptpad-tls
+    secretName: cryptpad-tls
     options:
       name: mtls-strict
       namespace: opendefence-system

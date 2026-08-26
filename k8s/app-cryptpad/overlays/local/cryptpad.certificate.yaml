@@ -11,16 +11,4 @@ spec:
   dnsNames:
   - cryptpad.localmaeher.dev.pvarki.fi
   - sandbox.cryptpad.localmaeher.dev.pvarki.fi
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: rmcryptpad
-spec:
-  secretName: rmcryptpad-tls
-  issuerRef:
-    name: intermediate-ca-issuer
-    kind: ClusterIssuer
-    group: cert-manager.io
-  dnsNames:
   - rmcryptpad.localmaeher.dev.pvarki.fi
