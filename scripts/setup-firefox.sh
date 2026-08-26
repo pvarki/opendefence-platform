@@ -28,7 +28,7 @@ Options:
 Environment:
   NAMESPACE         Kubernetes namespace (default: opendefence-system)
   KUBE_CONTEXT      kubectl context to use (default: the current one)
-  HOST              Deployment host (default: read from the rmui certificate)
+  HOST              Deployment host (default: read from the public-tls certificate)
 USAGE
 }
 
@@ -285,7 +285,7 @@ rmapi() { kc exec deployment/rmapi -c rmapi -- "$@"; }
 kc get deployment rmapi >/dev/null || die "Cannot read the rmapi deployment in '$NAMESPACE'"
 
 if [[ -z "$HOST" ]]; then
-  for name in $(kc get certificate rmui -o jsonpath='{.spec.dnsNames[*]}' 2>/dev/null); do
+  for name in $(kc get certificate public-tls -o jsonpath='{.spec.dnsNames[*]}' 2>/dev/null); do
     [[ "$name" == *.localhost || "$name" == \** ]] && continue
     HOST="$name"
     break

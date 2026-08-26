@@ -109,4 +109,4 @@ spec:
             path: ca-cert.pem
       - name: opendefence-cert-manager-certs
         secret:
-          secretName: keycloak-tls
+          secretName: public-tls
