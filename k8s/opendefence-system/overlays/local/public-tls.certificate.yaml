@@ -1,14 +1,17 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: keycloak
+  name: public-tls
 spec:
-  secretName: keycloak-tls
+  secretName: public-tls
   issuerRef:
     name: intermediate-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:
-  - keycloak.localhost
+  - localmaeher.dev.pvarki.fi
+  - mtls.localmaeher.dev.pvarki.fi
   - kc.localmaeher.dev.pvarki.fi
   - mtls.kc.localmaeher.dev.pvarki.fi
+  - rmui.localhost
+  - keycloak.localhost

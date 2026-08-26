@@ -151,7 +151,7 @@ Never use any compose / nginx based reference from this folder, but do check the
 Why it is an anti-pattern:
 
 - Base includes many distinct concerns in one folder (Keycloak, OpenLDAP, RM API, RM UI).
-- Overlay introduces `rmui` routing/certificate resources while base namespace is `opendefence-system`, which increases coupling and drift risk.
+- Overlay introduces `rmui` routing and the shared `public-tls` certificate while base namespace is `opendefence-system`, which increases coupling and drift risk.
 - The folder has high resource volume and mixed ownership, making safe incremental changes harder.
 
 Relevant files:
@@ -159,7 +159,7 @@ Relevant files:
 - `k8s/opendefence-system/base/kustomization.yaml`
 - `k8s/opendefence-system/overlays/local/kustomization.yaml`
 - `k8s/opendefence-system/overlays/local/rmui.ingressroute.yaml`
-- `k8s/opendefence-system/overlays/local/rmui.certificate.yaml`
+- `k8s/opendefence-system/overlays/local/public-tls.certificate.yaml`
 
 Preferred direction for future work (documentation rule, not a required immediate refactor):
 

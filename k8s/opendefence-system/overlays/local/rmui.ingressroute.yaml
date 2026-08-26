@@ -24,7 +24,7 @@ spec:
     - name: rmui
       port: 80
   tls:
-    secretName: rmui-tls
+    secretName: public-tls
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -52,7 +52,7 @@ spec:
     - name: rmui
       port: 80
   tls:
-    secretName: rmui-mtls-tls
+    secretName: public-tls
     options:
       name: mtls-optional
       namespace: opendefence-system
