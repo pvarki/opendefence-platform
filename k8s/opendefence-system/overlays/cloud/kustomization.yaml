@@ -5,7 +5,6 @@ namespace: opendefence-system
 
 resources:
 - ../../base
-- openldap.certificate.yaml
 - public-tls.certificate.yaml
 - rmapi.ingressroute.yaml
 - rmui.ingressroute.yaml

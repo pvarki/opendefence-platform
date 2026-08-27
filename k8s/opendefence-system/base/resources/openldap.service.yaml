@@ -7,8 +7,5 @@ spec:
   - name: ldap
     port: 1389
     targetPort: ldap
-  - name: ldaps
-    port: 1636
-    targetPort: ldaps
   selector:
     app: openldap
