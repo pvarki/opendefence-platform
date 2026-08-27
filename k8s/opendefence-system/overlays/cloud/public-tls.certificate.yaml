@@ -12,4 +12,3 @@ spec:
   - "###ZARF_VAR_OPENDEFENCE_HOST###"
   - mtls.###ZARF_VAR_OPENDEFENCE_HOST###
   - kc.###ZARF_VAR_OPENDEFENCE_HOST###
-  - mtls.kc.###ZARF_VAR_OPENDEFENCE_HOST###

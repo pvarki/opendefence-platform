@@ -12,6 +12,5 @@ spec:
   - localmaeher.dev.pvarki.fi
   - mtls.localmaeher.dev.pvarki.fi
   - kc.localmaeher.dev.pvarki.fi
-  - mtls.kc.localmaeher.dev.pvarki.fi
   - rmui.localhost
   - keycloak.localhost
