@@ -6,8 +6,9 @@ metadata:
   name: tak-postgres
 spec:
   instances: 1
-  # imageName: ghcr.io/cloudnative-pg/postgis:18-3.6-system-trixie
-  imageName: ghcr.io/cloudnative-pg/postgis:15-3.4
+  imageName: ghcr.io/pvarki/postgis-server:15.3.5-260524
+  postgresUID: 999
+  postgresGID: 999
   bootstrap:
     initdb:
       database: tak
