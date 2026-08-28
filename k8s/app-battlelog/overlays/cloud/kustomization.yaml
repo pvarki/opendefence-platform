@@ -10,4 +10,5 @@ resources:
 
 images:
 - name: battlelog-image
-  newName: ghcr.io/pvarki/blapi:1.0.0-d2.5.0
+  newName: ghcr.io/pvarki/battlelog-api
+  newTag: 1.1.0-260612
