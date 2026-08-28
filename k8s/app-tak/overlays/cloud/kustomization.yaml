@@ -14,7 +14,7 @@ resources:
 images:
 - name: tak-image
   newName: ghcr.io/pvarki/tak-server
-  newTag: 5.8.69-260818
+  newTag: 5.8.69-260823
 - name: tak-rmapi-image
   newName: ghcr.io/pvarki/tak-integration
   newTag: 1.14.3-260822
