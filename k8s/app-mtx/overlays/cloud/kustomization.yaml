@@ -29,6 +29,7 @@ configMapGenerator:
   - RMMTX_API_URL=https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###:9997
   - LOG_CONSOLE_FORMATTER=ecs
   - MTLS_TRUST_L5D=true
+  - MTLS_TRUSTED_INGRESS_IDENTITIES=traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
   - RMMTX_RMCN=rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local
 - name: kraftwerk-init
   files:

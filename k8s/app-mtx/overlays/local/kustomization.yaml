@@ -42,6 +42,7 @@ configMapGenerator:
   - UVICORN_LOG_LEVEL=debug
   - RMMTX_LOG_LEVEL=debug
   - MTLS_TRUST_L5D=true
+  - MTLS_TRUSTED_INGRESS_IDENTITIES=traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
   - RMMTX_RMCN=rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local
 - name: kraftwerk-init
   files:
