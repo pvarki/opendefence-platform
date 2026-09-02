@@ -131,7 +131,7 @@ async def test_2_cert_manager_issued_properties(
 
     # Signed by the intermediate, never root
     issuer_cn = issuer.subject.get_attributes_for_oid(NameOID.COMMON_NAME)[0].value
-    assert isinstance(issuer_cn, str) and issuer_cn.endswith("Intermediate CA")
+    assert isinstance(issuer_cn, str) and issuer_cn.endswith("External CA")
 
     common_names = leaf.subject.get_attributes_for_oid(NameOID.COMMON_NAME)
     assert common_names and common_names[0].value == module_user.callsign
