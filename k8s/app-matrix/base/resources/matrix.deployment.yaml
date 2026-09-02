@@ -65,6 +65,8 @@ spec:
         env:
         - name: MTLS_TRUST_L5D
           value: "true"
+        - name: MTLS_TRUSTED_INGRESS_IDENTITIES
+          value: "traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local"
         - name: MAS_HEALTH_URL
           valueFrom:
             configMapKeyRef:

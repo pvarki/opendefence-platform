@@ -36,6 +36,7 @@ configMapGenerator:
 - name: takrmapi-config
   literals:
   - MTLS_TRUST_L5D=true
+  - MTLS_TRUSTED_INGRESS_IDENTITIES=traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
   - UVICORN_LOG_LEVEL=info
   - TI_LOG_LEVEL=20
   - TI_TAK_MESSAGING_API_HOST=https://127.0.0.1
