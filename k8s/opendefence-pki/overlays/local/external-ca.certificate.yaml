@@ -1,0 +1,29 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: external-ca
+  namespace: default
+spec:
+  isCA: true
+  secretName: external-ca-secret
+  commonName: localmaeher External CA
+  subject:
+    organizations: [PVARKI]
+    organizationalUnits: [localmaeher]
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  duration: 43800h # 5 years
+  issuerRef:
+    name: external-root-issuer
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: external-ca-issuer
+spec:
+  ca:
+    secretName: external-ca-secret
+    ocspServers:
+    - "http://rmapi.opendefence-system.svc.cluster.local:8000/api/v1/ocsp"

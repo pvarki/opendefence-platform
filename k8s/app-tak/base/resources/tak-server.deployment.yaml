@@ -462,7 +462,7 @@ spec:
             path: mtlsclient.key
       - name: trust-bundle
         configMap:
-          name: ca-bundle
+          name: external-ca-bundle
           items:
           - key: ca-cert.pem
             path: ca-cert.pem

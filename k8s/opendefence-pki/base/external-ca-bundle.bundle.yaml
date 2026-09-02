@@ -1,7 +1,7 @@
 apiVersion: trust.cert-manager.io/v1alpha1
 kind: Bundle
 metadata:
-  name: ca-bundle
+  name: external-ca-bundle
 spec:
   sources:
   # Include a bundle of publicly trusted certificates which can be
@@ -11,15 +11,15 @@ spec:
   - useDefaultCAs: false
 
   - secret:
-      name: "ca-secret"
+      name: "external-root-secret"
       key: "tls.crt"
   - secret:
-      name: "intermediate-ca-secret"
+      name: "external-ca-secret"
       key: "tls.crt"
 
 
   target:
-    # Sync the bundle to a ConfigMap called `ca-bundle` in every namespace
+    # Sync the bundle to a ConfigMap called `external-ca-bundle` in every namespace
     # as a PEM-formatted bundle, here named "ca-cert.pem".
     configMap:
       key: "ca-cert.pem"

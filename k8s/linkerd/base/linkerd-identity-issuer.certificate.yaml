@@ -16,6 +16,6 @@ spec:
     size: 256
   usages: [cert sign, crl sign, server auth, client auth]
   issuerRef:
-    name: ca-issuer
+    name: internal-root-issuer
     kind: ClusterIssuer
     group: cert-manager.io

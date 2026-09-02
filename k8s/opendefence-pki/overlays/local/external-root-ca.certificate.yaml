@@ -1,15 +1,15 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: ca-cert
+  name: external-root-ca
   namespace: default
 spec:
   isCA: true
-  commonName: localmaeher Root CA
+  commonName: localmaeher External Root CA
   subject:
     organizations: [PVARKI]
     organizationalUnits: [localmaeher]
-  secretName: ca-secret
+  secretName: external-root-secret
   privateKey:
     algorithm: ECDSA
     size: 256

@@ -6,7 +6,7 @@ metadata:
 spec:
   clientAuth:
     secretNames:
-    - ca-bundle
+    - external-ca-bundle
     clientAuthType: VerifyClientCertIfGiven
 ---
 apiVersion: traefik.io/v1alpha1
@@ -17,5 +17,5 @@ metadata:
 spec:
   clientAuth:
     secretNames:
-    - ca-bundle
+    - external-ca-bundle
     clientAuthType: RequireAndVerifyClientCert

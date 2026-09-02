@@ -57,7 +57,7 @@ configMapGenerator:
   - KC_HEALTH_ENABLED="true"
   - KC_HTTP_ENABLED="true"
   - KC_LOG_LEVEL="info"
-  # Truststore is the trust-manager `ca-bundle` ConfigMap (ca-cert.pem), mounted at /trust.
+  # Truststore is the trust-manager `external-ca-bundle` ConfigMap (ca-cert.pem), mounted at /trust.
   # The store holds only public CA certs; the system truststore (KC_TRUSTSTORE_PATHS)
   - KC_TRUSTSTORE_PATHS="/trust/ca-cert.pem"
   - KC_HTTPS_CERTIFICATE_FILE="/cert/tls.crt"
@@ -80,7 +80,7 @@ configMapGenerator:
   - EXTERNAL_JWT_PUBKEY_B64=
   - RM_CERT_BACKEND="cert_manager"
   - RM_CERT_MANAGER_NAMESPACE="opendefence-system"
-  - RM_CERT_MANAGER_ISSUER_NAME="intermediate-ca-issuer"
+  - RM_CERT_MANAGER_ISSUER_NAME="external-ca-issuer"
   - RM_CERT_MANAGER_CA_BUNDLE_PATH="/pvarki-ca/opendefence-ca-cert.pem"
   - JWT_LIFETIME="3456000" # Long JWT lifetimes for testing
   - JWT_COOKIE_NAME="jwt_cookie"

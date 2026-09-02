@@ -5,7 +5,7 @@ metadata:
 spec:
   secretName: tak-server-admin
   issuerRef:
-    name: intermediate-ca-issuer
+    name: external-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
   # TAK-server admin credential for takrmapi; rasenmaeher traffic is authenticated by linkerd.
