@@ -192,7 +192,7 @@ spec:
         volumeMounts:
         - name: ui-files
           mountPath: /ui_files/mtx
-        - name: ca-public
+        - name: trust-bundle
           mountPath: /ca_public
         - name: mtx-data
           mountPath: /data/persistent
@@ -217,7 +217,7 @@ spec:
           items:
           - key: mediamtx.yml
             path: mediamtx.yml
-      - name: ca-public
+      - name: trust-bundle
         configMap:
           name: external-ca-bundle
           items:

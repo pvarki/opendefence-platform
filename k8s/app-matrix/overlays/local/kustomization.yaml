@@ -84,7 +84,7 @@ patches:
             - name: SSL_CERT_FILE
               value: /trust/ca-cert.pem
             volumeMounts:
-            - name: ca-bundle
+            - name: trust-bundle
               mountPath: /trust
               readOnly: true
           - name: synapse-server
