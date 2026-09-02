@@ -38,7 +38,7 @@ spec:
           name: http
         # Serve the deployment CA so it can be downloaded and trusted.
         volumeMounts:
-        - name: ca-bundle
+        - name: ca-public
           mountPath: /usr/share/nginx/html/ca/public
           readOnly: true
         startupProbe:
@@ -60,7 +60,7 @@ spec:
           periodSeconds: 30
           failureThreshold: 3
       volumes:
-      - name: ca-bundle
+      - name: ca-public
         projected:
           sources:
           - configMap:

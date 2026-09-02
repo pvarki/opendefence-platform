@@ -81,7 +81,7 @@ spec:
         volumeMounts:
         - name: keycloak-init-scripts
           mountPath: /docker-entrypoint-initdb.d
-        - name: ca-bundle
+        - name: trust-bundle
           mountPath: /trust
           readOnly: true
         - name: opendefence-cert-manager-certs
@@ -98,7 +98,7 @@ spec:
         configMap:
           name: keycloak-init-scripts
           defaultMode: 0777
-      - name: ca-bundle
+      - name: trust-bundle
         configMap:
           # Synced into every namespace by trust-manager from the `external-ca-bundle` Bundle
           # (k8s/opendefence-pki/base/external-ca-bundle.bundle.yaml). Holds the root + intermediate

@@ -79,7 +79,7 @@ spec:
           mountPath: /data/persistent
         - name: pvarki-shared
           mountPath: /pvarki
-        - name: ca-bundle
+        - name: trust-bundle
           mountPath: /trust
           readOnly: true
         - name: container-init
@@ -151,7 +151,7 @@ spec:
         volumeMounts:
         - name: synapse-data
           mountPath: /data
-        - name: ca-bundle
+        - name: trust-bundle
           mountPath: /trust
           readOnly: true
         - name: synapse-init
@@ -222,7 +222,7 @@ spec:
         volumeMounts:
         - name: mas-data
           mountPath: /data
-        - name: ca-bundle
+        - name: trust-bundle
           mountPath: /trust
           readOnly: true
         - name: kraftwerk-init
@@ -388,7 +388,7 @@ spec:
           claimName: matrix-data
       - name: pvarki-shared
         emptyDir: {}
-      - name: ca-bundle
+      - name: trust-bundle
         configMap:
           # Synced into every namespace by trust-manager from the `external-ca-bundle` Bundle
           # (k8s/opendefence-pki/base/external-ca-bundle.bundle.yaml). Concatenated root +

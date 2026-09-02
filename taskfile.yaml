@@ -102,7 +102,7 @@ tasks:
       set -euo pipefail
       mkdir -p tests/api/testcas tests/api/testjwts tests/ui/testcerts
       # CA certs
-      kubectl -n opendefence-system get configmap ca-bundle \
+      kubectl -n opendefence-system get configmap external-ca-bundle \
         -o jsonpath='{.data.ca-cert\.pem}' > tests/api/testcas/opendefence-ca.pem
 
       # JWT signing key
