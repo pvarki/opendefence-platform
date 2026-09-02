@@ -9,6 +9,7 @@ spec:
     name: external-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
+  usages: [digital signature, key encipherment, server auth]
   dnsNames:
   - battlelog.localhost
   - bl.localmaeher.dev.pvarki.fi
