@@ -5,7 +5,7 @@ metadata:
 spec:
   secretName: public-tls
   issuerRef:
-    name: intermediate-ca-issuer
+    name: external-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:

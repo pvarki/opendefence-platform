@@ -388,11 +388,11 @@ spec:
         emptyDir: {}
       - name: ca-bundle
         configMap:
-          # Synced into every namespace by trust-manager from the `ca-bundle` Bundle
-          # (k8s/opendefence-pki/base/ca-bundle.bundle.yaml). Concatenated root +
+          # Synced into every namespace by trust-manager from the `external-ca-bundle` Bundle
+          # (k8s/opendefence-pki/base/external-ca-bundle.bundle.yaml). Concatenated root +
           # intermediate CA, installed into each container's OS trust store by the
           # init scripts. Replaces the /ca_public hostPath, unpopulated in cloud.
-          name: ca-bundle
+          name: external-ca-bundle
           items:
           - key: ca-cert.pem
             path: ca-cert.pem

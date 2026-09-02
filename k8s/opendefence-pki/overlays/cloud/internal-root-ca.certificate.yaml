@@ -1,15 +1,15 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: ca-cert
+  name: internal-root-ca
   namespace: default
 spec:
   isCA: true
-  commonName: "###ZARF_VAR_OPENDEFENCE_DEPLOYMENT### Root CA"
+  commonName: "###ZARF_VAR_OPENDEFENCE_DEPLOYMENT### Internal Root CA"
   subject:
     organizations: ["PVARKI"]
     organizationalUnits: ["###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###"]
-  secretName: ca-secret
+  secretName: internal-root-secret
   privateKey:
     algorithm: ECDSA
     size: 256

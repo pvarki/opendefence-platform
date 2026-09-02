@@ -15,4 +15,4 @@ helmCharts:
     secretTargets:
       enabled: true
       authorizedSecrets:
-      - ca-bundle
+      - external-ca-bundle

@@ -228,7 +228,7 @@ spec:
           claimName: rmcryptpad-oidc
       - name: ca-public
         configMap:
-          name: ca-bundle
+          name: external-ca-bundle
           items:
           - key: ca-cert.pem
             path: ca_chain.pem

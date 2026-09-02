@@ -2,12 +2,12 @@
 apiVersion: trust.cert-manager.io/v1alpha1
 kind: Bundle
 metadata:
-  name: ca-root
+  name: external-root-bundle
 spec:
   sources:
   - useDefaultCAs: false
   - secret:
-      name: "ca-secret"
+      name: "external-root-secret"
       key: "tls.crt"
   target:
     configMap:
@@ -19,12 +19,12 @@ spec:
 apiVersion: trust.cert-manager.io/v1alpha1
 kind: Bundle
 metadata:
-  name: ca-intermediate
+  name: external-intermediate-bundle
 spec:
   sources:
   - useDefaultCAs: false
   - secret:
-      name: "intermediate-ca-secret"
+      name: "external-ca-secret"
       key: "tls.crt"
   target:
     configMap:

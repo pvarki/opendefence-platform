@@ -69,7 +69,7 @@ spec:
       volumes:
       - name: ca-bundle
         configMap:
-          name: ca-bundle
+          name: external-ca-bundle
           # trust-manager publishes the PEM bundle under the key `ca-cert.pem`;
           # expose it at the filename the app + container-init.sh expect.
           items:

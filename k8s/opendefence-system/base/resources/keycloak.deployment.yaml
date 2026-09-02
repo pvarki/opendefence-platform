@@ -100,10 +100,10 @@ spec:
           defaultMode: 0777
       - name: ca-bundle
         configMap:
-          # Synced into every namespace by trust-manager from the `ca-bundle` Bundle
-          # (k8s/opendefence-pki/base/ca-bundle.bundle.yaml). Holds the root + intermediate
+          # Synced into every namespace by trust-manager from the `external-ca-bundle` Bundle
+          # (k8s/opendefence-pki/base/external-ca-bundle.bundle.yaml). Holds the root + intermediate
           # CA used to validate client certs for --https-client-auth=request.
-          name: ca-bundle
+          name: external-ca-bundle
           items:
           - key: ca-cert.pem
             path: ca-cert.pem

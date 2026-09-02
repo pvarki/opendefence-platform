@@ -1,0 +1,19 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: internal-root-ca
+  namespace: default
+spec:
+  isCA: true
+  commonName: localmaeher Internal Root CA
+  subject:
+    organizations: [PVARKI]
+    organizationalUnits: [localmaeher]
+  secretName: internal-root-secret
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: selfsigned-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io

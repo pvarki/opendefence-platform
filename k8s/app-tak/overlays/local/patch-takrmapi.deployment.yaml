@@ -13,7 +13,7 @@ spec:
       volumes:
       - name: rasenmaeher-certs
         configMap:
-          name: ca-bundle
+          name: external-ca-bundle
           items:
           - key: ca-cert.pem
             path: fullchain.pem
