@@ -16,6 +16,9 @@ phase manifests, updates the generated image lists with `zarf dev find-images
 The package defines a deploy-time Zarf variable named `OPENDEFENCE_HOST`. Cloud
 overlay resources already reference `###ZARF_VAR_OPENDEFENCE_HOST###`, so Zarf
 replaces that token during `zarf package deploy`.
+It also defines `LETSENCRYPT_ENVIRONMENT` (`production` by default, or
+`staging`), which selects the ACME `ClusterIssuer` the cloud `Certificate`
+resources reference.
 During package creation, the task supplies a placeholder hostname to
 `zarf dev find-images` so image discovery can run non-interactively without
 baking the real deploy-time host into the package.
@@ -130,6 +133,10 @@ KUBECONFIG=k3s-azure.yaml zarf package deploy \
   --set OPENDEFENCE_HOST=example.solution.dev.pvarki.fi \
   --confirm
 ```
+
+To issue certificates from the Let's Encrypt staging environment instead of
+production, also add `LETSENCRYPT_ENVIRONMENT=staging` to the set option (useful while
+iterating on a deployment)
 
 You can also deploy the signed package straight from GHCR:
 

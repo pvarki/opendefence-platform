@@ -6,7 +6,7 @@ metadata:
 spec:
   secretName: battlelog-tls
   issuerRef:
-    name: letsencrypt-http01-production
+    name: letsencrypt-http01-###ZARF_VAR_LETSENCRYPT_ENVIRONMENT###
     kind: ClusterIssuer
     group: cert-manager.io
   dnsNames:

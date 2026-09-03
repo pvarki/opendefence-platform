@@ -15,6 +15,10 @@ variables:
 - name: OPENDEFENCE_DEPLOYMENT
   description: Friendly deployment name (automatically extracted first label of OPENDEFENCE_HOST)
   default: opendefence
+- name: LETSENCRYPT_ENVIRONMENT
+  description: Let's Encrypt ACME environment used by the server certificates (production or staging)
+  default: production
+  pattern: "^(production|staging)$"
 
 components:
 - name: infra-phase1
