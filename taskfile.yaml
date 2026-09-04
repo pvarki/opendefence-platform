@@ -112,10 +112,10 @@ tasks:
         cat /data/persistent/private/rm_jwtsign.key \
         | openssl pkey -passin "pass:$PASS" -out tests/api/testjwts/rm_jwtsign.key
 
-      # Test users (pyteststuff = approved admin)
+      # API test admin
+      API_CALLSIGN=pytestadmin
       kubectl -n opendefence-system exec deploy/rmapi -c rmapi -- \
-        rasenmaeher_api addtestusers \
-        || echo "WARNING: addtestusers failed, test might fail if the user does not exist!" >&2
+        rasenmaeher_api getpfx --admin "$API_CALLSIGN" >/dev/null
 
       # Admin client certificate
       UI_CALLSIGN=PLAYWRIGHTADMIN
