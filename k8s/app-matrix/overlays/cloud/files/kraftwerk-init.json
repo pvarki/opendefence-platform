@@ -8,7 +8,7 @@
       "base_uri": "http://rmapi.opendefence-system.svc.cluster.local:8000/"
     },
     "kc": {
-      "base_uri": "https://kc.###ZARF_VAR_OPENDEFENCE_HOST###:9443/",
+      "base_uri": "http://keycloak.opendefence-system.svc.cluster.local/",
       "realm": "RASENMAEHER"
     },
     "certcn": "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
