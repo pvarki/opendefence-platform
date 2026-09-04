@@ -33,6 +33,8 @@ OPENAPI_VER = "3.1.0"
 API = os.environ.get("RM_API_BASE", "https://localmaeher.dev.pvarki.fi/api")
 VER = "v1"
 VER_V2 = "v2"
+# Seeded by `task test:setup`, keep in sync with the callsign it passes to getpfx --admin.
+ADMIN_CALLSIGN = "pytestadmin"
 
 
 def _mtls_base(api: str) -> str:
@@ -117,11 +119,11 @@ async def session_with_tpjwt(
 async def admin_jwt_session(
     session_with_testcas: aiohttp.ClientSession, tp_issuer: Issuer
 ) -> AsyncGenerator[aiohttp.ClientSession]:
-    """JWT session for existing test user (seeded by `rasenmaeher_api addtestusers` in test:setup)"""
+    """JWT session for the admin seeded by `task test:setup`"""
     session = session_with_testcas
     token = tp_issuer.issue(
         {
-            "sub": "pyteststuff",
+            "sub": ADMIN_CALLSIGN,
         }
     )
     session.headers.update({"Authorization": f"Bearer {token}"})
@@ -204,8 +206,8 @@ async def mtls_session_factory(tmp_path: Path) -> AsyncGenerator[MTLSSessionFact
 
 
 async def enroll_user(client: aiohttp.ClientSession, issuer: Issuer) -> EnrolledUser:
-    """invite -> enroll -> accept -> fetch PFX, approved by the seeded pyteststuff admin"""
-    admin_headers = {"Authorization": f"Bearer {issuer.issue({'sub': 'pyteststuff'})}"}
+    """invite -> enroll -> accept -> fetch PFX, approved by the seeded admin"""
+    admin_headers = {"Authorization": f"Bearer {issuer.issue({'sub': ADMIN_CALLSIGN})}"}
 
     resp = await client.post(
         f"{API}/{VER}/enrollment/invitecode/create", headers=admin_headers, timeout=DEFAULT_TIMEOUT
