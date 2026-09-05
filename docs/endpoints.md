@@ -65,7 +65,12 @@ tak (`app-tak/tak-server-external`)
 |------|-------|-------|
 | 8089 | TCP | CoT streaming / config |
 | 8443 | TCP | secure (client cert) |
-| 9000 | TCP | federation v1 |
-| 9001 | TCP | federation v2 |
-| 9002 | TCP | federation auth |
+| 9000 | TCP | federation v1 (listener disabled: `v1enabled="false"`) |
+| 9001 | TCP | federation v2 — **must be open inbound for federation to work** |
+| 9002 | TCP | federation token auth |
 | 8090–8094 | TCP | data feeds 1–5 |
+
+Federation (9001) is mutual TLS against the *deployment* CA, not Let's Encrypt: the
+identity comes from the `tak-federation` Certificate, and Let's Encrypt no longer issues
+the `clientAuth` EKU that the dialing side needs. Peers are named by
+`TAK_FEDERATION_PEERS`; see `k8s/app-tak/base/scripts/federation-init.sh`.

@@ -22,6 +22,12 @@ configMapGenerator:
 - name: tak-container-init
   files:
   - scripts/container-init.sh
+- name: federation-init-script
+  files:
+  - scripts/federation-init.sh
+- name: tak-coreconfig-template
+  files:
+  - files/CoreConfig.tpl
 - name: takserver-heap-config
   literals:
   - CONFIG_MAX_HEAP=256
@@ -33,6 +39,9 @@ configMapGenerator:
   literals:
   - LDAP_URL=ldap://openldap.opendefence-system.svc.cluster.local:1389
   - TAK_OCSP_ENABLE=true
+  # federation-init.sh always builds this when a federation identity is mounted;
+  # CoreConfig.tpl defaults to takserver.jks when it is not.
+  - TAK_FED_KEYSTORE_FILE=/opt/tak/data/certs/files/fed-keystore.jks
 - name: takrmapi-config
   literals:
   - MTLS_TRUST_L5D=true

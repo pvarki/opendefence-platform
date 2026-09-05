@@ -21,6 +21,8 @@ spec:
         config.linkerd.io/proxy-await: enabled
         # Only takrmapi via linkerd for the time being
         config.linkerd.io/skip-inbound-ports: "8089,8090,8091,8092,8093,8094,8443,9000,9001,9002"
+        # Outgoing federation dials a peer's public 9001 directly; keep the proxy out of it.
+        config.linkerd.io/skip-outbound-ports: "9000,9001,9002"
     spec:
       serviceAccountName: tak
       # Init container for database initialization
@@ -83,6 +85,35 @@ spec:
           mountPath: /le_certs
         - name: shared-tak
           mountPath: /pvarki
+        securityContext:
+          runAsUser: 0
+      - name: takfedinit
+        image: tak-image
+        imagePullPolicy: IfNotPresent
+        # MUST run after takinit: firstrun_rm.sh ends with an unconditional
+        # `cp takserver-truststore.jks fed-truststore.jks`, which would wipe the peer CAs.
+        command: ["/scripts-fed/federation-init.sh"]
+        envFrom:
+        - configMapRef:
+            name: takserver-config
+        - secretRef:
+            name: tak-secrets
+        volumeMounts:
+        - name: tak-data
+          mountPath: /opt/tak/data
+        - name: ca-public
+          mountPath: /ca_public
+        - name: tak-federation-tls
+          mountPath: /fed_certs
+          readOnly: true
+        - name: tak-federation-peers
+          mountPath: /fed_peer_ca
+          readOnly: true
+        - name: federation-init-script
+          mountPath: /scripts-fed
+        resources:
+          requests:
+            cpu: "50m"
         securityContext:
           runAsUser: 0
       - name: takrmapi-prep-dirs
@@ -153,6 +184,10 @@ spec:
           mountPath: /le_certs
         - name: shared-tak
           mountPath: /pvarki
+        - name: tak-coreconfig-template
+          mountPath: /opt/templates/CoreConfig.tpl
+          subPath: CoreConfig.tpl
+          readOnly: true
         livenessProbe:
           exec:
             command: ["true"] # FIXME: Implement proper health check
@@ -261,6 +296,10 @@ spec:
           mountPath: /ca_public
         - name: shared-tak
           mountPath: /pvarki
+        - name: tak-coreconfig-template
+          mountPath: /opt/templates/CoreConfig.tpl
+          subPath: CoreConfig.tpl
+          readOnly: true
         livenessProbe:
           exec:
             command: ["true"] # FIXME: Implement proper health check
@@ -299,6 +338,10 @@ spec:
           mountPath: /ca_public
         - name: shared-tak
           mountPath: /pvarki
+        - name: tak-coreconfig-template
+          mountPath: /opt/templates/CoreConfig.tpl
+          subPath: CoreConfig.tpl
+          readOnly: true
         livenessProbe:
           exec:
             command: ["true"] # FIXME: Implement proper health check
@@ -478,6 +521,22 @@ spec:
         configMap:
           name: kraftwerk-init
           defaultMode: 0755
+      - name: tak-coreconfig-template
+        configMap:
+          name: tak-coreconfig-template
+      - name: federation-init-script
+        configMap:
+          name: federation-init-script
+          defaultMode: 0755
+      # Owned by overlays/<env>; optional so a base-only pod behaves exactly as before.
+      - name: tak-federation-tls
+        secret:
+          secretName: tak-federation-tls
+          optional: true
+      - name: tak-federation-peers
+        configMap:
+          name: tak-federation-peers
+          optional: true
 
 
       # Pod-level config

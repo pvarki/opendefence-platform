@@ -1,0 +1,29 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tak-federation
+  namespace: app-tak
+spec:
+  secretName: tak-federation-tls
+  issuerRef:
+    name: intermediate-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  # Federation v2 is mutual TLS: this is our TLS *client* identity when we dial a peer
+  # and our TLS *server* identity on 9001, so it needs both EKUs. Let's Encrypt stopped
+  # issuing clientAuth in 2026, which is why tak-tls cannot be used for federation.
+  # Kept separate from tak-tls so 8089/8443 and every fielded ATAK client are untouched.
+  commonName: tak.localdev.dev.opendefence.fi
+  dnsNames:
+  - tak.localdev.dev.opendefence.fi
+  - tak.localhost
+  duration: 8760h # 1 year
+  renewBefore: 2160h # 90 days; the keystore is only rebuilt at pod start
+  privateKey:
+    algorithm: RSA
+    size: 2048
+  usages:
+  - digital signature
+  - key encipherment
+  - server auth
+  - client auth

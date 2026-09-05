@@ -61,9 +61,18 @@ tasks:
   test:
     desc: Run all test suites
     cmds:
+    - task: test:federation
     - task: test:go
     - task: test:api
     - task: test:ui
+
+  test:federation:
+    desc: Run the TAK federation config-generation tests (no cluster needed)
+    preconditions:
+    - sh: command -v xmllint >/dev/null 2>&1
+      msg: xmllint is required to validate the generated federation XML
+    cmds:
+    - ./tests/federation/test-federation-init.sh
 
   test:go:
     desc: 'Run the Traefik plugin unit tests with a {{.COVERAGE_MIN}}% coverage floor, writing JUnit reports to {{.PLUGIN_REPORT_DIR}}'
