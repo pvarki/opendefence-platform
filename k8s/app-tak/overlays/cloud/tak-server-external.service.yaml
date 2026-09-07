@@ -38,15 +38,10 @@ spec:
     port: 8443
     targetPort: secure
     protocol: TCP
-  - name: federation-v1
-    port: 9000
-    targetPort: federation-v1
-    protocol: TCP
+  # 9000 (federation v1) and 9002 (token auth) are deliberately NOT published:
+  # v1enabled="false" in CoreConfig, and token auth is a second front door that
+  # bypasses the federation truststore and <federateCA> pinning entirely.
   - name: federation-v2
     port: 9001
     targetPort: federation-v2
-    protocol: TCP
-  - name: federation-auth
-    port: 9002
-    targetPort: federation-auth
     protocol: TCP
