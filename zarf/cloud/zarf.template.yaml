@@ -19,8 +19,50 @@ variables:
   description: Let's Encrypt ACME environment used by the server certificates (production or staging)
   default: production
   pattern: "^(production|staging)$"
+- name: TAK_FEDERATION_PEERS
+  description: |-
+    Space-separated bare hostnames of the other Deploy App instances this TAK server
+    federates with, e.g. "alpha.solution.dev.pvarki.fi bravo.solution.dev.pvarki.fi".
+    Set the SAME list on every member; each instance filters itself out and decides
+    which side dials by comparing hostnames. Empty disables federation.
+  default: ""
+  pattern: "^[A-Za-z0-9.\\- ]*$"
+- name: TAK_FEDERATION_ISSUER
+  description: |-
+    ClusterIssuer that signs the TAK federation identity. Must be the CA whose chain is
+    published at https://<host>/ca/public/intermediate_ca.pem, because that is what peers
+    import and pin. Named intermediate-ca-issuer on older deployments and
+    external-ca-issuer on newer ones - check `kubectl get clusterissuer` and match
+    whatever the tak-server-admin Certificate uses.
+  default: "intermediate-ca-issuer"
+  pattern: "^[a-z0-9-]+$"
+- name: TAK_FEDERATION_GROUP
+  description: |-
+    TAK group(s) federated traffic is mapped to, inbound and outbound. Space-separated
+    for more than one. Must have members to be useful: Deploy App enrols users with a
+    bare certmod (enable_user.sh), which puts them in __ANON__ - which is why that is
+    the default here. Use "default __ANON__" if a deployment uses both conventions.
+  default: "default __ANON__"
+  pattern: "^[A-Za-z0-9_. -]+$"
 
 components:
+- name: TAK_FEDERATION_GROUP_IN
+  description: |-
+    Local group(s) that traffic ARRIVING from federates is filed under. Empty means
+    the same as TAK_FEDERATION_GROUP. Set this and TAK_FEDERATION_GROUP_OUT
+    differently for asymmetric sharing - e.g. accept a partner into a quarantine
+    group your own users are not in.
+  default: ""
+  pattern: "^[A-Za-z0-9_. -]*$"
+
+- name: TAK_FEDERATION_GROUP_OUT
+  description: |-
+    Local group(s) whose traffic is SHARED with federates. Empty means the same as
+    TAK_FEDERATION_GROUP. Must include a group your clients are actually in
+    ("default" at runtime) or nothing is sent.
+  default: ""
+  pattern: "^[A-Za-z0-9_. -]*$"
+
 - name: infra-phase1
   description: |-
     Deploy core operators and ingress prerequisites for the cloud stack.

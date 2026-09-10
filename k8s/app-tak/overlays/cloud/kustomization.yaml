@@ -7,6 +7,7 @@ resources:
 - ../../base
 - tak.certificate.yaml
 - tak-server-admin.certificate.yaml
+- tak-federation.certificate.yaml
 - tak-server-external.service.yaml
 - tak.ingressroute.yaml
 - tak-ephemeral.ingressroute.yaml
@@ -27,6 +28,17 @@ configMapGenerator:
   behavior: merge
   literals:
   - TAK_SERVER_ADDRESS=tak.###ZARF_VAR_OPENDEFENCE_HOST###
+  # Space-separated bare deployment hostnames, identical on every member of the
+  # federation; each instance filters itself out. federation-init.sh fetches each
+  # peer's CA from https://<host>/ca/public/intermediate_ca.pem and generates the
+  # <federation-outgoing>/<federateCA> block. Empty means no federation.
+  - TAK_FEDERATION_PEERS=###ZARF_VAR_TAK_FEDERATION_PEERS###
+  # The TAK group federated traffic is mapped to. Deploy App enrols users into
+  # "default" at runtime (measured), so that is the value that actually forwards CoT.
+  - TAK_FEDERATION_GROUP=###ZARF_VAR_TAK_FEDERATION_GROUP###
+  # Asymmetric sharing. Empty means "same as TAK_FEDERATION_GROUP".
+  - TAK_FEDERATION_GROUP_IN=###ZARF_VAR_TAK_FEDERATION_GROUP_IN###
+  - TAK_FEDERATION_GROUP_OUT=###ZARF_VAR_TAK_FEDERATION_GROUP_OUT###
 - name: takrmapi-config
   behavior: merge
   literals:
