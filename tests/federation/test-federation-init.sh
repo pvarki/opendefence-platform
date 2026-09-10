@@ -235,4 +235,28 @@ grep -q 'Federation DISABLED' "${TMP}/r12.log" \
 [ -s "${TMP}/opt/tak/data/certs/files/fed-keystore.jks" ] \
   || { echo "FAIL: no keystore left behind - TAK would fail to start"; exit 1; }
 
-echo "PASS: order, pinned peer, dial direction, group list, asymmetric in/out, self-exclusion, unreachable-peer tolerance, CA-rotation refused, pin honoured, degrade-not-die, unreadable-cert-degrades"
+# 13. No identity at all. The fallback keystore is the WEB certificate, so federation
+#     is impossible - and the advice printed has to match the platform the operator is
+#     actually on. Without TAK_FEDERATION_ENABLED, tell them how to turn it on.
+D13="${TMP}/opt/tak/data/fed13"
+EMPTY_TLS="${TMP}/empty_fed_certs"; mkdir -p "${EMPTY_TLS}"
+rm -f "${TMP}/opt/tak/data/certs/files/fed-keystore.jks"
+run_fed "$D13" FED_TLS_DIR="${EMPTY_TLS}" > "${TMP}/r13.log" 2>&1 \
+  || { echo "FAIL: missing identity must not abort"; cat "${TMP}/r13.log"; exit 1; }
+grep -q 'TAK_FEDERATION_ENABLED=true' "${TMP}/r13.log" \
+  || { echo "FAIL: no actionable compose advice for a missing identity"; cat "${TMP}/r13.log"; exit 1; }
+[ -s "${TMP}/opt/tak/data/certs/files/fed-keystore.jks" ] \
+  || { echo "FAIL: no keystore left behind - TAK would fail to start"; exit 1; }
+
+# 14. Same, but the operator DID ask for an identity and still has none. That is a
+#     broken mint, not a skipped one, and it must not read as the same situation.
+D14="${TMP}/opt/tak/data/fed14"
+rm -f "${TMP}/opt/tak/data/certs/files/fed-keystore.jks"
+run_fed "$D14" FED_TLS_DIR="${EMPTY_TLS}" TAK_FEDERATION_ENABLED=true > "${TMP}/r14.log" 2>&1 \
+  || { echo "FAIL: missing identity must not abort"; cat "${TMP}/r14.log"; exit 1; }
+grep -q 'the mint did not' "${TMP}/r14.log" \
+  || { echo "FAIL: enabled-but-no-identity must report a broken mint"; cat "${TMP}/r14.log"; exit 1; }
+[ -s "${TMP}/opt/tak/data/certs/files/fed-keystore.jks" ] \
+  || { echo "FAIL: no keystore left behind - TAK would fail to start"; exit 1; }
+
+echo "PASS: order, pinned peer, dial direction, group list, asymmetric in/out, self-exclusion, unreachable-peer tolerance, CA-rotation refused, pin honoured, degrade-not-die, unreadable-cert-degrades, missing-identity-advice, enabled-but-no-identity"
