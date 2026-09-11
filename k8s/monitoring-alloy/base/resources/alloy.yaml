@@ -89,12 +89,43 @@ data:
         }
       }
 
-      forward_to = [loki.write.default.receiver]
+      forward_to = [
+        loki.write.default.receiver,
+        otelcol.receiver.loki.to_disk.receiver,
+      ]
     }
 
     loki.write "default" {
       endpoint {
         url = "http://opendefence-loki-gateway.monitoring.svc.cluster.local/loki/api/v1/push"
+      }
+    }
+
+    loki.source.file "app" {
+      targets    = [/* … */]
+      forward_to = [
+        loki.write.local.receiver,
+        otelcol.receiver.loki.to_disk.receiver,
+      ]
+    }
+
+    loki.write "local" { /* existing Loki */ }
+
+    otelcol.receiver.loki "to_disk" {
+      output {
+        logs = [otelcol.exporter.file.ama.input]
+      }
+    }
+
+    otelcol.exporter.file "ama" {
+      path           = "/var/log/alloy/logs.jsonl"
+      format         = "json"
+      flush_interval = "1s"
+
+      rotation {
+        max_megabytes = 100
+        max_backups   = 10
+        max_days      = 7
       }
     }
 ---
@@ -132,6 +163,8 @@ spec:
           readOnly: true
         - name: storage
           mountPath: /var/lib/alloy
+        - name: logs
+          mountPath: /var/log/alloy
         resources:
           requests:
             cpu: 50m
@@ -145,3 +178,7 @@ spec:
           name: opendefence-alloy
       - name: storage
         emptyDir: {}
+      - name: logs
+        hostPath:
+          path: /var/log/alloy
+          type: DirectoryOrCreate
