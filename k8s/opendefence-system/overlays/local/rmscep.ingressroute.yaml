@@ -1,0 +1,23 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: rmscep
+  namespace: opendefence-system
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  # SCEP, for MDM driven device enrolment. The MDM proxies each device's certificate request
+  # here; the phone never reaches us. No client certificate: SCEP secures itself at the CMS
+  # layer, and the responder verifies the request before it asks rasenmaeher for anything.
+  - match: Host(`localmaeher.dev.pvarki.fi`) && PathPrefix(`/scep`)
+    kind: Rule
+    priority: 110
+    middlewares:
+    - name: scep-ratelimit
+      namespace: traefik-system
+    services:
+    - name: rmscep
+      port: 8000
+  tls:
+    secretName: public-tls

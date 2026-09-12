@@ -1,0 +1,16 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: scep-ratelimit
+  namespace: traefik-system
+spec:
+  # /scep is unauthenticated by protocol and every request costs a private key operation, so it
+  # gets a bound. An MDM proxies a whole fleet from one address -- Fleet staggers roughly a
+  # hundred devices a minute -- so this is generous for real enrolment traffic.
+  rateLimit:
+    average: 5
+    burst: 20
+    period: 1s
+    sourceCriterion:
+      ipStrategy:
+        depth: 1

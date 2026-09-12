@@ -8,3 +8,4 @@ resources:
 - strip-identity-headers-middleware.yaml
 - request-id-middleware.yaml
 - hsts-middleware.yaml
+- scep-ratelimit-middleware.yaml

@@ -9,7 +9,7 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 
 | FQDN | Usage |
 |------|-------|
-| `<domain>`            | RASENMAEHER UI + API, matrix `.well-known` |
+| `<domain>`            | RASENMAEHER UI + API, matrix `.well-known`, `/scep` for MDM device enrolment |
 | `mtls.<domain>`       | mTLS UI/API |
 | `bl.<domain>`         | Battlelog integration |
 | `mtx.<domain>`        | MediaMTX integration API |

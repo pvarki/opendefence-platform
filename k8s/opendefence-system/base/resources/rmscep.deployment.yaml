@@ -1,0 +1,96 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rmscep
+spec:
+  # One. The SCEP RA key is the one piece of state here and every device encrypts its request to
+  # it, so two replicas generating or holding different keys would fail half of them.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rmscep
+  template:
+    metadata:
+      labels:
+        app: rmscep
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
+    spec:
+      serviceAccountName: rmscep
+      # Create the RA identity before the web workers start. Workers racing each other on an empty
+      # volume would each generate a key and only one of them would be the one devices encrypted
+      # to, which fails silently and intermittently.
+      initContainers:
+      - name: init-ra
+        image: rmscep
+        command: ["rmscep", "init-ra"]
+        env:
+        - name: RMSCEP_DATA_DIR
+          value: /data/persistent
+        volumeMounts:
+        - mountPath: /data/persistent
+          name: rmscep-data
+      containers:
+      - name: rmscep
+        image: rmscep
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        # In the mesh our own workload identity is the credential: linkerd puts it on every call
+        # and rasenmaeher reads it as the caller. No certificate to issue, mount or rotate, and
+        # no shared secret. RM_MDM_AGENT_CNS on the rmapi side decides what it may do.
+        - name: RMSCEP_RMAPI_URL
+          value: http://rmapi:8000
+        - name: RMSCEP_DATA_DIR
+          value: /data/persistent
+        - name: RMSCEP_CA_CHAIN_PATH
+          value: /ca_public/ca_chain.pem
+        envFrom:
+        - configMapRef:
+            name: rmscep-env
+        volumeMounts:
+        - mountPath: /data/persistent
+          name: rmscep-data
+        - mountPath: /ca_public
+          name: ca-public
+          readOnly: true
+        startupProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: http
+          periodSeconds: 5
+          failureThreshold: 12
+        readinessProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: http
+          periodSeconds: 30
+          failureThreshold: 3
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "128Mi"
+          limits:
+            memory: "256Mi"
+      volumes:
+      - name: rmscep-data
+        persistentVolumeClaim:
+          claimName: rmscep-data
+      - name: ca-public
+        configMap:
+          name: external-ca-bundle
+          # Devices are handed this in GetCACert so they trust what they are issued. Same bundle
+          # rmapi gets, under the filename this expects.
+          items:
+          - key: ca-cert.pem
+            path: ca_chain.pem

@@ -7,6 +7,7 @@ resources:
 - ../../base
 - public-tls.certificate.yaml
 - rmapi.ingressroute.yaml
+- rmscep.ingressroute.yaml
 - rmui.ingressroute.yaml
 
 images:
@@ -19,6 +20,9 @@ images:
 - name: openldap
   newName: ghcr.io/pvarki/openldap-server
   newTag: 2.5.14-260812
+- name: rmscep
+  newName: ghcr.io/pvarki/rasenmaeher-scep-server
+  newTag: 1.0.0-260912
 - name: rmapi
   newName: ghcr.io/pvarki/rasenmaeher-api
   newTag: 1.19.0-260822

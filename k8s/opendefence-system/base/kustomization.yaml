@@ -34,6 +34,12 @@ resources:
 - resources/rmapi-postgres.cluster.yaml
 - resources/rmapi.server.yaml
 
+# SCEP responder for MDM driven device enrolment
+- resources/rmscep.deployment.yaml
+- resources/rmscep.service.yaml
+- resources/rmscep.serviceaccount.yaml
+- resources/rmscep-data.pvc.yaml
+
 # Rasenmaeher UI
 - resources/rmui.deployment.yaml
 - resources/rmui.service.yaml
@@ -73,6 +79,14 @@ configMapGenerator:
   - KCP_REALM="RASENMAEHER"
   - KCP_MAIN_ID="4f88fe8c-ffa5-4ae4-97c9-3831a500d502"
 
+- name: rmscep-env
+  literals:
+  # Not a secret: it ends up in the MDM's own configuration and travels in every device's
+  # certificate request. Empty means the responder runs but enrols nobody, which is what a
+  # deployment that is not using an MDM wants.
+  - RMSCEP_CHALLENGE=
+  - LOG_CONSOLE_FORMATTER="ecs"
+
 - name: rmapi-env
   literals:
   - JWT_PUBKEY_PATH="/data/persistent/public"
@@ -92,6 +106,10 @@ configMapGenerator:
   - RM_KC_REALM="RASENMAEHER"
   - RELEASE_TAG="local"
   - RELEASE_STATUS="alpha"
+  # The SCEP responder's mesh identity, and the only thing it is allowed to do is complete a
+  # device enrolment an admin already planned. Deliberately not the kraftwerk product CNs: those
+  # skip role checks, can have any CSR signed and cannot be revoked at the edge.
+  - RM_MDM_AGENT_CNS=rmscep.opendefence-system.serviceaccount.identity.linkerd.cluster.local
   - MTLS_TRUST_L5D=true
   # Meshed Traefik is a trusted ingress: use the forwarded cert/JWT for user auth, not its l5d id.
   - MTLS_TRUSTED_INGRESS_IDENTITIES=traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
