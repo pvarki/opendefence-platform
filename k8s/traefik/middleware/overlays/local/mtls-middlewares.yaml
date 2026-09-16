@@ -5,6 +5,12 @@ metadata:
   namespace: traefik-system
 spec:
   passTLSClientCert:
+    # Neither the wasm guests nor the rmapi forwardAuth endpoint can read the TLS
+    # connection, so the leaf certificate has to travel as a header: pem sets
+    # X-Forwarded-Tls-Client-Cert, which callsign-validity and
+    # legacy-mtls-headers parse. info only sets the -Info summary header and is
+    # not enough.
+    pem: true
     info:
       serialNumber: true
       subject:
@@ -19,6 +25,9 @@ metadata:
 spec:
   plugin:
     legacymtlsheaders:
+      # Set by mtls-pass-client-cert earlier in the chain; the wasm guest cannot
+      # read the TLS connection itself.
+      certHeader: X-Forwarded-Tls-Client-Cert
       clientCertDNHeader: X-ClientCert-DN
       clientCertSerialHeader: X-ClientCert-Serial
       clientCertFingerprintHeader: X-SSL-Client-Fingerprint

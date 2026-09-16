@@ -1,17 +1,18 @@
 deployment:
   additionalVolumes:
-  - name: legacymtlsheaders-plugin-source
-    configMap:
-      name: traefik-local-plugin-legacymtlsheaders-source
-  - name: callsignvalidity-plugin-source
-    configMap:
-      name: traefik-local-plugin-callsignvalidity-source
-  - name: callsignredirect-plugin-source
-    configMap:
-      name: traefik-local-plugin-callsignredirect-source
-  - name: requestid-plugin-source
-    configMap:
-      name: traefik-local-plugin-requestid-source
+  # The wasm modules, unpacked from the plugin image by the initContainer below.
+  - name: traefik-plugins
+    emptyDir: {}
+
+  initContainers:
+  - name: load-plugins
+    image: ghcr.io/pvarki/traefik-plugin:0.1.0-260911-pr1
+    command: [/bin/sh, -c]
+    args:
+    - cp -r /plugins/. /out/ && find /out -type f
+    volumeMounts:
+    - name: traefik-plugins
+      mountPath: /out
 
 additionalArguments:
 - --providers.kubernetescrd.allowCrossNamespace=true
@@ -52,24 +53,24 @@ ports:
     - traefik-system-hsts@kubernetescrd
 
 experimental:
+  # Wasm modules, built from github.com/pvarki/golang-traefik-plugins. Each is a
+  # subdirectory of the shared volume the initContainer populates.
   localPlugins:
     legacymtlsheaders:
       moduleName: github.com/pvarki/traefik-legacy-mtls-headers
       mountPath: /plugins-local/src/github.com/pvarki/traefik-legacy-mtls-headers
       type: localPath
-      volumeName: legacymtlsheaders-plugin-source
-    callsignvalidity:
-      moduleName: github.com/pvarki/traefik-callsign-validity
-      mountPath: /plugins-local/src/github.com/pvarki/traefik-callsign-validity
-      type: localPath
-      volumeName: callsignvalidity-plugin-source
+      volumeName: traefik-plugins
+      subPath: legacy-mtls-headers
     callsignredirect:
       moduleName: github.com/pvarki/traefik-callsign-redirect
       mountPath: /plugins-local/src/github.com/pvarki/traefik-callsign-redirect
       type: localPath
-      volumeName: callsignredirect-plugin-source
+      volumeName: traefik-plugins
+      subPath: callsign-redirect
     requestid:
       moduleName: github.com/pvarki/traefik-request-id
       mountPath: /plugins-local/src/github.com/pvarki/traefik-request-id
       type: localPath
-      volumeName: requestid-plugin-source
+      volumeName: traefik-plugins
+      subPath: request-id
