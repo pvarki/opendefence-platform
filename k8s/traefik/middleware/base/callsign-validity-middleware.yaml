@@ -5,15 +5,12 @@ metadata:
   namespace: traefik-system
 spec:
   forwardAuth:
-    # rmapi answers from the same lookup_status() the OCSP responder uses, so the
-    # edge and OCSP clients cannot disagree about whether a cert is revoked. The
-    # endpoint is reachable only from this ServiceAccount's linkerd identity; see
-    # the rmapi-internal AuthorizationPolicy.
+    # Reachable only from Traefik's mesh identity; see the rmapi-internal
+    # AuthorizationPolicy.
     address: http://rmapi.opendefence-system.svc.cluster.local:8000/api/v1/internal/callsign-validity/check
     authRequestHeaders:
     - X-Forwarded-Tls-Client-Cert
-    # The endpoint always answers 200 and puts the verdict in these; a non-2xx
-    # would make Traefik answer the client itself and bypass callsign-redirect.
+    # The endpoint always answers 200 and puts the verdict in these headers.
     authResponseHeaders:
     - Callsign
     - Callsign-Valid
