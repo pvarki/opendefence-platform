@@ -137,32 +137,4 @@ repos:
     files: ^tests/ui/
     stages: [pre-commit]
 
-# Traefik Go plugins
-- repo: https://github.com/tekwizely/pre-commit-golang
-  rev: v1.0.0-rc.4
-  hooks:
-  - id: go-mod-tidy-repo
-    name: Verify go.mod
-    files: ^k8s/traefik/base/plugins/
-    stages: [pre-commit]
-- repo: https://github.com/golangci/golangci-lint
-  rev: v2.13.1
-  hooks:
-  - id: golangci-lint-full
-    name: Lint Go files
-    types: [go]
-    files: ^k8s/traefik/base/plugins/
-    args:
-    - --fix
-    - ./k8s/traefik/base/plugins/callsign-redirect/...
-    - ./k8s/traefik/base/plugins/callsign-validity/...
-    - ./k8s/traefik/base/plugins/legacy-mtls-headers/...
-    - ./k8s/traefik/base/plugins/request-id/...
-    stages: [pre-commit]
-  - id: golangci-lint-fmt
-    name: Lint format Go files
-    types: [go]
-    files: ^k8s/traefik/base/plugins/
-    stages: [pre-commit]
-
 exclude: ^tests/ui/pnpm-lock\.yaml$

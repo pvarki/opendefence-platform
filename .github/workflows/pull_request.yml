@@ -12,35 +12,9 @@ jobs:
     - run: task lint
     - run: task kustomize:build
 
-  plugin-tests:
-    name: Traefik Plugin Tests
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      checks: write
-      pull-requests: write
-    steps:
-    - uses: actions/checkout@v6
-    - uses: jdx/mise-action@v2
-    - run: task test:go -- -v
-    - name: Publish test report
-      if: success() || failure()
-      uses: mikepenz/action-junit-report@v6
-      with:
-        report_paths: tests/plugin-reports/gotest-*.xml
-        detailed_summary: true
-        include_passed: true
-        check_name: Traefik Plugin Test Results
-    - name: Upload test report
-      if: success() || failure()
-      uses: actions/upload-artifact@v6
-      with:
-        name: gotest-plugins
-        path: tests/plugin-reports/gotest-*.xml
-
   tests:
     name: Tests
-    needs: [lint, plugin-tests]
+    needs: [lint]
     runs-on: arc-runner-set
     timeout-minutes: 30
     permissions:

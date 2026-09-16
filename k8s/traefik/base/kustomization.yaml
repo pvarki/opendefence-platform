@@ -1,35 +1,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-generatorOptions:
-  disableNameSuffixHash: true
-
-configMapGenerator:
-- name: traefik-local-plugin-legacymtlsheaders-source
-  namespace: traefik-system
-  files:
-  - go.mod=plugins/legacy-mtls-headers/go.mod
-  - .traefik.yml=plugins/legacy-mtls-headers/.traefik.yml
-  - plugin.go=plugins/legacy-mtls-headers/plugin.go
-- name: traefik-local-plugin-callsignvalidity-source
-  namespace: traefik-system
-  files:
-  - go.mod=plugins/callsign-validity/go.mod
-  - .traefik.yml=plugins/callsign-validity/.traefik.yml
-  - plugin.go=plugins/callsign-validity/plugin.go
-- name: traefik-local-plugin-callsignredirect-source
-  namespace: traefik-system
-  files:
-  - go.mod=plugins/callsign-redirect/go.mod
-  - .traefik.yml=plugins/callsign-redirect/.traefik.yml
-  - plugin.go=plugins/callsign-redirect/plugin.go
-- name: traefik-local-plugin-requestid-source
-  namespace: traefik-system
-  files:
-  - go.mod=plugins/request-id/go.mod
-  - .traefik.yml=plugins/request-id/.traefik.yml
-  - plugin.go=plugins/request-id/plugin.go
-
 helmCharts:
 - name: traefik
   repo: https://traefik.github.io/charts

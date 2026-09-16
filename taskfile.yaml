@@ -4,10 +4,6 @@ version: "3"
 
 vars:
   KIND_CLUSTER_NAME: opendefence-kind
-  PLUGIN_TEST_DIRS:
-    sh: find k8s/traefik/base/plugins -name '*_test.go' -exec dirname {} \; | sort -u
-  PLUGIN_REPORT_DIR: tests/plugin-reports
-  COVERAGE_MIN: 75
   LOCAL_KUSTOMIZE_ROOT: k8s/main/local
   CLOUD_KUSTOMIZE_ROOT: k8s/main/cloud
   KUSTOMIZE_TARGETS:
@@ -61,36 +57,8 @@ tasks:
   test:
     desc: Run all test suites
     cmds:
-    - task: test:go
     - task: test:api
     - task: test:ui
-
-  test:go:
-    desc: 'Run the Traefik plugin unit tests with a {{.COVERAGE_MIN}}% coverage floor, writing JUnit reports to {{.PLUGIN_REPORT_DIR}}'
-    preconditions:
-    - sh: command -v go >/dev/null 2>&1
-      msg: go is required to run the plugin tests
-    - sh: command -v go-junit-report >/dev/null 2>&1
-      msg: go-junit-report is required to write the JUnit reports
-    cmds:
-    - mkdir -p {{.PLUGIN_REPORT_DIR}}
-    - |
-      status=0
-      for dir in {{.PLUGIN_TEST_DIRS | catLines}}; do
-        plugin="$(basename "$dir")"
-        output="$(go test -C "$dir" -count=1 -v -cover {{.CLI_ARGS}} ./... 2>&1)" || status=1
-        printf '%s\n' "$output"
-        printf '%s\n' "$output" | go-junit-report -out "{{.PLUGIN_REPORT_DIR}}/gotest-$plugin.xml"
-        printf '%s\n' "$output" | awk -v plugin="$plugin" -v min={{.COVERAGE_MIN}} '
-          $1 == "coverage:" { covered = $2; gsub("%", "", covered) }
-          END {
-            if (covered == "") { printf "%s coverage: none reported\n", plugin; exit 1 }
-            printf "%s coverage: %s%% (minimum %s%%)\n", plugin, covered, min
-            if (covered + 0 < min) exit 1
-          }' || status=1
-      done
-      test "$status" -eq 0 || echo "plugin tests or coverage floor of {{.COVERAGE_MIN}}% failed, see the per-plugin lines above"
-      exit $status
 
   test:setup:
     desc: Fetch the test CA, signing key and UI client certificate from the local cluster and seed the test users

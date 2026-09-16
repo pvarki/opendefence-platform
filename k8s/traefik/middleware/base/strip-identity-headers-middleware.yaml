@@ -20,4 +20,3 @@ spec:
       l5d-client-id: ""
       X-Forwarded-Tls-Client-Cert: ""
       X-Forwarded-Tls-Client-Cert-Info: ""
-      Validity-Secret: ""
