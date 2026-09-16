@@ -19,6 +19,10 @@ variables:
   description: Let's Encrypt ACME environment used by the server certificates (production or staging)
   default: production
   pattern: "^(production|staging)$"
+- name: UI_THEME
+  description: UI branding
+  default: default
+  pattern: "^(default|fdf)$"
 
 components:
 - name: infra-phase1

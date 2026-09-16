@@ -18,7 +18,8 @@ overlay resources already reference `###ZARF_VAR_OPENDEFENCE_HOST###`, so Zarf
 replaces that token during `zarf package deploy`.
 It also defines `LETSENCRYPT_ENVIRONMENT` (`production` by default, or
 `staging`), which selects the ACME `ClusterIssuer` the cloud `public-tls`
-Certificate references.
+Certificate references and `UI_THEME` (`default` by default), which selects the
+UI branding by picking the image variant.
 During package creation, the task supplies a placeholder hostname to
 `zarf dev find-images` so image discovery can run non-interactively without
 baking the real deploy-time host into the package.
@@ -29,6 +30,10 @@ release stays under Kubernetes' Secret size limit.
 The build also appends the CNPG `postgresql:18.3` image after
 image discovery because CNPG init jobs reference it dynamically and
 `zarf dev find-images` does not detect it from the rendered manifests.
+The rmui image reference is templated by `UI_THEME`, so image discovery resolves
+only one variant. The build reads that reference back from the rendered manifest
+and expands it for every theme the `UI_THEME` pattern allows, since all of them
+must be in the package for the variable to be switchable at deploy time.
 YOLO mode is controlled by the task flag `ZARF_YOLO=true`. In YOLO mode, the
 task sets `metadata.yolo: true` in the generated `zarf.yaml` and removes all
 component `images` keys so the build succeeds and the connected cluster pulls
