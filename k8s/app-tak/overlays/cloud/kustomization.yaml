@@ -5,7 +5,6 @@ namespace: app-tak
 
 resources:
 - ../../base
-- tak.certificate.yaml
 - tak-server-admin.certificate.yaml
 - tak-server-external.service.yaml
 - tak.ingressroute.yaml
