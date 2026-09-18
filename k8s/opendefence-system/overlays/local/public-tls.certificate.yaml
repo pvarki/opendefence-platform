@@ -13,5 +13,22 @@ spec:
   - localmaeher.dev.pvarki.fi
   - mtls.localmaeher.dev.pvarki.fi
   - kc.localmaeher.dev.pvarki.fi
+  - bl.localmaeher.dev.pvarki.fi
+  - cryptpad.localmaeher.dev.pvarki.fi
+  - sandbox.cryptpad.localmaeher.dev.pvarki.fi
+  - rmcryptpad.localmaeher.dev.pvarki.fi
+  - matrix.localmaeher.dev.pvarki.fi
+  - synapse.localmaeher.dev.pvarki.fi
+  - mas.localmaeher.dev.pvarki.fi
+  - matrix-rtc.localmaeher.dev.pvarki.fi
+  - mtx.localmaeher.dev.pvarki.fi
+  - tak.localmaeher.dev.pvarki.fi
+  - tak-ephemeral.localmaeher.dev.pvarki.fi
+  - grafana.localmaeher.dev.pvarki.fi
   - rmui.localhost
   - keycloak.localhost
+  - battlelog.localhost
+  - mtx.localhost
+  - tak.localhost
+  - tak-ephemeral.localhost
+  - grafana.localhost
