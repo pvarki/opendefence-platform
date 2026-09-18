@@ -17,8 +17,8 @@ The package defines a deploy-time Zarf variable named `OPENDEFENCE_HOST`. Cloud
 overlay resources already reference `###ZARF_VAR_OPENDEFENCE_HOST###`, so Zarf
 replaces that token during `zarf package deploy`.
 It also defines `LETSENCRYPT_ENVIRONMENT` (`production` by default, or
-`staging`), which selects the ACME `ClusterIssuer` the cloud `Certificate`
-resources reference.
+`staging`), which selects the ACME `ClusterIssuer` the cloud `public-tls`
+Certificate references.
 During package creation, the task supplies a placeholder hostname to
 `zarf dev find-images` so image discovery can run non-interactively without
 baking the real deploy-time host into the package.
