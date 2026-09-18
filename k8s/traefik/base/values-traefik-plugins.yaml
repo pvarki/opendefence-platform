@@ -6,7 +6,7 @@ deployment:
 
   initContainers:
   - name: load-plugins
-    image: ghcr.io/pvarki/traefik-plugin:0.1.0-260911-pr1
+    image: ghcr.io/pvarki/traefik-plugin:1.0.0-260918
     command: [/bin/sh, -c]
     args:
     - cp -r /plugins/. /out/ && find /out -type f
