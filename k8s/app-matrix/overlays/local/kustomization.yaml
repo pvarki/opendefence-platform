@@ -5,7 +5,6 @@ namespace: app-matrix
 
 resources:
 - ../../base
-- matrix.certificate.yaml
 - matrix.ingressroute.yaml
 - matrix-rtc-media.service.yaml
 

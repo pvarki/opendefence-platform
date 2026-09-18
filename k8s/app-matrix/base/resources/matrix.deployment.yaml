@@ -421,7 +421,7 @@ spec:
           defaultMode: 0755
       - name: matrix-rtc-tls-certs
         secret:
-          secretName: matrix-tls
+          secretName: public-tls
       - name: matrix-ui-nginx-conf
         configMap:
           name: matrix-ui-nginx-conf
