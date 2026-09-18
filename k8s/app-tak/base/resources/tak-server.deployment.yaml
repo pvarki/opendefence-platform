@@ -442,7 +442,7 @@ spec:
         emptyDir: {}
       - name: server-key
         secret:
-          secretName: tak-tls
+          secretName: public-tls
           items:
           - key: tls.key
             path: privkey.pem
