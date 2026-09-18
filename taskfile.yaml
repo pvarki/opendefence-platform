@@ -334,6 +334,7 @@ tasks:
       {{.KUSTOMIZE_ROOT}}/opendefence |
       kubectl {{.KUBEFLAGS}} apply --server-side -f -
     # Gate opendefence-apps behind the platform services they call.
+    - kubectl {{.KUBEFLAGS}} wait --for=condition=Ready certificate/public-tls -n opendefence-system --timeout=600s
     - kubectl {{.KUBEFLAGS}} wait --for=condition=Ready cluster.postgresql.cnpg.io/rmapi-postgres    -n opendefence-system --timeout=420s
     - kubectl {{.KUBEFLAGS}} wait --for=condition=Ready cluster.postgresql.cnpg.io/keycloak-postgres -n opendefence-system --timeout=420s
     - kubectl {{.KUBEFLAGS}} rollout status deployment/rmapi    -n opendefence-system --timeout=300s

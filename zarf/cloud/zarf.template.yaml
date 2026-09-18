@@ -154,6 +154,10 @@ components:
     noWait: true
   healthChecks:
   # Gate opendefence-apps behind the platform services they call.
+  - name: public-tls
+    namespace: opendefence-system
+    apiVersion: cert-manager.io/v1
+    kind: Certificate
   - name: rmapi
     namespace: opendefence-system
     apiVersion: apps/v1
