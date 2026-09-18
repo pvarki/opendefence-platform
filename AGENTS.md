@@ -117,6 +117,7 @@ When changing deployment phases, kustomization paths, or rollout dependencies un
 - Keep namespace naming explicit and consistent between base and overlay for that service.
 - Keep resource selectors stable (`metadata.name`, labels/selectors, service name alignment).
 - Keep generators scoped to the owning service only.
+- One public `Certificate` per deployment: `public-tls` in `opendefence-system` lists every hostname. Routes carry no `tls.secretName`; a pod terminating its own public TLS includes `_shared/public-tls-mirror` instead of declaring a Certificate.
 - Linting must pass before any commit (`task lint`); Traefik plugin changes also need `task test:go` (75% coverage floor).
 
 ## Do / Do Not
@@ -151,7 +152,7 @@ Never use any compose / nginx based reference from this folder, but do check the
 Why it is an anti-pattern:
 
 - Base includes many distinct concerns in one folder (Keycloak, OpenLDAP, RM API, RM UI).
-- Overlay introduces `rmui` routing and the shared `public-tls` certificate while base namespace is `opendefence-system`, which increases coupling and drift risk.
+- Overlay introduces `rmui` routing while base namespace is `opendefence-system`, which increases coupling and drift risk.
 - The folder has high resource volume and mixed ownership, making safe incremental changes harder.
 
 Relevant files:
