@@ -1,6 +1,6 @@
 deployment:
   additionalVolumes:
-  # The wasm modules, unpacked from the plugin image by the initContainer below.
+  # The plugin sources, unpacked from the plugin image by the initContainer below.
   - name: traefik-plugins
     emptyDir: {}
 
@@ -53,24 +53,25 @@ ports:
     - traefik-system-hsts@kubernetescrd
 
 experimental:
-  # Wasm modules, built from github.com/pvarki/golang-traefik-plugins. Each is a
-  # subdirectory of the shared volume the initContainer populates.
+  # Plugin sources, from github.com/pvarki/golang-traefik-plugins. Each is a
+  # subdirectory of the shared volume the initContainer populates; Traefik
+  # interprets them with Yaegi at startup.
   localPlugins:
     legacymtlsheaders:
-      moduleName: github.com/pvarki/traefik-legacy-mtls-headers
-      mountPath: /plugins-local/src/github.com/pvarki/traefik-legacy-mtls-headers
+      moduleName: github.com/pvarki/golang-traefik-plugins/plugins/legacy-mtls-headers
+      mountPath: /plugins-local/src/github.com/pvarki/golang-traefik-plugins/plugins/legacy-mtls-headers
       type: localPath
       volumeName: traefik-plugins
       subPath: legacy-mtls-headers
     callsignredirect:
-      moduleName: github.com/pvarki/traefik-callsign-redirect
-      mountPath: /plugins-local/src/github.com/pvarki/traefik-callsign-redirect
+      moduleName: github.com/pvarki/golang-traefik-plugins/plugins/callsign-redirect
+      mountPath: /plugins-local/src/github.com/pvarki/golang-traefik-plugins/plugins/callsign-redirect
       type: localPath
       volumeName: traefik-plugins
       subPath: callsign-redirect
     requestid:
-      moduleName: github.com/pvarki/traefik-request-id
-      mountPath: /plugins-local/src/github.com/pvarki/traefik-request-id
+      moduleName: github.com/pvarki/golang-traefik-plugins/plugins/request-id
+      mountPath: /plugins-local/src/github.com/pvarki/golang-traefik-plugins/plugins/request-id
       type: localPath
       volumeName: traefik-plugins
       subPath: request-id

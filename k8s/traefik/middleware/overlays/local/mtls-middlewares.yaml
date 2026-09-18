@@ -22,8 +22,6 @@ metadata:
 spec:
   plugin:
     legacymtlsheaders:
-      # Set by mtls-pass-client-cert earlier in the chain.
-      certHeader: X-Forwarded-Tls-Client-Cert
       clientCertDNHeader: X-ClientCert-DN
       clientCertSerialHeader: X-ClientCert-Serial
       clientCertFingerprintHeader: X-SSL-Client-Fingerprint
