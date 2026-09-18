@@ -12,5 +12,4 @@ spec:
     services:
     - name: grafana-service
       port: 3000
-  tls:
-    secretName: grafana-tls
+  tls: {}

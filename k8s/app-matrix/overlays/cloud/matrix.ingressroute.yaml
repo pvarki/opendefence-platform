@@ -17,7 +17,6 @@ spec:
     - name: matrix
       port: 8012
   tls:
-    secretName: matrix-tls
     options:
       name: mtls-strict
       namespace: opendefence-system
@@ -86,8 +85,7 @@ spec:
     services:
     - name: synapse-server
       port: 8008
-  tls:
-    secretName: matrix-tls
+  tls: {}
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -103,8 +101,7 @@ spec:
     services:
     - name: mas
       port: 8080
-  tls:
-    secretName: matrix-tls
+  tls: {}
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
@@ -140,8 +137,7 @@ spec:
     services:
     - name: matrix-rtc
       port: 7880
-  tls:
-    secretName: matrix-tls
+  tls: {}
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute

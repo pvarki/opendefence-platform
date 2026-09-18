@@ -16,7 +16,6 @@ spec:
     - name: battlelog
       port: 80
   tls:
-    secretName: battlelog-tls
     options:
       name: mtls-strict
       namespace: opendefence-system

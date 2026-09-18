@@ -5,7 +5,6 @@ namespace: app-cryptpad
 
 resources:
 - ../../base
-- cryptpad.certificate.yaml
 - cryptpad.ingressroute.yaml
 
 images:
