@@ -11,6 +11,7 @@ resources:
 - resources/opendefence-system.namespace.yaml
 - resources/opendefence-system.externalsecret.yaml
 - resources/mtls.tlsoption.yaml
+- resources/public-tls.tlsstore.yaml
 
 # Keycloak
 - resources/keycloak-postgres.cluster.yaml

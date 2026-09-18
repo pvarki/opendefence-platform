@@ -17,7 +17,6 @@ spec:
     - name: mtx-server-internal
       port: mtxrmapi
   tls:
-    secretName: mtx-tls
     options:
       name: mtls-strict
       namespace: opendefence-system

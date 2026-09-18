@@ -3,5 +3,4 @@ kind: Kustomization
 
 resources:
 - ../../base
-- grafana.certificate.yaml
 - grafana.ingressroute.yaml

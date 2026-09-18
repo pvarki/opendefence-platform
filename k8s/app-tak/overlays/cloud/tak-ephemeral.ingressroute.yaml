@@ -16,7 +16,6 @@ spec:
     - name: tak-server
       port: takrmapi
   tls:
-    secretName: tak-tls
     options:
       name: mtls-optional
       namespace: opendefence-system
