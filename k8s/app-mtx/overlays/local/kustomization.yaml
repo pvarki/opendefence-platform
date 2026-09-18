@@ -5,7 +5,6 @@ namespace: app-mtx
 
 resources:
 - ../../base
-- mtx.certificate.yaml
 - mtx.ingressroute.yaml
 - mtx-server.service.yaml
 - mtx-server-debug.service.yaml
