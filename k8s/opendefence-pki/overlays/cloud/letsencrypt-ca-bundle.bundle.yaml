@@ -1,0 +1,25 @@
+# LE staging roots, fetched at build time by `task certs:letsencrypt-staging` (not committed;
+# they are not in any image or in trust-manager's default package). Always distributed, but
+# only merged into a trust store when LETSENCRYPT_ENVIRONMENT=staging -- see the consumers.
+# ConfigMap target only: the LE roots must never reach the Traefik clientAuth pool that
+# external-ca-bundle's secret target feeds (see opendefence-system/mtls.tlsoption.yaml).
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  name: letsencrypt-ca-bundle
+spec:
+  sources:
+  - useDefaultCAs: false
+  - configMap:
+      name: "letsencrypt-staging-roots"
+      key: "letsencrypt-ca.pem"
+  target:
+    configMap:
+      key: "letsencrypt-ca.pem"
+    namespaceSelector:
+      matchExpressions:
+      - key: kubernetes.io/metadata.name
+        operator: In
+        values:
+        - app-matrix
+        - app-cryptpad

@@ -5,6 +5,13 @@ DATA_DIR="/data"
 CONFIG_TEMPLATE="/opt/mas/templates/config.yaml"
 CONFIG_FILE="$DATA_DIR/config.yaml"
 
+# LE staging roots appended to the image trust store; staging deployments only.
+if [[ "${LETSENCRYPT_ENVIRONMENT:-}" == "staging" \
+      && -f /le-trust/letsencrypt-ca.pem && -f /etc/ssl/certs/ca-certificates.crt ]]; then
+  cat /etc/ssl/certs/ca-certificates.crt /le-trust/letsencrypt-ca.pem >"$DATA_DIR/ca-bundle.pem"
+  export SSL_CERT_FILE="$DATA_DIR/ca-bundle.pem"
+fi
+
 # Register OIDC client in Keycloak on first boot
 MANIFEST="/pvarki/kraftwerk-init.json"
 OIDC_FILE="$DATA_DIR/oidc/registration.json"

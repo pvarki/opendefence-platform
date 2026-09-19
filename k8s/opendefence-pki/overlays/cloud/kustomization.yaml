@@ -9,3 +9,13 @@ resources:
 - external-root-ca.certificate.yaml
 - external-ca.certificate.yaml
 - internal-root-ca.certificate.yaml
+- letsencrypt-ca-bundle.bundle.yaml
+
+# Populated by `task certs:letsencrypt-staging`; the PEM is not committed.
+# disableNameSuffixHash keeps the name stable for the Bundle's source reference.
+configMapGenerator:
+- name: letsencrypt-staging-roots
+  files:
+  - letsencrypt-ca.pem=files/letsencrypt-staging-ca.pem
+  options:
+    disableNameSuffixHash: true

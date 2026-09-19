@@ -16,6 +16,7 @@ vars:
     sh: git rev-parse --show-toplevel
   ZARF_ARCHITECTURE: amd64
   ZARF_YOLO: "false"
+  LE_STAGING_CA_FILE: k8s/opendefence-pki/overlays/cloud/files/letsencrypt-staging-ca.pem
   ZARF_FIND_IMAGES_OPENDEFENCE_HOST: placeholder.invalid
   ZARF_OPENDEFENCE_EXTRA_IMAGE: ghcr.io/cloudnative-pg/postgresql:18.3
   ZARF_PACKAGE_NAME:
@@ -198,10 +199,28 @@ tasks:
   deploy:cloud:
     desc: Deploy the cloud kustomization to the k3s VM
     cmds:
+    - task: certs:letsencrypt-staging
     - task: deploy:_apply
       vars:
         KUBEFLAGS: "--kubeconfig {{.CLOUD_KUBECONFIG}}"
         KUSTOMIZE_ROOT: "{{.CLOUD_KUSTOMIZE_ROOT}}"
+
+  certs:letsencrypt-staging:
+    desc: Fetch the Let's Encrypt staging roots used by cloud staging deployments
+    status:
+    - test -s "{{.LE_STAGING_CA_FILE}}"
+    cmds:
+    - mkdir -p "$(dirname {{.LE_STAGING_CA_FILE}})"
+    - >-
+      for root in letsencrypt-stg-root-x1 letsencrypt-stg-root-x2; do
+        curl -fsSL "https://letsencrypt.org/certs/staging/$root.pem" || exit 1;
+      done > "{{.LE_STAGING_CA_FILE}}.tmp"
+    # Guard against a redirect or error page landing in the bundle.
+    - >-
+      test "$(grep -c 'BEGIN CERTIFICATE' {{.LE_STAGING_CA_FILE}}.tmp)" = 2
+      && openssl x509 -in "{{.LE_STAGING_CA_FILE}}.tmp" -noout -subject | grep -q "STAGING"
+      || { rm -f "{{.LE_STAGING_CA_FILE}}.tmp"; echo "unexpected LE staging root download"; exit 1; }
+    - mv "{{.LE_STAGING_CA_FILE}}.tmp" "{{.LE_STAGING_CA_FILE}}"
 
   zarf:package:cloud:
     desc: Build the cloud Zarf package from the phased cloud kustomizations
@@ -216,6 +235,7 @@ tasks:
     - sh: test -f "{{.ZARF_CLOUD_TEMPLATE}}"
       msg: Missing Zarf package template at {{.ZARF_CLOUD_TEMPLATE}}
     cmds:
+    - task: certs:letsencrypt-staging
     - mkdir -p "{{.ZARF_CLOUD_MANIFESTS_DIR}}/infra-phase1" "{{.ZARF_PACKAGE_OUTPUT_DIR}}"
     - cp "{{.ZARF_CLOUD_TEMPLATE}}" "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
     - yq -oy --inplace '.metadata.version = "{{.ZARF_PACKAGE_VERSION}}"' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"

@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cryptpad
+spec:
+  template:
+    spec:
+      initContainers:
+      # Neither consumer can append to its OS trust store (cryptpadrmapi has
+      # readOnlyRootFilesystem), so build the merged PEMs into their tmp emptyDirs here.
+      # cryptpad-server: NODE_EXTRA_CA_CERTS is additive to Node's built-in roots, so it
+      # needs only the OpenDefence chain + LE roots. cryptpadrmapi: SSL_CERT_FILE replaces,
+      # so it needs the full image store + LE roots.
+      - name: ca-merge
+        image: cryptpad-rmapi-image
+        imagePullPolicy: IfNotPresent
+        command:
+        - /bin/sh
+        - -ec
+        - |
+          if [ "$LETSENCRYPT_ENVIRONMENT" = staging ]; then
+            EXTRA=/le-trust/letsencrypt-ca.pem
+          else
+            EXTRA=/dev/null
+          fi
+          cat /ca_public/ca_chain.pem "$EXTRA" > /tmp-cpad/opendefence-ca.pem
+          cat /etc/ssl/certs/ca-certificates.crt "$EXTRA" > /tmp-rmapi/ca-bundle.pem
+        env:
+        - name: LETSENCRYPT_ENVIRONMENT
+          value: "###ZARF_VAR_LETSENCRYPT_ENVIRONMENT###"
+        volumeMounts:
+        - name: ca-public
+          mountPath: /ca_public
+          readOnly: true
+        - name: letsencrypt-trust
+          mountPath: /le-trust
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp-cpad
+        - name: rmapi-tmp
+          mountPath: /tmp-rmapi
+      containers:
+      - name: cryptpadrmapi
+        env:
+        - name: SSL_CERT_FILE
+          value: /tmp/ca-bundle.pem
+        - name: REQUESTS_CA_BUNDLE
+          value: /tmp/ca-bundle.pem
+      volumes:
+      - name: letsencrypt-trust
+        configMap:
+          name: letsencrypt-ca-bundle
+          items:
+          - key: letsencrypt-ca.pem
+            path: letsencrypt-ca.pem

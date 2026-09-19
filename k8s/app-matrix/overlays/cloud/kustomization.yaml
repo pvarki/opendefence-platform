@@ -43,6 +43,7 @@ configMapGenerator:
   literals:
   - SERVER_DOMAIN=###ZARF_VAR_OPENDEFENCE_HOST###
   - KC_ISSUER=https://kc.###ZARF_VAR_OPENDEFENCE_HOST###:9443/realms/RASENMAEHER
+  - LETSENCRYPT_ENVIRONMENT=###ZARF_VAR_LETSENCRYPT_ENVIRONMENT###
   - MAS_PUBLIC_BASE=https://mas.###ZARF_VAR_OPENDEFENCE_HOST###
   - MAS_ADMIN_CLIENT_ID=000000000000000RASENMAEHER
   - MAS_URL=http://localhost:8081
@@ -67,3 +68,27 @@ configMapGenerator:
   files:
   - client=files/wellknown-client.json
   - server=files/wellknown-server.json
+
+patches:
+# mas-entrypoint.sh concatenates /le-trust/letsencrypt-ca.pem onto the image CA store.
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: matrix
+    spec:
+      template:
+        spec:
+          containers:
+          - name: mas
+            volumeMounts:
+            - name: letsencrypt-trust
+              mountPath: /le-trust
+              readOnly: true
+          volumes:
+          - name: letsencrypt-trust
+            configMap:
+              name: letsencrypt-ca-bundle
+              items:
+              - key: letsencrypt-ca.pem
+                path: letsencrypt-ca.pem
