@@ -26,6 +26,7 @@ configMapGenerator:
   - MTX_RTSPTRANSPORTS=tcp
   - RMMTX_MTX_ADDRESS=mtx.###ZARF_VAR_OPENDEFENCE_HOST###
   - RMMTX_API_URL=https://mtx.###ZARF_VAR_OPENDEFENCE_HOST###:9997
+  - LETSENCRYPT_ENVIRONMENT=###ZARF_VAR_LETSENCRYPT_ENVIRONMENT###
   - LOG_CONSOLE_FORMATTER=ecs
   - MTLS_TRUST_L5D=true
   - MTLS_TRUSTED_INGRESS_IDENTITIES=traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local

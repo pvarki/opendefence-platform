@@ -37,3 +37,6 @@ configMapGenerator:
   - files/kraftwerk-init.json
   options:
     disableNameSuffixHash: true
+
+patches:
+- path: patch-takrmapi-ca.deployment.yaml

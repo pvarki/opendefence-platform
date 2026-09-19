@@ -201,6 +201,9 @@ spec:
         - name: rmapi-container-init-hack
           mountPath: /container-init.sh
           subPath: container-init.sh
+        - name: letsencrypt-trust
+          mountPath: /le-trust
+          readOnly: true
         resources:
           requests:
             cpu: "50m"
@@ -242,6 +245,14 @@ spec:
         configMap:
           name: container-init-hack
           defaultMode: 0755
+      - name: letsencrypt-trust
+        configMap:
+          name: letsencrypt-ca-bundle
+          # Cloud-only Bundle; absent in local deployments, where the mount stays empty.
+          optional: true
+          items:
+          - key: letsencrypt-ca.pem
+            path: letsencrypt-ca.pem
 
       restartPolicy: Always
       terminationGracePeriodSeconds: 30
