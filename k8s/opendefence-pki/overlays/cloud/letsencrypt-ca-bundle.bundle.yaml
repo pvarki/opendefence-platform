@@ -16,10 +16,3 @@ spec:
   target:
     configMap:
       key: "letsencrypt-ca.pem"
-    namespaceSelector:
-      matchExpressions:
-      - key: kubernetes.io/metadata.name
-        operator: In
-        values:
-        - app-matrix
-        - app-cryptpad

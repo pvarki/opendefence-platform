@@ -63,10 +63,21 @@ spec:
           name: kraftwerk-rasenmaeher-init
         - mountPath: /pvarki-ca
           name: pvarki-ca
+        - mountPath: /le-trust
+          name: letsencrypt-trust
+          readOnly: true
         - mountPath: /container-init.sh
           subPath: container-init.sh
           name: rmapi-container-init-hack
       volumes:
+      - name: letsencrypt-trust
+        configMap:
+          name: letsencrypt-ca-bundle
+          # Cloud-only Bundle; absent in local deployments, where the mount stays empty.
+          optional: true
+          items:
+          - key: letsencrypt-ca.pem
+            path: letsencrypt-ca.pem
       - name: pvarki-ca
         configMap:
           name: external-ca-bundle

@@ -35,4 +35,9 @@ if [ -f /pvarki-ca/opendefence-ca-cert.pem ]; then
     cp /pvarki-ca/opendefence-ca-cert.pem /usr/local/share/ca-certificates/opendefence-ca.crt
 fi
 
+# LE staging roots; staging deployments only, otherwise the image store already suffices.
+if [ "$LETSENCRYPT_ENVIRONMENT" = staging ] && [ -f /le-trust/letsencrypt-ca.pem ]; then
+    cp /le-trust/letsencrypt-ca.pem /usr/local/share/ca-certificates/letsencrypt-staging.crt
+fi
+
 update-ca-certificates
