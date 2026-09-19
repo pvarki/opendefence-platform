@@ -44,6 +44,7 @@ tasks:
     - sh: command -v kubectl >/dev/null 2>&1
       msg: kubectl is required to render the kustomizations
     cmds:
+    - task: certs:letsencrypt-roots
     - |
       status=0
       for target in {{.KUSTOMIZE_TARGETS | catLines}}; do
