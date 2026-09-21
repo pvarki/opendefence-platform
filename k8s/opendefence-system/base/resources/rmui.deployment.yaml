@@ -15,6 +15,27 @@ spec:
         config.linkerd.io/proxy-await: enabled
     spec:
       serviceAccountName: rmui
+      initContainers:
+      - name: rmui-manifest
+        image: app-ui-nginx
+        command: ["/bin/sh", "-ec"]
+        args:
+        - |
+          : "${DEPLOYMENT_NAME:?DEPLOYMENT_NAME must be set}"
+          sed -e "s|^  \"name\": \".*\"|  \"name\": \"${DEPLOYMENT_NAME}\"|" \
+              -e "s|^  \"short_name\": \".*\"|  \"short_name\": \"${DEPLOYMENT_NAME}\"|" \
+              /usr/share/nginx/html/manifest.json > /manifest/manifest.json
+        envFrom:
+        - configMapRef:
+            name: rmui-env
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: manifest
+          mountPath: /manifest
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
@@ -41,6 +62,10 @@ spec:
         - name: ca-public
           mountPath: /usr/share/nginx/html/ca/public
           readOnly: true
+        - name: manifest
+          mountPath: /usr/share/nginx/html/manifest.json
+          subPath: manifest.json
+          readOnly: true
         startupProbe:
           httpGet:
             path: /
@@ -60,6 +85,8 @@ spec:
           periodSeconds: 30
           failureThreshold: 3
       volumes:
+      - name: manifest
+        emptyDir: {}
       - name: ca-public
         projected:
           sources:

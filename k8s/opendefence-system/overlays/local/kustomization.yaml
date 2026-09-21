@@ -38,6 +38,9 @@ configMapGenerator:
   - LOG_CONSOLE_FORMATTER="local"
   - RM_LOG_LEVEL="DEBUG"
   - UVICORN_LOG_LEVEL="debug"
+- name: rmui-env
+  literals:
+  - DEPLOYMENT_NAME=localmaeher
 - name: kraftwerk-rasenmaeher-init
   files:
   - files/kraftwerk-rasenmaeher-init.json

@@ -36,6 +36,9 @@ configMapGenerator:
   literals:
   - LOG_CONSOLE_FORMATTER="ecs"
   - RM_LOG_LEVEL="INFO"
+- name: rmui-env
+  literals:
+  - DEPLOYMENT_NAME=###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###
 - name: kraftwerk-rasenmaeher-init
   files:
   - files/kraftwerk-rasenmaeher-init.json
