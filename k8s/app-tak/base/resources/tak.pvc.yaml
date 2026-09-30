@@ -12,34 +12,6 @@ spec:
     requests:
       storage: 5Gi # Adjust based on your data retention needs
 ---
-# CA public certificates volume
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: ca-public
-  labels:
-    app: tak-server
-spec:
-  accessModes:
-  - ReadWriteOnce
-  resources:
-    requests:
-      storage: 1Gi
----
-# Let's Encrypt certificates volume
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: le-certs
-  labels:
-    app: tak-server
-spec:
-  accessModes:
-  - ReadWriteOnce
-  resources:
-    requests:
-      storage: 1Gi
----
 # Shared TAK configuration/data volume
 apiVersion: v1
 kind: PersistentVolumeClaim
