@@ -10,10 +10,10 @@ resources:
 images:
 - name: cryptpad-image
   newName: ghcr.io/pvarki/cryptpad-server
-  newTag: 2025.9.4-260722
+  newTag: 2025.9.4-260921
 - name: cryptpad-rmapi-image
   newName: ghcr.io/pvarki/cryptpad-integration
-  newTag: 1.0.1-260722
+  newTag: 1.0.2-260921
 - name: cryptpad-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
   newTag: alpine-slim
