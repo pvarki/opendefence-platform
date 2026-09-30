@@ -91,7 +91,7 @@ spec:
           name: config
           protocol: TCP
         - containerPort: 8090
-          name: datafeed-1
+          name: cot-noarchive
           protocol: TCP
         - containerPort: 8091
           name: datafeed-2

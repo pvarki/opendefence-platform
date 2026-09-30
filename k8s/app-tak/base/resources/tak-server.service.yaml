@@ -13,11 +13,11 @@ spec:
     port: 8089
     targetPort: config
     protocol: TCP
-  # Data feeds
-  - name: datafeed-1
+  - name: cot-noarchive
     port: 8090
-    targetPort: datafeed-1
+    targetPort: cot-noarchive
     protocol: TCP
+  # Data feeds
   - name: datafeed-2
     port: 8091
     targetPort: datafeed-2
