@@ -144,6 +144,10 @@ spec:
           mountPath: /opt/tak/data/certs/files/truststore-root.jks
           subPath: truststore.jks
           readOnly: true
+        - name: trust-bundle
+          mountPath: /ca_public/ca_chain.pem
+          subPath: ca-cert.pem
+          readOnly: true
         livenessProbe:
           exec:
             command: ["true"] # FIXME: Implement proper health check
@@ -374,6 +378,9 @@ spec:
         volumeMounts:
         - name: trust-bundle
           mountPath: /ca-bundle
+        - name: public-tls-chain
+          mountPath: /public-tls
+          readOnly: true
         - name: tak-data
           mountPath: /opt/tak/data
         - name: takrmapi-data
@@ -430,6 +437,12 @@ spec:
           items:
           - key: ca-cert.jks
             path: truststore.jks
+      - name: public-tls-chain
+        secret:
+          secretName: public-tls
+          items:
+          - key: tls.crt
+            path: tls.crt
       - name: tak-server-admin-pem
         secret:
           secretName: tak-server-admin
