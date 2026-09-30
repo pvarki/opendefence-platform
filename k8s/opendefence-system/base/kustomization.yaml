@@ -80,7 +80,7 @@ configMapGenerator:
   - JWT_PRIVKEY_PATH="/data/persistent/private/rm_jwtsign.key"
   - EXTERNAL_JWT_PUBKEY_B64=
   - RM_CERT_BACKEND="cert_manager"
-  - RM_CERT_KEY_TYPE="RSA"
+  - RM_CERT_KEY_TYPE="EC"
   - RM_CERT_MANAGER_NAMESPACE="opendefence-system"
   - RM_CERT_MANAGER_ISSUER_NAME="external-ca-issuer"
   - RM_CERT_MANAGER_CA_BUNDLE_PATH="/pvarki-ca/opendefence-ca-cert.pem"

@@ -8,7 +8,10 @@ spec:
     name: external-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
-  usages: [digital signature, key encipherment, server auth]
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  usages: [digital signature, server auth]
   dnsNames:
   - localmaeher.dev.pvarki.fi
   - mtls.localmaeher.dev.pvarki.fi
