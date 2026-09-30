@@ -23,21 +23,8 @@ spec:
         config.linkerd.io/skip-inbound-ports: "8089,8090,8091,8092,8093,8094,8443,9000,9001,9002"
     spec:
       serviceAccountName: tak
-      # Init container for database initialization
+      # Init containers
       initContainers:
-      - name: certs-handler
-        image: busybox
-        imagePullPolicy: IfNotPresent
-        command: ["/bin/sh", "-c", "/scripts/split-ca.sh /ca-bundle/ca-cert.pem"]
-        volumeMounts:
-        - name: server-key
-          mountPath: /le_certs/rasenmaeher
-        - name: ca-public
-          mountPath: /ca_public
-        - name: trust-bundle
-          mountPath: /ca-bundle
-        - name: split-ca-script
-          mountPath: /scripts
       - name: takinit
         image: tak-image
         imagePullPolicy: IfNotPresent
@@ -46,10 +33,6 @@ spec:
         envFrom:
         - configMapRef:
             name: jvm-memory-config
-        - configMapRef:
-            name: takserver-config
-        - secretRef:
-            name: tak-secrets
         # CloudNativePG owns the key names in tak-postgres-app
         env: &takserver-env
         - name: POSTGRES_DB
@@ -72,17 +55,17 @@ spec:
             secretKeyRef:
               name: tak-postgres-app
               key: password
+        - name: CA_PASS
+          value: changeit # pragma: allowlist secret
         volumeMounts:
-        - name: server-key
-          mountPath: /le_certs/rasenmaeher
         - name: tak-data
           mountPath: /opt/tak/data
-        - name: ca-public
-          mountPath: /ca_public
-        - name: le-certs
-          mountPath: /le_certs
-        - name: shared-tak
-          mountPath: /pvarki
+        - name: firstrun-rm
+          mountPath: /opt/scripts/firstrun_rm.sh
+          subPath: firstrun_rm.sh
+        - name: tak-truststore
+          mountPath: /tak-truststore
+          readOnly: true
         securityContext:
           runAsUser: 0
       - name: takrmapi-prep-dirs
@@ -147,12 +130,20 @@ spec:
         volumeMounts: &tak-mounts
         - name: tak-data
           mountPath: /opt/tak/data
-        - name: ca-public
-          mountPath: /ca_public
-        - name: le-certs
-          mountPath: /le_certs
         - name: shared-tak
           mountPath: /pvarki
+        - name: tak-server-keystore
+          mountPath: /opt/tak/data/certs/files/takserver.jks
+          subPath: takserver.jks
+          readOnly: true
+        - name: tak-https-keystore
+          mountPath: /opt/tak/data/certs/files/takserver-https.p12
+          subPath: takserver-https.p12
+          readOnly: true
+        - name: tak-truststore
+          mountPath: /opt/tak/data/certs/files/truststore-root.jks
+          subPath: truststore.jks
+          readOnly: true
         livenessProbe:
           exec:
             command: ["true"] # FIXME: Implement proper health check
@@ -254,13 +245,7 @@ spec:
         - secretRef:
             name: tak-secrets
         env: *takserver-env
-        volumeMounts:
-        - name: tak-data
-          mountPath: /opt/tak/data
-        - name: ca-public
-          mountPath: /ca_public
-        - name: shared-tak
-          mountPath: /pvarki
+        volumeMounts: *tak-mounts
         livenessProbe:
           exec:
             command: ["true"] # FIXME: Implement proper health check
@@ -292,13 +277,7 @@ spec:
         - secretRef:
             name: tak-secrets
         env: *takserver-env
-        volumeMounts:
-        - name: tak-data
-          mountPath: /opt/tak/data
-        - name: ca-public
-          mountPath: /ca_public
-        - name: shared-tak
-          mountPath: /pvarki
+        volumeMounts: *tak-mounts
         livenessProbe:
           exec:
             command: ["true"] # FIXME: Implement proper health check
@@ -393,12 +372,8 @@ spec:
         - configMapRef:
             name: takrmapi-config
         volumeMounts:
-        - name: ca-public
-          mountPath: /ca_public
-        - name: split-ca-script
-          mountPath: /scripts
-        - name: server-key
-          mountPath: /le_certs/rasenmaeher
+        - name: trust-bundle
+          mountPath: /ca-bundle
         - name: tak-data
           mountPath: /opt/tak/data
         - name: takrmapi-data
@@ -429,12 +404,6 @@ spec:
       - name: tak-data
         persistentVolumeClaim:
           claimName: tak-data
-      - name: ca-public
-        persistentVolumeClaim:
-          claimName: ca-public
-      - name: le-certs
-        persistentVolumeClaim:
-          claimName: le-certs
       - name: shared-tak
         persistentVolumeClaim:
           claimName: shared-tak
@@ -443,14 +412,24 @@ spec:
           claimName: takrmapi-data
       - name: ui-files
         emptyDir: {}
-      - name: server-key
+      - name: tak-server-keystore
         secret:
-          secretName: public-tls
+          secretName: tak-server-admin
           items:
-          - key: tls.key
-            path: privkey.pem
-          - key: tls.crt
-            path: fullchain.pem
+          - key: keystore.jks
+            path: takserver.jks
+      - name: tak-https-keystore
+        secret:
+          secretName: tak-https-keystore
+          items:
+          - key: keystore.p12
+            path: takserver-https.p12
+      - name: tak-truststore
+        configMap:
+          name: external-ca-bundle
+          items:
+          - key: ca-cert.jks
+            path: truststore.jks
       - name: tak-server-admin-pem
         secret:
           secretName: tak-server-admin
@@ -469,13 +448,13 @@ spec:
           items:
           - key: ca-cert.pem
             path: ca-cert.pem
-      - name: split-ca-script
-        configMap:
-          name: split-ca-script
-          defaultMode: 0755
       - name: tak-container-init
         configMap:
           name: tak-container-init
+          defaultMode: 0755
+      - name: firstrun-rm
+        configMap:
+          name: firstrun-rm
           defaultMode: 0755
       - name: kraftwerk-init
         configMap:

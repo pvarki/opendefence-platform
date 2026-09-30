@@ -10,9 +10,6 @@ resources:
 - tak.ingressroute.yaml
 - tak-ephemeral.ingressroute.yaml
 
-patches:
-- path: patch-takrmapi.deployment.yaml
-
 images:
 - name: tak-image
   newName: ghcr.io/pvarki/tak-server

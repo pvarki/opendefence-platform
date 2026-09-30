@@ -8,9 +8,21 @@ spec:
     name: external-ca-issuer
     kind: ClusterIssuer
     group: cert-manager.io
-  # TAK-server admin credential for takrmapi; rasenmaeher traffic is authenticated by linkerd.
+  # TAK server identity (CoT/federation keystore) and takrmapi admin credential.
   commonName: tak.###ZARF_VAR_OPENDEFENCE_HOST###
+  dnsNames:
+  - tak.###ZARF_VAR_OPENDEFENCE_HOST###
+  privateKey:
+    algorithm: RSA
+    size: 2048
   usages:
   - digital signature
   - key encipherment
+  - server auth
   - client auth
+  keystores:
+    jks:
+      create: true
+      passwordSecretRef:
+        name: tak-secrets
+        key: TAKSERVER_CERT_PASS
