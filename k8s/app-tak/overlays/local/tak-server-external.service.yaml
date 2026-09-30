@@ -14,9 +14,9 @@ spec:
     targetPort: config
     nodePort: 8089
     protocol: TCP
-  - name: datafeed-1
+  - name: cot-noarchive
     port: 8090
-    targetPort: datafeed-1
+    targetPort: cot-noarchive
     nodePort: 8090
     protocol: TCP
   - name: datafeed-2
