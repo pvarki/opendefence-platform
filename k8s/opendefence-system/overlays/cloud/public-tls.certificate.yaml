@@ -8,6 +8,9 @@ spec:
     name: letsencrypt-http01-###ZARF_VAR_LETSENCRYPT_ENVIRONMENT###
     kind: ClusterIssuer
     group: cert-manager.io
+  privateKey:
+    algorithm: ECDSA
+    size: 256
   dnsNames:
   - "###ZARF_VAR_OPENDEFENCE_HOST###"
   - mtls.###ZARF_VAR_OPENDEFENCE_HOST###
