@@ -85,7 +85,7 @@ spec:
       - name: takconfig
         image: tak-image
         imagePullPolicy: IfNotPresent
-        command: ["./opt/scripts/start-tak.sh", "config"]
+        command: ["/opt/scripts/start-tak.sh", "config"]
         ports:
         - containerPort: 8089
           name: config
@@ -164,7 +164,7 @@ spec:
       - name: takmsg
         image: tak-image
         imagePullPolicy: IfNotPresent
-        command: ["./opt/scripts/start-tak.sh", "messaging"]
+        command: ["/opt/scripts/start-tak.sh", "messaging"]
         envFrom:
         - configMapRef:
             name: jvm-memory-config
@@ -196,7 +196,7 @@ spec:
       - name: takapi
         image: tak-image
         imagePullPolicy: IfNotPresent
-        command: ["./opt/scripts/start-tak.sh", "api"]
+        command: ["/opt/scripts/start-tak.sh", "api"]
         envFrom:
         - configMapRef:
             name: jvm-memory-config
@@ -234,7 +234,7 @@ spec:
       - name: takreten
         image: tak-image
         imagePullPolicy: IfNotPresent
-        command: ["./opt/scripts/start-tak.sh", "retention"]
+        command: ["/opt/scripts/start-tak.sh", "retention"]
         envFrom:
         - configMapRef:
             name: jvm-memory-config
@@ -266,7 +266,7 @@ spec:
       - name: takplug
         image: tak-image
         imagePullPolicy: IfNotPresent
-        command: ["./opt/scripts/start-tak.sh", "pm"]
+        command: ["/opt/scripts/start-tak.sh", "pm"]
         envFrom:
         - configMapRef:
             name: jvm-memory-config
