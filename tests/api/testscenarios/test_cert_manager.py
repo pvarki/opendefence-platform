@@ -11,7 +11,7 @@ import pytest
 import pytest_asyncio
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509 import ocsp
 from cryptography.x509.oid import AuthorityInformationAccessOID, ExtendedKeyUsageOID, NameOID
@@ -141,8 +141,8 @@ async def test_2_cert_manager_issued_properties(
     assert leaf.extensions.get_extension_for_class(x509.KeyUsage).value.digital_signature
 
     pubkey = leaf.public_key()
-    assert isinstance(pubkey, rsa.RSAPublicKey)
-    assert pubkey.key_size == 4096
+    assert isinstance(pubkey, ec.EllipticCurvePublicKey)
+    assert isinstance(pubkey.curve, ec.SECP256R1)
 
     # RM_CERT_MANAGER_CERT_DURATION defaults to 8760h; allow a day of slack either way
     lifetime = leaf.not_valid_after_utc - leaf.not_valid_before_utc
