@@ -82,3 +82,11 @@ def test_missions(tmp_path: Path) -> None:
     assert store.version() == before + 1
     assert store.set_missions({})
     assert store.missions() == {}
+
+
+def test_channel_ids_are_never_reused(tmp_path: Path) -> None:
+    """A stale reference to a removed channel cannot reach a channel made after it"""
+    store = Store(tmp_path / "db.sqlite")
+    first = store.add_channel("10")
+    store.remove_channel(first)
+    assert store.add_channel("20") > first

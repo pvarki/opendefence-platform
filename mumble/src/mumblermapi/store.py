@@ -17,8 +17,9 @@ CREATE TABLE IF NOT EXISTS users (
     revoked INTEGER NOT NULL DEFAULT 0,
     voice_disabled INTEGER NOT NULL DEFAULT 0
 );
+-- AUTOINCREMENT: a removed channel's id is never reused, so a stale admin page cannot hit a new channel
 CREATE TABLE IF NOT EXISTS channels (
-    id INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     parent INTEGER NOT NULL DEFAULT 0,  -- 0 is Units/ itself
     name TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
