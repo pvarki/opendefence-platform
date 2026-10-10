@@ -29,7 +29,17 @@ RUN uv venv --system-site-packages --python /usr/bin/python3 /venv \
 COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
+# The UI remote that rmui loads from /ui/mumble; mumblermapi serves it from /ui.
+FROM node:22.23.3-bookworm-slim AS ui
+WORKDIR /ui
+COPY ui/package.json ui/pnpm-lock.yaml ./
+RUN corepack enable && pnpm install --frozen-lockfile
+COPY ui ./
+# index.html is the development harness; rmui loads remoteEntry.js
+RUN pnpm build && rm dist/index.html
+
 FROM base AS production
 COPY --from=build /venv /venv
+COPY --from=ui /ui/dist /ui
 USER 10001:10001
 ENTRYPOINT ["/usr/bin/tini", "--", "/venv/bin/murmur-agent"]
