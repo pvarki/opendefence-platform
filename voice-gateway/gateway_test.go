@@ -153,8 +153,9 @@ func ticketFor(username string, leaf []byte) string {
 	return base64.RawURLEncoding.EncodeToString(payload) + ".c2ln"
 }
 
+// As Traefik sends it: the base64 as is, "+" and "/" included
 func forwarded(der []byte) string {
-	return url.QueryEscape(base64.StdEncoding.EncodeToString(der))
+	return base64.StdEncoding.EncodeToString(der)
 }
 
 func browserHeaders(der []byte) http.Header {
@@ -326,6 +327,17 @@ func TestRefusesTicketsThatAreNotThisConnections(t *testing.T) {
 	}
 }
 
+func TestForwardedLeafEscaped(t *testing.T) {
+	der := bytes.Repeat([]byte{0xfb, 0xff}, 40) // base64 full of "+" and "/"
+	for _, value := range []string{forwarded(der), url.QueryEscape(forwarded(der))} {
+		r := httptest.NewRequest(http.MethodGet, "/ws", nil)
+		r.Header.Set(forwardedHdr, value+",Q0E=")
+		if !bytes.Equal(forwardedLeaf(r), der) {
+			t.Fatalf("%q", value)
+		}
+	}
+}
+
 func TestTicketMustBeTextAndArrive(t *testing.T) {
 	w := newWorld(t)
 	addr, _ := w.fakeMurmur(t)
@@ -354,6 +366,7 @@ func TestRefusedBeforeTheUpgrade(t *testing.T) {
 		"no certificate":     func(h http.Header) { h.Del(forwardedHdr) },
 		"broken certificate": func(h http.Header) { h.Set(forwardedHdr, "%%%") },
 		"not base64":         func(h http.Header) { h.Set(forwardedHdr, "***") },
+		"spaces for pluses":  func(h http.Header) { h.Set(forwardedHdr, strings.ReplaceAll(h.Get(forwardedHdr), "+", " ")) },
 	}
 	for name, change := range cases {
 		h := browserHeaders(w.user.der)

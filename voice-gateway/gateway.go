@@ -117,9 +117,10 @@ func ticketClaims(ticket string) (claims, []byte, error) {
 	return c, leaf, nil
 }
 
-// forwardedLeaf is the client certificate Traefik verified: PEM bodies, leaf first, comma-separated, URL-escaped.
+// forwardedLeaf is the client certificate Traefik verified: PEM bodies, leaf first, comma-separated. Path
+// unescaping keeps a literal "+" of the base64, where query unescaping would turn it into a space.
 func forwardedLeaf(r *http.Request) []byte {
-	value, err := url.QueryUnescape(r.Header.Get(forwardedHdr))
+	value, err := url.PathUnescape(r.Header.Get(forwardedHdr))
 	if err != nil {
 		return nil
 	}
