@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -30,15 +29,13 @@ def user(callsign: str) -> dict[str, str]:
 
 @pytest.fixture(name="client")
 def client_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
-    """An app with a manifest, an empty store and the 2022-style seed plan, configured as in the cluster"""
+    """An app with an empty store and the 2022-style seed plan, configured as in the cluster"""
     monkeypatch.setenv("MTLS_TRUST_L5D", "1")
     monkeypatch.setenv("MTLS_REQUIRE_L5D", "1")
     monkeypatch.setenv("MTLS_TRUSTED_INGRESS_IDENTITIES", TRAEFIK)
-    manifest = tmp_path / "kraftwerk-init.json"
-    manifest.write_text(json.dumps({"rasenmaeher": {"certcn": RMAPI}}))
     seed = tmp_path / "channels.yaml"
     seed.write_text(PLAN)
-    settings = Settings(manifest=manifest, database=tmp_path / "db.sqlite", seed_plan=seed, agent_identity=AGENT)
+    settings = Settings(database=tmp_path / "db.sqlite", seed_plan=seed, rmapi_identity=RMAPI, agent_identity=AGENT)
     client = TestClient(create_app(settings))
     for callsign in ("VOICE1", "VOICE3"):
         assert client.post("/api/v1/users/created", json=user(callsign), headers=as_(RMAPI)).json()["success"]

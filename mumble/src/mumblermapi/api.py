@@ -25,11 +25,12 @@ SHORTNAME = "mumble"
 
 
 class Settings(BaseModel):
-    """Where things are; all from the environment"""
+    """Where things are and who the peers are; all from the environment"""
 
-    manifest: Path = Path("/pvarki/kraftwerk-init.json")
     database: Path = Path("/data/mumblermapi.db")
     seed_plan: Path | None = None  # channel plan imported into an empty store
+    # Linkerd identities of the only callers of the user and agent endpoints
+    rmapi_identity: str = "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
     agent_identity: str = "murmur.app-mumble.serviceaccount.identity.linkerd.cluster.local"
 
     @classmethod
@@ -38,9 +39,9 @@ class Settings(BaseModel):
         env = os.environ
         seed = env.get("MUMBLERMAPI_SEED_PLAN")
         return cls(
-            manifest=Path(env.get("MUMBLERMAPI_MANIFEST", cls().manifest)),
             database=Path(env.get("MUMBLERMAPI_DATABASE", cls().database)),
             seed_plan=Path(seed) if seed else None,
+            rmapi_identity=env.get("MUMBLERMAPI_RMAPI_IDENTITY", cls().rmapi_identity),
             agent_identity=env.get("MUMBLERMAPI_AGENT_IDENTITY", cls().agent_identity),
         )
 
@@ -67,7 +68,7 @@ def _cn(request: Request) -> str:
 
 def from_rmapi(request: Request) -> None:
     """Only rmapi may send user lifecycle events"""
-    if _cn(request) != request.app.state.rm_certcn:
+    if _cn(request) != request.app.state.settings.rmapi_identity:
         raise HTTPException(status_code=403)
 
 
@@ -285,7 +286,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(docs_url="/api/docs", openapi_url="/api/openapi.json")
     app.state.settings = settings
     app.state.store = store
-    app.state.rm_certcn = json.loads(settings.manifest.read_text(encoding="utf-8"))["rasenmaeher"]["certcn"]
     app.include_router(users, prefix="/api/v1/users")
     app.include_router(agent, prefix="/api/v1/agent")
     app.include_router(admin, prefix="/api/v1/admin")
