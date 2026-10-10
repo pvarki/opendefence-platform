@@ -1,0 +1,197 @@
+"""mumblermapi's state: users from rmapi, the Units/ channel tree and its members"""
+
+from __future__ import annotations
+
+import sqlite3
+import threading
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .channels import ChannelSpec
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    callsign TEXT PRIMARY KEY,
+    uuid TEXT NOT NULL,
+    admin INTEGER NOT NULL DEFAULT 0,
+    revoked INTEGER NOT NULL DEFAULT 0,
+    voice_disabled INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS channels (
+    id INTEGER PRIMARY KEY,
+    parent INTEGER NOT NULL DEFAULT 0,  -- 0 is Units/ itself
+    name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    UNIQUE (parent, name)
+);
+CREATE TABLE IF NOT EXISTS members (
+    channel INTEGER NOT NULL,
+    callsign TEXT NOT NULL,
+    PRIMARY KEY (channel, callsign)
+);
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL);
+INSERT OR IGNORE INTO meta (key, value) VALUES ('version', 1);
+"""
+
+
+_SET_FLAG = {
+    "admin": "UPDATE users SET admin = ? WHERE callsign = ?",
+    "revoked": "UPDATE users SET revoked = ? WHERE callsign = ?",
+    "voice_disabled": "UPDATE users SET voice_disabled = ? WHERE callsign = ?",
+}
+
+
+class StoreError(ValueError):
+    """The change is not possible"""
+
+
+@dataclass(frozen=True)
+class User:
+    """A Deploy App user as rmapi reported it"""
+
+    callsign: str
+    uuid: str
+    admin: bool
+    revoked: bool
+    voice_disabled: bool
+
+
+@dataclass
+class Channel:
+    """A Units/ channel; members empty means open to every user"""
+
+    id: int
+    name: str
+    description: str
+    members: list[str] = field(default_factory=list)
+    children: list[Channel] = field(default_factory=list)
+
+
+class Store:
+    """SQLite-backed state. Every change bumps a version so murmur-agent can poll cheaply."""
+
+    def __init__(self, path: Path) -> None:
+        self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+        self._db.execute("PRAGMA foreign_keys = ON")
+        self._db.executescript(SCHEMA)
+        self._lock = threading.Lock()
+
+    # ---- version
+    def version(self) -> int:
+        """Changes whenever anything murmur-agent cares about changes"""
+        with self._lock:
+            row = self._db.execute("SELECT value FROM meta WHERE key = 'version'").fetchone()
+            return int(row[0])
+
+    def _bump(self) -> None:
+        self._db.execute("UPDATE meta SET value = value + 1 WHERE key = 'version'")
+
+    # ---- users
+    def upsert_user(self, callsign: str, uuid: str) -> None:
+        """A user was created or updated in rmapi"""
+        with self._lock, self._db:
+            self._db.execute(
+                "INSERT INTO users (callsign, uuid) VALUES (?, ?) ON CONFLICT (callsign) DO UPDATE SET uuid = ?",
+                (callsign, uuid, uuid),
+            )
+            self._bump()
+
+    def set_user_flag(self, callsign: str, flag: str, value: bool, uuid: str = "") -> None:
+        """Set admin, revoked or voice_disabled; creates the user if rmapi's created event was missed"""
+        if flag not in _SET_FLAG:
+            raise StoreError(f"unknown flag {flag}")
+        with self._lock, self._db:
+            self._db.execute("INSERT OR IGNORE INTO users (callsign, uuid) VALUES (?, ?)", (callsign, uuid))
+            self._db.execute(_SET_FLAG[flag], (int(value), callsign))
+            self._bump()
+
+    def users(self) -> list[User]:
+        """Every known user"""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT callsign, uuid, admin, revoked, voice_disabled FROM users ORDER BY callsign"
+            ).fetchall()
+        return [User(r[0], r[1], bool(r[2]), bool(r[3]), bool(r[4])) for r in rows]
+
+    def user(self, callsign: str) -> User | None:
+        """One user, if known"""
+        return next((u for u in self.users() if u.callsign == callsign), None)
+
+    # ---- channels
+    def add_channel(self, name: str, description: str = "", parent: int = 0) -> int:
+        """Create a channel under Units/ (parent 0) or under another channel"""
+        with self._lock, self._db:
+            if parent and not self._db.execute("SELECT 1 FROM channels WHERE id = ?", (parent,)).fetchone():
+                raise StoreError(f"no channel {parent}")
+            try:
+                cur = self._db.execute(
+                    "INSERT INTO channels (parent, name, description) VALUES (?, ?, ?)", (parent, name, description)
+                )
+            except sqlite3.IntegrityError as exc:
+                raise StoreError(f"channel {name!r} already exists there") from exc
+            self._bump()
+            return int(cur.lastrowid or 0)
+
+    def remove_channel(self, channel_id: int) -> None:
+        """Remove a channel with everything under it"""
+        with self._lock, self._db:
+            if not self._db.execute("SELECT 1 FROM channels WHERE id = ?", (channel_id,)).fetchone():
+                raise StoreError(f"no channel {channel_id}")
+            ids = [
+                r[0]
+                for r in self._db.execute(
+                    "WITH RECURSIVE sub(id) AS (SELECT ? UNION SELECT c.id FROM channels c JOIN sub ON c.parent = sub.id)"
+                    " SELECT id FROM sub",
+                    (channel_id,),
+                )
+            ]
+            self._db.executemany("DELETE FROM members WHERE channel = ?", [(i,) for i in ids])
+            self._db.executemany("DELETE FROM channels WHERE id = ?", [(i,) for i in ids])
+            self._bump()
+
+    def set_member(self, channel_id: int, callsign: str, member: bool) -> None:
+        """Add or remove a member"""
+        with self._lock, self._db:
+            if not self._db.execute("SELECT 1 FROM channels WHERE id = ?", (channel_id,)).fetchone():
+                raise StoreError(f"no channel {channel_id}")
+            if member:
+                self._db.execute(
+                    "INSERT OR IGNORE INTO members (channel, callsign) VALUES (?, ?)", (channel_id, callsign)
+                )
+            else:
+                self._db.execute("DELETE FROM members WHERE channel = ? AND callsign = ?", (channel_id, callsign))
+            self._bump()
+
+    def tree(self) -> list[Channel]:
+        """The Units/ tree with members"""
+        with self._lock:
+            rows = self._db.execute("SELECT id, parent, name, description FROM channels ORDER BY name").fetchall()
+            members = self._db.execute("SELECT channel, callsign FROM members ORDER BY callsign").fetchall()
+        nodes = {r[0]: Channel(r[0], r[2], r[3]) for r in rows}
+        for channel, callsign in members:
+            nodes[channel].members.append(callsign)
+        top: list[Channel] = []
+        for r in rows:
+            (nodes[r[1]].children if r[1] in nodes else top).append(nodes[r[0]])
+        return top
+
+    def import_plan(self, plan: tuple[ChannelSpec, ...], parent: int = 0) -> int:
+        """Add a channel plan (the 2022 YAML schema) under a channel; returns how many channels were created"""
+        created = 0
+        for spec in plan:
+            try:
+                channel_id = self.add_channel(spec.name, spec.description, parent)
+                created += 1
+            except StoreError:
+                with self._lock:
+                    row = self._db.execute(
+                        "SELECT id FROM channels WHERE parent = ? AND name = ?", (parent, spec.name)
+                    ).fetchone()
+                channel_id = int(row[0])
+            created += self.import_plan(spec.children, channel_id)
+        return created
+
+    def is_empty(self) -> bool:
+        """No channels yet"""
+        with self._lock:
+            return bool(self._db.execute("SELECT COUNT(*) FROM channels").fetchone()[0] == 0)
