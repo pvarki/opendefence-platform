@@ -512,6 +512,16 @@ def client_data(user: UserCRUDRequest, store: StoreDep) -> dict[str, dict[str, A
     }
 
 
+class UiFiles(StaticFiles):
+    """The UI remote. Browsers revalidate every file, so a new release shows on the next load rather than
+    whenever a heuristically cached remoteEntry.js expires."""
+
+    def file_response(self, *args: Any, **kwargs: Any) -> Response:
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     """The FastAPI app"""
     settings = settings or Settings.from_env()
@@ -537,5 +547,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(clients, prefix="/api/v2/clients")
     app.include_router(public_v2, prefix="/api/v2")
     if settings.ui_dir.is_dir():
-        app.mount(UI_PATH, StaticFiles(directory=settings.ui_dir), name="ui")
+        app.mount(UI_PATH, UiFiles(directory=settings.ui_dir), name="ui")
     return app
