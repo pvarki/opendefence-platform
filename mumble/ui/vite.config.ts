@@ -5,6 +5,9 @@ import { defineConfig } from "vite";
 // rmui loads `${shortname}-integration/remote-ui` from /ui/mumble/remoteEntry.js and shares these
 // singletons with the remote, so the versions follow rmui's.
 export default defineConfig({
+  // Where the files are served. The federation runtime loads some chunks by absolute path, and on rmui's
+  // origin "/assets" belongs to rmui.
+  base: "/ui/mumble/",
   build: {
     target: "chrome89",
     rollupOptions: { preserveEntrySignatures: "exports-only" },
