@@ -45,7 +45,7 @@ spec:
         type: PathPrefix
         value: /api/v1/agent
 ---
-# What Traefik publishes on the mTLS host: the admin API and the UI remote
+# What Traefik publishes on the mTLS host: the admin API, browser voice tickets and the UI remote
 apiVersion: policy.linkerd.io/v1beta1
 kind: HTTPRoute
 metadata:
@@ -60,6 +60,9 @@ spec:
     - path:
         type: PathPrefix
         value: /api/v1/admin
+    - path:
+        type: PathPrefix
+        value: /api/v1/voice
     - path:
         type: PathPrefix
         value: /ui/mumble
