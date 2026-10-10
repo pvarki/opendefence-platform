@@ -162,7 +162,7 @@ export function InlineConfirm({
       <button
         type="button"
         className={ui.cx(ui.BTN_SM, ui.SM_DANGER)}
-        disabled={busy}
+        aria-disabled={busy || undefined}
         onClick={onConfirm}
       >
         {t("admin.remove")}
@@ -222,7 +222,7 @@ export function NameForm({
         <button
           type="button"
           className={ui.cx(ui.BTN_SM, ui.SM_PRIMARY)}
-          disabled={busy}
+          aria-disabled={busy || undefined}
           onClick={submit}
         >
           {busy && <Loader className={ui.LOADER} />}
@@ -356,7 +356,9 @@ function NetPanel({
                   type="button"
                   className={ui.CHIP_X_BTN}
                   aria-label={t("admin.removeMember", { callsign, ...RAW })}
-                  disabled={ctx.pending.has(memberKey(callsign))}
+                  aria-disabled={
+                    ctx.pending.has(memberKey(callsign)) || undefined
+                  }
                   onClick={() => removeMember(callsign)}
                 >
                   <X className={ui.ICON_META} />

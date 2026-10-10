@@ -521,6 +521,8 @@ export function Admin() {
   );
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pending, setPending] = useState<Set<string>>(() => new Set());
+  // Busy controls stay focusable, so a second press must be refused here rather than by the browser
+  const inFlight = useRef(new Set<string>());
   // The row asked to take focus; consumed once by that row
   const focusTarget = useRef<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -581,6 +583,8 @@ export function Admin() {
 
   const run: Run = useCallback(
     async (key, call, onOk) => {
+      if (inFlight.current.has(key)) return false;
+      inFlight.current.add(key);
       setPending((keys) => new Set(keys).add(key));
       try {
         const result = await call();
@@ -592,6 +596,7 @@ export function Admin() {
         fail(error);
         return false;
       } finally {
+        inFlight.current.delete(key);
         setPending((keys) => {
           const next = new Set(keys);
           next.delete(key);

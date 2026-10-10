@@ -4,7 +4,9 @@
 // Active, on and selected styling is chosen in JS.
 
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const DISABLED = "disabled:cursor-not-allowed disabled:opacity-50";
+// Busy controls use aria-disabled so they keep keyboard focus; disabled stays for inert ones
+const DISABLED =
+  "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50";
 // Grows a small control's hit area to 40 px or more without changing its look. An absolutely positioned
 // control already anchors its ::after, so it takes HIT_AREA alone: adding relative would override absolute.
 const HIT_AREA = "after:absolute after:-inset-2";

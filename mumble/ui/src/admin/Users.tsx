@@ -26,7 +26,7 @@ function VoiceSwitch({
       title={t("admin.voiceFor", { callsign: user.callsign, ...RAW })}
       aria-label={t("admin.voiceFor", { callsign: user.callsign, ...RAW })}
       className={ui.SWITCH_BTN}
-      disabled={busy}
+      aria-disabled={busy || undefined}
       onClick={() =>
         void run(`voice:${user.callsign}`, () =>
           api.setVoice(user.callsign, !on),
