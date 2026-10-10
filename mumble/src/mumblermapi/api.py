@@ -406,7 +406,7 @@ def client_data(user: UserCRUDRequest, store: StoreDep) -> dict[str, dict[str, A
                 nets.append(here)
             walk(channel.children, here)
 
-    walk(store.tree(), "")
+    walk(store.tree(), "/Units")
     nets += [f"/Missions/{name}" for name, members in sorted(store.missions().items()) if user.callsign in members]
     return {
         "data": {

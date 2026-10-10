@@ -168,7 +168,7 @@ def test_client_data(client: TestClient) -> None:
     client.put(f"/api/v1/admin/channels/{squad}/members/VOICE3", headers=as_("VOICE1"))
     assert client.post("/api/v2/clients/data", json=user("VOICE3"), headers=as_("VOICE3")).status_code == 403
     data = client.post("/api/v2/clients/data", json=user("VOICE3"), headers=as_(RMAPI)).json()["data"]
-    assert data == {"admin": False, "voice": True, "nets": ["/10/101"]}
+    assert data == {"admin": False, "voice": True, "nets": ["/Units/10/101"]}
     assert client.post("/api/v2/clients/data", json=user("VOICE1"), headers=as_(RMAPI)).json()["data"]["admin"]
     client.put("/api/v1/admin/users/VOICE3/voice", json={"enabled": False}, headers=as_("VOICE1"))
     assert not client.post("/api/v2/clients/data", json=user("VOICE3"), headers=as_(RMAPI)).json()["data"]["voice"]

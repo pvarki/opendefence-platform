@@ -2,8 +2,8 @@
   "title": "Voice",
   "intro": "Push-to-talk voice in ATAK. Install the Voice plugin from the TAK update server. It connects with your TAK identity, so there is nothing to set up or remember. Team colour and role channels are open to everyone.",
   "voiceOff": "Voice is turned off for your callsign. Ask an admin.",
-  "yourNets": "Your unit nets",
-  "noNets": "You are not a member of any restricted unit net. Open nets are available to everyone.",
+  "yourNets": "Your nets",
+  "noNets": "You are not a member of any restricted unit net or TAK mission. Open nets are available to everyone.",
   "admin": {
     "title": "Unit nets",
     "rules": "A net with members admits only them and the members of restricted nets above it. A net without members follows the net above it, and a top-level net without members is open to everyone. Changes reach the voice server within seconds, and anyone who loses access is moved out.",

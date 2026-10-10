@@ -2,8 +2,8 @@
   "title": "Röst",
   "intro": "Tryck-och-tala i ATAK. Installera Voice-tillägget från TAK-uppdateringsservern. Det ansluter med din TAK-identitet, så det finns inget att ställa in eller komma ihåg. Kanalerna för lagfärger och roller är öppna för alla.",
   "voiceOff": "Röst är avstängd för din anropssignal. Kontakta en administratör.",
-  "yourNets": "Dina enhetsnät",
-  "noNets": "Du är inte medlem i något begränsat enhetsnät. Öppna nät är tillgängliga för alla.",
+  "yourNets": "Dina nät",
+  "noNets": "Du är inte medlem i något begränsat enhetsnät eller TAK-uppdrag. Öppna nät är tillgängliga för alla.",
   "admin": {
     "title": "Enheternas röstnät",
     "rules": "Ett nät med medlemmar släpper bara in dem och medlemmarna i begränsade nät ovanför. Ett nät utan medlemmar följer nätet ovanför, och ett nät på högsta nivån utan medlemmar är öppet för alla. Ändringar når röstservern inom sekunder, och den som förlorar åtkomst flyttas ut.",
