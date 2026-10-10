@@ -46,9 +46,9 @@ export const SEARCH_FILLED = "pr-8";
 
 export const DOT_ON = "size-2 shrink-0 rounded-full bg-green-500";
 export const DOT_OFF =
-  "size-2 shrink-0 rounded-full bg-muted-foreground opacity-70";
+  "size-2 shrink-0 rounded-full border border-muted-foreground/40";
 export const DOT_UNKNOWN =
-  "size-2 shrink-0 rounded-full border border-dashed border-muted-foreground/40";
+  "size-2 shrink-0 rounded-full bg-muted-foreground opacity-50";
 export const DOT_RED = "size-2 shrink-0 rounded-full bg-red-500";
 
 export const CHIP =
@@ -106,7 +106,7 @@ export const LI = "rounded-md";
 export const LI_OPEN = "bg-muted/50";
 export const ROW =
   "flex h-11 items-stretch rounded-md hover:bg-muted/50 md:h-auto";
-export const ROW_CONTEXT = "opacity-70";
+export const ROW_CONTEXT = "opacity-50";
 export const CHEVRON = `flex w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground ${FOCUS}`;
 export const CHEVRON_SVG = "size-4 transition-transform";
 export const CHEVRON_OPEN = "rotate-90";
