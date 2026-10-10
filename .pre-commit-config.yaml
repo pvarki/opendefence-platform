@@ -177,5 +177,12 @@ repos:
     pass_filenames: false
     files: ^mumble/ui/
     stages: [pre-commit]
+  - id: test-mumble-ui
+    name: Unit tests (mumble/ui)
+    entry: pnpm -C mumble/ui test
+    language: system
+    pass_filenames: false
+    files: ^mumble/ui/
+    stages: [pre-commit]
 
 exclude: ^(tests/ui|mumble/ui)/pnpm-lock\.yaml$
