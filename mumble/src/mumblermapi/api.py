@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -91,10 +92,14 @@ class ChannelEdit(BaseModel):
     access: Access | None = None
 
 
+# A template's id is its file stem; only such ids are offered or accepted
+TEMPLATE_ID = r"^[a-z0-9][a-z0-9-]{0,63}$"
+
+
 class TemplateChoice(BaseModel):
     """Which template to apply. A JSON body, so a cross-site form cannot send it."""
 
-    template: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")
+    template: str = Field(pattern=TEMPLATE_ID)
 
 
 class VoiceSetting(BaseModel):
@@ -365,6 +370,9 @@ def templates(settings: Settings) -> dict[str, dict[str, Any]]:
     if not settings.templates_dir.is_dir():
         return found
     for path in sorted(settings.templates_dir.glob("*.yaml")):
+        if not re.match(TEMPLATE_ID, path.stem):
+            LOGGER.warning("Skipping template %s: name it in lowercase letters, digits and dashes", path.name)
+            continue
         try:
             data = yaml.safe_load(path.read_text(encoding="utf-8"))
             plan = parse_plan(data)

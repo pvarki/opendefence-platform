@@ -39,6 +39,7 @@ def client_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClien
     templates.mkdir()
     (templates / "company.yaml").write_text(f"name: Komppania\ndescription: Vakiosuunnitelma\n{PLAN}")
     (templates / "broken.yaml").write_text("nets: []\n")
+    (templates / "Company_2022.yaml").write_text(PLAN)  # an id the apply endpoint would refuse
     ui = tmp_path / "ui"
     ui.mkdir()
     (ui / "remoteEntry.js").write_text("export {}")
@@ -257,7 +258,8 @@ def test_lifespan_runs_the_mission_watcher(tmp_path: Path) -> None:
 
 
 def test_templates(client: TestClient) -> None:
-    """Admins list templates (broken files skipped) and apply one; applying again adds nothing"""
+    """Admins list templates (broken files and unusable names skipped) and apply one; applying again adds
+    nothing"""
     assert client.get("/api/v1/admin/templates", headers=as_("VOICE3")).status_code == 403
     assert client.get("/api/v1/admin/templates", headers=as_("VOICE1")).json() == [
         {"id": "company", "name": "Komppania", "description": "Vakiosuunnitelma", "nets": 2}
