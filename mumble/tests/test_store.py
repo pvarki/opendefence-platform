@@ -90,3 +90,31 @@ def test_channel_ids_are_never_reused(tmp_path: Path) -> None:
     first = store.add_channel("10")
     store.remove_channel(first)
     assert store.add_channel("20") > first
+
+
+def test_update_channel(tmp_path: Path) -> None:
+    """Names and descriptions change in place; a clash with a sibling is refused"""
+    store = Store(tmp_path / "db.sqlite")
+    ten = store.add_channel("10", "Alfa")
+    store.add_channel("20")
+    before = store.version()
+    store.update_channel(ten, description="Alfa-joukkue")
+    store.update_channel(ten, name="11")
+    assert [(c.name, c.description) for c in store.tree()] == [("11", "Alfa-joukkue"), ("20", "")]
+    assert store.version() == before + 2
+    with pytest.raises(StoreError):
+        store.update_channel(ten, name="20")
+    with pytest.raises(StoreError):
+        store.update_channel(999, description="x")
+
+
+def test_clear(tmp_path: Path) -> None:
+    """The whole plan goes at once, members too, and new ids do not reuse old ones"""
+    store = Store(tmp_path / "db.sqlite")
+    ten = store.add_channel("10")
+    store.add_channel("101", parent=ten)
+    store.upsert_user("VOICE1", "u1")
+    store.set_member(ten, "VOICE1", True)
+    assert store.clear() == 2
+    assert store.tree() == [] and store.is_empty()
+    assert store.add_channel("10") > ten

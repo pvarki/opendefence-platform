@@ -52,6 +52,10 @@ class StoreError(ValueError):
     """The change is not possible"""
 
 
+class NoSuchChannel(StoreError):
+    """The channel does not exist"""
+
+
 @dataclass(frozen=True)
 class User:
     """A Deploy App user as rmapi reported it"""
@@ -129,7 +133,7 @@ class Store:
         """Create a channel under Units/ (parent 0) or under another channel"""
         with self._lock, self._db:
             if parent and not self._db.execute("SELECT 1 FROM channels WHERE id = ?", (parent,)).fetchone():
-                raise StoreError(f"no channel {parent}")
+                raise NoSuchChannel(f"no channel {parent}")
             try:
                 cur = self._db.execute(
                     "INSERT INTO channels (parent, name, description) VALUES (?, ?, ?)", (parent, name, description)
@@ -143,7 +147,7 @@ class Store:
         """Remove a channel with everything under it"""
         with self._lock, self._db:
             if not self._db.execute("SELECT 1 FROM channels WHERE id = ?", (channel_id,)).fetchone():
-                raise StoreError(f"no channel {channel_id}")
+                raise NoSuchChannel(f"no channel {channel_id}")
             ids = [
                 r[0]
                 for r in self._db.execute(
@@ -156,11 +160,35 @@ class Store:
             self._db.executemany("DELETE FROM channels WHERE id = ?", [(i,) for i in ids])
             self._bump()
 
+    def update_channel(self, channel_id: int, name: str | None = None, description: str | None = None) -> None:
+        """Rename a channel or change its description"""
+        with self._lock, self._db:
+            row = self._db.execute("SELECT name, description FROM channels WHERE id = ?", (channel_id,)).fetchone()
+            if not row:
+                raise NoSuchChannel(f"no channel {channel_id}")
+            try:
+                self._db.execute(
+                    "UPDATE channels SET name = ?, description = ? WHERE id = ?",
+                    (row[0] if name is None else name, row[1] if description is None else description, channel_id),
+                )
+            except sqlite3.IntegrityError as exc:
+                raise StoreError(f"channel {name!r} already exists there") from exc
+            self._bump()
+
+    def clear(self) -> int:
+        """Remove every Units/ channel and membership; returns how many channels went"""
+        with self._lock, self._db:
+            removed = int(self._db.execute("SELECT COUNT(*) FROM channels").fetchone()[0])
+            self._db.execute("DELETE FROM members")
+            self._db.execute("DELETE FROM channels")
+            self._bump()
+            return removed
+
     def set_member(self, channel_id: int, callsign: str, member: bool) -> None:
         """Add or remove a member"""
         with self._lock, self._db:
             if not self._db.execute("SELECT 1 FROM channels WHERE id = ?", (channel_id,)).fetchone():
-                raise StoreError(f"no channel {channel_id}")
+                raise NoSuchChannel(f"no channel {channel_id}")
             if member:
                 self._db.execute(
                     "INSERT OR IGNORE INTO members (channel, callsign) VALUES (?, ?)", (channel_id, callsign)
