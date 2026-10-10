@@ -10,7 +10,7 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 | FQDN | Usage |
 |------|-------|
 | `<domain>`            | RASENMAEHER UI + API, matrix `.well-known` |
-| `mtls.<domain>`       | mTLS UI/API |
+| `mtls.<domain>`       | mTLS UI/API; voice UI remote and admin API under `/ui/mumble` |
 | `bl.<domain>`         | Battlelog integration |
 | `mtx.<domain>`        | MediaMTX integration API |
 | `tak.<domain>`        | TAK integration API / Admin UI |
