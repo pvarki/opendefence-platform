@@ -59,8 +59,10 @@ spec:
           value: "false"
         - name: MUMBLE_CONFIG_ALLOWHTML
           value: "false"
-        # Only failed logins count toward autoban: many devices share one address behind carrier NAT,
-        # and XVoice opens two connections per device.
+        # Turns autoban off in effect: Murmur clears an address's attempt counter on every accepted socket,
+        # before TLS or login, so nothing is ever counted. Keep it: many devices share one address behind
+        # carrier NAT, XVoice opens two connections per device, and the planned browser gateway connects
+        # from a single address. Throttling belongs in Traefik and the gateway (VOICE-PLAN §4.10).
         - name: MUMBLE_CONFIG_AUTOBANSUCCESSFULCONNECTIONS
           value: "false"
         ports:
