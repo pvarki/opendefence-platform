@@ -13,7 +13,7 @@ One image, three parts:
   - keeps the channel tree in place:
     - `Units/` from mumblermapi. Each net is open, invite-only (its members and those of invite-only nets
       above it), or as the net above.
-    - `Missions/` from TAK, for each mission's subscribers
+    - `Missions/` from TAK, for each mission's subscribers, plus `Guard`, the emergency net open to everyone
     - `Teams/` and `Roles/` for the ATAK team colours and roles
   - moves people out of nets they lost access to, and stops their listeners
   - reports who is connected where back to mumblermapi
