@@ -3,8 +3,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  ancestors,
   deriveTree,
   focusAfterRemove,
+  foldedAncestor,
+  groupOnline,
+  keyExists,
+  parentOf,
   listUsers,
   pathLabel,
   ruleOf,
@@ -212,5 +217,61 @@ describe("focusAfterRemove", () => {
     assert.equal(focusAfterRemove(roots[1], roots), 3);
     assert.equal(focusAfterRemove(roots[2], roots), 2);
     assert.equal(focusAfterRemove(roots[0], roots.slice(0, 1)), null);
+  });
+});
+
+describe("ancestors and foldedAncestor", () => {
+  const { byId } = deriveTree(
+    [net(1, "A", [], [net(11, "A1", [], [net(111, "A11")])]), net(2, "B")],
+    [],
+    [],
+    "",
+  );
+  it("lists ancestors top-down, without the net itself", () => {
+    assert.deepEqual(ancestors(111, byId), [1, 11]);
+    assert.deepEqual(ancestors(1, byId), []);
+    assert.deepEqual(ancestors(99, byId), []);
+  });
+  it("finds the first folded ancestor from the top", () => {
+    const folded = (ids) => (id) => !ids.includes(id);
+    assert.equal(foldedAncestor(111, byId, folded([])), null);
+    assert.equal(foldedAncestor(111, byId, folded([11])), 11);
+    assert.equal(foldedAncestor(111, byId, folded([1, 11])), 1);
+    assert.equal(foldedAncestor(1, byId, folded([1])), null);
+  });
+});
+
+describe("groupOnline", () => {
+  it("counts distinct callsigns in a net and its sub-nets", () => {
+    const d = deriveTree(
+      [net(1, "A", [], [net(11, "A1"), net(12, "A2")])],
+      [
+        user("X", ["/Units/A", "/Units/A/A1"]),
+        user("Y", ["/Units/A/A2"]),
+        user("Z"),
+      ],
+      [],
+      "",
+    );
+    assert.equal(groupOnline(d.byId.get(1)), 2);
+    assert.equal(groupOnline(d.byId.get(12)), 1);
+    assert.equal(
+      groupOnline(deriveTree([net(5, "E")], [], [], "").byId.get(5)),
+      0,
+    );
+  });
+});
+
+describe("parentOf and keyExists", () => {
+  it("finds a channel's parent anywhere in the tree", () => {
+    assert.equal(parentOf(channels, 7), 0);
+    assert.equal(parentOf(channels, 9), 7);
+    assert.equal(parentOf(channels, 99), null);
+  });
+  it("checks unit and mission keys against fresh data", () => {
+    assert.equal(keyExists("u:8", channels, missions), true);
+    assert.equal(keyExists("u:99", channels, missions), false);
+    assert.equal(keyExists("m:RECON", channels, missions), true);
+    assert.equal(keyExists("m:GONE", channels, missions), false);
   });
 });

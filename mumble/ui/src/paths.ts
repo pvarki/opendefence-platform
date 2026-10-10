@@ -221,3 +221,63 @@ export function focusAfterRemove(
   const i = shown.indexOf(node);
   return (shown[i + 1] ?? shown[i - 1])?.channel.id ?? null;
 }
+
+// The ancestors of a net, top-down, without the net itself
+export function ancestors(id: number, byId: Map<number, NetNode>): number[] {
+  const out: number[] = [];
+  for (
+    let node = byId.get(id);
+    node?.parentId;
+    node = byId.get(node.parentId)
+  ) {
+    out.unshift(node.parentId);
+  }
+  return out;
+}
+
+// The first folded ancestor from the top, whose header stands in for a net hidden by a fold; null when the
+// net's row is visible
+export function foldedAncestor(
+  id: number,
+  byId: Map<number, NetNode>,
+  isExpanded: (id: number) => boolean,
+): number | null {
+  return ancestors(id, byId).find((a) => !isExpanded(a)) ?? null;
+}
+
+// Distinct callsigns connected in a net and all its sub-nets, for a folded row
+export function groupOnline(node: NetNode): number {
+  const seen = new Set<string>();
+  const walk = (n: NetNode) => {
+    n.online.forEach((callsign) => seen.add(callsign));
+    n.children.forEach(walk);
+  };
+  walk(node);
+  return seen.size;
+}
+
+// The parent id of a channel in a channel tree (0 at the top level), or null when it is not there
+export function parentOf(
+  channels: Channel[],
+  id: number,
+  parent = 0,
+): number | null {
+  for (const channel of channels) {
+    if (channel.id === id) return parent;
+    const found = parentOf(channel.children, id, channel.id);
+    if (found !== null) return found;
+  }
+  return null;
+}
+
+// Whether an open key ('u:<channel id>' or 'm:<mission name>') still names a net in freshly fetched data
+export function keyExists(
+  key: string,
+  channels: Channel[],
+  missions: Mission[],
+): boolean {
+  if (key.startsWith("m:")) {
+    return missions.some((m) => m.name === key.slice(2));
+  }
+  return parentOf(channels, Number(key.slice(2))) !== null;
+}
