@@ -82,23 +82,27 @@ repos:
     name: uv-lock (tests/api)
     args: [--project, tests/api]
     files: ^tests/api/(pyproject\.toml|uv\.lock)$
+  - id: uv-lock
+    name: uv-lock (mumble)
+    args: [--project, mumble]
+    files: ^mumble/(pyproject\.toml|uv\.lock)$
 - repo: https://github.com/astral-sh/ruff-pre-commit
   rev: v0.16.0
   hooks:
   - id: ruff-check
     types_or: [python, pyi]
     args: [--fix]
-    files: ^tests/
+    files: ^(tests|mumble)/
     stages: [pre-commit]
   - id: ruff-format
     types_or: [python, pyi]
-    files: ^tests/
+    files: ^(tests|mumble)/
     stages: [pre-commit]
 - repo: https://github.com/PyCQA/bandit
   rev: 1.9.2
   hooks:
   - id: bandit
-    files: ^tests/
+    files: ^(tests|mumble)/
     args: [--skip, "B101,B311"]
     stages: [pre-commit]
 - repo: local
@@ -110,6 +114,22 @@ repos:
     types: [python]
     pass_filenames: false
     files: ^tests/api/
+    stages: [pre-commit]
+  - id: mypy-mumble
+    name: mypy (mumble)
+    entry: uv run --directory mumble mypy src tests
+    language: system
+    types: [python]
+    pass_filenames: false
+    files: ^mumble/
+    stages: [pre-commit]
+  - id: pytest-mumble
+    name: pytest (mumble)
+    entry: uv run --directory mumble pytest -q
+    language: system
+    types: [python]
+    pass_filenames: false
+    files: ^mumble/
     stages: [pre-commit]
 
 # Playwright UI tests
