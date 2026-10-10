@@ -10,13 +10,16 @@ dependencies = [
     "cryptography>=46.0",
     "libpvarki>=2.2,<3.0",
     "pyyaml>=6.0,<7.0",
+    "uvicorn>=0.30,<1.0",
 ]
 
 [project.scripts]
 murmur-agent = "mumblermapi.agent:main"
+mumblermapi = "mumblermapi.console:main"
 
 [dependency-groups]
 dev = [
+    "httpx>=0.28,<1.0",
     "mypy>=1.13,<2.0",
     "pytest>=8.0,<9.0",
     "pytest-cov>=6.0,<7.0",
@@ -42,8 +45,8 @@ packages = ["src/mumblermapi"]
 addopts = "--cov=mumblermapi --cov-branch --cov-fail-under=90"
 
 [tool.coverage.run]
-# The Ice glue needs a running Murmur; it is exercised by the in-cluster spike, not unit tests.
-omit = ["*/mumblermapi/agent.py"]
+# Entry points and the Ice glue need a running Murmur or server; they are exercised in the cluster, not unit tests.
+omit = ["*/mumblermapi/agent.py", "*/mumblermapi/console.py"]
 
 [tool.ruff]
 line-length = 120
