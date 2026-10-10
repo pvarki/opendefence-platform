@@ -10,7 +10,7 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 | FQDN | Usage |
 |------|-------|
 | `<domain>`            | RASENMAEHER UI + API, matrix `.well-known` |
-| `mtls.<domain>`       | mTLS UI/API |
+| `mtls.<domain>`       | mTLS UI/API; voice UI remote and admin API under `/ui/mumble` |
 | `bl.<domain>`         | Battlelog integration |
 | `mtx.<domain>`        | MediaMTX integration API |
 | `tak.<domain>`        | TAK integration API / Admin UI |
@@ -59,6 +59,11 @@ mediamtx (`app-mtx/mtx-server`)
 | 9889 | TCP | WebRTC |
 | 9996 | TCP | playback |
 | 9997 | TCP | control API |
+
+mumble (`app-mumble/murmur`), on `tak.<domain>` where the TAK clients already point
+| Port | Proto | Usage |
+|------|-------|-------|
+| 64738 | TCP | Mumble control and voice (TLS, TAK client certificate required). No UDP: Mumble's UDP crypto is OCB2 |
 
 tak (`app-tak/tak-server-external`)
 | Port | Proto | Usage |
