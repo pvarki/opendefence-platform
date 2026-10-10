@@ -54,6 +54,7 @@ def test_load_plan(tmp_path: Path) -> None:
         ({"channels": [{"name": "x" * 101}]}, "invalid name"),
         ({"channels": [{"name": "a", "description": 3}]}, "description"),
         ({"channels": [{"name": "a"}, {"name": "a"}]}, "duplicate"),
+        ({"channels": [{"name": "a", "access": "secret"}]}, "access must be"),
         ({"channels": [{"name": "a", "channels": [{"name": True}]}]}, r"channels\[0\]\.channels\[0\]"),
     ],
 )
@@ -158,3 +159,19 @@ def test_reconcile_corrects_descriptions() -> None:
     server.descriptions.clear()
     reconcile(server, plan)
     assert server.descriptions == {}
+
+
+def test_parse_plan_access() -> None:
+    """A plan may say who gets into each net; leaving it out keeps the default"""
+    plan = parse_plan(
+        {
+            "channels": [
+                {"name": "10", "access": "invite", "channels": [{"name": "101", "access": "inherit"}]},
+                {"name": "20"},
+            ]
+        }
+    )
+    assert plan == (
+        ChannelSpec("10", children=(ChannelSpec("101", access="inherit"),), access="invite"),
+        ChannelSpec("20"),
+    )

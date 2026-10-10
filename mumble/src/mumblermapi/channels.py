@@ -32,17 +32,23 @@ ROLES = ("Team Member", "Team Lead", "HQ", "Sniper", "Medic", "Forward Observer"
 NAME_RE = re.compile(r"^[ \-=\w#\[\]{}()@|]{1,100}$")
 
 
+# Who may use a Units/ net: everyone, only its members (and those of invite-only nets above it), or the same
+# as the net above it. A top-level net has nothing above it, so "inherit" there means open.
+ACCESS = ("open", "invite", "inherit")
+
+
 class ChannelPlanError(ValueError):
     """The channel plan is malformed"""
 
 
 @dataclass(frozen=True)
 class ChannelSpec:
-    """A channel and its children"""
+    """A channel and its children; access is one of ACCESS, or "" for the default"""
 
     name: str
     description: str = ""
     children: tuple[ChannelSpec, ...] = ()
+    access: str = ""
 
 
 def _parse_list(items: object, where: str) -> tuple[ChannelSpec, ...]:
@@ -63,9 +69,12 @@ def _parse_list(items: object, where: str) -> tuple[ChannelSpec, ...]:
             raise ChannelPlanError(f"{at}: duplicate name {name!r}")
         if not isinstance(description, str):
             raise ChannelPlanError(f"{at}: description must be text")
+        access = item.get("access", "")
+        if access not in ("", *ACCESS):
+            raise ChannelPlanError(f"{at}: access must be one of {', '.join(ACCESS)}")
         seen.add(name)
         children = _parse_list(item["channels"], f"{at}.channels") if "channels" in item else ()
-        specs.append(ChannelSpec(name=name, description=description, children=children))
+        specs.append(ChannelSpec(name=name, description=description, children=children, access=access))
     return tuple(specs)
 
 
