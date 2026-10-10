@@ -1,12 +1,15 @@
 channels:
-- name: 00A TIKE
-  description: "Tilannepäivystys + kaikki tehtävää suorittavat -> radio check aloittaessa tehtävää ja irroittautumisviesti, kun päättää"
-- name: 00B
-  description: "tehtäväkanava B, Käskettäessä käyttöön, käsketty B + käsketyt asiakkaat"
-- name: 00C
-  description: "tehtäväkanava C, Käskettäessä käyttöön, käsketty C + käsketyt asiakkaat"
-- name: 00D
-  description: "tehtäväkanava C, Käskettäessä käyttöön, käsketty C + käsketyt asiakkaat"
+- name: 00 Tehtäväkanavat
+  description: "Tilannepäivystys ja käskettäessä käyttöön otettavat tehtäväkanavat"
+  channels:
+  - name: 00A TIKE
+    description: "Tilannepäivystys + kaikki tehtävää suorittavat -> radio check aloittaessa tehtävää ja irroittautumisviesti, kun päättää"
+  - name: 00B
+    description: "tehtäväkanava B, Käskettäessä käyttöön, käsketty B + käsketyt asiakkaat"
+  - name: 00C
+    description: "tehtäväkanava C, Käskettäessä käyttöön, käsketty C + käsketyt asiakkaat"
+  - name: 00D
+    description: "tehtäväkanava D, Käskettäessä käyttöön, käsketty D + käsketyt asiakkaat"
 - name: 01 Johto
   description: "Komppanian johto-osat, TIKE ja Joukkueiden johto"
 - name: 07 TJ
