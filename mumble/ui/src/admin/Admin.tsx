@@ -377,12 +377,12 @@ function GroupHeading({
       {!known ? (
         <span>{t("admin.presenceUnknown")}</span>
       ) : online > 0 ? (
-        <span
-          className={ui.HEAD_ONLINE}
-          aria-label={t("admin.onlineCount", { count: online })}
-        >
-          <span className={ui.DOT_ON} />
-          {online}
+        <span className={ui.HEAD_ONLINE}>
+          <span className={ui.DOT_ON} aria-hidden="true" />
+          <span aria-hidden="true">{online}</span>
+          <span className={ui.SR}>
+            {t("admin.onlineCount", { count: online })}
+          </span>
         </span>
       ) : null}
     </div>
