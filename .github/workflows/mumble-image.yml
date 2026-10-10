@@ -1,4 +1,5 @@
-# Builds the murmur-agent image from mumble/. Pull requests only build it; tags shaped like
+# Builds the mumble integration image (murmur-agent, mumblermapi and the UI remote) from mumble/.
+# Pull requests only build it; tags shaped like
 # mumble-vX.Y.Z publish ghcr.io/pvarki/mumble-integration:X.Y.Z for amd64 and arm64, keyless-signed
 # with cosign like the Zarf packages.
 name: Mumble Integration Image
