@@ -30,7 +30,8 @@ COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
 # The UI remote that rmui loads from /ui/mumble; mumblermapi serves it from /ui.
-FROM node:22.23.3-bookworm-slim AS ui
+# Static files, the same for every platform: built natively, so cross builds never emulate esbuild
+FROM --platform=$BUILDPLATFORM node:22.23.3-bookworm-slim AS ui
 WORKDIR /ui
 COPY ui/package.json ui/pnpm-lock.yaml ./
 RUN corepack enable && pnpm install --frozen-lockfile
