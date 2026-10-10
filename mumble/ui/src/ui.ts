@@ -31,7 +31,7 @@ export const SM_DANGER =
 export const LINK_BTN = `inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-xs hover:bg-muted ${DISABLED} ${FOCUS}`;
 export const LINK_MUTED = "text-muted-foreground hover:text-foreground";
 export const LINK_DANGER = "text-destructive";
-export const ICON_BTN = `inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-md border border-input text-muted-foreground hover:bg-muted/50 hover:text-foreground ${FOCUS}`;
+export const ICON_BTN = `inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-md border border-input text-muted-foreground hover:bg-muted/50 hover:text-foreground ${FOCUS}`;
 export const ICON_BTN_GHOST = `inline-flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground ${FOCUS}`;
 export const LOADER = "size-4 shrink-0 animate-spin";
 
@@ -41,7 +41,7 @@ export const INPUT_SM =
 // The right padding makes room for the clear button only while there is text to clear
 export const SEARCH_INPUT =
   "h-11 w-full min-w-0 truncate rounded-md border border-input bg-transparent pl-9 text-base placeholder:text-muted-foreground md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-export const SEARCH_EMPTY = "pr-3";
+export const SEARCH_EMPTY = "pr-2";
 export const SEARCH_FILLED = "pr-8";
 
 export const DOT_ON = "size-2 shrink-0 rounded-full bg-green-500";
@@ -78,7 +78,7 @@ export const TAB_ON = "bg-background text-foreground shadow-sm";
 export const TAB_OFF = "text-muted-foreground hover:text-foreground";
 export const TAB_COUNT = "inline-flex items-center gap-1 text-xs tabular-nums";
 export const TOOLBAR = "flex flex-col gap-2 md:flex-row";
-export const TOOLBAR_RIGHT = "flex min-w-0 flex-1 items-center gap-2";
+export const TOOLBAR_RIGHT = "flex min-w-0 flex-1 items-center gap-1.5";
 export const SEARCH_WRAP = "relative min-w-0 flex-1";
 export const SEARCH_ICON =
   "pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground";
