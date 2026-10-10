@@ -37,6 +37,7 @@ const NOTICE_MS = 6_000;
 // Larger plans start collapsed to the top level
 const EXPAND_UP_TO = 30;
 const TAB_KEY = "mumble.adminTab";
+const FOLDS_KEY = "mumble.folds";
 
 type Tab = "nets" | "users";
 type TabIds = Record<Tab | "panel", string>;
@@ -65,6 +66,37 @@ function saveTab(tab: Tab) {
     localStorage.setItem(TAB_KEY, tab);
   } catch {
     // storage blocked: the tab is simply not remembered
+  }
+}
+
+// The admin's fold choices by channel id, in this browser only; anything malformed is ignored
+function readFolds(): Map<number, boolean> {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(FOLDS_KEY) ?? "{}");
+    if (
+      raw &&
+      typeof raw === "object" &&
+      !Array.isArray(raw) &&
+      Object.values(raw).every((v) => typeof v === "boolean")
+    ) {
+      return new Map(
+        Object.entries(raw as Record<string, boolean>).map(([id, open]) => [
+          Number(id),
+          open,
+        ]),
+      );
+    }
+  } catch {
+    // storage blocked or not JSON: folds live in memory only
+  }
+  return new Map();
+}
+
+function saveFolds(folds: Map<number, boolean>) {
+  try {
+    localStorage.setItem(FOLDS_KEY, JSON.stringify(Object.fromEntries(folds)));
+  } catch {
+    // storage blocked: folds live in memory only
   }
 }
 
@@ -516,9 +548,9 @@ export function Admin() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Open | null>(null);
   const [topForm, setTopForm] = useState(false);
-  const [overrides, setOverrides] = useState<Map<number, boolean>>(
-    () => new Map(),
-  );
+  const [overrides, setOverrides] = useState<Map<number, boolean>>(readFolds);
+  // The folds as last written, so a fold made while a sub-net add was in flight is not undone by it
+  const folds = useRef(overrides);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pending, setPending] = useState<Set<string>>(() => new Set());
   // Busy controls stay focusable, so a second press must be refused here rather than by the browser
@@ -677,6 +709,15 @@ export function Admin() {
 
   const searching = query.trim() !== "";
   const expandAll = (derived?.unitCount ?? 0) <= EXPAND_UP_TO;
+  const setExpanded = (id: number, expanded: boolean) => {
+    // Ids that left the tree are pruned on every write
+    const next = new Map(
+      [...folds.current].filter(([known]) => derived?.byId.has(known)),
+    ).set(id, expanded);
+    folds.current = next;
+    setOverrides(next);
+    saveFolds(next);
+  };
   const tree: Omit<TreeCtx, "derived"> = {
     users: data?.users ?? [],
     open,
@@ -694,8 +735,7 @@ export function Admin() {
     pending,
     searching,
     isExpanded: (id) => overrides.get(id) ?? expandAll,
-    setExpanded: (id, expanded) =>
-      setOverrides((current) => new Map(current).set(id, expanded)),
+    setExpanded,
     focusRow,
     takeFocus: (id) => {
       if (focusTarget.current !== id) return false;
