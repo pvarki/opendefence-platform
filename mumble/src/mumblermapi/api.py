@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import os
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -22,11 +23,14 @@ from libpvarki.schemas.product import ProductDescription, ProductHealthCheckResp
 from pydantic import BaseModel, ConfigDict, Field
 
 from .channels import ChannelPlanError, ChannelSpec, load_plan, parse_plan
+from .identity import normalize_callsign
 from .store import Channel, Store, StoreError
 from .tak import TakSettings, watch
 
 LOGGER = logging.getLogger(__name__)
 SHORTNAME = "mumble"
+# murmur-agent reports presence at least every 30 s; older than this and nobody can say who is online
+PRESENCE_TTL = 90.0
 UI_PATH = f"/ui/{SHORTNAME}"  # where Traefik serves the UI remote, on rmui's mTLS host
 TITLES = {"fi": "Puhe", "sv": "Röst", "en": "Voice"}
 DESCRIPTIONS = {
@@ -80,6 +84,19 @@ class VoiceSetting(BaseModel):
     """Whether a callsign may use voice"""
 
     enabled: bool
+
+
+class PresenceEntry(BaseModel):
+    """One connected session: its callsign as Mumble shows it, and its net"""
+
+    callsign: str = Field(max_length=200)
+    channel: str = Field(max_length=2000)
+
+
+class PresenceReport(BaseModel):
+    """Everyone connected, from murmur-agent"""
+
+    sessions: list[PresenceEntry] = Field(max_length=5000)
 
 
 class ProductComponent(BaseModel):
@@ -204,6 +221,23 @@ def agent_state(request: Request, store: StoreDep) -> Response:
     return Response(json.dumps(body), media_type="application/json", headers={"ETag": version})
 
 
+@agent.post("/presence")
+def agent_presence(report: PresenceReport, request: Request) -> None:
+    """Who is connected where, for the admin UI; kept in memory only"""
+    online: dict[str, list[str]] = {}
+    for entry in report.sessions:
+        online.setdefault(entry.callsign, []).append(entry.channel)
+    request.app.state.presence = (time.monotonic(), online)
+
+
+def presence_of(request: Request) -> dict[str, list[str]] | None:
+    """Callsign (in Mumble's form) to nets, or None when murmur-agent has not reported lately"""
+    received, online = request.app.state.presence
+    if time.monotonic() - received > PRESENCE_TTL:
+        return None
+    return dict(online)
+
+
 admin = APIRouter(dependencies=[Depends(MTLSHeader(auto_error=True))])
 
 
@@ -285,9 +319,19 @@ async def import_channels(request: Request, who: AdminDep, store: StoreDep) -> d
 
 
 @admin.get("/users")
-def list_users(_: AdminDep, store: StoreDep) -> list[dict[str, Any]]:
-    """Every known callsign, for the member picker"""
-    return [asdict(u) | {"uuid": None} for u in store.users()]
+def list_users(request: Request, _: AdminDep, store: StoreDep) -> list[dict[str, Any]]:
+    """Every known callsign, for the member picker, with the nets each is connected to (None: unknown)"""
+    online = presence_of(request)
+    return [
+        asdict(u) | {"uuid": None, "online": None if online is None else online.get(normalize_callsign(u.callsign), [])}
+        for u in store.users()
+    ]
+
+
+@admin.get("/missions")
+def list_missions(_: AdminDep, store: StoreDep) -> list[dict[str, Any]]:
+    """Mission nets and their subscribers, as last read from TAK; they are managed in TAK, not here"""
+    return [{"name": name, "members": sorted(members)} for name, members in sorted(store.missions().items())]
 
 
 @admin.put("/users/{callsign}/voice")
@@ -363,6 +407,7 @@ def client_data(user: UserCRUDRequest, store: StoreDep) -> dict[str, dict[str, A
             walk(channel.children, here)
 
     walk(store.tree(), "")
+    nets += [f"/Missions/{name}" for name, members in sorted(store.missions().items()) if user.callsign in members]
     return {
         "data": {
             "admin": bool(record and record.admin and not record.revoked),
@@ -393,6 +438,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=lifespan)
     app.state.settings = settings
     app.state.store = store
+    app.state.presence = (float("-inf"), {})
     app.include_router(users, prefix="/api/v1/users")
     app.include_router(agent, prefix="/api/v1/agent")
     app.include_router(admin, prefix="/api/v1/admin")

@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from mumblermapi import api
 from mumblermapi.api import Settings, create_app
 
 RMAPI = "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
@@ -186,3 +187,29 @@ def test_console_entrypoint() -> None:
     from mumblermapi import console
 
     assert callable(console.main)
+
+
+def test_presence(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The agent reports who is where; admins see it per user; without fresh reports nobody knows"""
+    users = client.get("/api/v1/admin/users", headers=as_("VOICE1")).json()
+    assert {u["callsign"]: u["online"] for u in users} == {"VOICE1": None, "VOICE3": None}
+    report = {"sessions": [{"callsign": "VOICE1", "channel": "/Units/10"}, {"callsign": "VOICE1", "channel": "/"}]}
+    assert client.post("/api/v1/agent/presence", json=report, headers=as_("VOICE1")).status_code == 403
+    assert client.post("/api/v1/agent/presence", json=report, headers=as_(AGENT)).status_code == 200
+    users = client.get("/api/v1/admin/users", headers=as_("VOICE1")).json()
+    assert {u["callsign"]: u["online"] for u in users} == {"VOICE1": ["/Units/10", "/"], "VOICE3": []}
+    monkeypatch.setattr(api, "PRESENCE_TTL", -1.0)
+    assert all(u["online"] is None for u in client.get("/api/v1/admin/users", headers=as_("VOICE1")).json())
+
+
+def test_missions(client: TestClient) -> None:
+    """Admins see mission nets with subscribers; subscribers see theirs among their nets"""
+    store = client.app.state.store  # type: ignore[attr-defined]
+    store.set_missions({"RECON": frozenset({"VOICE3"})})
+    assert client.get("/api/v1/admin/missions", headers=as_("VOICE3")).status_code == 403
+    assert client.get("/api/v1/admin/missions", headers=as_("VOICE1")).json() == [
+        {"name": "RECON", "members": ["VOICE3"]}
+    ]
+    data = client.post("/api/v2/clients/data", json=user("VOICE3"), headers=as_(RMAPI)).json()["data"]
+    assert data["nets"] == ["/Missions/RECON"]
+
