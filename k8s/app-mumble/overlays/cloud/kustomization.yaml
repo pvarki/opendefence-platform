@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: app-mumble
+
+resources:
+- ../../base
+- murmur-tls.certificate.yaml
+- murmur.service.yaml
+
+images:
+# 1.6.870 terminates on the first login it did not register itself, so stay on 1.5 for external authentication.
+- name: murmur-image
+  newName: mumblevoip/mumble-server
+  newTag: v1.5.915
+- name: murmur-agent-image
+  newName: ghcr.io/pvarki/mumble-integration
+  newTag: 0.1.0
