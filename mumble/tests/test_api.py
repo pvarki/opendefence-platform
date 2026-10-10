@@ -141,6 +141,30 @@ def test_public_endpoints(client: TestClient) -> None:
     assert client.get("/api/v1/description/de").status_code == 404
 
 
+def test_v2_descriptions(client: TestClient) -> None:
+    """rmui gets the tile, the admin entry and the remote's address; unknown languages fall back to English"""
+    tile = client.get("/api/v2/description/fi").json()
+    assert tile["title"] == "Puhe"
+    assert tile["component"] == {"type": "component", "ref": "/ui/mumble/remoteEntry.js"}
+    assert tile["icon"] == "ui/mumble/icon.svg"
+    assert client.get("/api/v2/description/de").json()["language"] == "en"
+    assert "members" in client.get("/api/v2/admin/description/en").json()["description"]
+
+
+def test_client_data(client: TestClient) -> None:
+    """rmapi asks for a user's view on their behalf: nets, admin flag and whether voice works"""
+    squad = client.get("/api/v1/admin/channels", headers=as_("VOICE1")).json()[0]["children"][0]["id"]
+    client.put(f"/api/v1/admin/channels/{squad}/members/VOICE3", headers=as_("VOICE1"))
+    assert client.post("/api/v2/clients/data", json=user("VOICE3"), headers=as_("VOICE3")).status_code == 403
+    data = client.post("/api/v2/clients/data", json=user("VOICE3"), headers=as_(RMAPI)).json()["data"]
+    assert data == {"admin": False, "voice": True, "nets": ["/10/101"]}
+    assert client.post("/api/v2/clients/data", json=user("VOICE1"), headers=as_(RMAPI)).json()["data"]["admin"]
+    client.put("/api/v1/admin/users/VOICE3/voice", json={"enabled": False}, headers=as_("VOICE1"))
+    assert not client.post("/api/v2/clients/data", json=user("VOICE3"), headers=as_(RMAPI)).json()["data"]["voice"]
+    stranger = client.post("/api/v2/clients/data", json=user("NEW"), headers=as_(RMAPI)).json()["data"]
+    assert stranger == {"admin": False, "voice": True, "nets": []}
+
+
 def test_mesh_identity(client: TestClient) -> None:
     """Without a Linkerd identity nobody is anyone, not even with a forged DN header"""
     assert client.get("/api/v1/admin/channels", headers={"X-ClientCert-DN": "CN=VOICE1"}).status_code == 403

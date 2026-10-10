@@ -7,7 +7,7 @@ import logging
 import os
 from dataclasses import asdict
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import yaml
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
@@ -15,13 +15,25 @@ from fastapi.responses import PlainTextResponse
 from libpvarki.middleware import MTLSHeader
 from libpvarki.schemas.generic import OperationResultResponse
 from libpvarki.schemas.product import ProductDescription, ProductHealthCheckResponse, UserCRUDRequest
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from .channels import ChannelPlanError, ChannelSpec, load_plan, parse_plan
 from .store import Channel, Store, StoreError
 
 LOGGER = logging.getLogger(__name__)
 SHORTNAME = "mumble"
+UI_PATH = f"/ui/{SHORTNAME}"  # where Traefik serves the UI remote, on rmui's mTLS host
+TITLES = {"fi": "Puhe", "sv": "Röst", "en": "Voice"}
+DESCRIPTIONS = {
+    "fi": "Puheryhmät TAKiin: PTT-kanavat ryhmälle, joukkueelle ja komppanialle",
+    "sv": "Röstkanaler för TAK: tryck-och-tala för grupp, pluton och kompani",
+    "en": "Voice for TAK: push-to-talk channels for squad, platoon and company",
+}
+ADMIN_DESCRIPTIONS = {
+    "fi": "Puheverkot: yksiköiden kanavat, jäsenet ja puheen esto",
+    "sv": "Röstnät: enheternas kanaler, medlemmar och spärr av röst",
+    "en": "Voice nets: unit channels, members and turning voice off",
+}
 
 
 class Settings(BaseModel):
@@ -59,6 +71,27 @@ class VoiceSetting(BaseModel):
     """Whether a callsign may use voice"""
 
     enabled: bool
+
+
+class ProductComponent(BaseModel):
+    """How rmui shows the product"""
+
+    type: Literal["link", "markdown", "component"]
+    ref: str
+
+
+class ProductDescriptionExtended(BaseModel):
+    """rmapi's v2 description, which forbids extra keys"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    shortname: str
+    title: str
+    icon: str | None
+    description: str
+    language: str
+    docs: str | None
+    component: ProductComponent
 
 
 # ---- identity checks
@@ -268,16 +301,66 @@ def healthcheck() -> ProductHealthCheckResponse:
 @public.get("/description/{language}")
 def description(language: str) -> ProductDescription:
     """What rmui shows for this product"""
-    texts = {
-        "fi": "Puheryhmät TAKiin: PTT-kanavat ryhmälle, joukkueelle ja komppanialle",
-        "sv": "Röstkanaler för TAK: tryck-och-tala för grupp, pluton och kompani",
-        "en": "Voice for TAK: push-to-talk channels for squad, platoon and company",
-    }
-    if language not in texts:
+    if language not in DESCRIPTIONS:
         raise HTTPException(status_code=404)
     return ProductDescription(
-        shortname=SHORTNAME, title="Voice", icon=None, description=texts[language], language=language
+        shortname=SHORTNAME, title="Voice", icon=None, description=DESCRIPTIONS[language], language=language
     )
+
+
+def _extended(language: str, texts: dict[str, str]) -> ProductDescriptionExtended:
+    language = language if language in texts else "en"
+    return ProductDescriptionExtended(
+        shortname=SHORTNAME,
+        title=TITLES[language],
+        icon=f"{UI_PATH[1:]}/icon.svg",
+        description=texts[language],
+        language=language,
+        docs=None,
+        component=ProductComponent(type="component", ref=f"{UI_PATH}/remoteEntry.js"),
+    )
+
+
+public_v2 = APIRouter()
+
+
+@public_v2.get("/description/{language}")
+def description_v2(language: str) -> ProductDescriptionExtended:
+    """The product tile and its UI remote"""
+    return _extended(language, DESCRIPTIONS)
+
+
+@public_v2.get("/admin/description/{language}")
+def admin_description(language: str) -> ProductDescriptionExtended:
+    """The admin tools entry; it opens the same remote, which shows admins more"""
+    return _extended(language, ADMIN_DESCRIPTIONS)
+
+
+clients = APIRouter(dependencies=[Depends(MTLSHeader(auto_error=True)), Depends(from_rmapi)])
+
+
+@clients.post("/data")
+def client_data(user: UserCRUDRequest, store: StoreDep) -> dict[str, dict[str, Any]]:
+    """What the UI remote shows this user; rmapi asks on the user's behalf"""
+    record = store.user(user.callsign)
+    nets: list[str] = []
+
+    def walk(channels: list[Channel], path: str) -> None:
+        for channel in channels:
+            here = f"{path}/{channel.name}"
+            if user.callsign in channel.members:
+                nets.append(here)
+            walk(channel.children, here)
+
+    walk(store.tree(), "")
+    return {
+        "data": {
+            "admin": bool(record and record.admin and not record.revoked),
+            # Callsigns mumblermapi has not heard of yet are not refused either
+            "voice": not (record and (record.revoked or record.voice_disabled)),
+            "nets": nets,
+        }
+    }
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -294,4 +377,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(agent, prefix="/api/v1/agent")
     app.include_router(admin, prefix="/api/v1/admin")
     app.include_router(public, prefix="/api/v1")
+    app.include_router(clients, prefix="/api/v2/clients")
+    app.include_router(public_v2, prefix="/api/v2")
     return app
