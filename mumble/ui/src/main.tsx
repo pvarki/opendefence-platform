@@ -13,7 +13,13 @@ void i18next
   .then(() =>
     createRoot(document.getElementById("root") as HTMLElement).render(
       <StrictMode>
-        <MumbleApp data={{ admin: true, voice: true, nets: ["/10/101"] }} />
+        <MumbleApp
+          data={{
+            admin: true,
+            voice: true,
+            nets: ["/Units/10/101", "/Missions/PATROL-NORTH"],
+          }}
+        />
       </StrictMode>,
     ),
   );
