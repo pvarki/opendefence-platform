@@ -18,6 +18,7 @@ k3s-azure.yaml
 __pycache__/
 *.pyc
 .pytest_cache/
+.coverage
 pytest*.xml
 .ruff_cache/
 .venv
