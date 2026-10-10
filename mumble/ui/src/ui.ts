@@ -1,0 +1,170 @@
+// Every class string the remote uses. The remote ships no CSS, so only classes in rmui's own Tailwind build
+// work: no dark-mode variants (rmui never sets the dark class), and none of the theme colours that render
+// orange besides primary.
+// Active, on and selected styling is chosen in JS.
+
+const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+const DISABLED = "disabled:cursor-not-allowed disabled:opacity-50";
+
+export const cx = (...parts: (string | false | null | undefined)[]) =>
+  parts.filter(Boolean).join(" ");
+
+export const PAGE = "mx-auto max-w-4xl space-y-6 p-4 md:p-6";
+export const H1 = "text-2xl font-bold";
+
+export const BTN = `inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium ${DISABLED} ${FOCUS}`;
+export const BTN_PRIMARY_V =
+  "bg-primary text-primary-foreground hover:bg-primary/90";
+export const BTN_OUTLINE_V = "border border-input hover:bg-muted";
+export const BTN_SM = `inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 text-sm ${DISABLED} ${FOCUS}`;
+export const SM_PRIMARY =
+  "bg-primary font-medium text-primary-foreground hover:bg-primary/90";
+export const SM_INERT =
+  "inline-flex h-8 shrink-0 cursor-not-allowed items-center justify-center rounded-md bg-muted px-3 text-sm text-muted-foreground";
+export const SM_GHOST = "hover:bg-muted";
+export const SM_DANGER =
+  "bg-destructive font-medium text-white hover:bg-destructive/90";
+export const LINK_BTN = `inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs hover:bg-muted ${DISABLED} ${FOCUS}`;
+export const LINK_MUTED = "text-muted-foreground hover:text-foreground";
+export const LINK_DANGER = "text-destructive";
+export const ICON_BTN = `inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-input text-muted-foreground hover:bg-muted/50 hover:text-foreground ${FOCUS}`;
+export const ICON_BTN_GHOST = `inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground ${FOCUS}`;
+export const LOADER = "size-4 shrink-0 animate-spin";
+
+// text-base below md keeps iOS from zooming into the field
+export const INPUT_SM =
+  "h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-2 text-base placeholder:text-muted-foreground sm:max-w-sm md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+export const SEARCH_INPUT =
+  "h-9 w-full min-w-0 rounded-md border border-input bg-transparent pl-9 pr-8 text-base placeholder:text-muted-foreground md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+
+export const DOT_ON = "size-2 shrink-0 rounded-full bg-green-500";
+export const DOT_OFF =
+  "size-2 shrink-0 rounded-full border border-muted-foreground/40";
+export const DOT_UNKNOWN =
+  "size-2 shrink-0 rounded-full bg-muted-foreground opacity-50";
+export const DOT_RED = "size-2 shrink-0 rounded-full bg-red-500";
+
+export const CHIP =
+  "inline-flex h-8 items-center gap-1.5 rounded-full border border-border/50 bg-muted/50 px-3 text-xs";
+export const CHIP_X =
+  "inline-flex h-8 items-center gap-1.5 rounded-full border border-border/50 bg-muted/50 pl-3 text-xs";
+export const CHIP_X_BTN = `inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground ${DISABLED} ${FOCUS}`;
+export const CHIP_ADD = `inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-input px-3 text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground ${FOCUS}`;
+export const CHIP_PICK = `inline-flex h-8 items-center gap-1.5 rounded-full border bg-muted/50 px-3 text-xs hover:bg-muted ${DISABLED} ${FOCUS}`;
+export const CHIP_PICK_FIRST = "border-primary";
+export const CHIP_PICK_REST = "border-border/50";
+export const CHIP_DIM = "opacity-50";
+export const NET_TAG =
+  "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs";
+export const MUTED_XS = "text-xs text-muted-foreground";
+
+export const HEADING =
+  "flex items-center justify-between gap-2 px-2 pb-2 pt-4 text-xs font-medium uppercase tracking-wider text-muted-foreground";
+export const NUM = "tabular-nums";
+export const HEAD_ONLINE =
+  "inline-flex items-center gap-1.5 tabular-nums text-green-600";
+
+export const TABLIST =
+  "inline-flex h-9 w-full shrink-0 items-center rounded-lg bg-muted p-[3px] md:w-auto";
+export const TAB = `inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors ${FOCUS}`;
+export const TAB_ON = "bg-background text-foreground shadow-sm";
+export const TAB_OFF = "text-muted-foreground hover:text-foreground";
+export const TAB_COUNT =
+  "inline-flex items-center gap-1 text-xs tabular-nums opacity-70";
+export const TOOLBAR = "flex flex-col gap-2 md:flex-row";
+export const TOOLBAR_RIGHT = "flex min-w-0 flex-1 items-center gap-2";
+export const SEARCH_WRAP = "relative min-w-0 flex-1";
+export const SEARCH_ICON =
+  "pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground";
+export const SEARCH_CLEAR = `absolute right-1 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground ${FOCUS}`;
+export const MENU_WRAP = "relative";
+export const MENU =
+  "absolute right-0 top-full z-50 mt-1 w-56 rounded-md border bg-popover p-1 text-popover-foreground shadow-md";
+export const MENU_ITEM = `flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted ${FOCUS}`;
+
+export const NOTICE =
+  "flex items-start gap-2 rounded-md border px-3 py-2 text-sm";
+export const NOTICE_ERR =
+  "border-destructive/20 bg-destructive/10 text-destructive";
+export const NOTICE_OK = "border-green-500/20 bg-green-500/10 text-green-600";
+export const NOTICE_ICON = "mt-0.5 size-4 shrink-0";
+export const NOTICE_TEXT = "min-w-0 flex-1 break-words";
+export const NOTICE_X = `inline-flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-muted ${FOCUS}`;
+
+export const LEGEND =
+  "flex flex-wrap items-center gap-3 px-2 pb-2 text-xs text-muted-foreground md:hidden";
+export const LEGEND_ITEM = "inline-flex items-center gap-1";
+
+export const UL_CHILDREN = "ml-4 border-l border-border/50";
+export const LI = "rounded-md";
+export const LI_OPEN = "bg-muted/50";
+export const ROW =
+  "flex h-11 items-stretch rounded-md hover:bg-muted/50 md:h-auto";
+export const ROW_CONTEXT = "opacity-50";
+export const CHEVRON = `flex w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground ${FOCUS}`;
+export const CHEVRON_SVG = "size-4 transition-transform";
+export const CHEVRON_OPEN = "rotate-90";
+export const SPACER = "w-10 shrink-0";
+export const ROW_MAIN = `flex min-w-0 flex-1 items-center gap-2 rounded-md py-2 pr-2 text-left text-sm ${FOCUS}`;
+export const NAME = "shrink-0 whitespace-nowrap font-semibold";
+export const DESC = "min-w-0 flex-1 truncate text-muted-foreground";
+export const META = "flex shrink-0 items-center gap-2 text-xs tabular-nums";
+export const ACC_MEMBERS = "inline-flex items-center gap-1 text-foreground";
+export const ACC_FOLLOWS =
+  "inline-flex items-center gap-1 text-muted-foreground";
+export const ACC_WORD = "hidden md:inline";
+export const CELL_ONLINE =
+  "inline-flex w-10 shrink-0 items-center justify-center gap-1 text-green-600";
+export const ICON_META = "size-3.5 shrink-0";
+export const ICON = "size-4 shrink-0";
+export const FLAG = "size-3.5 shrink-0 text-muted-foreground";
+
+export const PANEL = "space-y-3 pb-3 pl-9 pr-3 text-sm";
+export const PANEL_DESC = "break-words text-muted-foreground";
+export const ACCESS_LINE =
+  "flex items-start gap-1.5 text-xs text-muted-foreground";
+export const ACCESS_ICON = "mt-0.5 size-3.5 shrink-0";
+export const CHIPS_ROW = "flex flex-wrap items-center gap-1.5";
+export const INNET =
+  "flex flex-wrap items-center gap-1.5 text-xs text-green-600";
+export const FOOTER =
+  "flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-2";
+// The footer's separator, around a form or confirmation that takes the footer's place
+export const FOOTER_BLOCK = "border-t border-border/50 pt-2";
+export const CONFIRM =
+  "flex flex-wrap items-center gap-2 rounded-md border border-destructive/20 bg-destructive/10 p-2 text-sm";
+export const CONFIRM_TEXT = "min-w-0 flex-1 text-destructive";
+export const PICKER = "space-y-2";
+export const PICKER_ROW = "flex items-center gap-2";
+export const FORM = "flex items-center gap-2";
+export const TOP_FORM_WRAP = "py-2 pl-9 pr-2";
+
+export const USER_LIST = "pt-2";
+export const USER_ROW =
+  "flex items-center gap-3 rounded-md pl-2 text-sm hover:bg-muted/50";
+export const USER_CALLSIGN = "w-32 shrink-0 truncate font-medium";
+export const USER_WHERE =
+  "min-w-0 flex-1 truncate text-xs text-muted-foreground";
+export const USER_WHERE_OFF =
+  "min-w-0 flex-1 truncate text-xs text-destructive";
+export const SWITCH_BTN = `inline-flex h-10 shrink-0 items-center rounded-md px-2 ${DISABLED} ${FOCUS}`;
+export const SWITCH_TRACK =
+  "inline-flex h-[1.15rem] w-8 items-center rounded-full border border-transparent transition-colors";
+export const SWITCH_TRACK_ON = "bg-primary";
+export const SWITCH_TRACK_OFF = "bg-input";
+export const SWITCH_THUMB =
+  "block size-4 rounded-full transition-transform data-[state=checked]:translate-x-[calc(100%-2px)] data-[state=unchecked]:translate-x-0";
+export const SWITCH_THUMB_ON = "bg-white";
+export const SWITCH_THUMB_OFF = "bg-muted-foreground";
+
+export const YOU = "space-y-1";
+export const YOU_LINE = "flex flex-wrap items-center gap-2 text-sm";
+export const YOU_STATUS = "inline-flex items-center gap-1.5";
+export const YOU_OFF = "text-destructive";
+
+export const EMPTY =
+  "flex flex-col items-center gap-3 py-12 text-sm text-muted-foreground";
+export const EMPTY_BTNS = "flex flex-wrap justify-center gap-2";
+export const NOMATCH = "py-12 text-center text-sm text-muted-foreground";
+export const HIDDEN_INPUT = "hidden";
+export const ADMIN_WRAP = "space-y-2";
