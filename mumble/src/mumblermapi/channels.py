@@ -130,7 +130,8 @@ class ChannelServer(Protocol):
 def reconcile(server: ChannelServer, desired: tuple[ChannelSpec, ...], root: int = 0) -> list[str]:
     """Create the channels that are missing and return their paths; correct the descriptions of the others.
 
-    Channels are matched by name, so a renamed net is a new channel and the old one is pruned.
+    Channels are matched by name, so a renamed net is a new channel and the old one is pruned. A temporary
+    channel holding a net's name is replaced.
     """
     # ponytail: rename = recreate, which moves anyone in the net to its parent; keep a store-id map if renames
     # of busy nets become common
@@ -141,6 +142,11 @@ def reconcile(server: ChannelServer, desired: tuple[ChannelSpec, ...], root: int
         for spec in specs:
             path = f"{prefix}/{spec.name}"
             channel = existing.get((parent, spec.name))
+            if channel is not None and channel.temporary:
+                # A user's temporary channel must not stand in for a net: its creator keeps rights over it and
+                # whatever is built inside. Murmur moves the people in it to the parent.
+                server.remove_channel(channel.id)
+                channel = None
             if channel is None:
                 channel_id = server.add_channel(spec.name, parent, spec.description)
                 created.append(path)

@@ -88,6 +88,19 @@ def test_entered_before_the_rules(ids: UserIds) -> None:
     agent._enforce(MUMBLE, server, POLICY, ids, units=True)
     assert server.users[4].channel == 0
 
+
+def test_temporary_twin_of_a_net(ids: UserIds) -> None:
+    """A temporary channel made in a net's place before the net exists is replaced by the real, restricted net"""
+    server = murmur()
+    server.channel(5, 1, "10", temporary=True)
+    server.users[4].channel = 5
+    agent._enforce(MUMBLE, server, POLICY, ids, units=True)
+    platoon = server.id_of("/Units/10")
+    assert not server.channels[platoon].temporary
+    assert server.channels[server.id_of("/Units/10/101")].parent == platoon
+    assert acl_of(*server.getACL(platoon)) == members_only([1])
+    assert server.users[4].channel == 1
+
 def test_enforce_before_policy(ids: UserIds) -> None:
     """Without mumblermapi's state yet, refused users are still kicked but Units/ and Missions/ stay as they are"""
     server = murmur()

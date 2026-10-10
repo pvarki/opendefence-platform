@@ -83,7 +83,7 @@ def plan(units: tuple[Unit, ...], channels: list[ExistingChannel], root: int, na
     - open: everyone, even under an invite-only net; its own ACL then re-allows what the nets above deny.
     - inherit: the same as the nearest net above with access of its own.
     """
-    index = {(c.parent, c.name): c.id for c in channels}
+    index = {(c.parent, c.name): c.id for c in channels if not c.temporary}
     rules: dict[int, frozenset[str] | None] = {}  # who each net admits; None is everyone
     own: dict[int, Acl] = {}  # nets that need an ACL of their own, as callsign sets until ids are known
     members_of: dict[int, frozenset[str]] = {}
