@@ -125,7 +125,10 @@
     "transmitting": "Transmitting…",
     "speaking": "Talking: {{names}}",
     "key": "PTT key:",
-    "space": "Space",
+    "keys": {
+      "Tab": "Tab",
+      "Space": "Space"
+    },
     "changeKey": "Change",
     "pressKey": "Press the key or side mouse button you want (Esc cancels)",
     "inThisNet": "In this net now",

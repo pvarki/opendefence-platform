@@ -125,7 +125,10 @@
     "transmitting": "Du sänder…",
     "speaking": "Talar: {{names}}",
     "key": "PTT-tangent:",
-    "space": "Mellanslag",
+    "keys": {
+      "Tab": "Tabb",
+      "Space": "Mellanslag"
+    },
     "changeKey": "Byt",
     "pressKey": "Tryck på önskad tangent eller musens sidoknapp (Esc avbryter)",
     "inThisNet": "I nätet nu",

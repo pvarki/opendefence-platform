@@ -125,7 +125,10 @@
     "transmitting": "Lähetät…",
     "speaking": "Puhuu: {{names}}",
     "key": "PTT-näppäin:",
-    "space": "Välilyönti",
+    "keys": {
+      "Tab": "Sarkain",
+      "Space": "Välilyönti"
+    },
     "changeKey": "Vaihda",
     "pressKey": "Paina haluamaasi näppäintä tai hiiren sivupainiketta (Esc peruu)",
     "inThisNet": "Verkossa nyt",

@@ -19,6 +19,7 @@ import {
   loadBinding,
   loadSlot,
   saveBinding,
+  talksOn,
 } from "./ptt";
 import type { Binding } from "./ptt";
 
@@ -64,8 +65,8 @@ function usePushToTalk(
         );
         return;
       }
-      if (!connected() || !isKey(binding, e.code) || typingIn(e.target)) return;
-      e.preventDefault(); // Space would scroll, or press the focused button
+      if (!connected() || !talksOn(binding, e) || typingIn(e.target)) return;
+      e.preventDefault(); // Tab would move focus, Space would scroll or press a button
       if (!e.repeat) client.talk(true);
     };
     const keyUp = (e: KeyboardEvent) => {
@@ -140,8 +141,8 @@ function KeyLine({
 }) {
   const { t } = useTranslation(NS);
   const label =
-    binding.kind === "key" && binding.code === "Space"
-      ? t("talk.space")
+    binding.kind === "key"
+      ? t(`talk.keys.${binding.code}`, { defaultValue: bindingLabel(binding) })
       : bindingLabel(binding);
   return (
     <div className={ui.TALK_KEY}>

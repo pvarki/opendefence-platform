@@ -11,6 +11,7 @@ import {
   loadSlot,
   parseBinding,
   saveBinding,
+  talksOn,
 } from "../src/voice/ptt.ts";
 
 function memory() {
@@ -32,9 +33,10 @@ const broken = {
 };
 
 describe("binding", () => {
-  it("defaults to Space and survives a round trip", () => {
+  it("defaults to Tab and survives a round trip", () => {
     const store = memory();
-    assert.deepEqual(loadBinding(store), DEFAULT_BINDING);
+    assert.deepEqual(loadBinding(store), { kind: "key", code: "Tab" });
+    assert.deepEqual(DEFAULT_BINDING, { kind: "key", code: "Tab" });
     saveBinding(store, { kind: "key", code: "F12" });
     assert.deepEqual(loadBinding(store), { kind: "key", code: "F12" });
     saveBinding(store, { kind: "mouse", button: 3 });
@@ -75,6 +77,38 @@ describe("binding", () => {
       isKey(key, "Space") && !isKey(key, "Enter") && !isKey(mouse, "Space"),
     );
     assert.ok(isButton(mouse, 4) && !isButton(mouse, 3) && !isButton(key, 4));
+  });
+});
+
+describe("talksOn", () => {
+  const press = (code, mods = {}) => ({
+    code,
+    shiftKey: false,
+    ctrlKey: false,
+    altKey: false,
+    metaKey: false,
+    ...mods,
+  });
+  const tab = { kind: "key", code: "Tab" };
+  it("talks on the bound key alone", () => {
+    assert.ok(talksOn(tab, press("Tab")));
+    assert.ok(!talksOn(tab, press("Space")));
+    assert.ok(!talksOn({ kind: "mouse", button: 3 }, press("Tab")));
+  });
+  it("leaves Shift+Tab and shortcuts to the page", () => {
+    for (const mod of ["shiftKey", "ctrlKey", "altKey", "metaKey"]) {
+      assert.ok(!talksOn(tab, press("Tab", { [mod]: true })), mod);
+    }
+  });
+  it("still talks when the bound key is itself a modifier", () => {
+    const ctrl = { kind: "key", code: "ControlRight" };
+    assert.ok(talksOn(ctrl, press("ControlRight", { ctrlKey: true })));
+    assert.ok(
+      talksOn(
+        { kind: "key", code: "ShiftLeft" },
+        press("ShiftLeft", { shiftKey: true }),
+      ),
+    );
   });
 });
 

@@ -48,7 +48,7 @@ Browsers join the same nets through `voice-gateway/` (VOICE-PLAN §4.10), with n
    certificate and disconnects browser sessions it has no ticket for, such as after a restart.
 
 The browser speaks Mumble 1.4's protocol through the gateway: Opus from WebCodecs, played with Web Audio.
-Push-to-talk is the on-screen button or a key or extra mouse button each browser picks, Space by default;
+Push-to-talk is the on-screen button or a key or extra mouse button each browser picks, Tab (sarkain) by default;
 Bluetooth PTT buttons that act as keyboards work too. It works only while the tab has focus.
 
 ## Configuration
