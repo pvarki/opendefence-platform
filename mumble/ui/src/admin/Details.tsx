@@ -747,8 +747,8 @@ export function MissionDetails({
       {notice}
       <div className={ui.cx(ui.DETAIL_BODY, ctx.wide && ui.DETAIL_SPLIT)}>
         <p className={ui.ACCESS_LINE}>
-          <Flag className={ui.ACCESS_ICON} />
-          {t("admin.accessMission")}
+          {!node.mission.open && <Flag className={ui.ACCESS_ICON} />}
+          {t(node.mission.open ? "admin.missionOpen" : "admin.accessMission")}
         </p>
         <div className={ui.CHIPS_ROW}>
           {node.subscribers.map((s) => (

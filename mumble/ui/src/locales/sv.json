@@ -67,6 +67,7 @@
     "accessMembersPlus_other": "Endast medlemmar och medlemmarna i {{nets}}",
     "accessSameAs": "Som nätet {{net}}",
     "accessMission": "Endast TAK-prenumeranter, hanteras i ATAK Data Sync",
+    "missionOpen": "Nödkanal, öppen för alla",
     "accessLabel": "Vem kan använda nätet",
     "choiceOpen": "Öppet",
     "choiceInvite": "Endast medlemmar",

@@ -419,13 +419,17 @@ export function MissionRow({
           <span className={ui.NAME} title={name}>
             {name}
           </span>
-          <span className={ui.DESC} />
+          <span className={ui.DESC}>
+            {node.mission.open && t("admin.missionOpen")}
+          </span>
           <span className={ui.META}>
-            <span className={ui.ACC_FOLLOWS}>
-              <Users className={ui.ICON_META} />
-              <span className={ui.ACC_WORD}>{t("admin.rowSubscribers")}</span>
-              {node.subscribers.length}
-            </span>
+            {!node.mission.open && (
+              <span className={ui.ACC_FOLLOWS}>
+                <Users className={ui.ICON_META} />
+                <span className={ui.ACC_WORD}>{t("admin.rowSubscribers")}</span>
+                {node.subscribers.length}
+              </span>
+            )}
             <OnlineCell
               count={node.online.length}
               known={ctx.derived.presenceKnown}

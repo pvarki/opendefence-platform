@@ -39,10 +39,12 @@ export interface User {
   online: string[] | null;
 }
 
-// A TAK mission's net; subscribers are managed in TAK, not here
+// A TAK mission's net; subscribers are managed in TAK, not here. Guard, the emergency net, is open to
+// everyone and has none.
 export interface Mission {
   name: string;
   members: string[];
+  open: boolean;
 }
 
 // FastAPI's {"detail": "..."} reads better as just the sentence, and a validation error's list as its

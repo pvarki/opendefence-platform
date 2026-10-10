@@ -67,6 +67,7 @@
     "accessMembersPlus_other": "Vain jäsenet ja verkkojen {{nets}} jäsenet",
     "accessSameAs": "Kuten verkko {{net}}",
     "accessMission": "Vain TAK-tilaajat, hallitaan ATAKin Data Syncissä",
+    "missionOpen": "Hätäkanava, avoin kaikille",
     "accessLabel": "Kuka voi käyttää verkkoa",
     "choiceOpen": "Avoin",
     "choiceInvite": "Vain jäsenet",

@@ -67,6 +67,7 @@
     "accessMembersPlus_other": "Members only, plus members of {{nets}}",
     "accessSameAs": "Same as {{net}}",
     "accessMission": "TAK subscribers only, managed in ATAK Data Sync",
+    "missionOpen": "Emergency net, open to everyone",
     "accessLabel": "Who can use this net",
     "choiceOpen": "Open",
     "choiceInvite": "Members only",
