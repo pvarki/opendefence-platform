@@ -302,6 +302,14 @@ def test_channel_access(client: TestClient) -> None:
     assert client.get("/api/v1/admin/channels", headers=as_("VOICE1")).json()[0]["access"] == "open"
     exported = client.get("/api/v1/admin/channels/export", headers=as_("VOICE1")).text
     assert "access: open" in exported and "access: inherit" in exported
+    # The export restores the plan as it was, members included
+    client.put(url + "/members/VOICE3", headers=as_("VOICE1"))
+    exported = client.get("/api/v1/admin/channels/export", headers=as_("VOICE1")).text
+    assert client.delete("/api/v1/admin/channels", headers=as_("VOICE1")).status_code == 200
+    yaml_from = as_("VOICE1") | {"Content-Type": "application/yaml"}
+    client.post("/api/v1/admin/channels/import", content=exported, headers=yaml_from)
+    restored = {c["name"]: c for c in client.get("/api/v1/admin/channels", headers=as_("VOICE1")).json()}
+    assert (restored["07 TJ"]["access"], restored["07 TJ"]["members"]) == ("invite", ["VOICE3"])
 
 
 def test_clear_plan(client: TestClient) -> None:

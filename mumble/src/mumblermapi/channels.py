@@ -43,12 +43,14 @@ class ChannelPlanError(ValueError):
 
 @dataclass(frozen=True)
 class ChannelSpec:
-    """A channel and its children; access is one of ACCESS, or "" for the default"""
+    """A channel and its children; access is one of ACCESS, or "" for the default. members are callsigns, so
+    an exported plan restores who was invited."""
 
     name: str
     description: str = ""
     children: tuple[ChannelSpec, ...] = ()
     access: str = ""
+    members: tuple[str, ...] = ()
 
 
 def _parse_list(items: object, where: str) -> tuple[ChannelSpec, ...]:
@@ -72,9 +74,16 @@ def _parse_list(items: object, where: str) -> tuple[ChannelSpec, ...]:
         access = item.get("access", "")
         if access not in ("", *ACCESS):
             raise ChannelPlanError(f"{at}: access must be one of {', '.join(ACCESS)}")
+        members = item.get("members", [])
+        if not isinstance(members, list) or not all(
+            isinstance(m, str) and 0 < len(m) <= 64 and m.isprintable() for m in members
+        ):
+            raise ChannelPlanError(f"{at}: members must be a list of callsigns")
         seen.add(name)
         children = _parse_list(item["channels"], f"{at}.channels") if "channels" in item else ()
-        specs.append(ChannelSpec(name=name, description=description, children=children, access=access))
+        specs.append(
+            ChannelSpec(name=name, description=description, children=children, access=access, members=tuple(members))
+        )
     return tuple(specs)
 
 

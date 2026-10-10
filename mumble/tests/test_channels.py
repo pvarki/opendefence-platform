@@ -175,3 +175,12 @@ def test_parse_plan_access() -> None:
         ChannelSpec("10", children=(ChannelSpec("101", access="inherit"),), access="invite"),
         ChannelSpec("20"),
     )
+
+
+def test_parse_plan_members() -> None:
+    """An exported plan carries members; anything but a list of callsigns is refused"""
+    plan = parse_plan({"channels": [{"name": "10", "access": "invite", "members": ["VOICE1", "ALPHA 1"]}]})
+    assert plan == (ChannelSpec("10", access="invite", members=("VOICE1", "ALPHA 1")),)
+    for bad in ("VOICE1", [1], [""], ["a\nb"], ["x" * 65]):
+        with pytest.raises(ChannelPlanError, match="members"):
+            parse_plan({"channels": [{"name": "10", "members": bad}]})

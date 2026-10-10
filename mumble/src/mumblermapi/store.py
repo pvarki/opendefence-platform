@@ -253,12 +253,20 @@ class Store:
         return top
 
     def import_plan(self, plan: tuple[ChannelSpec, ...], parent: int = 0) -> int:
-        """Add a channel plan (the 2022 YAML schema) under a channel; returns how many channels were created"""
+        """Add a channel plan (the 2022 YAML schema) under a channel; returns how many channels were created.
+        Nets that exist are kept as they are; new ones get the plan's access and members."""
         created = 0
         for spec in plan:
             try:
                 channel_id = self.add_channel(spec.name, spec.description, parent, spec.access or None)
                 created += 1
+                if spec.members:
+                    with self._lock, self._db:
+                        self._db.executemany(
+                            "INSERT OR IGNORE INTO members (channel, callsign) VALUES (?, ?)",
+                            [(channel_id, callsign) for callsign in spec.members],
+                        )
+                        self._bump()
             except StoreError:
                 with self._lock:
                     row = self._db.execute(

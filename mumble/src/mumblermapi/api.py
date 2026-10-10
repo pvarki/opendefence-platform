@@ -331,6 +331,7 @@ def remove_member(channel_id: int, callsign: str, _: AdminDep, store: StoreDep) 
 def _plan_of(channels: list[Channel]) -> list[dict[str, Any]]:
     return [
         {"name": c.name, "description": c.description, "access": c.access}
+        | ({"members": sorted(c.members)} if c.members else {})
         | ({"channels": _plan_of(c.children)} if c.children else {})
         for c in channels
     ]

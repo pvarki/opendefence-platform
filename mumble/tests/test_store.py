@@ -185,6 +185,19 @@ def test_import_keeps_plan_access(tmp_path: Path) -> None:
     assert (platoon.access, platoon.children[0].access) == ("invite", "inherit")
 
 
+def test_import_restores_members(tmp_path: Path) -> None:
+    """New nets get the plan's members; a net that exists keeps its own"""
+    store = Store(tmp_path / "db.sqlite")
+    kept = store.add_channel("20", access="invite")
+    store.set_member(kept, "BRAVO", True)
+    plan = (
+        ChannelSpec("10", access="invite", members=("VOICE1",)),
+        ChannelSpec("20", access="invite", members=("OTHER",)),
+    )
+    assert store.import_plan(plan) == 1
+    assert {c.name: c.members for c in store.tree()} == {"10": ["VOICE1"], "20": ["BRAVO"]}
+
+
 def test_migrates_implicit_access(tmp_path: Path) -> None:
     """A store from before explicit access keeps the access its members gave it"""
     path = tmp_path / "db.sqlite"
