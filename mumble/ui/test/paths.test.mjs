@@ -16,13 +16,15 @@ import {
   suggest,
 } from "../src/paths.ts";
 
-const net = (id, name, members = [], children = [], description = "") => ({
+// Access defaults to what older stores meant: members make a net invite-only, otherwise it follows
+const net = (
   id,
   name,
-  description,
-  members,
-  children,
-});
+  members = [],
+  children = [],
+  description = "",
+  access = members.length ? "invite" : "inherit",
+) => ({ id, name, description, access, members, children });
 const user = (callsign, online = [], extra = {}) => ({
   callsign,
   admin: false,
@@ -66,13 +68,24 @@ describe("pathLabel", () => {
 
 describe("ruleOf", () => {
   it("covers the four rules", () => {
-    assert.deepEqual(ruleOf(0, []), { kind: "open" });
-    assert.deepEqual(ruleOf(2, []), { kind: "members" });
-    assert.deepEqual(ruleOf(1, ["10", "20"]), {
+    const ten = { name: "10", invite: true };
+    assert.deepEqual(ruleOf("open", ["10"], ten), { kind: "open" });
+    assert.deepEqual(ruleOf("invite", [], null), { kind: "members" });
+    assert.deepEqual(ruleOf("invite", ["10", "20"], ten), {
       kind: "membersPlus",
       nets: ["10", "20"],
     });
-    assert.deepEqual(ruleOf(0, ["10", "20"]), { kind: "follows", net: "20" });
+    assert.deepEqual(ruleOf("inherit", ["10"], ten), {
+      kind: "follows",
+      net: "10",
+    });
+    assert.deepEqual(
+      ruleOf("inherit", ["10"], { name: "101", invite: false }),
+      {
+        kind: "open",
+      },
+    );
+    assert.deepEqual(ruleOf("inherit", [], null), { kind: "open" });
   });
 });
 
@@ -85,11 +98,36 @@ describe("deriveTree", () => {
     assert.equal(n101.parentId, 7);
     assert.equal(n101.depth, 1);
     assert.deepEqual(n101.rule, { kind: "membersPlus", nets: ["10"] });
-    assert.equal(n101.restrictedAbove, "10");
     assert.deepEqual(d.byId.get(9).rule, { kind: "follows", net: "10" });
     assert.deepEqual(d.byId.get(7).rule, { kind: "members" });
-    assert.equal(d.byId.get(7).restrictedAbove, null);
     assert.deepEqual(d.byId.get(1).rule, { kind: "open" });
+  });
+
+  it("follows each net's access through open nets", () => {
+    // 10 members-only > 101 open > 1011 members-only and 1012 inherit; 102 inherit > 1021 inherit
+    const tree = [
+      net(
+        1,
+        "10",
+        ["LEAD"],
+        [
+          net(
+            2,
+            "101",
+            ["KEPT"],
+            [net(3, "1011", [], [], "", "invite"), net(4, "1012")],
+            "",
+            "open",
+          ),
+          net(5, "102", [], [net(6, "1021")]),
+        ],
+      ),
+    ];
+    const rules = deriveTree(tree, [], [], "").byId;
+    assert.deepEqual(rules.get(2).rule, { kind: "open" });
+    assert.deepEqual(rules.get(3).rule, { kind: "membersPlus", nets: ["10"] });
+    assert.deepEqual(rules.get(4).rule, { kind: "open" });
+    assert.deepEqual(rules.get(6).rule, { kind: "follows", net: "10" });
   });
 
   it("counts descendants and who is connected", () => {

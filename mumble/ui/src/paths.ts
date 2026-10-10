@@ -1,6 +1,6 @@
 // Pure derivations every view reads: net labels, each unit net's effective access rule, who is where, and
 // search. No imports at runtime, so `node --test` can load this file directly.
-import type { Channel, Mission, User } from "./api";
+import type { Access, Channel, Mission, User } from "./api";
 
 export const UNITS = "/Units/";
 export const MISSIONS = "/Missions/";
@@ -14,8 +14,9 @@ export function pathLabel(path: string): string {
   return parts.join(" › ");
 }
 
-// A net with members admits only them and the members of restricted nets above it. A net without members
-// follows its nearest restricted ancestor, and with none it is open to everyone.
+// Who may use a net, from its access and the nets above it. A members-only net admits its members and those
+// of every members-only net above it, even across open nets in between; an inherit net follows the nearest net
+// above that sets its own access, which at the top level means open.
 export type Rule =
   | { kind: "open" }
   | { kind: "members" }
@@ -28,8 +29,6 @@ export interface NetNode {
   parentId: number;
   depth: number;
   rule: Rule;
-  // Name of the nearest restricted ancestor, which the net follows once it has no members
-  restrictedAbove: string | null;
   // Callsigns connected to this net now
   online: string[];
   descendants: number;
@@ -71,18 +70,26 @@ export interface Derived {
 }
 
 const contains = (text: string, q: string) => text.toLowerCase().includes(q);
-const last = (list: string[]) => (list.length ? list[list.length - 1] : null);
 
-export function ruleOf(own: number, restrictedAbove: string[]): Rule {
-  if (own > 0) {
-    return restrictedAbove.length
-      ? { kind: "membersPlus", nets: restrictedAbove }
+// The nearest net above that sets its own access, which an inherit net follows
+export interface Setter {
+  name: string;
+  invite: boolean;
+}
+
+export function ruleOf(
+  access: Access,
+  invitesAbove: string[],
+  nearest: Setter | null,
+): Rule {
+  if (access === "invite") {
+    return invitesAbove.length
+      ? { kind: "membersPlus", nets: invitesAbove }
       : { kind: "members" };
   }
-  const nearest = last(restrictedAbove);
-  return nearest === null
-    ? { kind: "open" }
-    : { kind: "follows", net: nearest };
+  return access === "inherit" && nearest?.invite
+    ? { kind: "follows", net: nearest.name }
+    : { kind: "open" };
 }
 
 export function deriveTree(
@@ -108,15 +115,19 @@ export function deriveTree(
     parentId: number,
     parentPath: string,
     depth: number,
-    restricted: string[],
+    invites: string[],
+    nearest: Setter | null,
   ): NetNode => {
     const path = `${parentPath}${channel.name}`;
     const online = (byPath.get(path) ?? []).slice().sort();
-    const below = channel.members.length
-      ? [...restricted, channel.name]
-      : restricted;
+    const { access } = channel;
+    const below = access === "invite" ? [...invites, channel.name] : invites;
+    const setter =
+      access === "inherit"
+        ? nearest
+        : { name: channel.name, invite: access === "invite" };
     const children = channel.children.map((child) =>
-      build(child, channel.id, `${path}/`, depth + 1, below),
+      build(child, channel.id, `${path}/`, depth + 1, below, setter),
     );
     const match =
       !q ||
@@ -129,8 +140,7 @@ export function deriveTree(
       path,
       parentId,
       depth,
-      rule: ruleOf(channel.members.length, restricted),
-      restrictedAbove: last(restricted),
+      rule: ruleOf(access, invites, nearest),
       online,
       descendants: children.reduce((n, c) => n + 1 + c.descendants, 0),
       subtreeOnline: online.length > 0 || children.some((c) => c.subtreeOnline),
@@ -141,7 +151,7 @@ export function deriveTree(
     byId.set(channel.id, node);
     return node;
   };
-  const roots = channels.map((c) => build(c, 0, UNITS, 0, []));
+  const roots = channels.map((c) => build(c, 0, UNITS, 0, [], null));
 
   const known = new Set(users.map((u) => u.callsign));
   const missionNodes = missions.map((mission): MissionNode => {

@@ -256,13 +256,14 @@ export function NetDetails({
         {last !== null ? (
           <InlineConfirm
             text={
-              node.restrictedAbove === null
-                ? t("admin.lastMemberOpen", { callsign: last, ...RAW })
-                : t("admin.lastMemberFollows", {
+              node.rule.kind === "membersPlus"
+                ? t("admin.lastMemberOnly", {
                     callsign: last,
-                    net: node.restrictedAbove,
+                    count: node.rule.nets.length,
+                    nets: node.rule.nets.join(", "),
                     ...RAW,
                   })
+                : t("admin.lastMemberNobody", { callsign: last, ...RAW })
             }
             busy={ctx.pending.has(memberKey(last))}
             onCancel={() => backTo({ chip: last })}
