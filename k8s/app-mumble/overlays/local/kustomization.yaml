@@ -17,6 +17,9 @@ images:
 - name: mumble-integration-image
   newName: ghcr.io/pvarki/mumble-integration
   newTag: 0.1.0
+- name: voice-gateway-image
+  newName: ghcr.io/pvarki/voice-gateway
+  newTag: 0.1.0
 
 configMapGenerator:
 # mumblermapi's TAK identity is mumble.<domain>; TAK's certificate carries tak.<domain>.
@@ -24,3 +27,8 @@ configMapGenerator:
   literals:
   - MUMBLERMAPI_TAK_SERVER_NAME=tak.localmaeher.dev.pvarki.fi
   - MUMBLERMAPI_TAK_CN=mumble.localmaeher.dev.pvarki.fi
+# Browsers open voice from rmui's page only, and the gateway dials Murmur by the name on its certificate.
+- name: voice-gateway-config
+  literals:
+  - GATEWAY_ORIGIN=https://mtls.localmaeher.dev.pvarki.fi
+  - GATEWAY_MURMUR_NAME=tak.localmaeher.dev.pvarki.fi

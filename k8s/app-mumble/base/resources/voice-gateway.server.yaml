@@ -1,0 +1,70 @@
+# Only Traefik may open browser sessions; the gateway checks the same identity itself.
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  name: voice-gateway
+spec:
+  podSelector:
+    matchLabels:
+      app: voice-gateway
+  port: ws
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: voice-gateway-ws
+spec:
+  parentRefs:
+  - name: voice-gateway
+    kind: Server
+    group: policy.linkerd.io
+  rules:
+  - matches:
+    - path:
+        type: Exact
+        value: /ws
+---
+# The kubelet's probes; attaching any HTTPRoute to a Server disables Linkerd's automatic probe authorization.
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: voice-gateway-health
+spec:
+  parentRefs:
+  - name: voice-gateway
+    kind: Server
+    group: policy.linkerd.io
+  rules:
+  - matches:
+    - path:
+        type: Exact
+        value: /healthz
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: voice-gateway-ws
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: HTTPRoute
+    name: voice-gateway-ws
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: MeshTLSAuthentication
+    name: traefik-identity
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: voice-gateway-health
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: HTTPRoute
+    name: voice-gateway-health
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: NetworkAuthentication
+    name: all-networks
