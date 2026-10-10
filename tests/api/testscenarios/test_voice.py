@@ -81,3 +81,41 @@ async def test_voice_internal_routes_are_not_published(
     response = await getattr(user_mtls_client, method)(f"{UI}/{path}", json={}, timeout=DEFAULT_TIMEOUT)
     LOGGER.debug(f"{method} {path}: {response.status}")
     assert response.status in (404, 405)
+
+
+@pytest.mark.asyncio
+async def test_voice_ticket_for_the_callers_own_certificate(
+    enrolled_user: EnrolledUser, user_mtls_client: aiohttp.ClientSession
+) -> None:
+    """A browser gets a voice ticket for its own callsign and the slot it asked for, nothing else"""
+    response = await user_mtls_client.post(f"{UI}/api/v1/voice/token", json={"slot": 4}, timeout=DEFAULT_TIMEOUT)
+    assert response.status == 200
+    body = await response.json()
+    assert body["username"] == f"{enrolled_user.callsign.replace(' ', '_')}---web-4"
+    assert body["ticket"].count(".") == 1
+    response = await user_mtls_client.post(f"{UI}/api/v1/voice/token", json={"slot": 10}, timeout=DEFAULT_TIMEOUT)
+    assert response.status == 422
+
+
+@pytest.mark.asyncio
+async def test_voice_ticket_needs_a_certificate() -> None:
+    """Without a client certificate there is no ticket"""
+    async with new_testcas_session() as anonymous:
+        response = await anonymous.post(
+            f"{UI}/api/v1/voice/token", json={"slot": 1}, timeout=DEFAULT_TIMEOUT, allow_redirects=False
+        )
+    assert response.status in (302, 403), f"answered {response.status} without a client cert"
+
+
+@pytest.mark.asyncio
+async def test_voice_gateway_wants_rmuis_origin_and_a_ticket(user_mtls_client: aiohttp.ClientSession) -> None:
+    """The browser WebSocket refuses other pages, and a first message that is not a ticket"""
+    origin = UI.removesuffix(f"/ui/{VOICE}")
+    with pytest.raises(aiohttp.WSServerHandshakeError) as refused:
+        await user_mtls_client.ws_connect(f"{UI}/ws", headers={"Origin": "https://evil.example"})
+    assert refused.value.status == 403
+    async with user_mtls_client.ws_connect(f"{UI}/ws", headers={"Origin": origin}) as ws:
+        await ws.send_str("not a ticket")
+        message = await ws.receive(timeout=10)
+    assert message.type == aiohttp.WSMsgType.CLOSE
+    assert message.data == aiohttp.WSCloseCode.POLICY_VIOLATION
