@@ -32,7 +32,8 @@ export const SM_DANGER =
   "bg-destructive font-medium text-white hover:bg-destructive/90";
 export const LINK_BTN = `inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-xs hover:bg-muted ${DISABLED} ${FOCUS}`;
 export const LINK_MUTED = "text-muted-foreground hover:text-foreground";
-export const LINK_DANGER = "text-foreground";
+// Same weight as its neighbours; the red icon alone marks the action as destructive
+export const LINK_DANGER = LINK_MUTED;
 export const LINK_DANGER_ICON = "text-destructive";
 export const ICON_BTN = `inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-md border border-input text-muted-foreground hover:bg-muted/50 hover:text-foreground ${FOCUS}`;
 export const ICON_BTN_GHOST = `inline-flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground ${FOCUS}`;
