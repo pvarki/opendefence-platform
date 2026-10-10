@@ -19,6 +19,8 @@ spec:
       annotations:
         linkerd.io/inject: enabled
         config.linkerd.io/proxy-await: enabled
+        # TAK's API port bypasses TAK's proxy; the connection is TLS with our TAK client certificate.
+        config.linkerd.io/skip-outbound-ports: "8443"
     spec:
       serviceAccountName: mumblermapi
       securityContext:
@@ -53,6 +55,13 @@ spec:
         # Imported once, into an empty store
         - name: MUMBLERMAPI_SEED_PLAN
           value: /config/channels.yaml
+        # Missions and subscribers, read as a plain TAK user that takrmapi registers through rmapi's
+        # product interop; the names come from the overlay's mumblermapi-config.
+        - name: MUMBLERMAPI_TAK_URL
+          value: https://tak-server.app-tak.svc.cluster.local:8443
+        envFrom:
+        - configMapRef:
+            name: mumblermapi-config
         ports:
         - containerPort: 8000
           name: api
@@ -73,6 +82,9 @@ spec:
         - name: murmur-channels
           mountPath: /config
           readOnly: true
+        - name: trust-bundle
+          mountPath: /trust
+          readOnly: true
         resources:
           requests:
             cpu: "10m"
@@ -86,3 +98,7 @@ spec:
       - name: murmur-channels
         configMap:
           name: murmur-channels
+      - name: trust-bundle
+        configMap:
+          # Root + external CA from trust-manager; TAK's certificate must chain to it.
+          name: external-ca-bundle

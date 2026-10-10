@@ -17,3 +17,10 @@ images:
 - name: mumble-integration-image
   newName: ghcr.io/pvarki/mumble-integration
   newTag: 0.1.0
+
+configMapGenerator:
+# mumblermapi's TAK identity is mumble.<domain>; TAK's certificate carries tak.<domain>.
+- name: mumblermapi-config
+  literals:
+  - MUMBLERMAPI_TAK_SERVER_NAME=tak.###ZARF_VAR_OPENDEFENCE_HOST###
+  - MUMBLERMAPI_TAK_CN=mumble.###ZARF_VAR_OPENDEFENCE_HOST###
