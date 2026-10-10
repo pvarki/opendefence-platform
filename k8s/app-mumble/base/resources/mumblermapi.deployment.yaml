@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mumblermapi
+  labels:
+    app: mumblermapi
+spec:
+  replicas: 1
+  # One writer for the SQLite file
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mumblermapi
+  template:
+    metadata:
+      labels:
+        app: mumblermapi
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
+    spec:
+      serviceAccountName: mumblermapi
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: mumblermapi
+        image: mumble-integration-image
+        imagePullPolicy: IfNotPresent
+        command: ["/usr/bin/tini", "--", "/venv/bin/mumblermapi"]
+        securityContext:
+          runAsUser: 10001
+          runAsGroup: 10001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        env:
+        # Callers are known by their Linkerd identity: services by their own, people by the client
+        # certificate Traefik checked. Requests without one are refused.
+        - name: MTLS_TRUST_L5D
+          value: "true"
+        - name: MTLS_REQUIRE_L5D
+          value: "true"
+        - name: MTLS_TRUSTED_INGRESS_IDENTITIES
+          value: traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
+        - name: MUMBLERMAPI_DATABASE
+          value: /data/mumblermapi.db
+        # Mission nets are off until rmapi and takrmapi can register mumblermapi as a plain TAK user through
+        # the product interop (python-mumble-rmapi's README). To turn them on, set MUMBLERMAPI_TAK_URL here to
+        # https://tak-server.app-tak.svc.cluster.local:8443 and skip outbound port 8443 in the proxy (TAK's API
+        # port bypasses TAK's proxy). TAK's name comes from the overlay's mumblermapi-config; our TAK CN is the
+        # product manifest's product.dns.
+        envFrom:
+        - configMapRef:
+            name: mumblermapi-config
+        ports:
+        - containerPort: 8000
+          name: api
+        readinessProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: api
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: api
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        volumeMounts:
+        - name: mumblermapi-data
+          mountPath: /data
+        - name: kraftwerk-init
+          mountPath: /pvarki/kraftwerk-init.json
+          subPath: kraftwerk-init.json
+          readOnly: true
+        - name: trust-bundle
+          mountPath: /trust
+          readOnly: true
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "64Mi"
+          limits:
+            memory: "256Mi"
+      volumes:
+      - name: mumblermapi-data
+        persistentVolumeClaim:
+          claimName: mumblermapi-data
+      - name: kraftwerk-init
+        configMap:
+          # The product manifest every Deploy App product gets: rmapi's address and identity, and our name
+          name: kraftwerk-init
+      - name: trust-bundle
+        configMap:
+          # Root + external CA from trust-manager; TAK's certificate must chain to it.
+          name: external-ca-bundle

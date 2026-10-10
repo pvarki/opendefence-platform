@@ -17,6 +17,11 @@
       "uri": "https://matrix.localmaeher.dev.pvarki.fi:9996/",
       "certcn": "matrix.app-matrix.serviceaccount.identity.linkerd.cluster.local"
     },
+    "mumble": {
+      "api": "http://mumblermapi.app-mumble.svc.cluster.local:8000/",
+      "uri": "https://mtls.localmaeher.dev.pvarki.fi/ui/mumble/",
+      "certcn": "mumblermapi.app-mumble.serviceaccount.identity.linkerd.cluster.local"
+    },
     "cryptpad": {
       "api": "https://rmcryptpad.localmaeher.dev.pvarki.fi/",
       "uri": "https://cryptpad.localmaeher.dev.pvarki.fi/",

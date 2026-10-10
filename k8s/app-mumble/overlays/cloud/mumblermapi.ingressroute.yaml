@@ -1,0 +1,42 @@
+# The UI remote and its admin API, same-origin with rmui on the mTLS host so the UI needs no CORS.
+# Only /api/v1/admin is published from the API; user events and agent state stay inside the mesh.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: mumblermapi-stripprefix
+spec:
+  stripPrefix:
+    prefixes:
+    - /ui/mumble
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: mumblermapi
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/ui/mumble/api/v1/admin`)
+    kind: Rule
+    priority: 130
+    middlewares:
+    - name: mtls-chain-with-legacy
+      namespace: traefik-system
+    - name: mumblermapi-stripprefix
+    services:
+    - name: mumblermapi
+      port: 8000
+  - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/ui/mumble`)
+    kind: Rule
+    priority: 120
+    middlewares:
+    - name: mtls-chain
+      namespace: traefik-system
+    services:
+    - name: mumblermapi
+      port: 8000
+  tls:
+    options:
+      name: mtls-optional
+      namespace: opendefence-system

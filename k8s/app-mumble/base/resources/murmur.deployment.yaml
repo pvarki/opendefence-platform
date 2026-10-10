@@ -1,0 +1,170 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: murmur
+  labels:
+    app: murmur
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: murmur
+  template:
+    metadata:
+      labels:
+        app: murmur
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
+        # Mumble's own TLS, which also carries the voice; the proxy only carries the agent's calls to rmapi and mumblermapi.
+        config.linkerd.io/skip-inbound-ports: "64738"
+    spec:
+      serviceAccountName: murmur
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 10000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: murmur
+        image: murmur-image
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 10000
+          runAsGroup: 10000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        env:
+        # Ice listens on the pod's loopback only; the secret comes from /run/secrets.
+        - name: MUMBLE_CONFIG_ICE
+          value: tcp -h 127.0.0.1 -p 6502
+        - name: MUMBLE_CONFIG_SSLCERT
+          value: /certs/tls.crt
+        - name: MUMBLE_CONFIG_SSLKEY
+          value: /certs/tls.key
+        # Lets Murmur complete client chains (leaf + external CA) instead of dropping the certificate.
+        # Who gets in is still decided by murmur-agent, against this same bundle.
+        - name: MUMBLE_CONFIG_SSLCA
+          value: /trust/ca-cert.pem
+        - name: MUMBLE_CONFIG_CERTREQUIRED
+          value: "true"
+        - name: MUMBLE_CONFIG_SENDVERSION
+          value: "false"
+        - name: MUMBLE_CONFIG_ALLOWPING
+          value: "false"
+        - name: MUMBLE_CONFIG_ALLOWHTML
+          value: "false"
+        # Turns autoban off in effect: Murmur clears an address's attempt counter on every accepted socket,
+        # before TLS or login, so nothing is ever counted. Keep it: many devices share one address behind
+        # carrier NAT, and the browser gateway connects from a single address. Native clients reach this port
+        # directly, so nothing throttles their connections; browsers come through Traefik, which caps the
+        # sessions each address holds open (VOICE-PLAN §4.10).
+        - name: MUMBLE_CONFIG_AUTOBANSUCCESSFULCONNECTIONS
+          value: "false"
+        ports:
+        - containerPort: 64738
+          name: mumble-tcp
+          protocol: TCP
+        # Probe Murmur's loopback Ice port: probes on 64738 count as connections and get the node's
+        # address autobanned, and every local client shares that address.
+        readinessProbe:
+          exec:
+            command: ["bash", "-c", "</dev/tcp/127.0.0.1/6502"]
+          periodSeconds: 10
+        livenessProbe:
+          exec:
+            command: ["bash", "-c", "</dev/tcp/127.0.0.1/6502"]
+          initialDelaySeconds: 30
+          periodSeconds: 20
+        volumeMounts:
+        - name: murmur-data
+          mountPath: /data
+        - name: murmur-tls
+          mountPath: /certs
+          readOnly: true
+        - name: trust-bundle
+          mountPath: /trust
+          readOnly: true
+        - name: murmur-run-secrets
+          mountPath: /run/secrets
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            memory: "512Mi"
+      - name: murmur-agent
+        image: mumble-integration-image
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 10001
+          runAsGroup: 10000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        env:
+        - name: MURMUR_ICE_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: murmur-secrets
+              key: MUMBLE_CONFIG_ICESECRETWRITE
+        - name: AGENT_CA_BUNDLE
+          value: /trust/ca-cert.pem
+        - name: AGENT_DATA_DIR
+          value: /data/agent
+        # Who is refused and the Units/ nets with their members; the Linkerd proxy carries the murmur identity.
+        - name: AGENT_STATE_URL
+          value: http://mumblermapi.app-mumble.svc.cluster.local:8000/api/v1/agent/state
+        # Who is connected where, for the admin UI
+        - name: AGENT_PRESENCE_URL
+          value: http://mumblermapi.app-mumble.svc.cluster.local:8000/api/v1/agent/presence
+        volumeMounts:
+        - name: murmur-agent-data
+          mountPath: /data/agent
+        - name: trust-bundle
+          mountPath: /trust
+          readOnly: true
+        # Ice's Slice preprocessor writes temporary files
+        - name: tmp
+          mountPath: /tmp
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "64Mi"
+          limits:
+            memory: "256Mi"
+      volumes:
+      - name: murmur-data
+        persistentVolumeClaim:
+          claimName: murmur-data
+      - name: murmur-agent-data
+        persistentVolumeClaim:
+          claimName: murmur-agent-data
+      - name: murmur-tls
+        secret:
+          secretName: murmur-tls
+      - name: murmur-run-secrets
+        secret:
+          secretName: murmur-secrets
+          items:
+          - key: MUMBLE_CONFIG_ICESECRETWRITE
+            path: MUMBLE_CONFIG_ICESECRETWRITE
+          - key: MUMBLE_CONFIG_SERVERPASSWORD
+            path: MUMBLE_CONFIG_SERVERPASSWORD
+      - name: trust-bundle
+        configMap:
+          # Root + external CA from trust-manager (k8s/opendefence-pki/base/external-ca-bundle.bundle.yaml):
+          # the only CAs whose client certificates the agent accepts.
+          name: external-ca-bundle
+      - name: tmp
+        emptyDir: {}
