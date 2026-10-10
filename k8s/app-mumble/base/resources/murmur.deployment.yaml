@@ -127,6 +127,9 @@ spec:
         # Who is refused and the Units/ nets with their members; the Linkerd proxy carries the murmur identity.
         - name: AGENT_STATE_URL
           value: http://mumblermapi.app-mumble.svc.cluster.local:8000/api/v1/agent/state
+        # Who is connected where, for the admin UI
+        - name: AGENT_PRESENCE_URL
+          value: http://mumblermapi.app-mumble.svc.cluster.local:8000/api/v1/agent/presence
         volumeMounts:
         - name: murmur-agent-data
           mountPath: /data/agent
