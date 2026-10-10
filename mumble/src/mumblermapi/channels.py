@@ -97,6 +97,7 @@ class ExistingChannel:
     id: int
     parent: int
     name: str
+    temporary: bool = False
 
 
 class ChannelServer(Protocol):
@@ -107,6 +108,9 @@ class ChannelServer(Protocol):
 
     def add_channel(self, name: str, parent: int, description: str) -> int:
         """Create a channel and return its id"""
+
+    def remove_channel(self, channel_id: int) -> None:
+        """Remove a channel and everything under it"""
 
 
 def reconcile(server: ChannelServer, desired: tuple[ChannelSpec, ...], root: int = 0) -> list[str]:
@@ -125,3 +129,28 @@ def reconcile(server: ChannelServer, desired: tuple[ChannelSpec, ...], root: int
 
     walk(desired, root, "")
     return created
+
+
+def prune(server: ChannelServer, desired: tuple[ChannelSpec, ...], root: int, prefix: str = "") -> list[str]:
+    """Remove the permanent channels under root that desired no longer has, and return their paths.
+
+    Temporary channels belong to the users in them, and Murmur removes them once they are empty.
+    """
+    children: dict[int, list[ExistingChannel]] = {}
+    for channel in server.channels():
+        children.setdefault(channel.parent, []).append(channel)
+    removed: list[str] = []
+
+    def walk(specs: tuple[ChannelSpec, ...], parent: int, prefix: str) -> None:
+        wanted = {spec.name: spec for spec in specs}
+        for channel in children.get(parent, []):
+            path = f"{prefix}/{channel.name}"
+            spec = wanted.get(channel.name)
+            if spec is not None:
+                walk(spec.children, channel.id, path)
+            elif not channel.temporary:
+                server.remove_channel(channel.id)
+                removed.append(path)
+
+    walk(desired, root, prefix)
+    return removed

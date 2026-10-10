@@ -15,6 +15,7 @@ from mumblermapi.channels import (
     desired_tree,
     load_plan,
     parse_plan,
+    prune,
     reconcile,
 )
 
@@ -87,6 +88,15 @@ class FakeServer:
         self.descriptions[channel_id] = description
         return channel_id
 
+    def remove_channel(self, channel_id: int) -> None:
+        gone = {channel_id}
+        while True:
+            more = {c.id for c in self.existing if c.parent in gone} - gone
+            if not more:
+                break
+            gone |= more
+        self.existing = [c for c in self.existing if c.id not in gone]
+
 
 def test_reconcile_creates_tree_once() -> None:
     """An empty server gets the whole tree; a second pass changes nothing"""
@@ -108,3 +118,23 @@ def test_reconcile_fills_gaps_only() -> None:
     created = reconcile(server, (ChannelSpec("Units", children=(ChannelSpec("20"),)),))
     assert created == ["/Units/20"]
     assert server.existing[-1] == ExistingChannel(2, 7, "20")
+
+
+def test_prune_removes_what_the_plan_dropped() -> None:
+    """Dropped permanent channels go with their subtrees; kept ones and users' temporary channels stay"""
+    server = FakeServer(
+        [
+            ExistingChannel(1, 0, "Units"),
+            ExistingChannel(2, 1, "10"),
+            ExistingChannel(3, 2, "101"),
+            ExistingChannel(4, 2, "102"),
+            ExistingChannel(5, 4, "102 A"),
+            ExistingChannel(6, 1, "20"),
+            ExistingChannel(7, 2, "huddle", temporary=True),
+            ExistingChannel(8, 0, "Teams"),
+        ]
+    )
+    removed = prune(server, (ChannelSpec("10", children=(ChannelSpec("101"),)),), root=1, prefix="/Units")
+    assert removed == ["/Units/10/102", "/Units/20"]
+    assert sorted(c.id for c in server.existing) == [1, 2, 3, 7, 8]
+    assert prune(server, (ChannelSpec("10", children=(ChannelSpec("101"),)),), root=1) == []
