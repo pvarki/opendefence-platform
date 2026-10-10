@@ -203,6 +203,17 @@ export const FIELD_LABEL = "block text-xs text-muted-foreground";
 export const TEXTAREA =
   "min-h-16 w-full resize-y field-sizing-content rounded-md border border-input bg-transparent px-2 py-1.5 text-base placeholder:text-muted-foreground md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 export const FORM_BTNS = "flex items-center gap-2";
+// The template chooser at the top of the net list
+export const PLAN = "space-y-2";
+export const PLAN_HEAD = "flex items-center gap-2";
+export const PLAN_TITLE =
+  "min-w-0 flex-1 pl-1 text-sm font-semibold outline-none";
+export const PLAN_NOTE = "px-1 text-xs text-muted-foreground";
+export const PLAN_ITEM =
+  "flex flex-wrap items-center gap-2 border-t border-border p-1 pt-2";
+export const PLAN_TEXT = "min-w-0 flex-1";
+export const PLAN_NAME = "block text-sm font-medium";
+export const PLAN_DESC = "block text-xs text-muted-foreground";
 export const PICKER = "space-y-2";
 export const PICKER_ROW = "flex items-center gap-2";
 export const FORM = "flex items-center gap-2";

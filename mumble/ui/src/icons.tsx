@@ -103,6 +103,15 @@ export const Trash = icon(
     <line x1="14" x2="14" y1="11" y2="17" />
   </>,
 );
+export const ListPlus = icon(
+  <>
+    <path d="M11 12H3" />
+    <path d="M16 6H3" />
+    <path d="M16 18H3" />
+    <path d="M18 9v6" />
+    <path d="M21 12h-6" />
+  </>,
+);
 export const Pencil = icon(
   <>
     <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />

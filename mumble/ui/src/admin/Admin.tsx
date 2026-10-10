@@ -12,13 +12,20 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 
-import { api, type Channel, type Mission, type User } from "../api";
+import {
+  api,
+  type Channel,
+  type Mission,
+  type Template,
+  type User,
+} from "../api";
 import { NS, RAW } from "../i18n";
 import {
   AlertCircle,
   CheckCircle,
   CornerLeftUp,
   Download,
+  ListPlus,
   Lock,
   MoreHorizontal,
   Plus,
@@ -36,6 +43,7 @@ import {
 import * as ui from "../ui";
 import { MissionDetails, NetDetails } from "./Details";
 import { MissionRow, NameForm, NetCard, adding } from "./NetTree";
+import { TemplatePanel } from "./Templates";
 import type { FocusTarget, Mode, Open, Run, TreeCtx } from "./types";
 import { UsersList } from "./Users";
 
@@ -50,6 +58,14 @@ const FOLDS_KEY = "mumble.folds";
 const WIDE_FROM = 760;
 
 type Tab = "nets" | "users";
+// What shows at the top of the net list: a new net's name or the template chooser
+type Top = "net" | "templates" | null;
+
+interface MenuItem {
+  label: string;
+  icon: ReactNode;
+  action: () => void;
+}
 type TabIds = Record<Tab | "panel", string>;
 
 interface Data {
@@ -139,18 +155,17 @@ function download(yaml: string) {
 const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
-// Plan import and export are rare, so they sit behind [⋯]
+// Templates, import, export and removing the plan are rare, so they sit behind [⋯]
 function MoreMenu({
-  onImport,
-  onExport,
+  trigger,
+  items,
 }: {
-  onImport: () => void;
-  onExport: () => void;
+  trigger: RefObject<HTMLButtonElement>;
+  items: MenuItem[];
 }) {
   const { t } = useTranslation(NS);
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -169,7 +184,7 @@ function MoreMenu({
       window.removeEventListener("pointerdown", onPointer);
       window.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, trigger]);
 
   const choose = (action: () => void) => () => {
     setOpen(false);
@@ -217,25 +232,19 @@ function MoreMenu({
       </button>
       {open && (
         <div role="menu" className={ui.MENU} onKeyDown={onMenuKey}>
-          <button
-            type="button"
-            role="menuitem"
-            autoFocus
-            className={ui.MENU_ITEM}
-            onClick={choose(onImport)}
-          >
-            <Upload className={ui.ICON} />
-            {t("admin.importPlan")}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className={ui.MENU_ITEM}
-            onClick={choose(onExport)}
-          >
-            <Download className={ui.ICON} />
-            {t("admin.exportPlan")}
-          </button>
+          {items.map((item, index) => (
+            <button
+              key={item.label}
+              type="button"
+              role="menuitem"
+              autoFocus={index === 0}
+              className={ui.MENU_ITEM}
+              onClick={choose(item.action)}
+            >
+              {item.icon}
+              {item.label}
+            </button>
+          ))}
         </div>
       )}
     </div>
@@ -252,8 +261,8 @@ function Toolbar({
   setQuery,
   addButton,
   onAddNet,
-  onImport,
-  onExport,
+  moreButton,
+  menu,
 }: {
   tab: Tab;
   pickTab: (tab: Tab) => void;
@@ -264,8 +273,8 @@ function Toolbar({
   setQuery: (query: string) => void;
   addButton: RefObject<HTMLButtonElement>;
   onAddNet: () => void;
-  onImport: () => void;
-  onExport: () => void;
+  moreButton: RefObject<HTMLButtonElement>;
+  menu: MenuItem[];
 }) {
   const { t } = useTranslation(NS);
   const tabButtons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
@@ -375,7 +384,7 @@ function Toolbar({
             >
               <Plus className={ui.ICON} />
             </button>
-            <MoreMenu onImport={onImport} onExport={onExport} />
+            <MoreMenu trigger={moreButton} items={menu} />
           </>
         )}
       </div>
@@ -468,10 +477,9 @@ function NetsTab({
   derived,
   ctx,
   query,
-  topForm,
-  closeTopForm,
-  addTopNet,
+  top,
   onAddNet,
+  onTemplates,
   fileInput,
   details,
 }: {
@@ -479,10 +487,11 @@ function NetsTab({
   derived: Derived;
   ctx: TreeCtx;
   query: string;
-  topForm: boolean;
-  closeTopForm: () => void;
-  addTopNet: (name: string) => Promise<boolean>;
+  // The new net's form, the template chooser or the plan's removal, above the cards
+  top: ReactNode;
   onAddNet: () => void;
+  // Null when no template is on offer
+  onTemplates: (() => void) | null;
   fileInput: RefObject<HTMLInputElement | null>;
   details: ReactNode;
 }) {
@@ -496,13 +505,26 @@ function NetsTab({
       <p className={ui.NOMATCH}>{t("admin.noMatches", { q, ...RAW })}</p>
     ) : (
       <>
-        {empty && !topForm ? (
+        {empty && !top ? (
           <div className={ui.EMPTY}>
             {t("admin.empty")}
             <div className={ui.EMPTY_BTNS}>
+              {onTemplates && (
+                <button
+                  type="button"
+                  className={ui.cx(ui.BTN, ui.BTN_PRIMARY_V)}
+                  onClick={onTemplates}
+                >
+                  <ListPlus className={ui.ICON} />
+                  {t("admin.emptyTemplate")}
+                </button>
+              )}
               <button
                 type="button"
-                className={ui.cx(ui.BTN, ui.BTN_PRIMARY_V)}
+                className={ui.cx(
+                  ui.BTN,
+                  onTemplates ? ui.BTN_OUTLINE_V : ui.BTN_PRIMARY_V,
+                )}
                 onClick={() => fileInput.current?.click()}
               >
                 <Upload className={ui.ICON} />
@@ -519,7 +541,7 @@ function NetsTab({
             </div>
           </div>
         ) : (
-          (derived.unitMatches > 0 || topForm) && (
+          (derived.unitMatches > 0 || top) && (
             <section>
               <GroupHeading
                 label={t("admin.units")}
@@ -530,16 +552,7 @@ function NetsTab({
               />
               {derived.unitMatches > 0 && <PhoneLegend />}
               <ul className={ui.CARDS}>
-                {topForm && (
-                  <li className={ui.CARD_FORM}>
-                    <NameForm
-                      placeholder={t("admin.netName")}
-                      busy={adding(ctx.pending, 0)}
-                      onSubmit={addTopNet}
-                      onCancel={closeTopForm}
-                    />
-                  </li>
-                )}
+                {top && <li className={ui.CARD_FORM}>{top}</li>}
                 {derived.roots.map((node) => (
                   <NetCard key={node.channel.id} node={node} ctx={ctx} />
                 ))}
@@ -589,7 +602,8 @@ export function Admin() {
   const [tab, setTab] = useState<Tab>(readTab);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Open | null>(null);
-  const [topForm, setTopForm] = useState(false);
+  const [top, setTop] = useState<Top>(null);
+  const [templates, setTemplates] = useState<Template[]>([]);
   const [overrides, setOverrides] = useState<Map<number, boolean>>(readFolds);
   // The folds as last written, so a fold made while a sub-net add was in flight is not undone by it
   const folds = useRef(overrides);
@@ -602,6 +616,7 @@ export function Admin() {
   const titleFocus = useRef<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const wide = useWide(wrap, WIDE_FROM);
   const baseId = useId();
@@ -683,6 +698,11 @@ export function Admin() {
     return () => window.clearTimeout(timers.timer);
   }, []);
 
+  // Templates come with the image and do not change while the page is open
+  useEffect(() => {
+    api.templates().then(setTemplates, fail);
+  }, [fail]);
+
   const run: Run = useCallback(
     async (key, call, onOk) => {
       if (inFlight.current.has(key)) return false;
@@ -740,7 +760,7 @@ export function Admin() {
   });
 
   const openNet = (key: string) => {
-    setTopForm(false);
+    setTop(null);
     focusTarget.current = null;
     // On a wide workspace the selected row toggles its details; focus stays on the row
     if (wide && open?.key === key) {
@@ -780,15 +800,15 @@ export function Admin() {
   };
 
   // The search would hide the form behind 'Ei osumia' and filter out the new net, so it is cleared first
-  const openTopForm = () => {
+  const openTop = (next: Exclude<Top, null>) => {
     search("");
     setOpen(null);
-    setTopForm(true);
+    setTop(next);
   };
 
-  const closeTopForm = () => {
-    setTopForm(false);
-    addButton.current?.focus();
+  const closeTop = (focus: RefObject<HTMLButtonElement | null>) => {
+    setTop(null);
+    focus.current?.focus();
   };
 
   const addTopNet = (name: string) =>
@@ -796,7 +816,7 @@ export function Admin() {
       `add:0:${name}`,
       () => api.addChannel(name, 0),
       ({ id }) => {
-        setTopForm(false);
+        setTop(null);
         titleFocus.current = `u:${id}`;
         setOpen({ key: `u:${id}`, mode: "view" });
       },
@@ -826,6 +846,59 @@ export function Admin() {
   };
 
   const onExport = () => void api.exportPlan().then(download, fail);
+
+  const applyTemplate = (template: Template) =>
+    void run(
+      `tpl:${template.id}`,
+      () => api.applyTemplate(template.id),
+      ({ created }) => {
+        closeTop(moreButton);
+        showNotice({
+          kind: "ok",
+          text: t("admin.applied", { count: created }),
+        });
+      },
+    );
+
+  const menu: MenuItem[] = [
+    ...(templates.length
+      ? [
+          {
+            label: t("admin.useTemplate"),
+            icon: <ListPlus className={ui.ICON} />,
+            action: () => openTop("templates"),
+          },
+        ]
+      : []),
+    {
+      label: t("admin.importPlan"),
+      icon: <Upload className={ui.ICON} />,
+      action: () => fileInput.current?.click(),
+    },
+    {
+      label: t("admin.exportPlan"),
+      icon: <Download className={ui.ICON} />,
+      action: onExport,
+    },
+  ];
+
+  const topPanel =
+    top === "net" ? (
+      <NameForm
+        placeholder={t("admin.netName")}
+        busy={adding(pending, 0)}
+        onSubmit={addTopNet}
+        onCancel={() => closeTop(addButton)}
+      />
+    ) : top === "templates" ? (
+      <TemplatePanel
+        templates={templates}
+        hasNets={!!data?.channels.length}
+        pending={pending}
+        onApply={applyTemplate}
+        onClose={() => closeTop(moreButton)}
+      />
+    ) : null;
 
   const openId =
     open?.key.startsWith("u:") && derived ? Number(open.key.slice(2)) : null;
@@ -899,9 +972,9 @@ export function Admin() {
         query={query}
         setQuery={search}
         addButton={addButton}
-        onAddNet={openTopForm}
-        onImport={() => fileInput.current?.click()}
-        onExport={onExport}
+        onAddNet={() => openTop("net")}
+        moreButton={moreButton}
+        menu={menu}
       />
       <input
         ref={fileInput}
@@ -931,10 +1004,9 @@ export function Admin() {
             derived={derived}
             ctx={{ ...tree, derived }}
             query={query}
-            topForm={topForm}
-            closeTopForm={closeTopForm}
-            addTopNet={addTopNet}
-            onAddNet={openTopForm}
+            top={topPanel}
+            onAddNet={() => openTop("net")}
+            onTemplates={templates.length ? () => openTop("templates") : null}
             fileInput={fileInput}
             details={details}
           />
