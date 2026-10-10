@@ -1,8 +1,7 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
-import { api } from "../api";
 import { NS, RAW } from "../i18n";
 import {
   ChevronRight,
@@ -10,21 +9,17 @@ import {
   Flag,
   Loader,
   Lock,
-  Plus,
-  Trash,
   Users,
   X,
 } from "../icons";
 import {
-  focusAfterRemove,
-  pathLabel,
+  groupOnline,
   type MissionNode,
   type NetNode,
   type Rule,
 } from "../paths";
 import * as ui from "../ui";
-import { MemberPicker } from "./MemberPicker";
-import type { Mode, TreeCtx } from "./types";
+import type { FocusTarget, TreeCtx } from "./types";
 
 // The rule in one sentence, naming the nets that restrict it
 export function ruleSentence(t: TFunction, rule: Rule): string {
@@ -41,14 +36,6 @@ export function ruleSentence(t: TFunction, rule: Rule): string {
       return t("admin.accessSameAs", { net: rule.net, ...RAW });
     case "open":
       return t("admin.accessOpen");
-  }
-}
-
-// Esc anywhere inside an open row closes it, unless an inner field or confirmation took the key first
-function escCloses(event: KeyboardEvent, isOpen: boolean, close: () => void) {
-  if (event.key === "Escape" && isOpen) {
-    event.stopPropagation();
-    close();
   }
 }
 
@@ -78,14 +65,26 @@ function AccessMark({ rule, count }: { rule: Rule; count: number }) {
   return null;
 }
 
-// Always rendered, so the green counts line up in one column
-function OnlineCell({ count, known }: { count: number; known: boolean }) {
+// Always rendered, so the green counts line up in one column. A folded row counts its whole group.
+function OnlineCell({
+  count,
+  known,
+  group = false,
+}: {
+  count: number;
+  known: boolean;
+  group?: boolean;
+}) {
   const { t } = useTranslation(NS);
   const show = known && count > 0;
   return (
     <span
       className={ui.CELL_ONLINE}
-      aria-label={show ? t("admin.onlineCount", { count }) : undefined}
+      aria-label={
+        show
+          ? t(group ? "admin.groupOnline" : "admin.onlineCount", { count })
+          : undefined
+      }
     >
       {show && (
         <>
@@ -97,28 +96,16 @@ function OnlineCell({ count, known }: { count: number; known: boolean }) {
   );
 }
 
-function InNet({ callsigns }: { callsigns: string[] }) {
-  const { t } = useTranslation(NS);
-  if (!callsigns.length) return null;
-  return (
-    <p className={ui.INNET}>
-      <span className={ui.DOT_ON} />
-      {t("admin.inNetNow")}
-      <span className={ui.INNET_WHO}>{callsigns.join(", ")}</span>
-    </p>
-  );
-}
-
-function AccessLine({ rule }: { rule: Rule }) {
-  const { t } = useTranslation(NS);
-  const Icon =
-    rule.kind === "follows" ? CornerLeftUp : rule.kind === "open" ? null : Lock;
-  return (
-    <p className={ui.ACCESS_LINE}>
-      {Icon && <Icon className={ui.ACCESS_ICON} />}
-      {ruleSentence(t, rule)}
-    </p>
-  );
+// Focuses a row control once it was asked for; centred first when coming back from a phone's net screen
+function takeAsked(
+  element: HTMLElement | null,
+  ask: (part: FocusTarget["part"]) => FocusTarget | null,
+  part: FocusTarget["part"],
+) {
+  const target = element && ask(part);
+  if (!element || !target) return;
+  if (target.center) element.scrollIntoView({ block: "center" });
+  element.focus({ preventScroll: target.center });
 }
 
 // Replaces window.confirm; the safe choice, Peruuta, has focus
@@ -249,242 +236,88 @@ export function NameForm({
   );
 }
 
-function NetPanel({
-  node,
-  ctx,
-  mode,
-  back,
-}: {
-  node: NetNode;
-  ctx: TreeCtx;
-  mode: Mode;
-  back: () => void;
-}) {
-  const { t } = useTranslation(NS);
-  const { channel } = node;
-  const id = channel.id;
-  const members = [...channel.members].sort((a, b) => a.localeCompare(b));
-  const revoked = new Set(
-    ctx.users.filter((u) => u.revoked).map((u) => u.callsign),
-  );
-  const last = typeof mode === "object" ? mode.last : null;
-  const memberKey = (callsign: string) => `mem:${id}:${callsign}`;
-  const chips = useRef<HTMLDivElement>(null);
-  // After a chip's x removes it, focus moves to the next chip's x, or to '+ Jäsen'
-  const refocus = useRef<{ callsign: string; index: number } | null>(null);
-
-  useEffect(() => {
-    const want = refocus.current;
-    if (!want || channel.members.includes(want.callsign)) return;
-    refocus.current = null;
-    const buttons = chips.current?.querySelectorAll("button");
-    if (buttons?.length) {
-      buttons[Math.min(want.index, buttons.length - 1)].focus();
-    }
-  });
-
-  const removeMember = (callsign: string) => {
-    if (members.length > 1) {
-      refocus.current = { callsign, index: members.indexOf(callsign) };
-      void ctx
-        .run(memberKey(callsign), () => api.removeMember(id, callsign))
-        .then((ok) => {
-          if (!ok) refocus.current = null;
-        });
-    } else {
-      ctx.setMode({ last: callsign });
-    }
-  };
-
-  const removeText = [
-    node.descendants
-      ? t("admin.confirmRemoveTree", {
-          name: channel.name,
-          count: node.descendants,
-          ...RAW,
-        })
-      : t("admin.confirmRemove", { name: channel.name, ...RAW }),
-    node.subtreeOnline && t("admin.movesOut"),
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  return (
-    <div className={ui.PANEL} data-testid="net-panel">
-      {channel.description && (
-        <p className={ui.PANEL_DESC}>{channel.description}</p>
-      )}
-      <AccessLine rule={node.rule} />
-      {last !== null ? (
-        <InlineConfirm
-          text={
-            node.restrictedAbove === null
-              ? t("admin.lastMemberOpen", { callsign: last, ...RAW })
-              : t("admin.lastMemberFollows", {
-                  callsign: last,
-                  net: node.restrictedAbove,
-                  ...RAW,
-                })
-          }
-          busy={ctx.pending.has(memberKey(last))}
-          onCancel={back}
-          onConfirm={() =>
-            void ctx.run(
-              memberKey(last),
-              () => api.removeMember(id, last),
-              back,
-            )
-          }
-        />
-      ) : (
-        <div ref={chips} className={ui.CHIPS_ROW}>
-          {members.map((callsign) => {
-            const where = ctx.derived.whereOnline.get(callsign);
-            const gone = revoked.has(callsign);
-            return (
-              <span
-                key={callsign}
-                className={ui.cx(ui.CHIP_X, gone && ui.CHIP_DIM)}
-                title={
-                  gone ? t("admin.revoked") : where?.map(pathLabel).join(", ")
-                }
-              >
-                {where && (
-                  <>
-                    <span className={ui.DOT_ON} />
-                    <span className={ui.SR}>{t("admin.isOnline")}</span>
-                  </>
-                )}
-                <span className={ui.CHIP_TEXT}>{callsign}</span>
-                <button
-                  type="button"
-                  className={ui.CHIP_X_BTN}
-                  aria-label={t("admin.removeMember", { callsign, ...RAW })}
-                  aria-disabled={
-                    ctx.pending.has(memberKey(callsign)) || undefined
-                  }
-                  onClick={() => removeMember(callsign)}
-                >
-                  <X className={ui.ICON_META} />
-                </button>
-              </span>
-            );
-          })}
-          {mode !== "picker" && (
-            <button
-              type="button"
-              className={ui.CHIP_ADD}
-              onClick={() => ctx.setMode("picker")}
-            >
-              <Plus className={ui.ICON_META} />
-              {t("admin.addMember")}
-            </button>
-          )}
-        </div>
-      )}
-      {mode === "picker" && (
-        <MemberPicker node={node} ctx={ctx} onClose={back} />
-      )}
-      <InNet callsigns={node.online} />
-      {mode === "view" && (
-        <div className={ui.FOOTER}>
-          <button
-            type="button"
-            className={ui.cx(ui.LINK_BTN, ui.LINK_MUTED)}
-            onClick={() => ctx.setMode("subnet")}
-          >
-            <Plus className={ui.ICON_META} />
-            {t("admin.addSubnet")}
-          </button>
-          <button
-            type="button"
-            className={ui.cx(ui.LINK_BTN, ui.LINK_DANGER)}
-            onClick={() => ctx.setMode("remove")}
-          >
-            <Trash className={ui.cx(ui.ICON_META, ui.LINK_DANGER_ICON)} />
-            {t("admin.removeNet")}
-          </button>
-        </div>
-      )}
-      {mode === "subnet" && (
-        <div className={ui.FOOTER_BLOCK}>
-          <NameForm
-            placeholder={t("admin.subnetName")}
-            busy={adding(ctx.pending, id)}
-            onCancel={back}
-            onSubmit={(name) =>
-              ctx.run(
-                `add:${id}:${name}`,
-                () => api.addChannel(name, id),
-                () => ctx.setExpanded(id, true),
-              )
-            }
-          />
-        </div>
-      )}
-      {mode === "remove" && (
-        <div className={ui.FOOTER_BLOCK}>
-          <InlineConfirm
-            text={removeText}
-            busy={ctx.pending.has(`rm:${id}`)}
-            onCancel={back}
-            onConfirm={() =>
-              void ctx.run(
-                `rm:${id}`,
-                () => api.removeChannel(id),
-                () => {
-                  ctx.focusRow(focusAfterRemove(node, ctx.derived.roots));
-                  ctx.close();
-                },
-              )
-            }
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function NetRow({ node, ctx }: { node: NetNode; ctx: TreeCtx }) {
+// One row of a card and, unless folded, its sub-nets as further rows of the same card. The chevron only
+// folds; the rest of the row opens the net. Nothing else ever renders inside a card.
+function NetRow({ node, ctx }: { node: NetNode; ctx: TreeCtx }) {
   const { t } = useTranslation(NS);
   const main = useRef<HTMLButtonElement>(null);
-  const { channel } = node;
-  const key = `u:${channel.id}`;
-  const open = ctx.open?.key === key ? ctx.open : null;
-  const expanded = ctx.searching || ctx.isExpanded(channel.id);
-  const children = node.children.filter((c) => c.visible);
+  const fold = useRef<HTMLButtonElement>(null);
   const nameId = useId();
+  const { channel, depth } = node;
+  const key = `u:${channel.id}`;
 
-  // Runs after every render, so the row asked for takes focus as soon as it exists
+  // Runs after every render, so the control asked for takes focus as soon as it exists
   useEffect(() => {
-    if (main.current && ctx.takeFocus(channel.id)) main.current.focus();
+    const ask = (part: FocusTarget["part"]) => ctx.takeFocus(key, part);
+    takeAsked(main.current, ask, "row");
+    takeAsked(fold.current, ask, "fold");
   });
 
-  if (!node.visible) return null;
+  const hasFold = channel.children.length > 0 && !ctx.searching;
+  const expanded = ctx.searching || ctx.isExpanded(channel.id);
+  const folded = hasFold && !expanded;
+  const selected = ctx.wide && ctx.open?.key === key;
+  const marked = selected || ctx.markedFold === channel.id;
+  const children = expanded ? node.children.filter((c) => c.visible) : [];
+  const indent = Array.from({ length: depth }, (_, i) => (
+    <span key={i} className={ui.INDENT} />
+  ));
 
-  const closeHere = () => {
-    ctx.close();
-    main.current?.focus();
-  };
-  // Back to the plain open net, with focus on its row so the next Esc closes it
-  const back = () => {
-    ctx.setMode("view");
-    main.current?.focus();
-  };
+  const mainButton = (lead: ReactNode) => (
+    <button
+      ref={main}
+      type="button"
+      className={ui.cx(ui.ROW_MAIN, !node.match && ui.ROW_CONTEXT)}
+      data-testid="row"
+      aria-current={selected || undefined}
+      aria-controls={selected ? ctx.detailsId : undefined}
+      onClick={() => ctx.openNet(key)}
+    >
+      {lead}
+      <span
+        id={nameId}
+        className={depth ? ui.NAME_SUB : ui.NAME}
+        title={channel.name}
+      >
+        {channel.name}
+      </span>
+      <span className={ui.DESC} title={channel.description || undefined}>
+        {channel.description}
+      </span>
+      <span className={ui.META}>
+        {folded && (
+          <span className={ui.FOLDED}>
+            {t("admin.subnetsFolded", { count: node.descendants })}
+          </span>
+        )}
+        <AccessMark rule={node.rule} count={channel.members.length} />
+        <OnlineCell
+          count={folded ? groupOnline(node) : node.online.length}
+          known={ctx.derived.presenceKnown}
+          group={folded}
+        />
+      </span>
+    </button>
+  );
 
   return (
-    <li
-      className={ui.LI}
-      data-testid={`net-${channel.name}`}
-      onKeyDown={(event) => escCloses(event, open !== null, closeHere)}
-    >
-      {/* Only the net itself is shaded while open, not its sub-nets */}
-      <div className={ui.cx(ui.LI, open && ui.LI_OPEN)}>
-        <div className={ui.cx(ui.ROW, !node.match && ui.ROW_CONTEXT)}>
-          {channel.children.length > 0 && !ctx.searching ? (
+    <>
+      <div
+        className={ui.cx(
+          ui.ROW,
+          depth > 0 && ui.ROW_SUB,
+          selected ? ui.ROW_ON : ui.ROW_IDLE,
+        )}
+      >
+        {marked && <span className={ui.SEL_BAR} aria-hidden="true" />}
+        {hasFold ? (
+          <>
+            {indent}
             <button
+              ref={fold}
               type="button"
               className={ui.CHEVRON}
+              data-testid="fold"
               aria-expanded={expanded}
               aria-label={t(
                 expanded ? "admin.hideSubnets" : "admin.showSubnets",
@@ -496,79 +329,81 @@ export function NetRow({ node, ctx }: { node: NetNode; ctx: TreeCtx }) {
                 className={ui.cx(ui.CHEVRON_SVG, expanded && ui.CHEVRON_OPEN)}
               />
             </button>
-          ) : (
-            <span className={ui.SPACER} />
-          )}
-          <button
-            ref={main}
-            type="button"
-            className={ui.ROW_MAIN}
-            data-testid="row"
-            aria-expanded={open !== null}
-            onClick={() => ctx.toggleOpen(key)}
-          >
-            <span id={nameId} className={ui.NAME} title={channel.name}>
-              {channel.name}
-            </span>
-            {/* While open, the panel shows the description in full */}
-            <span
-              className={ui.DESC}
-              title={(!open && channel.description) || undefined}
-            >
-              {!open && channel.description}
-            </span>
-            <span className={ui.META}>
-              <AccessMark rule={node.rule} count={channel.members.length} />
-              <OnlineCell
-                count={node.online.length}
-                known={ctx.derived.presenceKnown}
-              />
-            </span>
-          </button>
-        </div>
-        {open && (
-          <NetPanel node={node} ctx={ctx} mode={open.mode} back={back} />
+            {mainButton(null)}
+          </>
+        ) : (
+          // Without a chevron the whole row, lead column included, is the button
+          mainButton(
+            <span className={ui.LEAD_WRAP}>
+              {indent}
+              <span className={ui.LEAD} />
+            </span>,
+          )
         )}
       </div>
-      {expanded && children.length > 0 && (
-        <ul className={ui.UL_CHILDREN}>
+      {children.length > 0 && (
+        <ul>
           {children.map((child) => (
-            <NetRow key={child.channel.id} node={child} ctx={ctx} />
+            <li
+              key={child.channel.id}
+              className={ui.SEP}
+              data-testid={`net-${child.channel.name}`}
+            >
+              <NetRow node={child} ctx={ctx} />
+            </li>
           ))}
         </ul>
       )}
+    </>
+  );
+}
+
+// A top-level net and its sub-nets; a net without sub-nets is a one-row card
+export function NetCard({ node, ctx }: { node: NetNode; ctx: TreeCtx }) {
+  if (!node.visible) return null;
+  return (
+    <li className={ui.CARD} data-testid={`net-${node.channel.name}`}>
+      <NetRow node={node} ctx={ctx} />
     </li>
   );
 }
 
-// Read-only: subscribers are managed in ATAK Data Sync
-export function MissionRow({ node, ctx }: { node: MissionNode; ctx: TreeCtx }) {
+// Read-only: subscribers are managed in ATAK Data Sync. All missions share one card.
+export function MissionRow({
+  node,
+  ctx,
+  first,
+}: {
+  node: MissionNode;
+  ctx: TreeCtx;
+  first: boolean;
+}) {
   const { t } = useTranslation(NS);
   const main = useRef<HTMLButtonElement>(null);
   const { name } = node.mission;
   const key = `m:${name}`;
-  const isOpen = ctx.open?.key === key;
-  const closeHere = () => {
-    ctx.close();
-    main.current?.focus();
-  };
+  const selected = ctx.wide && ctx.open?.key === key;
+
+  useEffect(() => {
+    takeAsked(main.current, (part) => ctx.takeFocus(key, part), "row");
+  });
+
   return (
-    <li
-      className={ui.cx(ui.LI, isOpen && ui.LI_OPEN)}
-      data-testid={`mission-${name}`}
-      onKeyDown={(event) => escCloses(event, isOpen, closeHere)}
-    >
-      <div className={ui.ROW}>
-        <span className={ui.SPACER} />
+    <li className={first ? undefined : ui.SEP} data-testid={`mission-${name}`}>
+      <div className={ui.cx(ui.ROW, selected ? ui.ROW_ON : ui.ROW_IDLE)}>
+        {selected && <span className={ui.SEL_BAR} aria-hidden="true" />}
         <button
           ref={main}
           type="button"
           className={ui.ROW_MAIN}
           data-testid="row"
-          aria-expanded={isOpen}
-          onClick={() => ctx.toggleOpen(key)}
+          aria-current={selected || undefined}
+          aria-controls={selected ? ctx.detailsId : undefined}
+          onClick={() => ctx.openNet(key)}
         >
-          <Flag className={ui.FLAG} />
+          <span className={ui.LEAD}>
+            <Flag className={ui.FLAG} />
+          </span>
           <span className={ui.NAME} title={name}>
             {name}
           </span>
@@ -586,39 +421,6 @@ export function MissionRow({ node, ctx }: { node: MissionNode; ctx: TreeCtx }) {
           </span>
         </button>
       </div>
-      {isOpen && (
-        <div className={ui.PANEL} data-testid="mission-panel">
-          <p className={ui.ACCESS_LINE}>
-            <Flag className={ui.ACCESS_ICON} />
-            {t("admin.accessMission")}
-          </p>
-          <div className={ui.CHIPS_ROW}>
-            {node.subscribers.map((s) => (
-              <span
-                key={s.callsign}
-                className={ui.cx(ui.CHIP, !s.known && ui.CHIP_DIM)}
-                title={
-                  s.known
-                    ? ctx.derived.whereOnline
-                        .get(s.callsign)
-                        ?.map(pathLabel)
-                        .join(", ")
-                    : t("admin.notUser")
-                }
-              >
-                {s.online && (
-                  <>
-                    <span className={ui.DOT_ON} />
-                    <span className={ui.SR}>{t("admin.isOnline")}</span>
-                  </>
-                )}
-                {s.callsign}
-              </span>
-            ))}
-          </div>
-          <InNet callsigns={node.online} />
-        </div>
-      )}
     </li>
   );
 }

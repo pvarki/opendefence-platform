@@ -4,6 +4,9 @@
 // Active, on and selected styling is chosen in JS.
 
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
+// Inside an overflow-hidden card an outer ring would be clipped, so controls there draw an inset border
+const FOCUS_IN =
+  "outline-none border-2 border-transparent focus-visible:border-ring";
 // Busy controls use aria-disabled so they keep keyboard focus; disabled stays for inert ones
 const DISABLED =
   "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50";
@@ -74,7 +77,7 @@ export const NET_TAG =
 export const MUTED_XS = "text-xs text-muted-foreground";
 
 export const HEADING =
-  "flex items-center justify-between gap-2 px-2 pb-2 pt-4 text-xs font-medium uppercase tracking-wider text-muted-foreground";
+  "flex items-center justify-between gap-2 pb-2 pl-2 pr-3 pt-4 text-xs font-medium uppercase tracking-wider text-muted-foreground";
 export const NUM = "tabular-nums";
 export const HEAD_ONLINE =
   "inline-flex w-10 shrink-0 items-center justify-center gap-1 tabular-nums text-green-600";
@@ -111,21 +114,35 @@ export const LEGEND =
   "flex flex-wrap items-center gap-3 px-2 pb-2 text-xs text-muted-foreground md:hidden";
 export const LEGEND_ITEM = "inline-flex items-center gap-1";
 
-export const UL_CHILDREN = "ml-4 border-l border-border/50";
-export const LI = "rounded-md";
-export const LI_OPEN = "bg-muted/50";
-export const ROW =
-  "flex h-11 items-stretch rounded-md hover:bg-muted/50 md:h-auto";
+// The net list: every top-level net is a card, its sub-nets are rows inside it. Opening a net never changes
+// the list; the details show beside it (SIDE) on a wide workspace, or as the net's own screen (VIEW).
+export const NETS_SPLIT = "flex items-start gap-4";
+export const NETS_LIST = "min-w-0 flex-1";
+export const CARDS = "space-y-2";
+export const CARD = "overflow-hidden rounded-lg border border-border bg-card";
+export const CARD_FORM = "rounded-lg border border-dashed border-input p-2";
+export const SEP = "border-t border-border";
+export const ROW = "relative flex h-11 items-stretch";
+// Sub-net rows shrink to 40 px from md up; headers and missions stay 44 px
+export const ROW_SUB = "md:h-auto";
+export const ROW_IDLE = "hover:bg-muted/50";
+export const ROW_ON = "bg-muted";
+export const SEL_BAR =
+  "pointer-events-none absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-foreground";
 export const ROW_CONTEXT = "opacity-50";
-export const CHEVRON = `flex w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground ${FOCUS}`;
+export const CHEVRON = `flex w-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground ${FOCUS_IN}`;
 export const CHEVRON_SVG = "size-4 transition-transform";
 export const CHEVRON_OPEN = "rotate-90";
-export const SPACER = "w-10 shrink-0";
-export const ROW_MAIN = `flex min-w-0 flex-1 items-center gap-2 rounded-md py-2 pr-2 text-left text-sm ${FOCUS}`;
+export const INDENT = "w-4 shrink-0";
+export const LEAD_WRAP = "flex shrink-0";
+export const LEAD = "flex w-8 shrink-0 items-center justify-center";
+export const ROW_MAIN = `flex min-w-0 flex-1 items-center gap-2 rounded-md py-2 pr-2 text-left text-sm ${FOCUS_IN}`;
 // Truncates only after the description has shrunk away, so the access and online columns stay visible
 export const NAME = "min-w-0 truncate font-semibold";
+export const NAME_SUB = "min-w-0 truncate font-medium";
 export const DESC = "min-w-0 flex-1 truncate text-muted-foreground";
 export const META = "flex shrink-0 items-center gap-2 text-xs tabular-nums";
+export const FOLDED = "hidden text-muted-foreground md:inline";
 export const ACC_MEMBERS = "inline-flex items-center gap-1 text-foreground";
 export const ACC_FOLLOWS =
   "inline-flex items-center gap-1 text-muted-foreground";
@@ -136,9 +153,25 @@ export const ICON_META = "size-3.5 shrink-0";
 export const ICON = "size-4 shrink-0";
 export const FLAG = "size-3.5 shrink-0 text-muted-foreground";
 
-// pl-9 plus ml-1 lines the panel up with the names after the 40 px chevron column
-export const PANEL = "ml-1 space-y-3 pb-3 pl-9 pr-3 text-sm";
+// The open net's details: a sticky panel beside the list, capped at the visible height of rmui's <main>
+export const SIDE =
+  "sticky top-4 w-80 shrink-0 self-start space-y-3 overflow-y-auto rounded-lg border border-border bg-card p-4 text-sm";
+export const SIDE_STYLE = { maxHeight: "calc(100dvh - 6rem)" } as const;
+export const DETAIL_HEAD = "flex items-start gap-2";
+export const DETAIL_TITLE = "min-w-0 flex-1 break-words outline-none";
+export const TITLE_PATH = "block truncate text-xs text-muted-foreground";
+export const TITLE_NAME = "block break-words text-base font-semibold";
+// ...or the net's own screen on a narrow workspace, with a sticky bar holding back and the title
+export const VIEW = "min-h-svh";
+export const VIEW_BAR =
+  "sticky top-0 z-10 flex h-14 items-center gap-1 border-b border-border bg-background";
+export const BACK_BTN = `inline-flex h-11 w-12 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-muted ${FOCUS}`;
+export const VIEW_TITLE = "min-w-0 flex-1 outline-none";
+export const VIEW_NAME = "block truncate text-base font-semibold";
+export const VIEW_INNER = "space-y-3 py-4 text-sm";
 export const PANEL_DESC = "break-words text-muted-foreground";
+export const DETAIL_BODY = "space-y-3";
+export const DETAIL_SPLIT = "border-t border-border pt-3";
 export const ACCESS_LINE =
   "flex items-start gap-1.5 text-xs text-muted-foreground";
 export const ACCESS_ICON = "mt-0.5 size-3.5 shrink-0";
@@ -147,19 +180,21 @@ export const CHIPS_ROW = "flex flex-wrap items-center gap-2";
 export const INNET =
   "flex flex-wrap items-center gap-1.5 text-xs text-green-600";
 export const INNET_WHO = "font-medium";
-export const FOOTER =
-  "flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-2";
+export const SUBNETS =
+  "flex flex-wrap items-center gap-1 text-xs text-muted-foreground";
+export const SUBNET_LINK = `${LINK_BTN} font-medium text-foreground`;
+export const DETAIL_FOOT =
+  "flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3";
 // The footer's separator, around a form or confirmation that takes the footer's place
-export const FOOTER_BLOCK = "border-t border-border/50 pt-2";
+export const DETAIL_FOOT_BLOCK = "space-y-2 border-t border-border pt-3";
 export const CONFIRM =
   "flex flex-wrap items-center gap-3 rounded-md border border-destructive/20 bg-destructive/10 p-2 text-sm";
-// Below 640 px the sentence takes the full width and the buttons wrap under it, right-aligned
-export const CONFIRM_TEXT = "min-w-0 basis-full text-foreground sm:flex-1";
+// The details are narrow at every size, so the sentence always takes the full width, buttons below it
+export const CONFIRM_TEXT = "min-w-0 basis-full text-foreground";
 export const CONFIRM_CANCEL = "ml-auto";
 export const PICKER = "space-y-2";
 export const PICKER_ROW = "flex items-center gap-2";
 export const FORM = "flex items-center gap-2";
-export const TOP_FORM_WRAP = "ml-1 py-2 pl-9 pr-2";
 
 export const USER_LIST = "pt-2";
 export const USER_HEAD = "flex text-xs text-muted-foreground";

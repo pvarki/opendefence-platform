@@ -7,6 +7,7 @@ import {
   useState,
   type ChangeEvent,
   type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
   type RefObject,
 } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,10 +26,17 @@ import {
   Upload,
   X,
 } from "../icons";
-import { deriveTree, type Derived } from "../paths";
+import {
+  deriveTree,
+  foldedAncestor,
+  keyExists,
+  parentOf,
+  type Derived,
+} from "../paths";
 import * as ui from "../ui";
-import { MissionRow, NameForm, NetRow, adding } from "./NetTree";
-import type { Mode, Open, Run, TreeCtx } from "./types";
+import { MissionDetails, NetDetails } from "./Details";
+import { MissionRow, NameForm, NetCard, adding } from "./NetTree";
+import type { FocusTarget, Mode, Open, Run, TreeCtx } from "./types";
 import { UsersList } from "./Users";
 
 // How often presence, nets and missions are fetched again while the page is visible
@@ -38,6 +46,8 @@ const NOTICE_MS = 6_000;
 const EXPAND_UP_TO = 30;
 const TAB_KEY = "mumble.adminTab";
 const FOLDS_KEY = "mumble.folds";
+// The workspace width from which an open net shows beside the list instead of as its own screen
+const WIDE_FROM = 760;
 
 type Tab = "nets" | "users";
 type TabIds = Record<Tab | "panel", string>;
@@ -98,6 +108,21 @@ function saveFolds(folds: Map<number, boolean>) {
   } catch {
     // storage blocked: folds live in memory only
   }
+}
+
+// Whether the workspace (not the viewport: rmui's sidebar takes part of it) is wide enough for the side panel
+function useWide(ref: RefObject<HTMLElement | null>, min: number): boolean {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setWide(entry.contentRect.width >= min),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, min]);
+  return wide;
 }
 
 function download(yaml: string) {
@@ -441,103 +466,120 @@ function PhoneLegend() {
 function NetsTab({
   data,
   derived,
-  tree,
+  ctx,
   query,
   topForm,
   closeTopForm,
   addTopNet,
   onAddNet,
   fileInput,
+  details,
 }: {
   data: Data;
   derived: Derived;
-  tree: Omit<TreeCtx, "derived">;
+  ctx: TreeCtx;
   query: string;
   topForm: boolean;
   closeTopForm: () => void;
   addTopNet: (name: string) => Promise<boolean>;
   onAddNet: () => void;
   fileInput: RefObject<HTMLInputElement | null>;
+  details: ReactNode;
 }) {
   const { t } = useTranslation(NS);
-  const ctx: TreeCtx = { ...tree, derived };
+  // On a narrow workspace the open net is its own screen in place of the list
+  if (!ctx.wide && details) return details;
   const q = query.trim();
-  if (q && !derived.unitMatches && !derived.missionMatches) {
-    return <p className={ui.NOMATCH}>{t("admin.noMatches", { q, ...RAW })}</p>;
-  }
   const empty = !data.channels.length && !q;
-  return (
-    <>
-      {empty && !topForm ? (
-        <div className={ui.EMPTY}>
-          {t("admin.empty")}
-          <div className={ui.EMPTY_BTNS}>
-            <button
-              type="button"
-              className={ui.cx(ui.BTN, ui.BTN_PRIMARY_V)}
-              onClick={() => fileInput.current?.click()}
-            >
-              <Upload className={ui.ICON} />
-              {t("admin.emptyImport")}
-            </button>
-            <button
-              type="button"
-              className={ui.cx(ui.BTN, ui.BTN_OUTLINE_V)}
-              onClick={onAddNet}
-            >
-              <Plus className={ui.ICON} />
-              {t("admin.addNet")}
-            </button>
+  const list =
+    q && !derived.unitMatches && !derived.missionMatches ? (
+      <p className={ui.NOMATCH}>{t("admin.noMatches", { q, ...RAW })}</p>
+    ) : (
+      <>
+        {empty && !topForm ? (
+          <div className={ui.EMPTY}>
+            {t("admin.empty")}
+            <div className={ui.EMPTY_BTNS}>
+              <button
+                type="button"
+                className={ui.cx(ui.BTN, ui.BTN_PRIMARY_V)}
+                onClick={() => fileInput.current?.click()}
+              >
+                <Upload className={ui.ICON} />
+                {t("admin.emptyImport")}
+              </button>
+              <button
+                type="button"
+                className={ui.cx(ui.BTN, ui.BTN_OUTLINE_V)}
+                onClick={onAddNet}
+              >
+                <Plus className={ui.ICON} />
+                {t("admin.addNet")}
+              </button>
+            </div>
           </div>
-        </div>
-      ) : (
-        (derived.unitMatches > 0 || topForm) && (
+        ) : (
+          (derived.unitMatches > 0 || topForm) && (
+            <section>
+              <GroupHeading
+                label={t("admin.units")}
+                count={derived.unitMatches}
+                online={derived.unitsOnline}
+                known={derived.presenceKnown}
+                testId="units-heading"
+              />
+              {derived.unitMatches > 0 && <PhoneLegend />}
+              <ul className={ui.CARDS}>
+                {topForm && (
+                  <li className={ui.CARD_FORM}>
+                    <NameForm
+                      placeholder={t("admin.netName")}
+                      busy={adding(ctx.pending, 0)}
+                      onSubmit={addTopNet}
+                      onCancel={closeTopForm}
+                    />
+                  </li>
+                )}
+                {derived.roots.map((node) => (
+                  <NetCard key={node.channel.id} node={node} ctx={ctx} />
+                ))}
+              </ul>
+            </section>
+          )
+        )}
+        {derived.missionMatches > 0 && (
           <section>
             <GroupHeading
-              label={t("admin.units")}
-              count={derived.unitMatches}
-              online={derived.unitsOnline}
+              label={t("admin.missions")}
+              count={derived.missionMatches}
+              online={derived.missionsOnline}
               known={derived.presenceKnown}
-              testId="units-heading"
+              testId="missions-heading"
             />
-            {derived.unitMatches > 0 && <PhoneLegend />}
-            {topForm && (
-              <div className={ui.TOP_FORM_WRAP}>
-                <NameForm
-                  placeholder={t("admin.netName")}
-                  busy={adding(ctx.pending, 0)}
-                  onSubmit={addTopNet}
-                  onCancel={closeTopForm}
-                />
-              </div>
-            )}
-            <ul>
-              {derived.roots.map((node) => (
-                <NetRow key={node.channel.id} node={node} ctx={ctx} />
-              ))}
+            <ul className={ui.CARD}>
+              {derived.missions
+                .filter((m) => m.match)
+                .map((node, index) => (
+                  <MissionRow
+                    key={node.mission.name}
+                    node={node}
+                    ctx={ctx}
+                    first={index === 0}
+                  />
+                ))}
             </ul>
           </section>
-        )
-      )}
-      {derived.missionMatches > 0 && (
-        <section>
-          <GroupHeading
-            label={t("admin.missions")}
-            count={derived.missionMatches}
-            online={derived.missionsOnline}
-            known={derived.presenceKnown}
-            testId="missions-heading"
-          />
-          <ul>
-            {derived.missions
-              .filter((m) => m.match)
-              .map((node) => (
-                <MissionRow key={node.mission.name} node={node} ctx={ctx} />
-              ))}
-          </ul>
-        </section>
-      )}
-    </>
+        )}
+      </>
+    );
+  // The split stays in place while nets open and close, so the list never remounts under the pointer
+  return ctx.wide ? (
+    <div className={ui.NETS_SPLIT}>
+      <div className={ui.NETS_LIST}>{list}</div>
+      {details}
+    </div>
+  ) : (
+    list
   );
 }
 
@@ -555,18 +597,28 @@ export function Admin() {
   const [pending, setPending] = useState<Set<string>>(() => new Set());
   // Busy controls stay focusable, so a second press must be refused here rather than by the browser
   const inFlight = useRef(new Set<string>());
-  // The row asked to take focus; consumed once by that row
-  const focusTarget = useRef<number | null>(null);
+  // The row control asked to take focus, and the net whose title should; each consumed once
+  const focusTarget = useRef<FocusTarget | null>(null);
+  const titleFocus = useRef<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  const wide = useWide(wrap, WIDE_FROM);
   const baseId = useId();
   const ids: TabIds = {
     nets: `${baseId}-nets`,
     users: `${baseId}-users`,
     panel: `${baseId}-panel`,
   };
+  const detailsId = `${baseId}-details`;
   // The notice's auto-clear timer, and a counter so a slow older load never overwrites a newer one
   const held = useRef<{ timer?: number; seq: number }>({ seq: 0 });
+  // What a poll needs from the latest render: the open net, the data it came from, and how to focus a row
+  const latest = useRef<{
+    open: Open | null;
+    data: Data | null;
+    focusNet: (key: string | null) => void;
+  }>({ open: null, data: null, focusNet: () => undefined });
 
   const showNotice = useCallback((next: Notice | null) => {
     window.clearTimeout(held.current.timer);
@@ -589,11 +641,29 @@ export function Admin() {
     const seq = ++held.current.seq;
     return Promise.all([api.channels(), api.users(), api.missions()]).then(
       ([channels, users, missions]) => {
-        if (seq === held.current.seq) setData({ channels, users, missions });
+        if (seq !== held.current.seq) return;
+        // A net deleted elsewhere closes its details; focus inside them moves to its parent's row, else
+        // to the first card
+        const { open: current, data: before, focusNet } = latest.current;
+        if (current && !keyExists(current.key, channels, missions)) {
+          const details = document.getElementById(detailsId);
+          if (details?.contains(document.activeElement)) {
+            const parent =
+              current.key.startsWith("u:") && before
+                ? parentOf(before.channels, Number(current.key.slice(2)))
+                : null;
+            const target = parent || channels[0]?.id;
+            focusNet(target ? `u:${target}` : null);
+          }
+        }
+        setOpen((cur) =>
+          cur && keyExists(cur.key, channels, missions) ? cur : null,
+        );
+        setData({ channels, users, missions });
       },
       fail,
     );
-  }, [fail]);
+  }, [fail, detailsId]);
 
   useEffect(() => {
     const refresh = () => {
@@ -644,18 +714,68 @@ export function Admin() {
     [data, query],
   );
 
-  const focusRow = (id: number | null) => {
-    focusTarget.current = id;
+  const searching = query.trim() !== "";
+  const expandAll = (derived?.unitCount ?? 0) <= EXPAND_UP_TO;
+  // While searching every matching card is shown unfolded, and the saved folds are left alone
+  const isExpanded = (id: number) =>
+    searching || (overrides.get(id) ?? expandAll);
+
+  // Asks for focus on a net's row; a row hidden by a fold hands it to that card's chevron
+  const focusNet = (key: string | null) => {
+    focusTarget.current = null;
+    if (key === null) return;
+    const center = !wide;
+    const fold =
+      key.startsWith("u:") && derived
+        ? foldedAncestor(Number(key.slice(2)), derived.byId, isExpanded)
+        : null;
+    focusTarget.current =
+      fold === null
+        ? { key, part: "row", center }
+        : { key: `u:${fold}`, part: "fold", center };
+  };
+
+  useEffect(() => {
+    latest.current = { open, data, focusNet };
+  });
+
+  const openNet = (key: string) => {
+    setTopForm(false);
+    focusTarget.current = null;
+    // On a wide workspace the selected row toggles its details; focus stays on the row
+    if (wide && open?.key === key) {
+      setOpen(null);
+      return;
+    }
+    titleFocus.current = key;
+    setOpen({ key, mode: "view" });
+  };
+
+  const closeNet = (focusKey?: string | null) => {
+    focusNet(focusKey === undefined ? (open?.key ?? null) : focusKey);
+    setOpen(null);
+  };
+
+  const setExpanded = (id: number, expanded: boolean) => {
+    // Ids that left the tree are pruned on every write
+    const next = new Map(
+      [...folds.current].filter(([known]) => derived?.byId.has(known)),
+    ).set(id, expanded);
+    folds.current = next;
+    setOverrides(next);
+    saveFolds(next);
   };
 
   const pickTab = (next: Tab) => {
-    focusRow(null);
+    focusTarget.current = null;
     setTab(next);
     saveTab(next);
   };
 
+  // A phone's net screen gives way to the results as soon as the query changes; focus stays in the field
   const search = (next: string) => {
-    focusRow(null);
+    focusTarget.current = null;
+    if (!wide) setOpen(null);
     setQuery(next);
   };
 
@@ -677,8 +797,8 @@ export function Admin() {
       () => api.addChannel(name, 0),
       ({ id }) => {
         setTopForm(false);
+        titleFocus.current = `u:${id}`;
         setOpen({ key: `u:${id}`, mode: "view" });
-        focusRow(id);
       },
     );
 
@@ -707,45 +827,69 @@ export function Admin() {
 
   const onExport = () => void api.exportPlan().then(download, fail);
 
-  const searching = query.trim() !== "";
-  const expandAll = (derived?.unitCount ?? 0) <= EXPAND_UP_TO;
-  const setExpanded = (id: number, expanded: boolean) => {
-    // Ids that left the tree are pruned on every write
-    const next = new Map(
-      [...folds.current].filter(([known]) => derived?.byId.has(known)),
-    ).set(id, expanded);
-    folds.current = next;
-    setOverrides(next);
-    saveFolds(next);
-  };
+  const openId =
+    open?.key.startsWith("u:") && derived ? Number(open.key.slice(2)) : null;
+  const openUnit = openId === null ? undefined : derived?.byId.get(openId);
+  const openMission = open?.key.startsWith("m:")
+    ? derived?.missions.find((m) => m.mission.name === open.key.slice(2))
+    : undefined;
   const tree: Omit<TreeCtx, "derived"> = {
     users: data?.users ?? [],
     open,
-    toggleOpen: (key) => {
-      setTopForm(false);
-      focusRow(null);
-      setOpen((current) =>
-        current?.key === key ? null : { key, mode: "view" },
-      );
-    },
+    wide,
+    detailsId,
+    openNet,
+    closeNet,
     setMode: (mode: Mode) =>
       setOpen((current) => current && { ...current, mode }),
-    close: () => setOpen(null),
     run,
     pending,
     searching,
-    isExpanded: (id) => overrides.get(id) ?? expandAll,
+    isExpanded,
     setExpanded,
-    focusRow,
-    takeFocus: (id) => {
-      if (focusTarget.current !== id) return false;
+    // The open net hidden by a fold is marked on that card's header (wide only: a phone hides the list)
+    markedFold:
+      wide && openId !== null && derived
+        ? foldedAncestor(openId, derived.byId, isExpanded)
+        : null,
+    takeFocus: (key, part) => {
+      const target = focusTarget.current;
+      if (target?.key !== key || target.part !== part) return null;
       focusTarget.current = null;
+      return target;
+    },
+    takeTitleFocus: (key) => {
+      if (titleFocus.current !== key) return false;
+      titleFocus.current = null;
       return true;
     },
   };
 
+  // While a net is open on Verkot, the one notice slot sits at the top of its details, where the action was
+  const noticeLine = notice && (
+    <NoticeLine notice={notice} dismiss={() => showNotice(null)} />
+  );
+  const detailsShown = tab === "nets" && (!!openUnit || !!openMission);
+  const details =
+    derived && open && openUnit ? (
+      <NetDetails
+        key={open.key}
+        node={openUnit}
+        ctx={{ ...tree, derived }}
+        mode={open.mode}
+        notice={noticeLine}
+      />
+    ) : derived && open && openMission ? (
+      <MissionDetails
+        key={open.key}
+        node={openMission}
+        ctx={{ ...tree, derived }}
+        notice={noticeLine}
+      />
+    ) : null;
+
   return (
-    <div className={ui.ADMIN_WRAP}>
+    <div ref={wrap} className={ui.ADMIN_WRAP}>
       <Toolbar
         tab={tab}
         pickTab={pickTab}
@@ -766,23 +910,33 @@ export function Admin() {
         className={ui.HIDDEN_INPUT}
         onChange={onFile}
       />
-      {notice && (
-        <NoticeLine notice={notice} dismiss={() => showNotice(null)} />
-      )}
-      <div role="tabpanel" id={ids.panel} aria-labelledby={ids[tab]}>
+      {!detailsShown && noticeLine}
+      <div
+        role="tabpanel"
+        id={ids.panel}
+        aria-labelledby={ids[tab]}
+        // Esc that no inner field, picker or confirmation took closes the open net
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && tab === "nets" && open) {
+            event.stopPropagation();
+            closeNet();
+          }
+        }}
+      >
         {!data || !derived ? (
           <p className={ui.NOMATCH}>{t("admin.loading")}</p>
         ) : tab === "nets" ? (
           <NetsTab
             data={data}
             derived={derived}
-            tree={tree}
+            ctx={{ ...tree, derived }}
             query={query}
             topForm={topForm}
             closeTopForm={closeTopForm}
             addTopNet={addTopNet}
             onAddNet={openTopForm}
             fileInput={fileInput}
+            details={details}
           />
         ) : (
           <UsersList
