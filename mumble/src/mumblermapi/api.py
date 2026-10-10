@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -20,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .channels import ChannelPlanError, ChannelSpec, load_plan, parse_plan
 from .store import Channel, Store, StoreError
+from .tak import TakSettings, watch
 
 LOGGER = logging.getLogger(__name__)
 SHORTNAME = "mumble"
@@ -43,6 +47,7 @@ class Settings(BaseModel):
     database: Path = Path("/data/mumblermapi.db")
     seed_plan: Path | None = None  # channel plan imported into an empty store
     ui_dir: Path = Path("/ui")  # the built UI remote, served at UI_PATH when present
+    tak: TakSettings | None = None  # where to read missions from; None leaves Missions/ empty
     # Linkerd identities of the only callers of the user and agent endpoints
     rmapi_identity: str = "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
     agent_identity: str = "murmur.app-mumble.serviceaccount.identity.linkerd.cluster.local"
@@ -56,6 +61,7 @@ class Settings(BaseModel):
             database=Path(env.get("MUMBLERMAPI_DATABASE", cls().database)),
             seed_plan=Path(seed) if seed else None,
             ui_dir=Path(env.get("MUMBLERMAPI_UI_DIR", cls().ui_dir)),
+            tak=TakSettings.from_env(env),
             rmapi_identity=env.get("MUMBLERMAPI_RMAPI_IDENTITY", cls().rmapi_identity),
             agent_identity=env.get("MUMBLERMAPI_AGENT_IDENTITY", cls().agent_identity),
         )
@@ -374,7 +380,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if settings.seed_plan and store.is_empty():
         created = store.import_plan(load_plan(settings.seed_plan))
         LOGGER.info("Seeded %d channels from %s", created, settings.seed_plan)
-    app = FastAPI(docs_url="/api/docs", openapi_url="/api/openapi.json")
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        stop = asyncio.Event()
+        missions = asyncio.create_task(watch(store, settings.tak, stop)) if settings.tak else None
+        yield
+        stop.set()
+        if missions:
+            await missions
+
+    app = FastAPI(docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=lifespan)
     app.state.settings = settings
     app.state.store = store
     app.include_router(users, prefix="/api/v1/users")

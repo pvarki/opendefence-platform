@@ -967,6 +967,7 @@ name = "mumblermapi"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "aiohttp" },
     { name = "cryptography" },
     { name = "libpvarki" },
     { name = "pyyaml" },
@@ -984,6 +985,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "aiohttp", specifier = ">=3.9,<4.0" },
     { name = "cryptography", specifier = ">=46.0" },
     { name = "libpvarki", specifier = ">=2.2,<3.0", index = "https://nexus.dev.pvarki.fi/repository/pypilocal/simple" },
     { name = "pyyaml", specifier = ">=6.0,<7.0" },

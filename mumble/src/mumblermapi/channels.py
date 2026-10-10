@@ -29,7 +29,7 @@ TEAM_COLOURS = (
 ROLES = ("Team Member", "Team Lead", "HQ", "Sniper", "Medic", "Forward Observer", "RTO", "K9")
 
 # Murmur's default channelname pattern, so the agent never asks for a name Murmur would refuse.
-_NAME_RE = re.compile(r"^[ \-=\w#\[\]{}()@|]{1,100}$")
+NAME_RE = re.compile(r"^[ \-=\w#\[\]{}()@|]{1,100}$")
 
 
 class ChannelPlanError(ValueError):
@@ -56,7 +56,7 @@ def _parse_list(items: object, where: str) -> tuple[ChannelSpec, ...]:
             raise ChannelPlanError(f"{at}: expected a mapping")
         name, description = item.get("name"), item.get("description", "")
         # bool is an int to Python, and YAML reads yes/no as booleans
-        if isinstance(name, bool) or not isinstance(name, str | int) or not _NAME_RE.match(str(name)):
+        if isinstance(name, bool) or not isinstance(name, str | int) or not NAME_RE.match(str(name)):
             raise ChannelPlanError(f"{at}: invalid name {name!r}")
         name = str(name)  # YAML reads "101" as a number
         if name in seen:
