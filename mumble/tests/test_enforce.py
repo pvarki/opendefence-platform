@@ -5,7 +5,19 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from mumblermapi.channels import ExistingChannel
-from mumblermapi.enforce import OPEN, Access, Actions, Session, acl_of, combine, members_only, plan, violations
+from mumblermapi.enforce import (
+    OPEN,
+    Access,
+    Actions,
+    Session,
+    acl_of,
+    combine,
+    members_only,
+    plan,
+    refused,
+    shadows,
+    violations,
+)
 from mumblermapi.policy import Policy, Unit
 
 CHANNELS = [
@@ -67,23 +79,40 @@ def test_acl_of_matches_what_was_set() -> None:
     assert acl_of(acls, mgroups, inherit) != members_only([1])
 
 
+def test_refused() -> None:
+    """Revoked or voice-disabled callsigns, in username form, whatever net they are in"""
+    sessions = [Session(13, "BRAVO_2---vs2", 5), Session(14, "CHARLIE_3---vs1", 3), Session(15, "bad name ", 0)]
+    assert refused(POLICY, sessions) == (14,)
+
+
 def test_violations() -> None:
-    """Refused callsigns are kicked; others leave nets and stop listening to nets that do not admit them"""
+    """Sessions leave nets and stop listening to nets that do not admit them"""
     access = plan(POLICY.units, CHANNELS, root=1, names=NAMES)
     sessions = [
         Session(10, "LEADER---vs1", 3),
         Session(11, "ALPHA_1---vs1", 2),
         Session(12, "BRAVO_2---vs1", 6),
         Session(13, "BRAVO_2---vs2", 5),
-        Session(14, "CHARLIE_3---vs1", 3),
     ]
-    actions = violations(POLICY, access, sessions, {3: [11, 12, 14, 99], 5: [12]})
-    assert actions == Actions(kick=(14,), move=(11, 12), unlisten=((12, 3), (99, 3)))
+    actions = violations(access, sessions, {3: [11, 12, 99], 5: [12]})
+    assert actions == Actions(move=((11, 0), (12, 0)), unlisten=((12, 3), (99, 3)))
 
 
-def test_nothing_to_do_without_rules() -> None:
-    """A policy from a plan file restricts nobody"""
-    assert violations(Policy(), Access(acls={}, admitted={}), [Session(1, "X---vs1", 2)], {}) == Actions()
+def test_mission_shadows() -> None:
+    """A temporary channel named like a mission net sends subscribers to the net and others to the root"""
+    channels = [
+        *CHANNELS,
+        ExistingChannel(8, 0, "Missions"),
+        ExistingChannel(9, 8, "RECON"),
+        ExistingChannel(10, 0, "RECON", temporary=True),  # XVoice's stand-in
+        ExistingChannel(11, 9, "RECON", temporary=True),  # inside the gated net: fine
+        ExistingChannel(12, 0, "OTHER", temporary=True),
+    ]
+    shadowed = shadows(channels, missions_root=8)
+    assert shadowed == {10: 9}
+    access = plan((Unit(0, "RECON", members=frozenset({"ALPHA 1"})),), channels, root=8, names=NAMES)
+    sessions = [Session(1, "ALPHA_1---vs1", 10), Session(2, "BRAVO_2---vs1", 10), Session(3, "BRAVO_2---vs2", 12)]
+    assert violations(access, sessions, {}, shadowed).move == ((1, 9), (2, 0))
 
 
 def test_mission_nets_admit_subscribers() -> None:
@@ -97,3 +126,8 @@ def test_mission_nets_admit_subscribers() -> None:
     assert access.acls[9] == members_only([3, 4])
     assert access.admitted[9] == {"ALPHA_1", "BRAVO_2"}
     assert access.acls[2] == members_only([1, 2])
+
+
+def test_nothing_to_do_without_rules() -> None:
+    """A policy from a plan file restricts nobody"""
+    assert violations(Access(acls={}, admitted={}), [Session(1, "X---vs1", 2)], {}) == Actions()

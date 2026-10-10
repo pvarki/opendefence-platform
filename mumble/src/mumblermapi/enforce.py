@@ -130,38 +130,70 @@ class Session:
     channel: int
 
 
+def refused(policy: Policy, sessions: Iterable[Session]) -> tuple[int, ...]:
+    """Sessions of callsigns mumblermapi refuses: revoked, or voice turned off"""
+    names = {normalize_callsign(c) for c in policy.refused}
+    return tuple(s.session for s in sessions if callsign_of(s.name) in names)
+
+
+def shadows(channels: list[ExistingChannel], missions_root: int) -> dict[int, int]:
+    """Temporary channels outside Missions/ named like a mission net, mapped to that net.
+
+    XVoice creates a temporary channel named after the mission when it finds no net by that name, and it finds
+    nets by name alone, so such a channel would be an ungated copy of the mission's net.
+    """
+    parents = {c.id: c.parent for c in channels}
+    nets = {c.name: c.id for c in channels if c.parent == missions_root}
+
+    def under_missions(channel_id: int) -> bool:
+        while channel_id in parents:
+            if channel_id == missions_root:
+                return True
+            channel_id = parents[channel_id]
+        return False
+
+    return {c.id: nets[c.name] for c in channels if c.temporary and c.name in nets and not under_missions(c.parent)}
+
+
 @dataclass(frozen=True)
 class Actions:
     """What to do about sessions that break the policy"""
 
-    kick: tuple[int, ...] = ()  # refused callsigns
-    move: tuple[int, ...] = ()  # in a net that does not admit them: to the root channel
+    move: tuple[tuple[int, int], ...] = ()  # (session, channel): out of nets that do not admit them
     unlisten: tuple[tuple[int, int], ...] = ()  # (session, channel) listening to a net that does not admit them
 
 
 def violations(
-    policy: Policy, access: Access, sessions: list[Session], listeners: Mapping[int, Iterable[int]]
+    access: Access,
+    sessions: list[Session],
+    listeners: Mapping[int, Iterable[int]],
+    shadowed: Mapping[int, int] | None = None,
 ) -> Actions:
-    """Sessions to kick, move out or stop listening. listeners maps restricted channels to listening sessions.
+    """Sessions to move or stop listening. listeners maps restricted channels to listening sessions; shadowed
+    maps mission-named temporary channels to the real mission nets.
 
     Murmur checks ACLs only when someone enters or starts listening, and routes audio to listeners without
-    checking again, so whoever lost access since has to be removed here.
+    checking again, so whoever lost access since has to be removed here. Sessions in a shadowing channel go to
+    the real net when it admits them, which XVoice takes as the net it wanted, and to the root otherwise.
     """
-    refused = {normalize_callsign(c) for c in policy.refused}
+    shadowed = shadowed or {}
     callsigns = {s.session: callsign_of(s.name) for s in sessions}
-    kick = tuple(s.session for s in sessions if callsigns[s.session] in refused)
-    move = tuple(
-        s.session
-        for s in sessions
-        if s.session not in kick
-        and s.channel in access.admitted
-        and callsigns[s.session] not in access.admitted[s.channel]
-    )
+
+    def admits(channel: int, callsign: str | None) -> bool:
+        return channel not in access.admitted or callsign in access.admitted[channel]
+
+    move: list[tuple[int, int]] = []
+    for s in sessions:
+        if s.channel in shadowed:
+            net = shadowed[s.channel]
+            move.append((s.session, net if admits(net, callsigns[s.session]) else 0))
+        elif not admits(s.channel, callsigns[s.session]):
+            move.append((s.session, 0))
     unlisten = tuple(
         (session, channel)
         for channel, listening in listeners.items()
         if channel in access.admitted
         for session in listening
-        if session not in kick and callsigns.get(session) not in access.admitted[channel]
+        if callsigns.get(session) not in access.admitted[channel]
     )
-    return Actions(kick=kick, move=move, unlisten=unlisten)
+    return Actions(move=tuple(move), unlisten=unlisten)

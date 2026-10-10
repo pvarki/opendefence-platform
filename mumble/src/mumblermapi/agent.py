@@ -21,7 +21,7 @@ from libpvarki.logging import init_logging
 from .authenticator import Authenticator
 from .channels import ExistingChannel, desired_tree, load_plan, prune, reconcile
 from .config import AgentConfig
-from .enforce import Acl, Session, acl_of, combine, plan, violations
+from .enforce import Acl, Session, acl_of, combine, plan, refused, shadows, violations
 from .identity import CertVerifier
 from .ocsp import OcspChecker
 from .policy import Policy, PolicySource, from_plan
@@ -113,8 +113,9 @@ def _sweep(mumble: ModuleType, server: Any, auth: Authenticator) -> None:
             continue  # left meanwhile
         refusal = auth.refusal(user.name, chain)
         if refusal is not None and not refusal.transient:
-            LOGGER.warning("Disconnecting %r: %s", user.name, refusal.reason)
-            server.kickUser(session, refusal.reason)
+            with _session_may_be_gone(mumble):
+                LOGGER.warning("Disconnecting %r: %s", user.name, refusal.reason)
+                server.kickUser(session, refusal.reason)
 
 
 def _set_acl(mumble: ModuleType, server: Any, channel_id: int, acl: Acl) -> None:
@@ -130,8 +131,22 @@ def _set_acl(mumble: ModuleType, server: Any, channel_id: int, acl: Acl) -> None
     )
 
 
+def _sessions(server: Any) -> list[Session]:
+    return [Session(session, user.name, user.channel) for session, user in server.getUsers().items()]
+
+
 def _enforce(mumble: ModuleType, server: Any, policy: Policy, ids: UserIds, units: bool) -> None:
-    """Make Murmur match the policy. Until the policy is known, Units/ and Missions/ are left as they are."""
+    """Make Murmur match the policy. Until the policy is known, Units/ and Missions/ are left as they are.
+
+    Refused callsigns go first, so that nothing later in the pass can hold their disconnection up.
+    """
+    sessions = _sessions(server)
+    kicked = refused(policy, sessions)
+    for session in kicked:
+        with _session_may_be_gone(mumble):
+            LOGGER.warning("Disconnecting session %d: refused by mumblermapi", session)
+            server.kickUser(session, "revoked or voice disabled in Deploy App")
+
     channels = IceChannels(server)
     created = reconcile(channels, desired_tree(policy.specs(), policy.mission_specs()) if units else desired_tree(()))
     if created:
@@ -155,18 +170,14 @@ def _enforce(mumble: ModuleType, server: Any, policy: Policy, ids: UserIds, unit
             _set_acl(mumble, server, channel_id, acl)
             LOGGER.info("Set access rules of channel %d", channel_id)
 
-    sessions = [Session(session, user.name, user.channel) for session, user in server.getUsers().items()]
+    remaining = [s for s in sessions if s.session not in kicked]
     listeners = {channel_id: server.getListeningUsers(channel_id) for channel_id in access.admitted}
-    actions = violations(policy, access, sessions, listeners)
-    for session in actions.kick:
-        with _session_may_be_gone(mumble):
-            LOGGER.warning("Disconnecting session %d: refused by mumblermapi", session)
-            server.kickUser(session, "revoked or voice disabled in Deploy App")
-    for session in actions.move:
+    actions = violations(access, remaining, listeners, shadows(existing, roots["Missions"]))
+    for session, target in actions.move:
         with _session_may_be_gone(mumble):
             state = server.getState(session)
-            LOGGER.info("Moving %r out of channel %d, which no longer admits them", state.name, state.channel)
-            state.channel = 0
+            LOGGER.info("Moving %r from channel %d to %d", state.name, state.channel, target)
+            state.channel = target
             server.setState(state)
     for session, channel_id in actions.unlisten:
         with _session_may_be_gone(mumble):
