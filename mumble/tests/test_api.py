@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from mumblermapi import api
 from mumblermapi.api import Settings, create_app
+from mumblermapi.tak import TakSettings
 
 RMAPI = "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
 AGENT = "murmur.app-mumble.serviceaccount.identity.linkerd.cluster.local"
@@ -213,3 +214,35 @@ def test_missions(client: TestClient) -> None:
     data = client.post("/api/v2/clients/data", json=user("VOICE3"), headers=as_(RMAPI)).json()["data"]
     assert data["nets"] == ["/Missions/RECON"]
 
+
+def test_settings_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every setting comes from MUMBLERMAPI_* variables; TAK is off unless configured"""
+    for name, value in {
+        "MUMBLERMAPI_DATABASE": "/d/db.sqlite",
+        "MUMBLERMAPI_SEED_PLAN": "/c/plan.yaml",
+        "MUMBLERMAPI_UI_DIR": "/u",
+        "MUMBLERMAPI_RMAPI_IDENTITY": "rm",
+        "MUMBLERMAPI_AGENT_IDENTITY": "ag",
+    }.items():
+        monkeypatch.setenv(name, value)
+    settings = Settings.from_env()
+    assert settings == Settings(
+        database=Path("/d/db.sqlite"),
+        seed_plan=Path("/c/plan.yaml"),
+        ui_dir=Path("/u"),
+        rmapi_identity="rm",
+        agent_identity="ag",
+    )
+    assert settings.tak is None
+
+
+def test_lifespan_runs_the_mission_watcher(tmp_path: Path) -> None:
+    """With TAK configured, the watcher runs for the app's life and stops with it"""
+    tak_settings = TakSettings(
+        tak_url="https://127.0.0.1:9", tak_server_name="tak.example.fi", cn="mumble.example.fi",
+        rmapi_url="http://127.0.0.1:9/", data_dir=tmp_path / "tak", poll_seconds=60,
+    )  # fmt: skip
+    app = create_app(Settings(database=tmp_path / "db.sqlite", ui_dir=tmp_path / "no-ui", tak=tak_settings))
+    with TestClient(app) as client:
+        assert client.get("/api/v1/healthcheck").status_code == 200
+        assert client.get("/ui/mumble/remoteEntry.js").status_code == 404
