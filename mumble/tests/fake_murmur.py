@@ -66,13 +66,15 @@ class FakeServer:
     log: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:
-        self.channels.setdefault(0, SimpleNamespace(id=0, parent=-1, name="Root", temporary=False, description=""))
+        self.channels.setdefault(
+            0, SimpleNamespace(id=0, parent=-1, name="Root", temporary=False, description="", links=[])
+        )
 
     # ---- setup helpers
     def channel(self, channel_id: int, parent: int, name: str, temporary: bool = False) -> None:
         """Add a channel as if a user or admin had made it"""
         self.channels[channel_id] = SimpleNamespace(
-            id=channel_id, parent=parent, name=name, temporary=temporary, description=""
+            id=channel_id, parent=parent, name=name, temporary=temporary, description="", links=[]
         )
 
     def connect(self, session: int, name: str, channel: int = 0, userid: int = 1) -> None:
@@ -96,9 +98,15 @@ class FakeServer:
         return channel_id
 
     def getChannelState(self, channel_id: int) -> SimpleNamespace:
+        if channel_id not in self.channels:
+            raise InvalidChannelException()
         return SimpleNamespace(**vars(self.channels[channel_id]))
 
     def setChannelState(self, state: SimpleNamespace) -> None:
+        # Murmur keeps links symmetric
+        for other in set(self.channels[state.id].links) ^ set(state.links):
+            linked = self.channels[other].links
+            linked[:] = [*linked, state.id] if other in state.links else [c for c in linked if c != state.id]
         self.channels[state.id] = state
 
     def removeChannel(self, channel_id: int) -> None:

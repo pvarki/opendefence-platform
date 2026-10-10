@@ -91,7 +91,7 @@ class IceChannels:
     def channels(self) -> list[ExistingChannel]:
         """Every channel on the server"""
         return [
-            ExistingChannel(c.id, c.parent, c.name, c.temporary, c.description)
+            ExistingChannel(c.id, c.parent, c.name, c.temporary, c.description, tuple(c.links))
             for c in self._server.getChannels().values()
         ]
 
@@ -181,6 +181,15 @@ def _enforce(mumble: ModuleType, server: Any, policy: Policy, ids: UserIds, unit
             if acl_of(*server.getACL(channel_id)) != acl:
                 _set_acl(mumble, server, channel_id, acl)
                 LOGGER.info("Set access rules of channel %d", channel_id)
+    # A link carries a restricted net's audio to whoever is in the other channel, and one made while its maker
+    # still had access outlives the access. Restricted nets are never linked.
+    for channel in existing:
+        if channel.links and channel.id in access.admitted:
+            with _may_be_gone(mumble):
+                state = server.getChannelState(channel.id)
+                LOGGER.info("Unlinking channel %d from %s", channel.id, state.links)
+                state.links = []
+                server.setChannelState(state)
 
     # Read again: anyone who entered a net before its rules were written is still inside, and reconcile may
     # have moved people

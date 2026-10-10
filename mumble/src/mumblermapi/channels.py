@@ -109,6 +109,7 @@ class ExistingChannel:
     name: str
     temporary: bool = False
     description: str = ""
+    links: tuple[int, ...] = ()
 
 
 class ChannelServer(Protocol):

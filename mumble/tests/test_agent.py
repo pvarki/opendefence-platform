@@ -115,6 +115,18 @@ def test_temporary_channel_in_a_restricted_net(ids: UserIds) -> None:
     assert server.acls[50] == ([], [], True)
 
 
+def test_restricted_nets_are_unlinked(ids: UserIds) -> None:
+    """A link would carry a restricted net's audio to anyone in the other channel"""
+    server = murmur()
+    agent._enforce(MUMBLE, server, POLICY, ids, units=True)
+    platoon, open_net = server.id_of("/Units/10"), server.id_of("/Teams/Red")
+    state = server.getChannelState(open_net)
+    state.links = [platoon]
+    server.setChannelState(state)
+    agent._enforce(MUMBLE, server, POLICY, ids, units=True)
+    assert server.channels[platoon].links == [] and server.channels[open_net].links == []
+
+
 def test_enforce_before_policy(ids: UserIds) -> None:
     """Without mumblermapi's state yet, refused users are still kicked but Units/ and Missions/ stay as they are"""
     server = murmur()
