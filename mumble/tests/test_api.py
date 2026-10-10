@@ -35,7 +35,12 @@ def client_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClien
     monkeypatch.setenv("MTLS_TRUSTED_INGRESS_IDENTITIES", TRAEFIK)
     seed = tmp_path / "channels.yaml"
     seed.write_text(PLAN)
-    settings = Settings(database=tmp_path / "db.sqlite", seed_plan=seed, rmapi_identity=RMAPI, agent_identity=AGENT)
+    ui = tmp_path / "ui"
+    ui.mkdir()
+    (ui / "remoteEntry.js").write_text("export {}")
+    settings = Settings(
+        database=tmp_path / "db.sqlite", seed_plan=seed, ui_dir=ui, rmapi_identity=RMAPI, agent_identity=AGENT
+    )
     client = TestClient(create_app(settings))
     for callsign in ("VOICE1", "VOICE3"):
         assert client.post("/api/v1/users/created", json=user(callsign), headers=as_(RMAPI)).json()["success"]
@@ -149,6 +154,9 @@ def test_v2_descriptions(client: TestClient) -> None:
     assert tile["icon"] == "ui/mumble/icon.svg"
     assert client.get("/api/v2/description/de").json()["language"] == "en"
     assert "members" in client.get("/api/v2/admin/description/en").json()["description"]
+    remote = client.get("/ui/mumble/remoteEntry.js")
+    assert remote.status_code == 200 and "javascript" in remote.headers["content-type"]
+    assert client.get("/ui/mumble/%2e%2e/db.sqlite").status_code == 404
 
 
 def test_client_data(client: TestClient) -> None:

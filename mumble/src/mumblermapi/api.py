@@ -12,6 +12,7 @@ from typing import Annotated, Any, Literal
 import yaml
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from libpvarki.middleware import MTLSHeader
 from libpvarki.schemas.generic import OperationResultResponse
 from libpvarki.schemas.product import ProductDescription, ProductHealthCheckResponse, UserCRUDRequest
@@ -41,6 +42,7 @@ class Settings(BaseModel):
 
     database: Path = Path("/data/mumblermapi.db")
     seed_plan: Path | None = None  # channel plan imported into an empty store
+    ui_dir: Path = Path("/ui")  # the built UI remote, served at UI_PATH when present
     # Linkerd identities of the only callers of the user and agent endpoints
     rmapi_identity: str = "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
     agent_identity: str = "murmur.app-mumble.serviceaccount.identity.linkerd.cluster.local"
@@ -53,6 +55,7 @@ class Settings(BaseModel):
         return cls(
             database=Path(env.get("MUMBLERMAPI_DATABASE", cls().database)),
             seed_plan=Path(seed) if seed else None,
+            ui_dir=Path(env.get("MUMBLERMAPI_UI_DIR", cls().ui_dir)),
             rmapi_identity=env.get("MUMBLERMAPI_RMAPI_IDENTITY", cls().rmapi_identity),
             agent_identity=env.get("MUMBLERMAPI_AGENT_IDENTITY", cls().agent_identity),
         )
@@ -379,4 +382,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(public, prefix="/api/v1")
     app.include_router(clients, prefix="/api/v2/clients")
     app.include_router(public_v2, prefix="/api/v2")
+    if settings.ui_dir.is_dir():
+        app.mount(UI_PATH, StaticFiles(directory=settings.ui_dir), name="ui")
     return app
