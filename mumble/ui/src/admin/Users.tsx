@@ -106,7 +106,10 @@ export function UsersList({
               <span className={ui.USER_CALLSIGN}>{user.callsign}</span>
               <span className={ui.SR}>{t(words)}</span>
               {user.voice_disabled ? (
-                <span className={ui.USER_WHERE_OFF}>{t("admin.voiceOff")}</span>
+                <span className={ui.USER_WHERE_OFF}>
+                  <span className={ui.DOT_RED} />
+                  {t("admin.voiceOff")}
+                </span>
               ) : (
                 <span className={ui.USER_WHERE} title={where || undefined}>
                   {where}

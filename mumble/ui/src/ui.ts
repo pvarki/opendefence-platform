@@ -163,7 +163,9 @@ export const USER_ROW =
 export const USER_CALLSIGN = "w-32 shrink-0 truncate font-medium";
 export const USER_WHERE =
   "min-w-0 flex-1 truncate text-xs text-muted-foreground";
-export const USER_WHERE_OFF = "min-w-0 flex-1 truncate text-xs text-foreground";
+// Foreground words for contrast; the red dot in front carries the warning, as in the status line
+export const USER_WHERE_OFF =
+  "flex min-w-0 flex-1 items-center gap-1.5 text-xs text-foreground";
 export const SWITCH_BTN = `inline-flex h-10 shrink-0 items-center rounded-md px-2 ${DISABLED} ${FOCUS}`;
 export const SWITCH_TRACK =
   "inline-flex h-[1.15rem] w-8 items-center rounded-full border border-transparent transition-colors";
