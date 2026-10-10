@@ -1,0 +1,22 @@
+# XVoice and Vx dial Mumble on the TAK server's host and trust the platform CA that ATAK holds for it
+# (caLocation in the TAK data package), so Murmur serves a platform-CA certificate for that name.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: murmur-tls
+spec:
+  secretName: murmur-tls
+  issuerRef:
+    name: external-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  commonName: tak.localmaeher.dev.pvarki.fi
+  dnsNames:
+  - tak.localmaeher.dev.pvarki.fi
+  usages:
+  - digital signature
+  - server auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
