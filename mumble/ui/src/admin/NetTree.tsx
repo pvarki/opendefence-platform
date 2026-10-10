@@ -15,7 +15,14 @@ import {
   Users,
   X,
 } from "../icons";
-import { pathLabel, type MissionNode, type NetNode, type Rule } from "../paths";
+import {
+  afterSent,
+  focusAfterRemove,
+  pathLabel,
+  type MissionNode,
+  type NetNode,
+  type Rule,
+} from "../paths";
 import * as ui from "../ui";
 import { MemberPicker } from "./MemberPicker";
 import type { Mode, TreeCtx } from "./types";
@@ -50,8 +57,9 @@ function AccessMark({ rule, count }: { rule: Rule; count: number }) {
   const { t } = useTranslation(NS);
   const sentence = ruleSentence(t, rule);
   if (rule.kind === "members" || rule.kind === "membersPlus") {
+    const label = `${sentence}, ${t("admin.memberCount", { count })}`;
     return (
-      <span className={ui.ACC_MEMBERS} title={sentence} aria-label={sentence}>
+      <span className={ui.ACC_MEMBERS} title={sentence} aria-label={label}>
         <Lock className={ui.ICON_META} />
         <span className={ui.ACC_WORD}>{t("admin.rowMembers")}</span>
         {count}
@@ -97,7 +105,7 @@ function InNet({ callsigns }: { callsigns: string[] }) {
     <p className={ui.INNET}>
       <span className={ui.DOT_ON} />
       {t("admin.inNetNow")}
-      <span>{callsigns.join(", ")}</span>
+      <span className={ui.INNET_WHO}>{callsigns.join(", ")}</span>
     </p>
   );
 }
@@ -146,7 +154,7 @@ export function InlineConfirm({
       <button
         type="button"
         autoFocus
-        className={ui.cx(ui.BTN_SM, ui.SM_GHOST)}
+        className={ui.cx(ui.BTN_SM, ui.SM_GHOST, ui.CONFIRM_CANCEL)}
         onClick={onCancel}
       >
         {t("admin.cancel")}
@@ -181,9 +189,10 @@ export function NameForm({
   const ready = name.trim() !== "";
   const submit = () => {
     if (!ready || busy) return;
-    void onSubmit(name.trim()).then((ok) => {
+    const sent = name;
+    void onSubmit(sent.trim()).then((ok) => {
       if (ok) {
-        setName("");
+        setName((current) => afterSent(current, sent));
         input.current?.focus();
       }
     });
@@ -256,10 +265,28 @@ function NetPanel({
   );
   const last = typeof mode === "object" ? mode.last : null;
   const memberKey = (callsign: string) => `mem:${id}:${callsign}`;
+  const chips = useRef<HTMLDivElement>(null);
+  // After a chip's x removes it, focus moves to the next chip's x, or to '+ Jäsen'
+  const refocus = useRef<{ callsign: string; index: number } | null>(null);
+
+  useEffect(() => {
+    const want = refocus.current;
+    if (!want || channel.members.includes(want.callsign)) return;
+    refocus.current = null;
+    const buttons = chips.current?.querySelectorAll("button");
+    if (buttons?.length) {
+      buttons[Math.min(want.index, buttons.length - 1)].focus();
+    }
+  });
 
   const removeMember = (callsign: string) => {
     if (members.length > 1) {
-      void ctx.run(memberKey(callsign), () => api.removeMember(id, callsign));
+      refocus.current = { callsign, index: members.indexOf(callsign) };
+      void ctx
+        .run(memberKey(callsign), () => api.removeMember(id, callsign))
+        .then((ok) => {
+          if (!ok) refocus.current = null;
+        });
     } else {
       ctx.setMode({ last: callsign });
     }
@@ -301,12 +328,12 @@ function NetPanel({
             void ctx.run(
               memberKey(last),
               () => api.removeMember(id, last),
-              () => ctx.setMode("view"),
+              back,
             )
           }
         />
       ) : (
-        <div className={ui.CHIPS_ROW}>
+        <div ref={chips} className={ui.CHIPS_ROW}>
           {members.map((callsign) => {
             const where = ctx.derived.whereOnline.get(callsign);
             const gone = revoked.has(callsign);
@@ -318,7 +345,12 @@ function NetPanel({
                   gone ? t("admin.revoked") : where?.map(pathLabel).join(", ")
                 }
               >
-                {where && <span className={ui.DOT_ON} />}
+                {where && (
+                  <>
+                    <span className={ui.DOT_ON} />
+                    <span className={ui.SR}>{t("admin.isOnline")}</span>
+                  </>
+                )}
                 {callsign}
                 <button
                   type="button"
@@ -391,7 +423,14 @@ function NetPanel({
             busy={ctx.pending.has(`rm:${id}`)}
             onCancel={back}
             onConfirm={() =>
-              void ctx.run(`rm:${id}`, () => api.removeChannel(id), ctx.close)
+              void ctx.run(
+                `rm:${id}`,
+                () => api.removeChannel(id),
+                () => {
+                  ctx.focusRow(focusAfterRemove(node, ctx.derived.roots));
+                  ctx.close();
+                },
+              )
             }
           />
         </div>
@@ -408,11 +447,12 @@ export function NetRow({ node, ctx }: { node: NetNode; ctx: TreeCtx }) {
   const open = ctx.open?.key === key ? ctx.open : null;
   const expanded = ctx.searching || ctx.isExpanded(channel.id);
   const children = node.children.filter((c) => c.visible);
-  const revealed = ctx.reveal === channel.id;
+  const nameId = useId();
 
+  // Runs after every render, so the row asked for takes focus as soon as it exists
   useEffect(() => {
-    if (revealed) main.current?.focus();
-  }, [revealed]);
+    if (main.current && ctx.takeFocus(channel.id)) main.current.focus();
+  });
 
   if (!node.visible) return null;
 
@@ -443,6 +483,7 @@ export function NetRow({ node, ctx }: { node: NetNode; ctx: TreeCtx }) {
               aria-label={t(
                 expanded ? "admin.hideSubnets" : "admin.showSubnets",
               )}
+              aria-describedby={nameId}
               onClick={() => ctx.setExpanded(channel.id, !expanded)}
             >
               <ChevronRight
@@ -460,9 +501,15 @@ export function NetRow({ node, ctx }: { node: NetNode; ctx: TreeCtx }) {
             aria-expanded={open !== null}
             onClick={() => ctx.toggleOpen(key)}
           >
-            <span className={ui.NAME}>{channel.name}</span>
-            <span className={ui.DESC} title={channel.description || undefined}>
-              {channel.description}
+            <span id={nameId} className={ui.NAME} title={channel.name}>
+              {channel.name}
+            </span>
+            {/* While open, the panel shows the description in full */}
+            <span
+              className={ui.DESC}
+              title={(!open && channel.description) || undefined}
+            >
+              {!open && channel.description}
             </span>
             <span className={ui.META}>
               <AccessMark rule={node.rule} count={channel.members.length} />
@@ -516,7 +563,9 @@ export function MissionRow({ node, ctx }: { node: MissionNode; ctx: TreeCtx }) {
           onClick={() => ctx.toggleOpen(key)}
         >
           <Flag className={ui.FLAG} />
-          <span className={ui.NAME}>{name}</span>
+          <span className={ui.NAME} title={name}>
+            {name}
+          </span>
           <span className={ui.DESC} />
           <span className={ui.META}>
             <span className={ui.ACC_FOLLOWS}>
@@ -551,7 +600,12 @@ export function MissionRow({ node, ctx }: { node: MissionNode; ctx: TreeCtx }) {
                     : t("admin.notUser")
                 }
               >
-                {s.online && <span className={ui.DOT_ON} />}
+                {s.online && (
+                  <>
+                    <span className={ui.DOT_ON} />
+                    <span className={ui.SR}>{t("admin.isOnline")}</span>
+                  </>
+                )}
                 {s.callsign}
               </span>
             ))}

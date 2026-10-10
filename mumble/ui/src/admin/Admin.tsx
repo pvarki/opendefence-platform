@@ -1,10 +1,12 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
   type ChangeEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type RefObject,
 } from "react";
 import { useTranslation } from "react-i18next";
@@ -37,6 +39,7 @@ const EXPAND_UP_TO = 30;
 const TAB_KEY = "mumble.adminTab";
 
 type Tab = "nets" | "users";
+type TabIds = Record<Tab | "panel", string>;
 
 interface Data {
   channels: Channel[];
@@ -116,12 +119,38 @@ function MoreMenu({
     action();
   };
 
+  // Arrow keys, Home and End move between the items, as in any menu
+  const onMenuKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]"),
+    );
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const next = {
+      ArrowDown: (at + 1) % items.length,
+      ArrowUp: (at - 1 + items.length) % items.length,
+      Home: 0,
+      End: items.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    items[next].focus();
+  };
+
   return (
-    <div ref={wrap} className={ui.MENU_WRAP}>
+    <div
+      ref={wrap}
+      className={ui.MENU_WRAP}
+      onBlur={(event) => {
+        if (!wrap.current?.contains(event.relatedTarget)) {
+          setOpen(false);
+        }
+      }}
+    >
       <button
         ref={trigger}
         type="button"
         className={ui.ICON_BTN}
+        title={t("admin.more")}
         aria-label={t("admin.more")}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -130,7 +159,7 @@ function MoreMenu({
         <MoreHorizontal className={ui.ICON} />
       </button>
       {open && (
-        <div role="menu" className={ui.MENU}>
+        <div role="menu" className={ui.MENU} onKeyDown={onMenuKey}>
           <button
             type="button"
             role="menuitem"
@@ -159,25 +188,30 @@ function MoreMenu({
 function Toolbar({
   tab,
   pickTab,
+  ids,
   derived,
   users,
   query,
   setQuery,
+  addButton,
   onAddNet,
   onImport,
   onExport,
 }: {
   tab: Tab;
   pickTab: (tab: Tab) => void;
+  ids: TabIds;
   derived: Derived | null;
   users: User[];
   query: string;
   setQuery: (query: string) => void;
+  addButton: RefObject<HTMLButtonElement>;
   onAddNet: () => void;
   onImport: () => void;
   onExport: () => void;
 }) {
   const { t } = useTranslation(NS);
+  const tabButtons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
   const active = users.filter((u) => !u.revoked);
   const online = active.filter((u) => u.online?.length).length;
   const tabs: [Tab, string][] = [
@@ -190,17 +224,32 @@ function Toolbar({
         role="tablist"
         className={ui.TABLIST}
         onKeyDown={(event) => {
-          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-            pickTab(tab === "nets" ? "users" : "nets");
-          }
+          const other: Tab = tab === "nets" ? "users" : "nets";
+          const next = (
+            {
+              ArrowLeft: other,
+              ArrowRight: other,
+              Home: "nets",
+              End: "users",
+            } as Record<string, Tab>
+          )[event.key];
+          if (!next) return;
+          event.preventDefault();
+          pickTab(next);
+          tabButtons.current[next]?.focus();
         }}
       >
         {tabs.map(([id, label]) => (
           <button
             key={id}
+            ref={(button) => {
+              tabButtons.current[id] = button;
+            }}
+            id={ids[id]}
             type="button"
             role="tab"
             aria-selected={tab === id}
+            aria-controls={ids.panel}
             tabIndex={tab === id ? 0 : -1}
             className={ui.cx(ui.TAB, tab === id ? ui.TAB_ON : ui.TAB_OFF)}
             onClick={() => pickTab(id)}
@@ -234,7 +283,10 @@ function Toolbar({
           <input
             type="text"
             enterKeyHint="search"
-            className={ui.SEARCH_INPUT}
+            className={ui.cx(
+              ui.SEARCH_INPUT,
+              query ? ui.SEARCH_FILLED : ui.SEARCH_EMPTY,
+            )}
             value={query}
             placeholder={t("admin.search")}
             aria-label={t("admin.search")}
@@ -257,8 +309,10 @@ function Toolbar({
         {tab === "nets" && (
           <>
             <button
+              ref={addButton}
               type="button"
               className={ui.ICON_BTN}
+              title={t("admin.addNet")}
               aria-label={t("admin.addNet")}
               onClick={onAddNet}
             >
@@ -317,7 +371,7 @@ function GroupHeading({
   const { t } = useTranslation(NS);
   return (
     <div className={ui.HEADING} data-testid={testId}>
-      <span>
+      <span role="heading" aria-level={2}>
         {label} <span className={ui.NUM}>{count}</span>
       </span>
       {!known ? (
@@ -467,8 +521,16 @@ export function Admin() {
   );
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pending, setPending] = useState<Set<string>>(() => new Set());
-  const [reveal, setReveal] = useState<number | null>(null);
+  // The row asked to take focus; consumed once by that row
+  const focusTarget = useRef<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const baseId = useId();
+  const ids: TabIds = {
+    nets: `${baseId}-nets`,
+    users: `${baseId}-users`,
+    panel: `${baseId}-panel`,
+  };
   // The notice's auto-clear timer, and a counter so a slow older load never overwrites a newer one
   const held = useRef<{ timer?: number; seq: number }>({ seq: 0 });
 
@@ -545,15 +607,30 @@ export function Admin() {
     [data, query],
   );
 
+  const focusRow = (id: number | null) => {
+    focusTarget.current = id;
+  };
+
   const pickTab = (next: Tab) => {
+    focusRow(null);
     setTab(next);
     saveTab(next);
   };
 
+  const search = (next: string) => {
+    focusRow(null);
+    setQuery(next);
+  };
+
   const openTopForm = () => {
+    focusRow(null);
     setOpen(null);
-    setReveal(null);
     setTopForm(true);
+  };
+
+  const closeTopForm = () => {
+    setTopForm(false);
+    addButton.current?.focus();
   };
 
   const addTopNet = (name: string) =>
@@ -563,7 +640,7 @@ export function Admin() {
       ({ id }) => {
         setTopForm(false);
         setOpen({ key: `u:${id}`, mode: "view" });
-        setReveal(id);
+        focusRow(id);
       },
     );
 
@@ -599,7 +676,7 @@ export function Admin() {
     open,
     toggleOpen: (key) => {
       setTopForm(false);
-      setReveal(null);
+      focusRow(null);
       setOpen((current) =>
         current?.key === key ? null : { key, mode: "view" },
       );
@@ -613,7 +690,12 @@ export function Admin() {
     isExpanded: (id) => overrides.get(id) ?? expandAll,
     setExpanded: (id, expanded) =>
       setOverrides((current) => new Map(current).set(id, expanded)),
-    reveal,
+    focusRow,
+    takeFocus: (id) => {
+      if (focusTarget.current !== id) return false;
+      focusTarget.current = null;
+      return true;
+    },
   };
 
   return (
@@ -621,10 +703,12 @@ export function Admin() {
       <Toolbar
         tab={tab}
         pickTab={pickTab}
+        ids={ids}
         derived={derived}
         users={data?.users ?? []}
         query={query}
-        setQuery={setQuery}
+        setQuery={search}
+        addButton={addButton}
         onAddNet={openTopForm}
         onImport={() => fileInput.current?.click()}
         onExport={onExport}
@@ -639,28 +723,30 @@ export function Admin() {
       {notice && (
         <NoticeLine notice={notice} dismiss={() => showNotice(null)} />
       )}
-      {!data || !derived ? (
-        <p className={ui.NOMATCH}>{t("admin.loading")}</p>
-      ) : tab === "nets" ? (
-        <NetsTab
-          data={data}
-          derived={derived}
-          tree={tree}
-          query={query}
-          topForm={topForm}
-          closeTopForm={() => setTopForm(false)}
-          addTopNet={addTopNet}
-          onAddNet={openTopForm}
-          fileInput={fileInput}
-        />
-      ) : (
-        <UsersList
-          users={data.users}
-          query={query}
-          run={run}
-          pending={pending}
-        />
-      )}
+      <div role="tabpanel" id={ids.panel} aria-labelledby={ids[tab]}>
+        {!data || !derived ? (
+          <p className={ui.NOMATCH}>{t("admin.loading")}</p>
+        ) : tab === "nets" ? (
+          <NetsTab
+            data={data}
+            derived={derived}
+            tree={tree}
+            query={query}
+            topForm={topForm}
+            closeTopForm={closeTopForm}
+            addTopNet={addTopNet}
+            onAddNet={openTopForm}
+            fileInput={fileInput}
+          />
+        ) : (
+          <UsersList
+            users={data.users}
+            query={query}
+            run={run}
+            pending={pending}
+          />
+        )}
+      </div>
     </div>
   );
 }

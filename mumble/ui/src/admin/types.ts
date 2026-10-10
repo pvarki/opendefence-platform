@@ -29,6 +29,8 @@ export interface TreeCtx {
   searching: boolean;
   isExpanded: (id: number) => boolean;
   setExpanded: (id: number, expanded: boolean) => void;
-  // A net created from [+]: its row takes focus once it appears
-  reveal: number | null;
+  // Asks the net's row to take focus once it is rendered (a new net, or where focus goes after a removal)
+  focusRow: (id: number | null) => void;
+  // Called by each row after rendering: true once for the row that was asked for, which then takes focus
+  takeFocus: (id: number) => boolean;
 }
