@@ -1,0 +1,211 @@
+// Pure derivations every view reads: net labels, each unit net's effective access rule, who is where, and
+// search. No imports at runtime, so `node --test` can load this file directly.
+import type { Channel, Mission, User } from "./api";
+
+export const UNITS = "/Units/";
+export const MISSIONS = "/Missions/";
+
+// '/Units/10/101' -> '10 › 101', '/Missions/X' -> 'X', anything else -> its segments joined
+export function pathLabel(path: string): string {
+  const parts = path.split("/").filter(Boolean);
+  if (parts.length > 1 && (parts[0] === "Units" || parts[0] === "Missions")) {
+    parts.shift();
+  }
+  return parts.join(" › ");
+}
+
+// A net with members admits only them and the members of restricted nets above it. A net without members
+// follows its nearest restricted ancestor, and with none it is open to everyone.
+export type Rule =
+  | { kind: "open" }
+  | { kind: "members" }
+  | { kind: "membersPlus"; nets: string[] }
+  | { kind: "follows"; net: string };
+
+export interface NetNode {
+  channel: Channel;
+  path: string;
+  parentId: number;
+  depth: number;
+  rule: Rule;
+  // Name of the nearest restricted ancestor, which the net follows once it has no members
+  restrictedAbove: string | null;
+  // Callsigns connected to this net now
+  online: string[];
+  descendants: number;
+  subtreeOnline: boolean;
+  // Matches the search (always true without one); a visible node that does not match is context only
+  match: boolean;
+  visible: boolean;
+  children: NetNode[];
+}
+
+export interface Subscriber {
+  callsign: string;
+  known: boolean;
+  online: boolean;
+}
+
+export interface MissionNode {
+  mission: Mission;
+  path: string;
+  online: string[];
+  subscribers: Subscriber[];
+  match: boolean;
+}
+
+export interface Derived {
+  roots: NetNode[];
+  byId: Map<number, NetNode>;
+  missions: MissionNode[];
+  unitCount: number;
+  // Matching nets and missions, and the distinct callsigns connected in them
+  unitMatches: number;
+  missionMatches: number;
+  unitsOnline: number;
+  missionsOnline: number;
+  // False when the voice server has stopped reporting presence
+  presenceKnown: boolean;
+  // Callsign to the nets it is connected to, for users that are online somewhere
+  whereOnline: Map<string, string[]>;
+}
+
+const contains = (text: string, q: string) => text.toLowerCase().includes(q);
+const last = (list: string[]) => (list.length ? list[list.length - 1] : null);
+
+export function ruleOf(own: number, restrictedAbove: string[]): Rule {
+  if (own > 0) {
+    return restrictedAbove.length
+      ? { kind: "membersPlus", nets: restrictedAbove }
+      : { kind: "members" };
+  }
+  const nearest = last(restrictedAbove);
+  return nearest === null
+    ? { kind: "open" }
+    : { kind: "follows", net: nearest };
+}
+
+export function deriveTree(
+  channels: Channel[],
+  users: User[],
+  missions: Mission[],
+  query: string,
+): Derived {
+  const q = query.trim().toLowerCase();
+  const byPath = new Map<string, string[]>();
+  const whereOnline = new Map<string, string[]>();
+  for (const user of users) {
+    if (!user.online?.length) continue;
+    whereOnline.set(user.callsign, user.online);
+    for (const path of user.online) {
+      byPath.set(path, [...(byPath.get(path) ?? []), user.callsign]);
+    }
+  }
+  const byId = new Map<number, NetNode>();
+
+  const build = (
+    channel: Channel,
+    parentId: number,
+    parentPath: string,
+    depth: number,
+    restricted: string[],
+  ): NetNode => {
+    const path = `${parentPath}${channel.name}`;
+    const online = (byPath.get(path) ?? []).slice().sort();
+    const below = channel.members.length
+      ? [...restricted, channel.name]
+      : restricted;
+    const children = channel.children.map((child) =>
+      build(child, channel.id, `${path}/`, depth + 1, below),
+    );
+    const match =
+      !q ||
+      contains(channel.name, q) ||
+      contains(channel.description, q) ||
+      channel.members.some((m) => contains(m, q)) ||
+      online.some((m) => contains(m, q));
+    const node: NetNode = {
+      channel,
+      path,
+      parentId,
+      depth,
+      rule: ruleOf(channel.members.length, restricted),
+      restrictedAbove: last(restricted),
+      online,
+      descendants: children.reduce((n, c) => n + 1 + c.descendants, 0),
+      subtreeOnline: online.length > 0 || children.some((c) => c.subtreeOnline),
+      match,
+      visible: match || children.some((c) => c.visible),
+      children,
+    };
+    byId.set(channel.id, node);
+    return node;
+  };
+  const roots = channels.map((c) => build(c, 0, UNITS, 0, []));
+
+  const known = new Set(users.map((u) => u.callsign));
+  const missionNodes = missions.map((mission): MissionNode => {
+    const path = `${MISSIONS}${mission.name}`;
+    const online = (byPath.get(path) ?? []).slice().sort();
+    return {
+      mission,
+      path,
+      online,
+      subscribers: mission.members.map((callsign) => ({
+        callsign,
+        known: known.has(callsign),
+        online: whereOnline.has(callsign),
+      })),
+      match:
+        !q ||
+        contains(mission.name, q) ||
+        mission.members.some((m) => contains(m, q)) ||
+        online.some((m) => contains(m, q)),
+    };
+  });
+
+  const matching = [...byId.values()].filter((n) => n.match);
+  const shownMissions = missionNodes.filter((m) => m.match);
+  const distinct = (lists: string[][]) => new Set(lists.flat()).size;
+  return {
+    roots,
+    byId,
+    missions: missionNodes,
+    unitCount: byId.size,
+    unitMatches: matching.length,
+    missionMatches: shownMissions.length,
+    unitsOnline: distinct(matching.map((n) => n.online)),
+    missionsOnline: distinct(shownMissions.map((m) => m.online)),
+    presenceKnown: users.some((u) => u.online !== null),
+    whereOnline,
+  };
+}
+
+// The Käyttäjät list: non-revoked users matching the search, A–Z, so presence never moves a row
+export function listUsers(users: User[], query: string): User[] {
+  const q = query.trim().toLowerCase();
+  return users
+    .filter((u) => !u.revoked && contains(u.callsign, q))
+    .sort((a, b) => a.callsign.localeCompare(b.callsign));
+}
+
+// Member suggestions: up to 8 non-revoked non-members containing the text, online first, then A–Z
+export function suggest(
+  users: User[],
+  members: string[],
+  text: string,
+  limit = 8,
+): User[] {
+  const q = text.trim().toLowerCase();
+  if (!q) return [];
+  const taken = new Set(members);
+  const online = (u: User) => (u.online?.length ? 0 : 1);
+  return users
+    .filter(
+      (u) => !u.revoked && !taken.has(u.callsign) && contains(u.callsign, q),
+    )
+    .sort(
+      (a, b) => online(a) - online(b) || a.callsign.localeCompare(b.callsign),
+    )
+    .slice(0, limit);
+}
