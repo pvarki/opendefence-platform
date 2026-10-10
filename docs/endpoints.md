@@ -60,6 +60,12 @@ mediamtx (`app-mtx/mtx-server`)
 | 9996 | TCP | playback |
 | 9997 | TCP | control API |
 
+mumble (`app-mumble/murmur`), on `tak.<domain>` where the TAK clients already point
+| Port | Proto | Usage |
+|------|-------|-------|
+| 64738 | TCP | Mumble control (TLS, TAK client certificate required) |
+| 64738 | UDP | Mumble voice |
+
 tak (`app-tak/tak-server-external`)
 | Port | Proto | Usage |
 |------|-------|-------|
