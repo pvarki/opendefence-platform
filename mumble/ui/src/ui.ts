@@ -30,7 +30,8 @@ export const SM_DANGER =
   "bg-destructive font-medium text-white hover:bg-destructive/90";
 export const LINK_BTN = `inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-xs hover:bg-muted ${DISABLED} ${FOCUS}`;
 export const LINK_MUTED = "text-muted-foreground hover:text-foreground";
-export const LINK_DANGER = "text-destructive";
+export const LINK_DANGER = "text-foreground";
+export const LINK_DANGER_ICON = "text-destructive";
 export const ICON_BTN = `inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-md border border-input text-muted-foreground hover:bg-muted/50 hover:text-foreground ${FOCUS}`;
 export const ICON_BTN_GHOST = `inline-flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground ${FOCUS}`;
 export const LOADER = "size-4 shrink-0 animate-spin";
@@ -90,8 +91,10 @@ export const MENU_ITEM = `flex h-10 w-full cursor-pointer items-center gap-2 rou
 
 export const NOTICE =
   "flex items-start gap-2 rounded-md border px-3 py-2 text-sm";
+// Small red text on the dark theme is under 4.5:1, so the words stay foreground and the icon carries the red
 export const NOTICE_ERR =
-  "border-destructive/20 bg-destructive/10 text-destructive";
+  "border-destructive/20 bg-destructive/10 text-foreground";
+export const NOTICE_ICON_ERR = "text-destructive";
 export const NOTICE_OK = "border-green-500/20 bg-green-500/10 text-green-600";
 export const NOTICE_ICON = "mt-0.5 size-4 shrink-0";
 export const NOTICE_TEXT = "min-w-0 flex-1 break-words";
@@ -159,8 +162,7 @@ export const USER_ROW =
 export const USER_CALLSIGN = "w-32 shrink-0 truncate font-medium";
 export const USER_WHERE =
   "min-w-0 flex-1 truncate text-xs text-muted-foreground";
-export const USER_WHERE_OFF =
-  "min-w-0 flex-1 truncate text-xs text-destructive";
+export const USER_WHERE_OFF = "min-w-0 flex-1 truncate text-xs text-foreground";
 export const SWITCH_BTN = `inline-flex h-10 shrink-0 items-center rounded-md px-2 ${DISABLED} ${FOCUS}`;
 export const SWITCH_TRACK =
   "inline-flex h-[1.15rem] w-8 items-center rounded-full border border-transparent transition-colors";
@@ -174,7 +176,7 @@ export const SWITCH_THUMB_OFF = "bg-muted-foreground";
 export const YOU = "space-y-1";
 export const YOU_LINE = "flex flex-wrap items-center gap-2 text-sm";
 export const YOU_STATUS = "inline-flex items-center gap-1.5";
-export const YOU_OFF = "text-destructive";
+export const YOU_OFF = "text-foreground";
 
 export const EMPTY =
   "flex flex-col items-center gap-3 py-12 text-sm text-muted-foreground";

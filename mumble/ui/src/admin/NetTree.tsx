@@ -395,7 +395,7 @@ function NetPanel({
             className={ui.cx(ui.LINK_BTN, ui.LINK_DANGER)}
             onClick={() => ctx.setMode("remove")}
           >
-            <Trash className={ui.ICON_META} />
+            <Trash className={ui.cx(ui.ICON_META, ui.LINK_DANGER_ICON)} />
             {t("admin.removeNet")}
           </button>
         </div>

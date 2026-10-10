@@ -341,7 +341,7 @@ function NoticeLine({
       role={error ? "alert" : "status"}
       className={ui.cx(ui.NOTICE, error ? ui.NOTICE_ERR : ui.NOTICE_OK)}
     >
-      <Icon className={ui.NOTICE_ICON} />
+      <Icon className={ui.cx(ui.NOTICE_ICON, error && ui.NOTICE_ICON_ERR)} />
       <p className={ui.NOTICE_TEXT}>{notice.text}</p>
       <button
         type="button"
