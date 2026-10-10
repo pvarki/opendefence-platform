@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api";
 import { NS } from "../i18n";
 import { X } from "../icons";
-import { afterSent, suggest, type NetNode } from "../paths";
+import { suggest, type NetNode } from "../paths";
 import * as ui from "../ui";
 import type { TreeCtx } from "./types";
 
@@ -32,17 +32,17 @@ export function MemberPicker({
   const current = expanded ? Math.min(active, hits.length - 1) : -1;
   const optionId = (index: number) => `${listId}-${index}`;
 
+  // Like the name forms: the field empties at once and gets the text back only if the add fails
   const add = (callsign: string) => {
     const sent = text;
-    void ctx.run(
-      keyOf(callsign),
-      () => api.addMember(id, callsign),
-      () => {
-        setText((now) => afterSent(now, sent));
-        setActive(0);
-        input.current?.focus();
-      },
-    );
+    setText("");
+    setActive(0);
+    input.current?.focus();
+    void ctx
+      .run(keyOf(callsign), () => api.addMember(id, callsign))
+      .then((ok) => {
+        if (!ok) setText((now) => (now === "" ? sent : now));
+      });
   };
   const move = (step: number) =>
     setActive((current + step + hits.length) % hits.length);

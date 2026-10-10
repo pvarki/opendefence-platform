@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
-  afterSent,
   deriveTree,
   focusAfterRemove,
   listUsers,
@@ -196,14 +195,6 @@ describe("suggest", () => {
   });
   it("caps the list", () => {
     assert.equal(suggest(people, [], "alfa", 2).length, 2);
-  });
-});
-
-describe("afterSent", () => {
-  it("clears the sent text and keeps what was typed after it", () => {
-    assert.equal(afterSent("501", "501"), "");
-    assert.equal(afterSent("501502", "501"), "502");
-    assert.equal(afterSent("other", "501"), "other");
   });
 });
 

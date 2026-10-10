@@ -27,7 +27,7 @@ import {
 } from "../icons";
 import { deriveTree, type Derived } from "../paths";
 import * as ui from "../ui";
-import { MissionRow, NameForm, NetRow } from "./NetTree";
+import { MissionRow, NameForm, NetRow, adding } from "./NetTree";
 import type { Mode, Open, Run, TreeCtx } from "./types";
 import { UsersList } from "./Users";
 
@@ -473,7 +473,7 @@ function NetsTab({
               <div className={ui.TOP_FORM_WRAP}>
                 <NameForm
                   placeholder={t("admin.netName")}
-                  busy={ctx.pending.has("add:0")}
+                  busy={adding(ctx.pending, 0)}
                   onSubmit={addTopNet}
                   onCancel={closeTopForm}
                 />
@@ -641,7 +641,7 @@ export function Admin() {
 
   const addTopNet = (name: string) =>
     run(
-      "add:0",
+      `add:0:${name}`,
       () => api.addChannel(name, 0),
       ({ id }) => {
         setTopForm(false);

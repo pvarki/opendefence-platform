@@ -16,7 +16,6 @@ import {
   X,
 } from "../icons";
 import {
-  afterSent,
   focusAfterRemove,
   pathLabel,
   type MissionNode,
@@ -171,6 +170,11 @@ export function InlineConfirm({
   );
 }
 
+// Adds are keyed per name, so several can be in flight; the form only shows that one is
+export function adding(pending: Set<string>, parent: number): boolean {
+  return [...pending].some((key) => key.startsWith(`add:${parent}:`));
+}
+
 // A new top-level net or sub-net. Stays open after a success so the next squad is one more Enter.
 export function NameForm({
   placeholder,
@@ -187,14 +191,15 @@ export function NameForm({
   const [name, setName] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const ready = name.trim() !== "";
+  // The field empties at once, so the next squad can be typed while this one is still being saved;
+  // a failed name comes back unless something new has been typed meanwhile.
   const submit = () => {
-    if (!ready || busy) return;
-    const sent = name;
-    void onSubmit(sent.trim()).then((ok) => {
-      if (ok) {
-        setName((current) => afterSent(current, sent));
-        input.current?.focus();
-      }
+    const sent = name.trim();
+    if (!sent) return;
+    setName("");
+    input.current?.focus();
+    void onSubmit(sent).then((ok) => {
+      if (!ok) setName((current) => (current === "" ? sent : current));
     });
   };
   return (
@@ -222,7 +227,6 @@ export function NameForm({
         <button
           type="button"
           className={ui.cx(ui.BTN_SM, ui.SM_PRIMARY)}
-          aria-disabled={busy || undefined}
           onClick={submit}
         >
           {busy && <Loader className={ui.LOADER} />}
@@ -406,11 +410,11 @@ function NetPanel({
         <div className={ui.FOOTER_BLOCK}>
           <NameForm
             placeholder={t("admin.subnetName")}
-            busy={ctx.pending.has(`add:${id}`)}
+            busy={adding(ctx.pending, id)}
             onCancel={back}
             onSubmit={(name) =>
               ctx.run(
-                `add:${id}`,
+                `add:${id}:${name}`,
                 () => api.addChannel(name, id),
                 () => ctx.setExpanded(id, true),
               )
