@@ -26,8 +26,8 @@ export interface Mission {
   members: string[];
 }
 
-// FastAPI's {"detail": "..."} reads better as just the sentence; anything else is shown as sent
-function detail(body: string): string {
+// FastAPI's {"detail": "..."} reads better as just the sentence; null when the body has none
+function detail(body: string): string | null {
   try {
     const parsed: unknown = JSON.parse(body);
     if (
@@ -41,13 +41,14 @@ function detail(body: string): string {
   } catch {
     // not JSON
   }
-  return body;
+  return null;
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(BASE + path, init);
   if (!response.ok) {
-    throw new Error(`${response.status} ${detail(await response.text())}`);
+    const body = await response.text();
+    throw new Error(detail(body) ?? `${response.status} ${body}`.trim());
   }
   const type = response.headers.get("content-type") ?? "";
   return (
