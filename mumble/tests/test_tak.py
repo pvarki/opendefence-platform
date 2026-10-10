@@ -23,7 +23,8 @@ from .conftest import NOW, Pki, issue
 MISSIONS = {"data": [{"name": "RECON"}, {"name": "OP/ODIN"}, {"name": "LOCKED"}, {"name": "NOBODY"}]}
 SUBSCRIBERS = {
     "RECON": {"data": [{"username": "VOICE1", "clientUid": "a"}, {"username": "VOICE3"}, {"clientUid": "x"}]},
-    "NOBODY": {"data": []},
+    # Missions takrmapi made, subscribed only by TAK's own service identity
+    "NOBODY": {"data": [{"username": "tak.example.fi"}]},
 }
 
 

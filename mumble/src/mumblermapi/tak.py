@@ -138,10 +138,13 @@ async def read_missions(
             resp.raise_for_status()
             return await resp.json(content_type=None)
 
+    # TAK's own service identity (takrmapi's admin, named like TAK's certificate) and ours are no voice users
+    services = {settings.tak_server_name, settings.cn}
     missions: dict[str, frozenset[str]] = {}
     for name in mission_names(await get("/Marti/api/missions")):
         try:
-            missions[name] = subscribers(await get(f"/Marti/api/missions/{quote(name, safe='')}/subscriptions/roles"))
+            path = f"/Marti/api/missions/{quote(name, safe='')}/subscriptions/roles"
+            missions[name] = subscribers(await get(path)) - services
         except aiohttp.ClientResponseError as exc:
             # Password-protected missions, or one deleted meanwhile: no net
             LOGGER.info("No subscribers for mission %r: HTTP %d", name, exc.status)
