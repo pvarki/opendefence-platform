@@ -54,7 +54,6 @@
     "callsign": "Callsign",
     "firstMember": "The first member makes this net members-only; everyone else is moved out.",
     "noCallsign": "No such callsign",
-    "enterAdds": "Enter adds {{callsign}}",
     "removeMember": "Remove {{callsign}}",
     "revoked": "Revoked",
     "notUser": "Not a Deploy App user",
@@ -69,6 +68,7 @@
     "imported_other": "{{count}} new nets imported.",
     "error": "Voice service error: {{message}}",
     "dismiss": "Dismiss",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "suggestions": "Suggestions"
   }
 }

@@ -1,14 +1,15 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { api } from "../api";
-import { NS, RAW } from "../i18n";
+import { NS } from "../i18n";
 import { X } from "../icons";
 import { afterSent, suggest, type NetNode } from "../paths";
 import * as ui from "../ui";
 import type { TreeCtx } from "./types";
 
-// Type-to-filter suggestions instead of a 150-option select. A pick adds at once and keeps focus for the next.
+// Type-to-filter suggestions instead of a 150-option select, as an ARIA combobox: focus stays in the input,
+// arrow keys move the highlighted suggestion, Enter adds it, and the input keeps focus for the next member.
 export function MemberPicker({
   node,
   ctx,
@@ -20,30 +21,31 @@ export function MemberPicker({
 }) {
   const { t } = useTranslation(NS);
   const [text, setText] = useState("");
+  const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  const listId = useId();
   const id = node.channel.id;
   const hits = suggest(ctx.users, node.channel.members, text);
   const keyOf = (callsign: string) => `mem:${id}:${callsign}`;
+  const typed = text.trim() !== "";
+  const expanded = typed && hits.length > 0;
+  const current = expanded ? Math.min(active, hits.length - 1) : -1;
+  const optionId = (index: number) => `${listId}-${index}`;
 
   const add = (callsign: string) => {
-    if (ctx.pending.has(keyOf(callsign))) return;
     const sent = text;
     void ctx.run(
       keyOf(callsign),
       () => api.addMember(id, callsign),
       () => {
-        setText((current) => afterSent(current, sent));
+        setText((now) => afterSent(now, sent));
+        setActive(0);
         input.current?.focus();
       },
     );
   };
-  const typed = text.trim() !== "";
-  // Read out what Enter would add, since only an outline marks it on screen
-  const status = !typed
-    ? ""
-    : hits.length
-      ? t("admin.enterAdds", { callsign: hits[0].callsign, ...RAW })
-      : t("admin.noCallsign");
+  const move = (step: number) =>
+    setActive((current + step + hits.length) % hits.length);
 
   return (
     <div className={ui.PICKER}>
@@ -52,15 +54,29 @@ export function MemberPicker({
           ref={input}
           autoFocus
           type="text"
+          role="combobox"
+          aria-expanded={expanded}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={current >= 0 ? optionId(current) : undefined}
           className={ui.INPUT_SM}
           value={text}
           placeholder={t("admin.callsign")}
           aria-label={t("admin.callsign")}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+            setActive(0);
+          }}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && hits.length) {
+            if (event.key === "ArrowDown" && expanded) {
               event.preventDefault();
-              add(hits[0].callsign);
+              move(1);
+            } else if (event.key === "ArrowUp" && expanded) {
+              event.preventDefault();
+              move(-1);
+            } else if (event.key === "Enter" && current >= 0) {
+              event.preventDefault();
+              add(hits[current].callsign);
             } else if (event.key === "Escape") {
               event.stopPropagation();
               onClose();
@@ -76,36 +92,45 @@ export function MemberPicker({
           <X className={ui.ICON} />
         </button>
       </div>
-      <p className={ui.SR} aria-live="polite">
-        {status}
-      </p>
-      {typed &&
-        (hits.length ? (
-          <div className={ui.CHIPS_ROW} data-testid="suggestions">
-            {hits.map((user, index) => (
-              <button
-                key={user.callsign}
-                type="button"
-                className={ui.cx(
-                  ui.CHIP_PICK,
-                  index === 0 ? ui.CHIP_PICK_FIRST : ui.CHIP_PICK_REST,
-                )}
-                disabled={ctx.pending.has(keyOf(user.callsign))}
-                onClick={() => add(user.callsign)}
-              >
-                {user.online?.length ? (
-                  <>
-                    <span className={ui.DOT_ON} />
-                    <span className={ui.SR}>{t("admin.isOnline")}</span>
-                  </>
-                ) : null}
-                {user.callsign}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <p className={ui.MUTED_XS}>{t("admin.noCallsign")}</p>
-        ))}
+      <ul
+        id={listId}
+        role="listbox"
+        aria-label={t("admin.suggestions")}
+        className={expanded ? ui.CHIPS_ROW : ui.SR}
+        data-testid="suggestions"
+      >
+        {expanded &&
+          hits.map((user, index) => (
+            <li
+              key={user.callsign}
+              id={optionId(index)}
+              role="option"
+              aria-selected={index === current}
+              aria-disabled={ctx.pending.has(keyOf(user.callsign)) || undefined}
+              className={ui.cx(
+                ui.CHIP_PICK,
+                index === current ? ui.CHIP_PICK_FIRST : ui.CHIP_PICK_REST,
+                ui.OPTION,
+              )}
+              // Keep focus in the input, so typing and Enter carry on after a click
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => add(user.callsign)}
+            >
+              {user.online?.length ? (
+                <>
+                  <span className={ui.DOT_ON} />
+                  <span className={ui.SR}>{t("admin.isOnline")}</span>
+                </>
+              ) : null}
+              {user.callsign}
+            </li>
+          ))}
+      </ul>
+      {typed && !hits.length && (
+        <p className={ui.MUTED_XS} role="status">
+          {t("admin.noCallsign")}
+        </p>
+      )}
       {node.rule.kind === "open" && (
         <p className={ui.MUTED_XS}>{t("admin.firstMember")}</p>
       )}

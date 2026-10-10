@@ -54,7 +54,6 @@
     "callsign": "Anropssignal",
     "firstMember": "Första medlemmen gör nätet medlemsbegränsat; alla andra flyttas ut.",
     "noCallsign": "Anropssignalen finns inte",
-    "enterAdds": "Enter lägger till {{callsign}}",
     "removeMember": "Ta bort {{callsign}}",
     "revoked": "Återkallad",
     "notUser": "Inte en Deploy App-användare",
@@ -69,6 +68,7 @@
     "imported_other": "{{count}} nya nät importerade.",
     "error": "Fel i röstservicen: {{message}}",
     "dismiss": "Stäng",
-    "loading": "Laddar…"
+    "loading": "Laddar…",
+    "suggestions": "Förslag"
   }
 }

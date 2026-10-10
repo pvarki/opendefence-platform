@@ -54,7 +54,6 @@
     "callsign": "Tunnus",
     "firstMember": "Ensimmäinen jäsen rajaa verkon vain jäsenille; muut siirretään pois.",
     "noCallsign": "Tunnusta ei löydy",
-    "enterAdds": "Enter lisää: {{callsign}}",
     "removeMember": "Poista {{callsign}}",
     "revoked": "Mitätöity",
     "notUser": "Ei Deploy App -käyttäjä",
@@ -69,6 +68,7 @@
     "imported_other": "{{count}} uutta verkkoa tuotu.",
     "error": "Puhepalvelun virhe: {{message}}",
     "dismiss": "Sulje",
-    "loading": "Ladataan…"
+    "loading": "Ladataan…",
+    "suggestions": "Ehdotukset"
   }
 }

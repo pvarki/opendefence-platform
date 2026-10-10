@@ -63,6 +63,8 @@ export const CHIP_ADD = `${HIT} inline-flex h-8 items-center gap-1 rounded-full 
 export const CHIP_PICK = `${HIT} inline-flex h-8 items-center gap-1.5 rounded-full border bg-muted/50 px-3 text-xs hover:bg-muted ${DISABLED} ${FOCUS}`;
 export const CHIP_PICK_FIRST = "border-primary";
 export const CHIP_PICK_REST = "border-border/50";
+// A suggestion in the picker listbox; clicked with the pointer, chosen with the arrow keys from the input
+export const OPTION = "cursor-pointer";
 export const CHIP_DIM = "opacity-50";
 export const NET_TAG =
   "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs";
