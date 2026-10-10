@@ -478,7 +478,7 @@ FORWARDED_CERT = "x-forwarded-tls-client-cert"
 
 def forwarded_leaf(request: Request) -> bytes:
     """The client certificate Traefik verified, as DER. Traefik sends each certificate's PEM body, leaf first,
-    comma-separated and URL-escaped."""
+    comma-separated, and overwrites the header when a client sends one of its own."""
     first = unquote(request.headers.get(FORWARDED_CERT, "")).split(",")[0]
     try:
         return base64.b64decode(first, validate=True)
