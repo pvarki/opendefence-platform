@@ -16,7 +16,7 @@ class AgentConfig:
     ice_host: str = "127.0.0.1"
     ice_port: int = 6502
     callback_port: int = 6503
-    server_id: int = 1
+    server_id: int | None = None  # None: the one virtual server Murmur runs (1.6 numbers it 0, older ones 1)
     ca_bundle: Path = Path("/trust/ca-cert.pem")
     channels_file: Path = Path("/config/channels.yaml")
     data_dir: Path = Path("/data/agent")
@@ -36,7 +36,7 @@ class AgentConfig:
             ice_host=env.get("MURMUR_ICE_HOST", defaults.ice_host),
             ice_port=int(env.get("MURMUR_ICE_PORT", defaults.ice_port)),
             callback_port=int(env.get("AGENT_CALLBACK_PORT", defaults.callback_port)),
-            server_id=int(env.get("MURMUR_SERVER_ID", defaults.server_id)),
+            server_id=int(env["MURMUR_SERVER_ID"]) if env.get("MURMUR_SERVER_ID") else None,
             ca_bundle=Path(env.get("AGENT_CA_BUNDLE", defaults.ca_bundle)),
             channels_file=Path(env.get("AGENT_CHANNELS_FILE", defaults.channels_file)),
             data_dir=Path(env.get("AGENT_DATA_DIR", defaults.data_dir)),

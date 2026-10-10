@@ -108,6 +108,19 @@ def _sweep(mumble: ModuleType, server: Any, auth: Authenticator) -> None:
             server.kickUser(session, refusal.reason)
 
 
+def _server(meta: Any, server_id: int | None) -> Any:
+    """The configured virtual server, or the only one running"""
+    if server_id is not None:
+        server = meta.getServer(server_id)
+        if server is None:
+            raise RuntimeError(f"Murmur has no virtual server {server_id}")
+        return server
+    booted = meta.getBootedServers()
+    if len(booted) != 1:
+        raise RuntimeError(f"expected one running virtual server, Murmur has {len(booted)}")
+    return booted[0]
+
+
 def run(config: AgentConfig, stop: threading.Event) -> None:
     """Register with Murmur and keep it in shape until stopped"""
     ice, mumble = _load_ice()
@@ -133,9 +146,7 @@ def run(config: AgentConfig, stop: threading.Event) -> None:
         )
         while not stop.is_set():
             try:
-                server = meta.getServer(config.server_id)
-                if server is None:
-                    raise RuntimeError(f"Murmur has no virtual server {config.server_id}")
+                server = _server(meta, config.server_id)
                 # Re-registering every round re-attaches the authenticator after a Murmur restart.
                 server.setAuthenticator(authenticator)
                 created = reconcile(IceChannels(server), desired)
