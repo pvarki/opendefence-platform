@@ -24,6 +24,11 @@ export function TemplatePanel({
   const { t } = useTranslation(NS);
   const titleId = useId();
   const title = useRef<HTMLHeadingElement>(null);
+  // While a template is being applied, closing would only look like a cancel
+  const busy = [...pending].some((key) => key.startsWith("tpl:"));
+  const close = () => {
+    if (!busy) onClose();
+  };
 
   useEffect(() => title.current?.focus(), []);
 
@@ -36,7 +41,7 @@ export function TemplatePanel({
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.stopPropagation();
-          onClose();
+          close();
         }
       }}
     >
@@ -48,7 +53,8 @@ export function TemplatePanel({
           type="button"
           className={ui.ICON_BTN_GHOST}
           aria-label={t("admin.close")}
-          onClick={onClose}
+          aria-disabled={busy || undefined}
+          onClick={close}
         >
           <X className={ui.ICON} />
         </button>

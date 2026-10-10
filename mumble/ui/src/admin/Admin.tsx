@@ -610,6 +610,7 @@ export function Admin() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Open | null>(null);
   const [top, setTop] = useState<Top>(null);
+  const topNow = useRef<Top>(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [overrides, setOverrides] = useState<Map<number, boolean>>(readFolds);
   // The folds as last written, so a fold made while a sub-net add was in flight is not undone by it
@@ -764,6 +765,7 @@ export function Admin() {
 
   useEffect(() => {
     latest.current = { open, data, focusNet };
+    topNow.current = top;
   });
 
   const openNet = (key: string) => {
@@ -793,8 +795,11 @@ export function Admin() {
     saveFolds(next);
   };
 
+  // Panels and forms would take focus again when Verkot is shown, so they close with the tab
   const pickTab = (next: Tab) => {
     focusTarget.current = null;
+    setTop(null);
+    setOpen((current) => current && { ...current, mode: "view" });
     setTab(next);
     saveTab(next);
   };
@@ -816,6 +821,11 @@ export function Admin() {
   const closeTop = (focus: RefObject<HTMLButtonElement | null>) => {
     setTop(null);
     focus.current?.focus();
+  };
+
+  // A request's panel closes when it is done, unless something else has taken its place meanwhile
+  const closeIfStill = (panel: Top) => {
+    if (topNow.current === panel) closeTop(moreButton);
   };
 
   const addTopNet = (name: string) =>
@@ -859,7 +869,7 @@ export function Admin() {
       `tpl:${template.id}`,
       () => api.applyTemplate(template.id),
       ({ created }) => {
-        closeTop(moreButton);
+        closeIfStill("templates");
         showNotice({
           kind: "ok",
           text: t("admin.applied", { count: created }),
@@ -870,7 +880,7 @@ export function Admin() {
   const clearPlan = () =>
     void run("clear", api.clearChannels, ({ removed }) => {
       setOpen(null);
-      closeTop(moreButton);
+      closeIfStill("clear");
       showNotice({ kind: "ok", text: t("admin.cleared", { count: removed }) });
     });
 

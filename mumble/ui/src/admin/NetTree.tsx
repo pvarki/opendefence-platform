@@ -109,6 +109,7 @@ function takeAsked(
 }
 
 // Replaces window.confirm; the safe choice, Peruuta, has focus. extra sits on the left, before the choice.
+// While the request runs, cancelling would only look like it worked, so it waits.
 export function InlineConfirm({
   text,
   busy,
@@ -126,6 +127,9 @@ export function InlineConfirm({
 }) {
   const { t } = useTranslation(NS);
   const id = useId();
+  const cancel = () => {
+    if (!busy) onCancel();
+  };
   return (
     <div
       role="alertdialog"
@@ -134,7 +138,7 @@ export function InlineConfirm({
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.stopPropagation();
-          onCancel();
+          cancel();
         }
       }}
     >
@@ -142,22 +146,25 @@ export function InlineConfirm({
         {text}
       </p>
       {extra}
-      <button
-        type="button"
-        autoFocus
-        className={ui.cx(ui.BTN_SM, ui.SM_GHOST, ui.CONFIRM_CANCEL)}
-        onClick={onCancel}
-      >
-        {t("admin.cancel")}
-      </button>
-      <button
-        type="button"
-        className={ui.cx(ui.BTN_SM, ui.SM_DANGER)}
-        aria-disabled={busy || undefined}
-        onClick={onConfirm}
-      >
-        {confirmLabel ?? t("admin.remove")}
-      </button>
+      <div className={ui.CONFIRM_BTNS}>
+        <button
+          type="button"
+          autoFocus
+          className={ui.cx(ui.BTN_SM, ui.SM_GHOST)}
+          aria-disabled={busy || undefined}
+          onClick={cancel}
+        >
+          {t("admin.cancel")}
+        </button>
+        <button
+          type="button"
+          className={ui.cx(ui.BTN_SM, ui.SM_DANGER)}
+          aria-disabled={busy || undefined}
+          onClick={onConfirm}
+        >
+          {confirmLabel ?? t("admin.remove")}
+        </button>
+      </div>
     </div>
   );
 }

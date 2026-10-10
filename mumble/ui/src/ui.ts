@@ -198,6 +198,8 @@ export const CONFIRM =
 // The details are narrow at every size, so the sentence always takes the full width, buttons below it
 export const CONFIRM_TEXT = "min-w-0 basis-full text-foreground";
 export const CONFIRM_CANCEL = "ml-auto";
+// Cancel and the confirming button wrap together, on the right, under any extra button
+export const CONFIRM_BTNS = "ml-auto flex items-center gap-3";
 // Editing the open net's name and description
 export const EDIT = "space-y-3";
 export const FIELD = "block space-y-1";
