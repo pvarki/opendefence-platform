@@ -22,9 +22,9 @@ from libpvarki.schemas.generic import OperationResultResponse
 from libpvarki.schemas.product import ProductDescription, ProductHealthCheckResponse, UserCRUDRequest
 from pydantic import BaseModel, ConfigDict, Field
 
-from .channels import ChannelPlanError, ChannelSpec, load_plan, parse_plan
+from .channels import ChannelPlanError, ChannelSpec, parse_plan
 from .identity import normalize_callsign
-from .store import Channel, Store, StoreError
+from .store import Channel, NoSuchChannel, Store, StoreError
 from .tak import TakSettings, watch
 
 LOGGER = logging.getLogger(__name__)
@@ -49,7 +49,7 @@ class Settings(BaseModel):
     """Where things are and who the peers are; all from the environment"""
 
     database: Path = Path("/data/mumblermapi.db")
-    seed_plan: Path | None = None  # channel plan imported into an empty store
+    templates_dir: Path = Path("/templates")  # channel plan templates an admin may choose to apply
     ui_dir: Path = Path("/ui")  # the built UI remote, served at UI_PATH when present
     tak: TakSettings | None = None  # where to read missions from; None leaves Missions/ empty
     # Linkerd identities of the only callers of the user and agent endpoints
@@ -60,10 +60,9 @@ class Settings(BaseModel):
     def from_env(cls) -> Settings:
         """MUMBLERMAPI_* variables"""
         env = os.environ
-        seed = env.get("MUMBLERMAPI_SEED_PLAN")
         return cls(
             database=Path(env.get("MUMBLERMAPI_DATABASE", cls().database)),
-            seed_plan=Path(seed) if seed else None,
+            templates_dir=Path(env.get("MUMBLERMAPI_TEMPLATES_DIR", cls().templates_dir)),
             ui_dir=Path(env.get("MUMBLERMAPI_UI_DIR", cls().ui_dir)),
             tak=TakSettings.from_env(env),
             rmapi_identity=env.get("MUMBLERMAPI_RMAPI_IDENTITY", cls().rmapi_identity),
@@ -78,6 +77,19 @@ class NewChannel(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     description: str = ""
     parent: int = 0
+
+
+class ChannelEdit(BaseModel):
+    """A new name or description for a channel; omitted fields stay"""
+
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    description: str | None = Field(default=None, max_length=1000)
+
+
+class TemplateChoice(BaseModel):
+    """Which template to apply. A JSON body, so a cross-site form cannot send it."""
+
+    template: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$")
 
 
 class VoiceSetting(BaseModel):
@@ -269,6 +281,28 @@ def delete_channel(channel_id: int, who: AdminDep, store: StoreDep) -> None:
     LOGGER.info("%s removed channel %d", who, channel_id)
 
 
+@admin.patch("/channels/{channel_id}")
+def edit_channel(channel_id: int, edit: ChannelEdit, who: AdminDep, store: StoreDep) -> None:
+    """Rename a channel or change its description"""
+    try:
+        if edit.name is not None:
+            parse_plan({"channels": [{"name": edit.name}]})
+        store.update_channel(channel_id, edit.name, edit.description)
+    except NoSuchChannel as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except (ChannelPlanError, StoreError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    LOGGER.info("%s edited channel %d", who, channel_id)
+
+
+@admin.delete("/channels")
+def clear_channels(who: AdminDep, store: StoreDep) -> dict[str, int]:
+    """Remove the whole channel plan; the voice server moves everyone out of the removed nets"""
+    removed = store.clear()
+    LOGGER.info("%s removed the channel plan, %d channels", who, removed)
+    return {"removed": removed}
+
+
 @admin.put("/channels/{channel_id}/members/{callsign}")
 def add_member(channel_id: int, callsign: str, _: AdminDep, store: StoreDep) -> None:
     """Make a callsign a member of a channel"""
@@ -315,6 +349,50 @@ async def import_channels(request: Request, who: AdminDep, store: StoreDep) -> d
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     created = store.import_plan(plan)
     LOGGER.info("%s imported a channel plan, %d new channels", who, created)
+    return {"created": created}
+
+
+def templates(settings: Settings) -> dict[str, dict[str, Any]]:
+    """The plan templates on disk by id (file stem): name, description and the plan itself"""
+    found: dict[str, dict[str, Any]] = {}
+    if not settings.templates_dir.is_dir():
+        return found
+    for path in sorted(settings.templates_dir.glob("*.yaml")):
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+            plan = parse_plan(data)
+        except (OSError, yaml.YAMLError, ChannelPlanError) as exc:
+            LOGGER.warning("Skipping template %s: %s", path.name, exc)
+            continue
+        found[path.stem] = {
+            "name": str(data.get("name", path.stem)),
+            "description": str(data.get("description", "")),
+            "plan": plan,
+        }
+    return found
+
+
+def _count(plan: tuple[ChannelSpec, ...]) -> int:
+    return sum(1 + _count(spec.children) for spec in plan)
+
+
+@admin.get("/templates")
+def list_templates(request: Request, _: AdminDep) -> list[dict[str, Any]]:
+    """Channel plan templates an admin can apply, such as the standard company plan"""
+    return [
+        {"id": key, "name": t["name"], "description": t["description"], "nets": _count(t["plan"])}
+        for key, t in templates(request.app.state.settings).items()
+    ]
+
+
+@admin.post("/templates/apply")
+def apply_template(choice: TemplateChoice, request: Request, who: AdminDep, store: StoreDep) -> dict[str, int]:
+    """Add a template's nets; nets that already exist are kept as they are"""
+    template = templates(request.app.state.settings).get(choice.template)
+    if template is None:
+        raise HTTPException(status_code=404, detail=f"no template {choice.template}")
+    created = store.import_plan(template["plan"])
+    LOGGER.info("%s applied template %s, %d new channels", who, choice.template, created)
     return {"created": created}
 
 
@@ -422,9 +500,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     """The FastAPI app"""
     settings = settings or Settings.from_env()
     store = Store(settings.database)
-    if settings.seed_plan and store.is_empty():
-        created = store.import_plan(load_plan(settings.seed_plan))
-        LOGGER.info("Seeded %d channels from %s", created, settings.seed_plan)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:

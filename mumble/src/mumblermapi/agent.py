@@ -218,7 +218,7 @@ def run(config: AgentConfig, stop: threading.Event) -> None:  # pragma: no cover
     ice, mumble = _load_ice()
     config.data_dir.mkdir(parents=True, exist_ok=True)
     ids = UserIds(config.data_dir / "user-ids.json")
-    # With mumblermapi, its store is the plan (seeded from the same file); without, the file is.
+    # With mumblermapi, its store is the plan; without it, the channels file is.
     source = PolicySource(config.state_url, Policy()) if config.state_url else None
     fixed = None if source else from_plan(load_plan(config.channels_file))
 

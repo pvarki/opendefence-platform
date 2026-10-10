@@ -31,22 +31,26 @@ def user(callsign: str) -> dict[str, str]:
 
 @pytest.fixture(name="client")
 def client_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
-    """An app with an empty store and the 2022-style seed plan, configured as in the cluster"""
+    """An app configured as in the cluster, with the company template applied by an admin"""
     monkeypatch.setenv("MTLS_TRUST_L5D", "1")
     monkeypatch.setenv("MTLS_REQUIRE_L5D", "1")
     monkeypatch.setenv("MTLS_TRUSTED_INGRESS_IDENTITIES", TRAEFIK)
-    seed = tmp_path / "channels.yaml"
-    seed.write_text(PLAN)
+    templates = tmp_path / "templates"
+    templates.mkdir()
+    (templates / "company.yaml").write_text(f"name: Komppania\ndescription: Vakiosuunnitelma\n{PLAN}")
+    (templates / "broken.yaml").write_text("nets: []\n")
     ui = tmp_path / "ui"
     ui.mkdir()
     (ui / "remoteEntry.js").write_text("export {}")
     settings = Settings(
-        database=tmp_path / "db.sqlite", seed_plan=seed, ui_dir=ui, rmapi_identity=RMAPI, agent_identity=AGENT
+        database=tmp_path / "db.sqlite", templates_dir=templates, ui_dir=ui, rmapi_identity=RMAPI, agent_identity=AGENT
     )
     client = TestClient(create_app(settings))
     for callsign in ("VOICE1", "VOICE3"):
         assert client.post("/api/v1/users/created", json=user(callsign), headers=as_(RMAPI)).json()["success"]
     client.post("/api/v1/users/promoted", json=user("VOICE1"), headers=as_(RMAPI))
+    applied = client.post("/api/v1/admin/templates/apply", json={"template": "company"}, headers=as_("VOICE1"))
+    assert applied.json() == {"created": 2}
     return client
 
 
@@ -57,7 +61,7 @@ def test_user_events_only_from_rmapi(client: TestClient) -> None:
 
 
 def test_agent_state_and_versions(client: TestClient) -> None:
-    """The agent gets the seeded tree, then 304 until something changes"""
+    """The agent gets the applied tree, then 304 until something changes"""
     assert client.get("/api/v1/agent/state", headers=as_("VOICE1")).status_code == 403
     first = client.get("/api/v1/agent/state", headers=as_(AGENT))
     state = first.json()
@@ -219,7 +223,7 @@ def test_settings_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every setting comes from MUMBLERMAPI_* variables; TAK is off unless configured"""
     for name, value in {
         "MUMBLERMAPI_DATABASE": "/d/db.sqlite",
-        "MUMBLERMAPI_SEED_PLAN": "/c/plan.yaml",
+        "MUMBLERMAPI_TEMPLATES_DIR": "/t",
         "MUMBLERMAPI_UI_DIR": "/u",
         "MUMBLERMAPI_RMAPI_IDENTITY": "rm",
         "MUMBLERMAPI_AGENT_IDENTITY": "ag",
@@ -228,7 +232,7 @@ def test_settings_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     settings = Settings.from_env()
     assert settings == Settings(
         database=Path("/d/db.sqlite"),
-        seed_plan=Path("/c/plan.yaml"),
+        templates_dir=Path("/t"),
         ui_dir=Path("/u"),
         rmapi_identity="rm",
         agent_identity="ag",
@@ -246,3 +250,46 @@ def test_lifespan_runs_the_mission_watcher(tmp_path: Path) -> None:
     with TestClient(app) as client:
         assert client.get("/api/v1/healthcheck").status_code == 200
         assert client.get("/ui/mumble/remoteEntry.js").status_code == 404
+
+
+def test_templates(client: TestClient) -> None:
+    """Admins list templates (broken files skipped) and apply one; applying again adds nothing"""
+    assert client.get("/api/v1/admin/templates", headers=as_("VOICE3")).status_code == 403
+    assert client.get("/api/v1/admin/templates", headers=as_("VOICE1")).json() == [
+        {"id": "company", "name": "Komppania", "description": "Vakiosuunnitelma", "nets": 2}
+    ]
+    apply = "/api/v1/admin/templates/apply"
+    assert client.post(apply, json={"template": "company"}, headers=as_("VOICE1")).json() == {"created": 0}
+    assert client.post(apply, json={"template": "nope"}, headers=as_("VOICE1")).status_code == 404
+    assert client.post(apply, json={"template": "../etc"}, headers=as_("VOICE1")).status_code == 422
+    cross_site_form = as_("VOICE1") | {"Content-Type": "text/plain"}
+    assert client.post(apply, content='{"template": "company"}', headers=cross_site_form).status_code == 422
+
+
+def test_templates_dir_missing(tmp_path: Path) -> None:
+    """Without a templates directory there is simply nothing to offer"""
+    settings = Settings(database=tmp_path / "db.sqlite", templates_dir=tmp_path / "none")
+    assert api.templates(settings) == {}
+
+
+def test_edit_channel(client: TestClient) -> None:
+    """Admins rename nets and change descriptions; clashes, bad names and unknown nets are refused"""
+    tree = client.get("/api/v1/admin/channels", headers=as_("VOICE1")).json()
+    platoon = tree[0]["id"]
+    url = f"/api/v1/admin/channels/{platoon}"
+    assert client.patch(url, json={"description": "Alfa-joukkue"}, headers=as_("VOICE3")).status_code == 403
+    assert client.patch(url, json={"description": "Alfa-joukkue"}, headers=as_("VOICE1")).status_code == 200
+    assert client.patch(url, json={"name": "11"}, headers=as_("VOICE1")).status_code == 200
+    renamed = client.get("/api/v1/admin/channels", headers=as_("VOICE1")).json()[0]
+    assert (renamed["name"], renamed["description"]) == ("11", "Alfa-joukkue")
+    client.post("/api/v1/admin/channels", json={"name": "20"}, headers=as_("VOICE1"))
+    assert client.patch(url, json={"name": "20"}, headers=as_("VOICE1")).status_code == 400
+    assert client.patch(url, json={"name": "a/b"}, headers=as_("VOICE1")).status_code == 400
+    assert client.patch("/api/v1/admin/channels/999", json={"name": "x"}, headers=as_("VOICE1")).status_code == 404
+
+
+def test_clear_plan(client: TestClient) -> None:
+    """Admins remove the whole plan at once"""
+    assert client.delete("/api/v1/admin/channels", headers=as_("VOICE3")).status_code == 403
+    assert client.delete("/api/v1/admin/channels", headers=as_("VOICE1")).json() == {"removed": 2}
+    assert client.get("/api/v1/admin/channels", headers=as_("VOICE1")).json() == []
