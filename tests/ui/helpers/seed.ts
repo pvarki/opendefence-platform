@@ -41,3 +41,19 @@ export async function seedCallsign(
     window.localStorage.setItem("callsign", value);
   }, callsign);
 }
+
+/** Resumes every guided mTLS install flow at `step` (0 download, 1 install, 2 done). */
+export async function seedWizardStep(
+  page: Page,
+  callsign: string,
+  step: number,
+): Promise<void> {
+  await page.addInitScript(
+    ({ value }: { value: string }) => {
+      for (const os of ["android", "ios", "mac", "win", "linux"]) {
+        window.localStorage.setItem(`mtls_${os}_step`, value);
+      }
+    },
+    { value: `${callsign}:${step}:${step}` },
+  );
+}
