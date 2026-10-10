@@ -5,8 +5,10 @@
 
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const DISABLED = "disabled:cursor-not-allowed disabled:opacity-50";
-// Grows a small control's hit area to 40 px or more without changing its look
-const HIT = "relative after:absolute after:-inset-2";
+// Grows a small control's hit area to 40 px or more without changing its look. An absolutely positioned
+// control already anchors its ::after, so it takes HIT_AREA alone: adding relative would override absolute.
+const HIT_AREA = "after:absolute after:-inset-2";
+const HIT = `relative ${HIT_AREA}`;
 
 export const cx = (...parts: (string | false | null | undefined)[]) =>
   parts.filter(Boolean).join(" ");
@@ -80,7 +82,7 @@ export const TOOLBAR_RIGHT = "flex min-w-0 flex-1 items-center gap-2";
 export const SEARCH_WRAP = "relative min-w-0 flex-1";
 export const SEARCH_ICON =
   "pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground";
-export const SEARCH_CLEAR = `${HIT} absolute right-1 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground ${FOCUS}`;
+export const SEARCH_CLEAR = `${HIT_AREA} absolute right-1 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground ${FOCUS}`;
 export const MENU_WRAP = "relative";
 export const MENU =
   "absolute right-0 top-full z-50 mt-1 w-56 rounded-md border bg-popover p-1 text-popover-foreground shadow-md";
