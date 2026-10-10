@@ -12,4 +12,9 @@ spec:
     services:
     - name: grafana-service
       port: 3000
-  tls: {}
+  # zarf's Helm apply sends an empty tls as null, which the CRD refuses; naming the default store, the only
+  # one Traefik allows, keeps the meaning of tls: {}
+  tls:
+    store:
+      name: default
+      namespace: opendefence-system
