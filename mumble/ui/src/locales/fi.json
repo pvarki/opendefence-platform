@@ -69,6 +69,13 @@
     "error": "Puhepalvelun virhe: {{message}}",
     "dismiss": "Sulje",
     "loading": "Ladataan…",
-    "suggestions": "Ehdotukset"
+    "suggestions": "Ehdotukset",
+    "back": "Takaisin verkkoihin",
+    "closeNet": "Sulje {{name}}",
+    "subnets": "Aliverkot:",
+    "subnetsFolded_one": "1 aliverkko",
+    "subnetsFolded_other": "{{count}} aliverkkoa",
+    "groupOnline": "{{count}} tässä verkossa tai sen aliverkoissa nyt",
+    "added": "Lisätty: {{names}}"
   }
 }

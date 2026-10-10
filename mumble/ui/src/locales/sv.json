@@ -69,6 +69,13 @@
     "error": "Fel i röstservicen: {{message}}",
     "dismiss": "Stäng",
     "loading": "Laddar…",
-    "suggestions": "Förslag"
+    "suggestions": "Förslag",
+    "back": "Tillbaka till näten",
+    "closeNet": "Stäng {{name}}",
+    "subnets": "Undernät:",
+    "subnetsFolded_one": "1 undernät",
+    "subnetsFolded_other": "{{count}} undernät",
+    "groupOnline": "{{count}} i nätet eller dess undernät nu",
+    "added": "Tillagt: {{names}}"
   }
 }

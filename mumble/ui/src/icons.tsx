@@ -23,6 +23,12 @@ const icon = (paths: ReactNode) =>
   };
 
 export const ChevronRight = icon(<path d="m9 18 6-6-6-6" />);
+export const ArrowLeft = icon(
+  <>
+    <path d="m12 19-7-7 7-7" />
+    <path d="M19 12H5" />
+  </>,
+);
 export const Lock = icon(
   <>
     <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />

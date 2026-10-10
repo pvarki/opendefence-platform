@@ -69,6 +69,13 @@
     "error": "Voice service error: {{message}}",
     "dismiss": "Dismiss",
     "loading": "Loading…",
-    "suggestions": "Suggestions"
+    "suggestions": "Suggestions",
+    "back": "Back to nets",
+    "closeNet": "Close {{name}}",
+    "subnets": "Sub-nets:",
+    "subnetsFolded_one": "1 sub-net",
+    "subnetsFolded_other": "{{count}} sub-nets",
+    "groupOnline": "{{count}} in this net or its sub-nets now",
+    "added": "Added: {{names}}"
   }
 }
