@@ -742,6 +742,7 @@ export function Admin() {
           <UsersList
             users={data.users}
             query={query}
+            known={derived.presenceKnown}
             run={run}
             pending={pending}
           />

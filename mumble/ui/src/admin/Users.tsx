@@ -62,11 +62,13 @@ function presence(user: User): [string, string] {
 export function UsersList({
   users,
   query,
+  known,
   run,
   pending,
 }: {
   users: User[];
   query: string;
+  known: boolean;
   run: Run;
   pending: Set<string>;
 }) {
@@ -81,13 +83,19 @@ export function UsersList({
   }
   return (
     <div className={ui.USER_LIST}>
-      {/* Names the switch column; each switch has its own label */}
+      {/* Names the switch column; screen readers get presence and labels per row */}
       <div className={ui.USER_HEAD} aria-hidden="true">
+        {!known && (
+          <span className={ui.USER_HEAD_NOTE}>
+            {t("admin.presenceUnknown")}
+          </span>
+        )}
         <span className={ui.USER_HEAD_VOICE}>{t("title")}</span>
       </div>
       <ul>
         {shown.map((user) => {
           const [dot, words] = presence(user);
+          const where = user.online?.map(pathLabel).join(", ") ?? "";
           return (
             <li
               key={user.callsign}
@@ -100,8 +108,8 @@ export function UsersList({
               {user.voice_disabled ? (
                 <span className={ui.USER_WHERE_OFF}>{t("admin.voiceOff")}</span>
               ) : (
-                <span className={ui.USER_WHERE}>
-                  {user.online?.map(pathLabel).join(", ")}
+                <span className={ui.USER_WHERE} title={where || undefined}>
+                  {where}
                 </span>
               )}
               <VoiceSwitch

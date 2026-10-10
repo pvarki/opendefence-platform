@@ -156,6 +156,7 @@ export const TOP_FORM_WRAP = "ml-1 py-2 pl-9 pr-2";
 
 export const USER_LIST = "pt-2";
 export const USER_HEAD = "flex text-xs text-muted-foreground";
+export const USER_HEAD_NOTE = "pl-2";
 export const USER_HEAD_VOICE = "ml-auto w-12 text-center";
 export const USER_ROW =
   "flex items-center gap-3 rounded-md pl-2 text-sm hover:bg-muted/50";
