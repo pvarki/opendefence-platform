@@ -58,7 +58,7 @@
     "removeMember": "Remove {{callsign}}",
     "revoked": "Revoked",
     "notUser": "Not a Deploy App user",
-    "inNetNow": "In net now",
+    "inNetNow": "In net now:",
     "onlineCount": "{{count}} in net now",
     "isOnline": "online",
     "isOffline": "offline",

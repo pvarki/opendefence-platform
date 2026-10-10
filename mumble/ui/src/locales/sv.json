@@ -58,7 +58,7 @@
     "removeMember": "Ta bort {{callsign}}",
     "revoked": "Återkallad",
     "notUser": "Inte en Deploy App-användare",
-    "inNetNow": "I nätet nu",
+    "inNetNow": "I nätet nu:",
     "onlineCount": "{{count}} i nätet nu",
     "isOnline": "ansluten",
     "isOffline": "inte ansluten",

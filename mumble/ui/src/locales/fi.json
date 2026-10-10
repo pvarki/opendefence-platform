@@ -58,7 +58,7 @@
     "removeMember": "Poista {{callsign}}",
     "revoked": "Mitätöity",
     "notUser": "Ei Deploy App -käyttäjä",
-    "inNetNow": "Verkossa nyt",
+    "inNetNow": "Verkossa nyt:",
     "onlineCount": "{{count}} verkossa nyt",
     "isOnline": "linjoilla",
     "isOffline": "ei linjoilla",
