@@ -1,0 +1,145 @@
+"""The mumblermapi integration API"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from mumblermapi.api import Settings, create_app
+
+RMAPI = "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
+AGENT = "murmur.app-mumble.serviceaccount.identity.linkerd.cluster.local"
+TRAEFIK = "traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local"
+PLAN = "channels:\n  - name: 10\n    description: Alfa\n    channels:\n      - name: 101\n"
+
+
+def as_(identity: str) -> dict[str, str]:
+    """How a caller arrives in the mesh: services by Linkerd identity, people through Traefik with their cert DN"""
+    if "." in identity:
+        return {"l5d-client-id": identity}
+    return {"l5d-client-id": TRAEFIK, "X-ClientCert-DN": f"CN={identity}"}
+
+
+def user(callsign: str) -> dict[str, str]:
+    """A UserCRUDRequest body"""
+    return {"uuid": f"uuid-{callsign}", "callsign": callsign, "x509cert": ""}
+
+
+@pytest.fixture(name="client")
+def client_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    """An app with a manifest, an empty store and the 2022-style seed plan, configured as in the cluster"""
+    monkeypatch.setenv("MTLS_TRUST_L5D", "1")
+    monkeypatch.setenv("MTLS_REQUIRE_L5D", "1")
+    monkeypatch.setenv("MTLS_TRUSTED_INGRESS_IDENTITIES", TRAEFIK)
+    manifest = tmp_path / "kraftwerk-init.json"
+    manifest.write_text(json.dumps({"rasenmaeher": {"certcn": RMAPI}}))
+    seed = tmp_path / "channels.yaml"
+    seed.write_text(PLAN)
+    settings = Settings(manifest=manifest, database=tmp_path / "db.sqlite", seed_plan=seed, agent_identity=AGENT)
+    client = TestClient(create_app(settings))
+    for callsign in ("VOICE1", "VOICE3"):
+        assert client.post("/api/v1/users/created", json=user(callsign), headers=as_(RMAPI)).json()["success"]
+    client.post("/api/v1/users/promoted", json=user("VOICE1"), headers=as_(RMAPI))
+    return client
+
+
+def test_user_events_only_from_rmapi(client: TestClient) -> None:
+    """Anyone but rmapi is refused, and an unauthenticated caller too"""
+    assert client.post("/api/v1/users/promoted", json=user("VOICE3"), headers=as_("VOICE3")).status_code == 403
+    assert client.post("/api/v1/users/created", json=user("X")).status_code == 403
+
+
+def test_agent_state_and_versions(client: TestClient) -> None:
+    """The agent gets the seeded tree, then 304 until something changes"""
+    assert client.get("/api/v1/agent/state", headers=as_("VOICE1")).status_code == 403
+    first = client.get("/api/v1/agent/state", headers=as_(AGENT))
+    state = first.json()
+    assert state["refused"] == []
+    assert [c["name"] for c in state["units"]] == ["10"]
+    assert state["units"][0]["children"][0]["name"] == "101"
+    etag = first.headers["ETag"]
+    assert client.get("/api/v1/agent/state", headers=as_(AGENT) | {"If-None-Match": etag}).status_code == 304
+    client.post("/api/v1/users/revoked", json=user("VOICE3"), headers=as_(RMAPI))
+    changed = client.get("/api/v1/agent/state", headers=as_(AGENT) | {"If-None-Match": etag})
+    assert changed.status_code == 200
+    assert changed.json()["refused"] == ["VOICE3"]
+
+
+def test_admin_channel_management(client: TestClient) -> None:
+    """Admins manage channels and members; others may not"""
+    assert client.get("/api/v1/admin/channels", headers=as_("VOICE3")).status_code == 403
+    tree = client.get("/api/v1/admin/channels", headers=as_("VOICE1")).json()
+    squad = tree[0]["children"][0]["id"]
+    assert client.put(f"/api/v1/admin/channels/{squad}/members/VOICE3", headers=as_("VOICE1")).status_code == 200
+    assert client.put(f"/api/v1/admin/channels/{squad}/members/GHOST", headers=as_("VOICE1")).status_code == 404
+    assert client.put("/api/v1/admin/channels/999/members/VOICE3", headers=as_("VOICE1")).status_code == 404
+    tree = client.get("/api/v1/admin/channels", headers=as_("VOICE1")).json()
+    assert tree[0]["children"][0]["members"] == ["VOICE3"]
+    assert client.delete(f"/api/v1/admin/channels/{squad}/members/VOICE3", headers=as_("VOICE1")).status_code == 200
+    assert client.delete("/api/v1/admin/channels/999/members/VOICE3", headers=as_("VOICE1")).status_code == 404
+
+    new = client.post(
+        "/api/v1/admin/channels", json={"name": "07 TJ", "description": "Tulenjohto"}, headers=as_("VOICE1")
+    )
+    assert new.status_code == 200
+    assert client.post("/api/v1/admin/channels", json={"name": "07 TJ"}, headers=as_("VOICE1")).status_code == 400
+    assert client.post("/api/v1/admin/channels", json={"name": "a/b"}, headers=as_("VOICE1")).status_code == 400
+    assert client.delete(f"/api/v1/admin/channels/{new.json()['id']}", headers=as_("VOICE1")).status_code == 200
+    assert client.delete("/api/v1/admin/channels/999", headers=as_("VOICE1")).status_code == 404
+
+
+def test_plan_export_and_import(client: TestClient) -> None:
+    """Channel plans go out and come in as the 2022 YAML schema"""
+    exported = client.get("/api/v1/admin/channels/export", headers=as_("VOICE1")).text
+    assert "name: '10'" in exported and "name: '101'" in exported
+    added = client.post(
+        "/api/v1/admin/channels/import", content="channels:\n  - name: 20\n  - name: 10\n", headers=as_("VOICE1")
+    )
+    assert added.json() == {"created": 1}
+    bad = client.post("/api/v1/admin/channels/import", content="nets: []", headers=as_("VOICE1"))
+    assert bad.status_code == 400
+
+
+def test_voice_off_for_one_callsign(client: TestClient) -> None:
+    """Disabling voice refuses the callsign without revoking it"""
+    users = client.get("/api/v1/admin/users", headers=as_("VOICE1")).json()
+    assert [u["callsign"] for u in users] == ["VOICE1", "VOICE3"]
+    assert all(u["uuid"] is None for u in users)
+    assert (
+        client.put("/api/v1/admin/users/VOICE3/voice", json={"enabled": False}, headers=as_("VOICE1")).status_code
+        == 200
+    )
+    assert (
+        client.put("/api/v1/admin/users/GHOST/voice", json={"enabled": False}, headers=as_("VOICE1")).status_code == 404
+    )
+    assert client.get("/api/v1/agent/state", headers=as_(AGENT)).json()["refused"] == ["VOICE3"]
+    client.put("/api/v1/admin/users/VOICE3/voice", json={"enabled": True}, headers=as_("VOICE1"))
+    assert client.get("/api/v1/agent/state", headers=as_(AGENT)).json()["refused"] == []
+
+
+def test_demoted_and_revoked_admins_lose_access(client: TestClient) -> None:
+    """Admin rights follow rmapi"""
+    client.post("/api/v1/users/demoted", json=user("VOICE1"), headers=as_(RMAPI))
+    assert client.get("/api/v1/admin/channels", headers=as_("VOICE1")).status_code == 403
+    client.post("/api/v1/users/promoted", json=user("VOICE1"), headers=as_(RMAPI))
+    client.put("/api/v1/users/updated", json=user("VOICE1"), headers=as_(RMAPI))
+    assert client.get("/api/v1/admin/channels", headers=as_("VOICE1")).status_code == 200
+    client.post("/api/v1/users/revoked", json=user("VOICE1"), headers=as_(RMAPI))
+    assert client.get("/api/v1/admin/channels", headers=as_("VOICE1")).status_code == 403
+
+
+def test_public_endpoints(client: TestClient) -> None:
+    """Health and descriptions need no identity"""
+    assert client.get("/api/v1/healthcheck").json()["healthy"] is True
+    assert client.get("/api/v1/description/fi").json()["shortname"] == "mumble"
+    assert client.get("/api/v1/description/de").status_code == 404
+
+
+def test_mesh_identity(client: TestClient) -> None:
+    """Without a Linkerd identity nobody is anyone, not even with a forged DN header"""
+    assert client.get("/api/v1/admin/channels", headers={"X-ClientCert-DN": "CN=VOICE1"}).status_code == 403
+    forged_via_other_service = {"l5d-client-id": AGENT, "X-ClientCert-DN": "CN=VOICE1"}
+    assert client.get("/api/v1/admin/channels", headers=forged_via_other_service).status_code == 403
