@@ -139,9 +139,6 @@ export function MemberPicker({
           {t("admin.noCallsign")}
         </p>
       )}
-      {node.rule.kind === "open" && (
-        <p className={ui.MUTED_XS}>{t("admin.firstMember")}</p>
-      )}
     </div>
   );
 }

@@ -172,6 +172,10 @@ export const VIEW_INNER = "space-y-3 py-4 text-sm";
 export const PANEL_DESC = "break-words text-muted-foreground";
 export const DETAIL_BODY = "space-y-3";
 export const DETAIL_SPLIT = "border-t border-border pt-3";
+// Who may use the open net: a segmented radio group, styled like the tabs; each option is over 44 px tall
+export const SEG =
+  "inline-flex h-12 w-full items-center rounded-lg bg-muted p-px";
+export const SEG_OPT = `inline-flex h-[calc(100%-1px)] min-w-0 grow items-center justify-center whitespace-nowrap rounded-md px-1.5 text-xs font-medium transition-colors ${DISABLED} ${FOCUS}`;
 export const ACCESS_LINE =
   "flex items-start gap-1.5 text-xs text-muted-foreground";
 export const ACCESS_ICON = "mt-0.5 size-3.5 shrink-0";

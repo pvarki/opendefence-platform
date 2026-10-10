@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { api } from "../api";
+import { api, type Access } from "../api";
 import { NS, RAW } from "../i18n";
 import { ArrowLeft, CornerLeftUp, Flag, Lock, Plus, Trash, X } from "../icons";
 import {
@@ -38,6 +38,71 @@ function AccessLine({ rule }: { rule: Rule }) {
       {Icon && <Icon className={ui.ACCESS_ICON} />}
       {ruleSentence(t, rule)}
     </p>
+  );
+}
+
+const CHOICES: [Access, string][] = [
+  ["open", "admin.choiceOpen"],
+  ["invite", "admin.choiceInvite"],
+  ["inherit", "admin.choiceInherit"],
+];
+
+// Open, members only, or (below the top level) as the net above. Arrow keys move and choose, as in any
+// radio group.
+function AccessChoice({ node, ctx }: { node: NetNode; ctx: TreeCtx }) {
+  const { t } = useTranslation(NS);
+  const { id, access } = node.channel;
+  const key = `acc:${id}`;
+  const choices = node.depth ? CHOICES : CHOICES.slice(0, 2);
+  const current = choices.some(([value]) => value === access) ? access : "open";
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const choose = (next: Access) => {
+    ctx.setMode("view");
+    if (next !== current) {
+      void ctx.run(key, () => api.editChannel(id, { access: next }));
+    }
+  };
+  return (
+    <div
+      role="radiogroup"
+      aria-label={t("admin.accessLabel")}
+      className={ui.SEG}
+      onKeyDown={(event) => {
+        const step = {
+          ArrowRight: 1,
+          ArrowDown: 1,
+          ArrowLeft: -1,
+          ArrowUp: -1,
+        }[event.key];
+        if (step === undefined) return;
+        event.preventDefault();
+        const at = choices.findIndex(([value]) => value === current);
+        const next = (at + step + choices.length) % choices.length;
+        buttons.current[next]?.focus();
+        choose(choices[next][0]);
+      }}
+    >
+      {choices.map(([value, label], index) => (
+        <button
+          key={value}
+          ref={(button) => {
+            buttons.current[index] = button;
+          }}
+          type="button"
+          role="radio"
+          aria-checked={value === current}
+          aria-disabled={ctx.pending.has(key) || undefined}
+          tabIndex={value === current ? 0 : -1}
+          className={ui.cx(
+            ui.SEG_OPT,
+            value === current ? ui.TAB_ON : ui.TAB_OFF,
+          )}
+          onClick={() => choose(value)}
+        >
+          {t(label)}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -252,8 +317,18 @@ export function NetDetails({
           (ctx.wide || hasDesc) && ui.DETAIL_SPLIT,
         )}
       >
-        <AccessLine rule={node.rule} />
-        {last !== null ? (
+        <AccessChoice node={node} ctx={ctx} />
+        {/* The sentence only where the choice alone does not say it all: whose members, or which net */}
+        {(channel.access === "inherit" || node.rule.kind === "membersPlus") && (
+          <AccessLine rule={node.rule} />
+        )}
+        {channel.access !== "invite" ? (
+          members.length > 0 && (
+            <p className={ui.MUTED_XS}>
+              {t("admin.membersKept", { count: members.length })}
+            </p>
+          )
+        ) : last !== null ? (
           <InlineConfirm
             text={
               node.rule.kind === "membersPlus"
@@ -323,7 +398,7 @@ export function NetDetails({
             )}
           </div>
         )}
-        {mode === "picker" && (
+        {mode === "picker" && channel.access === "invite" && (
           <MemberPicker
             node={node}
             ctx={ctx}
