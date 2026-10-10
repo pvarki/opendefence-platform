@@ -1,6 +1,6 @@
 # The standard company channel plan (2022 schema), offered to admins as a template; never applied by itself.
 name: Komppanian vakiokanavasuunnitelma
-description: Tehtäväkanavat, komppanian johto, tulenjohto ja Guard
+description: Tehtäväkanavat, komppanian johto, tulenjohto ja yleiskanava
 channels:
 - name: 00 Tehtäväkanavat
   description: "Tilannepäivystys ja käskettäessä käyttöön otettavat tehtäväkanavat"
@@ -15,6 +15,6 @@ channels:
   description: "Komppanian johto"
 - name: 07 TJ
   description: "Tulenjohto"
-- name: Guard
-  description: "Hätä- ja yleiskanava, avoin kaikille"
+- name: General
+  description: "Yleiskanava, avoin kaikille"
   access: open
