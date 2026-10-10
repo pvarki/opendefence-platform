@@ -21,7 +21,7 @@ from libpvarki.logging import init_logging
 from .authenticator import Authenticator
 from .channels import ExistingChannel, desired_tree, load_plan, prune, reconcile
 from .config import AgentConfig
-from .enforce import Acl, Session, acl_of, plan, violations
+from .enforce import Acl, Session, acl_of, combine, plan, violations
 from .identity import CertVerifier
 from .ocsp import OcspChecker
 from .policy import Policy, PolicySource, from_plan
@@ -131,20 +131,25 @@ def _set_acl(mumble: ModuleType, server: Any, channel_id: int, acl: Acl) -> None
 
 
 def _enforce(mumble: ModuleType, server: Any, policy: Policy, ids: UserIds, units: bool) -> None:
-    """Make Murmur match the policy. Until the policy is known, Units/ is left as it is."""
+    """Make Murmur match the policy. Until the policy is known, Units/ and Missions/ are left as they are."""
     channels = IceChannels(server)
-    created = reconcile(channels, desired_tree(policy.specs() if units else ()))
+    created = reconcile(channels, desired_tree(policy.specs(), policy.mission_specs()) if units else desired_tree(()))
     if created:
         LOGGER.info("Created channels: %s", ", ".join(created))
     if not units:
         return
     existing = channels.channels()
-    units_root = next(c.id for c in existing if c.parent == 0 and c.name == "Units")
-    removed = prune(channels, policy.specs(), units_root, "/Units")
+    roots = {c.name: c.id for c in existing if c.parent == 0}
+    removed = prune(channels, policy.specs(), roots["Units"], "/Units")
+    removed += prune(channels, policy.mission_specs(), roots["Missions"], "/Missions")
     if removed:
         LOGGER.info("Removed channels: %s", ", ".join(removed))
         existing = channels.channels()
-    access = plan(policy, existing, units_root, ids.names())
+    names = ids.names()
+    access = combine(
+        plan(policy.units, existing, roots["Units"], names),
+        plan(policy.missions, existing, roots["Missions"], names),
+    )
     for channel_id, acl in access.acls.items():
         if acl_of(*server.getACL(channel_id)) != acl:
             _set_acl(mumble, server, channel_id, acl)

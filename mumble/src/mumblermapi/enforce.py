@@ -67,7 +67,7 @@ class Access:
     admitted: dict[int, frozenset[str]]  # every channel inside a restricted net: callsigns (username form) let in
 
 
-def plan(policy: Policy, channels: list[ExistingChannel], units_root: int, names: Mapping[str, int]) -> Access:
+def plan(units: tuple[Unit, ...], channels: list[ExistingChannel], root: int, names: Mapping[str, int]) -> Access:
     """What Murmur should enforce. names maps every username the authenticator has seen to its user id.
 
     A net with members admits them and everyone its restricted parent nets admit, so platoon members can use
@@ -86,7 +86,7 @@ def plan(policy: Policy, channels: list[ExistingChannel], units_root: int, names
                 restricted[channel_id] = admitted
             walk(unit.children, channel_id, admitted)
 
-    walk(policy.units, units_root, frozenset())
+    walk(units, root, frozenset())
 
     children: dict[int, list[ExistingChannel]] = {}
     for channel in channels:
@@ -109,8 +109,16 @@ def plan(policy: Policy, channels: list[ExistingChannel], units_root: int, names
                 )
             spread(channel.id, here)
 
-    spread(units_root, None)
+    spread(root, None)
     return Access(acls=acls, admitted=admitted)
+
+
+def combine(*parts: Access) -> Access:
+    """Several branches' rules as one; their channels never overlap"""
+    return Access(
+        acls={k: v for part in parts for k, v in part.acls.items()},
+        admitted={k: v for part in parts for k, v in part.admitted.items()},
+    )
 
 
 @dataclass(frozen=True)

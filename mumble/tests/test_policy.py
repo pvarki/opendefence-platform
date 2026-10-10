@@ -28,6 +28,7 @@ STATE = {
         },
         {"id": 4, "name": "07 TJ", "description": "", "members": [], "children": []},
     ],
+    "missions": [{"name": "RECON", "members": ["VOICE1", "VOICE3"]}],
 }
 
 
@@ -40,6 +41,9 @@ def test_parse_state() -> None:
         ChannelSpec("10", "Alfa", (ChannelSpec("101"), ChannelSpec("102"))),
         ChannelSpec("07 TJ"),
     )
+    assert policy.mission_specs() == (ChannelSpec("RECON"),)
+    assert policy.missions[0].members == {"VOICE1", "VOICE3"}
+    assert parse_state({"version": 1}).missions == ()
 
 
 @pytest.mark.parametrize(

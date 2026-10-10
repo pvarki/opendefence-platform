@@ -81,10 +81,11 @@ def load_plan(path: Path) -> tuple[ChannelSpec, ...]:
     return parse_plan(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 
-def desired_tree(units: tuple[ChannelSpec, ...]) -> tuple[ChannelSpec, ...]:
-    """Units/ from the plan, plus the fixed Teams/ and Roles/ branches"""
+def desired_tree(units: tuple[ChannelSpec, ...], missions: tuple[ChannelSpec, ...] = ()) -> tuple[ChannelSpec, ...]:
+    """Units/ from the plan and Missions/ from TAK, plus the fixed Teams/ and Roles/ branches"""
     return (
         ChannelSpec("Units", "Organisation nets", units),
+        ChannelSpec("Missions", "TAK missions, for their subscribers", missions),
         ChannelSpec("Teams", "ATAK team colours", tuple(ChannelSpec(colour) for colour in TEAM_COLOURS)),
         ChannelSpec("Roles", "ATAK roles", tuple(ChannelSpec(role) for role in ROLES)),
     )

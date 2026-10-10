@@ -64,9 +64,11 @@ def test_parse_plan_rejects(data: object, match: str) -> None:
 
 
 def test_desired_tree() -> None:
-    """Units/ carries the plan; Teams/ and Roles/ are fixed"""
-    units, teams, roles = desired_tree((ChannelSpec("10"),))
+    """Units/ carries the plan and Missions/ TAK's missions; Teams/ and Roles/ are fixed"""
+    units, missions, teams, roles = desired_tree((ChannelSpec("10"),), (ChannelSpec("RECON"),))
     assert units == ChannelSpec("Units", "Organisation nets", (ChannelSpec("10"),))
+    assert missions.name == "Missions" and missions.children == (ChannelSpec("RECON"),)
+    assert desired_tree(())[1].children == ()
     assert [c.name for c in teams.children] == list(TEAM_COLOURS)
     assert len(TEAM_COLOURS) == 14
     assert [c.name for c in roles.children] == list(ROLES)

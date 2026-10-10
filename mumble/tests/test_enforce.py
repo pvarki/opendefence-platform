@@ -5,7 +5,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from mumblermapi.channels import ExistingChannel
-from mumblermapi.enforce import OPEN, Access, Actions, Session, acl_of, members_only, plan, violations
+from mumblermapi.enforce import OPEN, Access, Actions, Session, acl_of, combine, members_only, plan, violations
 from mumblermapi.policy import Policy, Unit
 
 CHANNELS = [
@@ -37,7 +37,7 @@ NAMES = {"LEADER---vs1": 1, "LEADER---vs2": 2, "ALPHA_1---vs1": 3, "BRAVO_2---vs
 
 def test_plan() -> None:
     """Members get their nets and their sub-nets; open nets get no rules; temporary channels are left to Murmur"""
-    access = plan(POLICY, CHANNELS, units_root=1, names=NAMES)
+    access = plan(POLICY.units, CHANNELS, root=1, names=NAMES)
     assert access.acls == {2: members_only([1, 2]), 3: members_only([1, 2, 3]), 4: OPEN, 5: OPEN}
     assert access.admitted == {
         2: {"LEADER"},
@@ -69,7 +69,7 @@ def test_acl_of_matches_what_was_set() -> None:
 
 def test_violations() -> None:
     """Refused callsigns are kicked; others leave nets and stop listening to nets that do not admit them"""
-    access = plan(POLICY, CHANNELS, units_root=1, names=NAMES)
+    access = plan(POLICY.units, CHANNELS, root=1, names=NAMES)
     sessions = [
         Session(10, "LEADER---vs1", 3),
         Session(11, "ALPHA_1---vs1", 2),
@@ -84,3 +84,16 @@ def test_violations() -> None:
 def test_nothing_to_do_without_rules() -> None:
     """A policy from a plan file restricts nobody"""
     assert violations(Policy(), Access(acls={}, admitted={}), [Session(1, "X---vs1", 2)], {}) == Actions()
+
+
+def test_mission_nets_admit_subscribers() -> None:
+    """A mission net admits its subscribers' every slot; the branches combine without touching each other"""
+    channels = [*CHANNELS, ExistingChannel(8, 0, "Missions"), ExistingChannel(9, 8, "RECON")]
+    missions = (Unit(0, "RECON", members=frozenset({"ALPHA 1", "BRAVO 2"})),)
+    access = combine(
+        plan(POLICY.units, channels, root=1, names=NAMES),
+        plan(missions, channels, root=8, names=NAMES),
+    )
+    assert access.acls[9] == members_only([3, 4])
+    assert access.admitted[9] == {"ALPHA_1", "BRAVO_2"}
+    assert access.acls[2] == members_only([1, 2])

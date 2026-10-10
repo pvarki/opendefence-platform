@@ -27,11 +27,12 @@ class Unit:
 
 @dataclass(frozen=True)
 class Policy:
-    """Refused callsigns and the Units/ tree"""
+    """Refused callsigns, the Units/ tree, and TAK missions with their subscribers as members"""
 
     version: int = 0
     refused: frozenset[str] = frozenset()
     units: tuple[Unit, ...] = ()
+    missions: tuple[Unit, ...] = ()
 
     def refuses(self, callsign: str) -> bool:
         """Revoked in rmapi, or voice turned off by an admin"""
@@ -44,6 +45,10 @@ class Policy:
             return ChannelSpec(unit.name, unit.description, tuple(spec(c) for c in unit.children))
 
         return tuple(spec(u) for u in self.units)
+
+    def mission_specs(self) -> tuple[ChannelSpec, ...]:
+        """The Missions/ nets, for the reconciler"""
+        return tuple(ChannelSpec(m.name) for m in self.missions)
 
 
 def _unit(data: object) -> Unit:
@@ -66,13 +71,14 @@ def parse_state(data: object) -> Policy:
     """mumblermapi's /api/v1/agent/state document"""
     if not isinstance(data, dict):
         raise TypeError("state is not an object")
-    refused, units = data.get("refused", []), data.get("units", [])
-    if not isinstance(refused, list) or not isinstance(units, list):
+    refused, units, missions = data.get("refused", []), data.get("units", []), data.get("missions", [])
+    if not isinstance(refused, list) or not isinstance(units, list) or not isinstance(missions, list):
         raise TypeError("malformed state")
     return Policy(
         version=int(data["version"]),
         refused=frozenset(str(r) for r in refused),
         units=tuple(_unit(u) for u in units),
+        missions=tuple(_unit({"id": 0} | m) for m in missions if isinstance(m, dict)),
     )
 
 
