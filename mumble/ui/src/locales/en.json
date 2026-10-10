@@ -123,6 +123,7 @@
     "denied": "You may not enter that net.",
     "hold": "Hold and talk",
     "transmitting": "Transmitting…",
+    "speaking": "Talking: {{names}}",
     "key": "PTT key:",
     "space": "Space",
     "changeKey": "Change",

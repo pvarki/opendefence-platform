@@ -123,6 +123,7 @@
     "denied": "Du får inte gå in i det här nätet.",
     "hold": "Håll in och tala",
     "transmitting": "Du sänder…",
+    "speaking": "Talar: {{names}}",
     "key": "PTT-tangent:",
     "space": "Mellanslag",
     "changeKey": "Byt",

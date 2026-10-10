@@ -123,6 +123,7 @@
     "denied": "Et pääse tähän verkkoon.",
     "hold": "Pidä painettuna ja puhu",
     "transmitting": "Lähetät…",
+    "speaking": "Puhuu: {{names}}",
     "key": "PTT-näppäin:",
     "space": "Välilyönti",
     "changeKey": "Vaihda",

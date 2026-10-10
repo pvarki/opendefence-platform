@@ -24,7 +24,7 @@ import type { Binding } from "./ptt";
 
 // Held down with a thumb or a whole hand: no selection, callout or scrolling may start from it
 const PTT_STYLE: CSSProperties = {
-  height: "7rem",
+  height: "6rem",
   touchAction: "none",
   userSelect: "none",
   WebkitUserSelect: "none",
@@ -180,10 +180,20 @@ function Connected({
   const { t } = useTranslation(NS);
   const me = s.self === null ? undefined : s.people.get(s.self);
   const here = me ? netPath(s.nets, me.channel) : "";
+  // The group in the user's language: "Yksiköt › General"
+  const [group, ...rest] = here.split(" › ");
+  const hereLabel = [
+    t(`talk.group.${group}`, { defaultValue: group }),
+    ...rest,
+  ].join(" › ");
   const rows = netRows(s.nets, s.people);
   const around = [...s.people.values()]
     .filter((p) => me && p.channel === me.channel && me.channel !== 0)
     .sort((a, b) => a.name.localeCompare(b.name));
+  // Who is heard now, by callsign; named again by the button, where a phone always shows it
+  const speaking = around
+    .filter((p) => p.session !== s.self && s.talking.has(p.session))
+    .map((p) => callsignOf(p.name));
   const press = (on: boolean) => client.talk(on);
 
   return (
@@ -206,7 +216,7 @@ function Connected({
       </div>
 
       <p className={ui.TALK_HERE}>
-        {here ? t("talk.inNet", { net: here, ...RAW }) : t("talk.pickNet")}
+        {here ? t("talk.inNet", { net: hereLabel, ...RAW }) : t("talk.pickNet")}
       </p>
       {me?.suppress && <p className={ui.MUTED_XS}>{t("talk.listenOnly")}</p>}
       {s.denied !== null && (
@@ -215,36 +225,6 @@ function Connected({
           <p className={ui.NOTICE_TEXT}>{s.denied || t("talk.denied")}</p>
         </div>
       )}
-
-      <button
-        type="button"
-        aria-pressed={s.transmitting}
-        disabled={!here}
-        className={ui.cx(
-          ui.TALK_PTT,
-          s.transmitting ? ui.TALK_PTT_ON : ui.TALK_PTT_OFF,
-        )}
-        style={PTT_STYLE}
-        onPointerDown={(e) => {
-          if (e.button !== 0) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          press(true);
-        }}
-        onPointerUp={() => press(false)}
-        onPointerCancel={() => press(false)}
-        onLostPointerCapture={() => press(false)}
-        onContextMenu={(e) => e.preventDefault()}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.repeat) press(true);
-        }}
-        onKeyUp={(e) => {
-          if (e.key === "Enter") press(false);
-        }}
-      >
-        <Mic className={ui.TALK_PTT_ICON} />
-        {s.transmitting ? t("talk.transmitting") : t("talk.hold")}
-      </button>
-      <KeyLine binding={binding} choosing={choosing} choose={choose} />
 
       {around.length > 0 && (
         <div className={ui.CHIPS_ROW} aria-label={t("talk.inThisNet")}>
@@ -300,6 +280,46 @@ function Connected({
           ),
         )}
       </nav>
+
+      <div className={ui.TALK_PTT_BAR}>
+        <p className={ui.TALK_SPEAKING} aria-live="polite">
+          {speaking.length > 0 && (
+            <>
+              <span className={ui.DOT_ON} />
+              {t("talk.speaking", { names: speaking.join(", "), ...RAW })}
+            </>
+          )}
+        </p>
+        <button
+          type="button"
+          aria-pressed={s.transmitting}
+          disabled={!here}
+          className={ui.cx(
+            ui.TALK_PTT,
+            s.transmitting ? ui.TALK_PTT_ON : ui.TALK_PTT_OFF,
+          )}
+          style={PTT_STYLE}
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            press(true);
+          }}
+          onPointerUp={() => press(false)}
+          onPointerCancel={() => press(false)}
+          onLostPointerCapture={() => press(false)}
+          onContextMenu={(e) => e.preventDefault()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.repeat) press(true);
+          }}
+          onKeyUp={(e) => {
+            if (e.key === "Enter") press(false);
+          }}
+        >
+          <Mic className={ui.TALK_PTT_ICON} />
+          {s.transmitting ? t("talk.transmitting") : t("talk.hold")}
+        </button>
+        <KeyLine binding={binding} choosing={choosing} choose={choose} />
+      </div>
     </>
   );
 }
