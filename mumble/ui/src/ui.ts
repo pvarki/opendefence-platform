@@ -56,8 +56,8 @@ export const CHIP =
 export const CHIP_X =
   "inline-flex h-8 items-center gap-1.5 rounded-full border border-border/50 bg-muted/50 pl-3 text-xs";
 export const CHIP_X_BTN = `${HIT} inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground ${DISABLED} ${FOCUS}`;
-export const CHIP_ADD = `inline-flex h-10 items-center gap-1 rounded-full border border-dashed border-input px-3 text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground ${FOCUS}`;
-export const CHIP_PICK = `inline-flex h-10 items-center gap-1.5 rounded-full border bg-muted/50 px-3 text-xs hover:bg-muted ${DISABLED} ${FOCUS}`;
+export const CHIP_ADD = `${HIT} inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-input px-3 text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground ${FOCUS}`;
+export const CHIP_PICK = `${HIT} inline-flex h-8 items-center gap-1.5 rounded-full border bg-muted/50 px-3 text-xs hover:bg-muted ${DISABLED} ${FOCUS}`;
 export const CHIP_PICK_FIRST = "border-primary";
 export const CHIP_PICK_REST = "border-border/50";
 export const CHIP_DIM = "opacity-50";
