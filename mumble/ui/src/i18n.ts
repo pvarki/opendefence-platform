@@ -13,3 +13,7 @@ export async function addTranslations(i18n: I18n): Promise<void> {
   i18n.addResourceBundle("sv", NS, sv, true, true);
   await i18n.loadNamespaces(NS);
 }
+
+// React escapes text itself; i18next's own HTML escaping would show names, callsigns and server messages
+// with entities such as &quot;.
+export const RAW = { interpolation: { escapeValue: false } } as const;
