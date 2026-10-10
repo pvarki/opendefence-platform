@@ -17,6 +17,9 @@ images:
 - name: mumble-integration-image
   newName: ghcr.io/pvarki/mumble-integration
   newTag: 1.0.0-261028
+- name: voice-gateway-image
+  newName: ghcr.io/pvarki/voice-gateway-server
+  newTag: 1.0.0-261028
 
 configMapGenerator:
 # The product manifest every Deploy App product gets
@@ -27,3 +30,8 @@ configMapGenerator:
 - name: mumblermapi-config
   literals:
   - MUMBLERMAPI_TAK_SERVER_NAME=tak.localmaeher.dev.pvarki.fi
+# Browsers open voice from rmui's page only, and the gateway dials Murmur by the name on its certificate.
+- name: voice-gateway-config
+  literals:
+  - GATEWAY_ORIGIN=https://mtls.localmaeher.dev.pvarki.fi
+  - GATEWAY_MURMUR_NAME=tak.localmaeher.dev.pvarki.fi

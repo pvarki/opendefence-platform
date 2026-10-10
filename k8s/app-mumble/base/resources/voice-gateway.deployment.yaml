@@ -1,0 +1,83 @@
+# Lets browsers into Murmur: a WebSocket from rmui's origin, through Traefik's mTLS chain, logged in to
+# Murmur with the gateway's own certificate and a mumblermapi ticket (VOICE-PLAN §4.10).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: voice-gateway
+  labels:
+    app: voice-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: voice-gateway
+  template:
+    metadata:
+      labels:
+        app: voice-gateway
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
+        # Murmur's port skips Murmur's proxy, so the gateway's own TLS goes to it directly.
+        config.linkerd.io/skip-outbound-ports: "64738"
+    spec:
+      serviceAccountName: voice-gateway
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: voice-gateway
+        image: voice-gateway-image
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 65532
+          runAsGroup: 65532
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        envFrom:
+        - configMapRef:
+            name: voice-gateway-config
+        ports:
+        - containerPort: 8080
+          name: ws
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: ws
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: ws
+          initialDelaySeconds: 5
+          periodSeconds: 30
+        volumeMounts:
+        - name: gateway-tls
+          mountPath: /certs
+          readOnly: true
+        - name: trust-bundle
+          mountPath: /trust
+          readOnly: true
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "32Mi"
+          limits:
+            memory: "128Mi"
+      volumes:
+      - name: gateway-tls
+        secret:
+          secretName: voice-gateway-tls
+          items:
+          - key: tls.crt
+            path: tls.crt
+          - key: tls.key
+            path: tls.key
+      - name: trust-bundle
+        configMap:
+          # Murmur's certificate is from the platform CA
+          name: external-ca-bundle

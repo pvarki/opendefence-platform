@@ -1,0 +1,47 @@
+# The voice gateway's own CA (VOICE-PLAN §4.10). It signs the gateway's certificate and nothing else, so a
+# certificate chaining to it can only be the gateway's: murmur-agent lets that certificate fill browser slots
+# on a mumblermapi ticket, and nothing else. A namespaced issuer keeps other namespaces from using it.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: voice-gateway-ca
+spec:
+  isCA: true
+  commonName: OpenDefence Voice Gateway CA
+  secretName: voice-gateway-ca
+  duration: 87600h # 10 years: the gateway certificate below rotates, this anchor does not
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: selfsigned-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: voice-gateway-ca
+spec:
+  ca:
+    secretName: voice-gateway-ca
+---
+# The client certificate the gateway presents to Murmur
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: voice-gateway
+spec:
+  commonName: voice-gateway
+  secretName: voice-gateway-tls
+  usages:
+  - digital signature
+  - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  issuerRef:
+    name: voice-gateway-ca
+    kind: Issuer
+    group: cert-manager.io
