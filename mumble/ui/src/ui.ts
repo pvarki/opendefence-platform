@@ -58,7 +58,9 @@ export const DOT_RED = "size-2 shrink-0 rounded-full bg-red-500";
 export const CHIP =
   "inline-flex h-8 items-center gap-1.5 rounded-full border border-border/50 bg-muted/50 px-3 text-xs";
 export const CHIP_X =
-  "inline-flex h-8 items-center gap-1.5 rounded-full border border-border/50 bg-muted/50 pl-3 text-xs";
+  "inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full border border-border/50 bg-muted/50 pl-3 text-xs";
+// A long callsign shortens inside its chip rather than pushing the chip's x off a phone screen
+export const CHIP_TEXT = "truncate";
 export const CHIP_X_BTN = `${HIT} inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground ${DISABLED} ${FOCUS}`;
 export const CHIP_ADD = `${HIT} inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-input px-3 text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground ${FOCUS}`;
 export const CHIP_PICK = `${HIT} inline-flex h-8 items-center gap-1.5 rounded-full border bg-muted/50 px-3 text-xs hover:bg-muted ${DISABLED} ${FOCUS}`;

@@ -355,7 +355,7 @@ function NetPanel({
                     <span className={ui.SR}>{t("admin.isOnline")}</span>
                   </>
                 )}
-                {callsign}
+                <span className={ui.CHIP_TEXT}>{callsign}</span>
                 <button
                   type="button"
                   className={ui.CHIP_X_BTN}
