@@ -487,7 +487,8 @@ def client_data(user: UserCRUDRequest, store: StoreDep) -> dict[str, dict[str, A
     def walk(channels: list[Channel], path: str) -> None:
         for channel in channels:
             here = f"{path}/{channel.name}"
-            if user.callsign in channel.members:
+            # Kept members of a net that is not members-only are not let in by it
+            if channel.access == "invite" and user.callsign in channel.members:
                 nets.append(here)
             walk(channel.children, here)
 
