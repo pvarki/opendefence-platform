@@ -622,8 +622,9 @@ export function Admin() {
     setQuery(next);
   };
 
+  // The search would hide the form behind 'Ei osumia' and filter out the new net, so it is cleared first
   const openTopForm = () => {
-    focusRow(null);
+    search("");
     setOpen(null);
     setTopForm(true);
   };
