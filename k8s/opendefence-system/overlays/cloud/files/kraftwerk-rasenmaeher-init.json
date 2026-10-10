@@ -17,6 +17,11 @@
       "uri": "https://matrix.###ZARF_VAR_OPENDEFENCE_HOST###:9996/",
       "certcn": "matrix.app-matrix.serviceaccount.identity.linkerd.cluster.local"
     },
+    "mumble": {
+      "api": "http://mumblermapi.app-mumble.svc.cluster.local:8000/",
+      "uri": "https://mtls.###ZARF_VAR_OPENDEFENCE_HOST###/ui/mumble/",
+      "certcn": "mumblermapi.app-mumble.serviceaccount.identity.linkerd.cluster.local"
+    },
     "cryptpad": {
       "api": "https://rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
       "uri": "https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
