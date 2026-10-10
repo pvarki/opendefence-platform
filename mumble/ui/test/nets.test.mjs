@@ -20,6 +20,8 @@ const NETS = new Map([
   net(8, 7, "Guard"),
   net(9, 7, "RECON", false),
   net(10, 0, "Hidden", false),
+  net(11, 0, "Extra"), // not one of the known groups: after them
+  net(12, 11, "x"),
 ]);
 const PEOPLE = new Map([
   [
@@ -49,18 +51,20 @@ const PEOPLE = new Map([
 ]);
 
 describe("netRows", () => {
-  it("lists what the user may enter, with closed nets above them as context", () => {
+  it("lists what the user may enter, units first, with closed nets above them as context", () => {
     const rows = netRows(NETS, PEOPLE);
     assert.deepEqual(
       rows.map((r) => [r.path, r.depth, r.joinable, r.count]),
       [
-        ["Missions", 0, false, 0],
-        ["Missions › Guard", 1, true, 1],
         ["Units", 0, false, 0],
         ["Units › 00 Tehtäväkanavat", 1, false, 0],
         ["Units › 00 Tehtäväkanavat › 00A TIKE", 2, true, 2],
         ["Units › 2", 1, true, 0],
         ["Units › 10", 1, true, 0],
+        ["Missions", 0, false, 0],
+        ["Missions › Guard", 1, true, 1],
+        ["Extra", 0, false, 0],
+        ["Extra › x", 1, true, 0],
       ],
     );
   });

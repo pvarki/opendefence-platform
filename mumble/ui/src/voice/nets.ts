@@ -12,6 +12,13 @@ export interface NetRow {
 
 const byName = (a: Net, b: Net) =>
   a.name.localeCompare(b.name, undefined, { numeric: true });
+// The groups in the order people use them; anything else after them, by name
+const GROUPS = ["Units", "Missions", "Teams", "Roles"];
+const rank = (net: Net) => {
+  const i = GROUPS.indexOf(net.name);
+  return i < 0 ? GROUPS.length : i;
+};
+const byGroup = (a: Net, b: Net) => rank(a) - rank(b) || byName(a, b);
 
 // Every net this user may enter, with the nets above them for context, depth first. Murmur's root is left out.
 export function netRows(
@@ -30,20 +37,22 @@ export function netRows(
     counts.set(p.channel, (counts.get(p.channel) ?? 0) + 1);
 
   const walk = (parent: number, depth: number, above: string): NetRow[] =>
-    (children.get(parent) ?? []).sort(byName).flatMap((net) => {
-      const path = above ? `${above} › ${net.name}` : net.name;
-      const below = walk(net.id, depth + 1, path);
-      if (!net.canEnter && below.length === 0) return [];
-      const row = {
-        id: net.id,
-        name: net.name,
-        path,
-        depth,
-        joinable: net.canEnter && depth > 0,
-        count: counts.get(net.id) ?? 0,
-      };
-      return [row, ...below];
-    });
+    (children.get(parent) ?? [])
+      .sort(parent === 0 ? byGroup : byName)
+      .flatMap((net) => {
+        const path = above ? `${above} › ${net.name}` : net.name;
+        const below = walk(net.id, depth + 1, path);
+        if (!net.canEnter && below.length === 0) return [];
+        const row = {
+          id: net.id,
+          name: net.name,
+          path,
+          depth,
+          joinable: net.canEnter && depth > 0,
+          count: counts.get(net.id) ?? 0,
+        };
+        return [row, ...below];
+      });
   return walk(0, 0, "");
 }
 
