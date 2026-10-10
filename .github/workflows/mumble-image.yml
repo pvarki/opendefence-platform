@@ -1,13 +1,14 @@
-# Builds the mumble integration image (murmur-agent, mumblermapi and the UI remote) from mumble/.
-# Pull requests only build it; tags shaped like
-# mumble-vX.Y.Z publish ghcr.io/pvarki/mumble-integration:X.Y.Z for amd64 and arm64, keyless-signed
-# with cosign like the Zarf packages.
+# Builds the mumble integration image (murmur-agent, mumblermapi and the UI remote) from mumble/, and the
+# browser voice gateway from voice-gateway/. Pull requests only build them; tags shaped like
+# mumble-vX.Y.Z publish ghcr.io/pvarki/mumble-integration:X.Y.Z and ghcr.io/pvarki/voice-gateway:X.Y.Z for
+# amd64 and arm64, keyless-signed with cosign like the Zarf packages.
 name: Mumble Integration Image
 
 on:
   pull_request:
     paths:
     - mumble/**
+    - voice-gateway/**
     - .github/workflows/mumble-image.yml
   push:
     tags:
@@ -18,13 +19,19 @@ permissions:
   packages: write
   id-token: write
 
-env:
-  IMAGE: ghcr.io/pvarki/mumble-integration
-
 jobs:
   image:
-    name: Build murmur-agent image
+    name: Build ${{ matrix.image }}
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+        - image: mumble-integration
+          context: mumble
+        - image: voice-gateway
+          context: voice-gateway
+    env:
+      IMAGE: ghcr.io/pvarki/${{ matrix.image }}
     steps:
     - uses: actions/checkout@v6
 
@@ -54,7 +61,7 @@ jobs:
     - uses: docker/build-push-action@v6
       id: build
       with:
-        context: mumble
+        context: ${{ matrix.context }}
         platforms: linux/amd64,linux/arm64
         push: ${{ steps.meta.outputs.version != '' }}
         tags: ${{ env.IMAGE }}:${{ steps.meta.outputs.version || 'pr' }}
