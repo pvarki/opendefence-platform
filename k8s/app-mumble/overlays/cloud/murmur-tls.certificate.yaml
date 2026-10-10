@@ -1,0 +1,23 @@
+# Murmur is a mutual-TLS port on the TAK host, like TAK's CoT port, so it serves a deployment-CA certificate for
+# that name and no public one. Clients trust the CA from the TAK data package (tak-integration 1.17 and later)
+# or, in the OpenDefence plugin, from the chain of their own client certificate.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: murmur-tls
+spec:
+  secretName: murmur-tls
+  issuerRef:
+    name: external-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  commonName: tak.###ZARF_VAR_OPENDEFENCE_HOST###
+  dnsNames:
+  - tak.###ZARF_VAR_OPENDEFENCE_HOST###
+  usages:
+  - digital signature
+  - server auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always

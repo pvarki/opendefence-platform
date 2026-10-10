@@ -159,3 +159,9 @@ nodes:
     hostPort: 5349
     listenAddress: "0.0.0.0"
     protocol: TCP
+
+  # Mumble (app-mumble): NodePort 6473 on the standard Mumble port
+  - containerPort: 6473
+    hostPort: 64738
+    listenAddress: "0.0.0.0"
+    protocol: TCP

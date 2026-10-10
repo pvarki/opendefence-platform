@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: app-mumble
+
+resources:
+- ../../base
+- murmur-tls.certificate.yaml
+- murmur.service.yaml
+- mumblermapi.ingressroute.yaml
+
+images:
+# 1.6.870 terminates on the first login it did not register itself, so stay on 1.5 for external authentication.
+- name: murmur-image
+  newName: mumblevoip/mumble-server
+  newTag: v1.5.939
+- name: mumble-integration-image
+  newName: ghcr.io/pvarki/mumble-integration
+  newTag: 1.0.0-261028
+
+configMapGenerator:
+# The product manifest every Deploy App product gets
+- name: kraftwerk-init
+  files:
+  - files/kraftwerk-init.json
+# TAK's certificate carries tak.<domain>. Unused while mission nets are off (base mumblermapi.deployment.yaml).
+- name: mumblermapi-config
+  literals:
+  - MUMBLERMAPI_TAK_SERVER_NAME=tak.###ZARF_VAR_OPENDEFENCE_HOST###
