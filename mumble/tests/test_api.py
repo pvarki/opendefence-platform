@@ -68,6 +68,7 @@ def test_agent_state_and_versions(client: TestClient) -> None:
     changed = client.get("/api/v1/agent/state", headers=as_(AGENT) | {"If-None-Match": etag})
     assert changed.status_code == 200
     assert changed.json()["refused"] == ["VOICE3"]
+    assert changed.json()["missions"] == []
 
 
 def test_admin_channel_management(client: TestClient) -> None:

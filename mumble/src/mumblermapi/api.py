@@ -193,6 +193,7 @@ def agent_state(request: Request, store: StoreDep) -> Response:
         "version": int(version),
         "refused": sorted(u.callsign for u in all_users if u.revoked or u.voice_disabled),
         "units": [_channel_dict(c) for c in store.tree()],
+        "missions": [{"name": name, "members": sorted(members)} for name, members in sorted(store.missions().items())],
     }
     return Response(json.dumps(body), media_type="application/json", headers={"ETag": version})
 

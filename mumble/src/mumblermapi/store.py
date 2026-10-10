@@ -1,4 +1,4 @@
-"""mumblermapi's state: users from rmapi, the Units/ channel tree and its members"""
+"""mumblermapi's state: users from rmapi, the Units/ channel tree and its members, and TAK missions"""
 
 from __future__ import annotations
 
@@ -28,6 +28,12 @@ CREATE TABLE IF NOT EXISTS members (
     channel INTEGER NOT NULL,
     callsign TEXT NOT NULL,
     PRIMARY KEY (channel, callsign)
+);
+-- The last mission list read from TAK, with subscriber callsigns; kept while TAK cannot be reached
+CREATE TABLE IF NOT EXISTS mission_members (
+    mission TEXT NOT NULL,
+    callsign TEXT NOT NULL,
+    PRIMARY KEY (mission, callsign)
 );
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL);
 INSERT OR IGNORE INTO meta (key, value) VALUES ('version', 1);
@@ -190,6 +196,30 @@ class Store:
                 channel_id = int(row[0])
             created += self.import_plan(spec.children, channel_id)
         return created
+
+    # ---- missions
+    def missions(self) -> dict[str, frozenset[str]]:
+        """TAK missions and their subscribers, as last read"""
+        with self._lock:
+            rows = self._db.execute("SELECT mission, callsign FROM mission_members").fetchall()
+        result: dict[str, set[str]] = {}
+        for mission, callsign in rows:
+            result.setdefault(mission, set()).add(callsign)
+        return {mission: frozenset(members) for mission, members in result.items()}
+
+    def set_missions(self, missions: dict[str, frozenset[str]]) -> bool:
+        """Replace the missions; True, and a new version, only when something changed"""
+        wanted = {mission: members for mission, members in missions.items() if members}
+        if wanted == self.missions():
+            return False
+        with self._lock, self._db:
+            self._db.execute("DELETE FROM mission_members")
+            self._db.executemany(
+                "INSERT INTO mission_members (mission, callsign) VALUES (?, ?)",
+                [(mission, callsign) for mission, members in wanted.items() for callsign in members],
+            )
+            self._bump()
+        return True
 
     def is_empty(self) -> bool:
         """No channels yet"""

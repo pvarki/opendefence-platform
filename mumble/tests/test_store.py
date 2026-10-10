@@ -69,3 +69,16 @@ def test_persists(tmp_path: Path) -> None:
     first = Store(tmp_path / "state.db")
     first.add_channel("10")
     assert [c.name for c in Store(tmp_path / "state.db").tree()] == ["10"]
+
+
+def test_missions(tmp_path: Path) -> None:
+    """Missions are replaced as a whole; only a change bumps the version; missions without subscribers are dropped"""
+    store = Store(tmp_path / "db.sqlite")
+    before = store.version()
+    assert store.set_missions({"RECON": frozenset({"VOICE1", "VOICE3"}), "EMPTY": frozenset()})
+    assert store.missions() == {"RECON": frozenset({"VOICE1", "VOICE3"})}
+    assert store.version() == before + 1
+    assert not store.set_missions({"RECON": frozenset({"VOICE3", "VOICE1"})})
+    assert store.version() == before + 1
+    assert store.set_missions({})
+    assert store.missions() == {}
