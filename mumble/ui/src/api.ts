@@ -45,17 +45,25 @@ export interface Mission {
   members: string[];
 }
 
-// FastAPI's {"detail": "..."} reads better as just the sentence; null when the body has none
-function detail(body: string): string | null {
+// FastAPI's {"detail": "..."} reads better as just the sentence, and a validation error's list as its
+// messages; null when the body has neither
+export function detail(body: string): string | null {
   try {
     const parsed: unknown = JSON.parse(body);
-    if (
-      parsed &&
-      typeof parsed === "object" &&
-      "detail" in parsed &&
-      typeof parsed.detail === "string"
-    ) {
-      return parsed.detail;
+    if (!parsed || typeof parsed !== "object" || !("detail" in parsed)) {
+      return null;
+    }
+    const { detail: found } = parsed;
+    if (typeof found === "string") return found;
+    if (Array.isArray(found)) {
+      const messages = found
+        .map((item: unknown) =>
+          item && typeof item === "object" && "msg" in item
+            ? String(item.msg)
+            : "",
+        )
+        .filter(Boolean);
+      return messages.length ? messages.join("; ") : null;
     }
   } catch {
     // not JSON
