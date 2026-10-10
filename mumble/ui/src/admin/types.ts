@@ -2,7 +2,8 @@ import type { User } from "../api";
 import type { Derived } from "../paths";
 
 // What the one open net shows; { last } is the guard before removing the last member
-export type Mode = "view" | "picker" | "subnet" | "remove" | { last: string };
+export type Mode =
+  "view" | "picker" | "subnet" | "remove" | "edit" | { last: string };
 
 // key is 'u:<channel id>' for a unit net or 'm:<mission name>' for a mission
 export interface Open {

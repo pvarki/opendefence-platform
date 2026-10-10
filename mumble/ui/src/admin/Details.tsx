@@ -1,9 +1,19 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { api, type Access } from "../api";
+import { api, type Access, type ChannelEdit } from "../api";
 import { NS, RAW } from "../i18n";
-import { ArrowLeft, CornerLeftUp, Flag, Lock, Plus, Trash, X } from "../icons";
+import {
+  ArrowLeft,
+  CornerLeftUp,
+  Flag,
+  Loader,
+  Lock,
+  Pencil,
+  Plus,
+  Trash,
+  X,
+} from "../icons";
 import {
   ancestors,
   focusAfterRemove,
@@ -106,6 +116,91 @@ function AccessChoice({ node, ctx }: { node: NetNode; ctx: TreeCtx }) {
   );
 }
 
+// The open net's name and description; Enter in the name saves, Esc cancels
+function EditForm({
+  node,
+  ctx,
+  onDone,
+}: {
+  node: NetNode;
+  ctx: TreeCtx;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation(NS);
+  const { channel } = node;
+  const [name, setName] = useState(channel.name);
+  const [description, setDescription] = useState(channel.description);
+  const key = `edit:${channel.id}`;
+  const renamed = name.trim() !== channel.name;
+  const ready =
+    name.trim() !== "" && (renamed || description !== channel.description);
+  const save = () => {
+    if (!ready) return;
+    const edit: ChannelEdit = {};
+    if (renamed) edit.name = name.trim();
+    if (description !== channel.description) edit.description = description;
+    void ctx.run(key, () => api.editChannel(channel.id, edit), onDone);
+  };
+  return (
+    <form
+      className={ui.EDIT}
+      onSubmit={(event) => {
+        event.preventDefault();
+        save();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.stopPropagation();
+          onDone();
+        }
+      }}
+    >
+      <label className={ui.FIELD}>
+        <span className={ui.FIELD_LABEL}>{t("admin.netName")}</span>
+        <input
+          autoFocus
+          type="text"
+          maxLength={100}
+          className={ui.INPUT_SM}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+      <label className={ui.FIELD}>
+        <span className={ui.FIELD_LABEL}>{t("admin.description")}</span>
+        <textarea
+          maxLength={1000}
+          className={ui.TEXTAREA}
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+        />
+      </label>
+      {renamed && node.subtreeOnline && (
+        <p className={ui.MUTED_XS}>{t("admin.renameMovesOut")}</p>
+      )}
+      <div className={ui.FORM_BTNS}>
+        <button
+          type="button"
+          className={ui.cx(ui.BTN_SM, ui.SM_GHOST, ui.CONFIRM_CANCEL)}
+          onClick={onDone}
+        >
+          {t("admin.cancel")}
+        </button>
+        {ready ? (
+          <button type="submit" className={ui.cx(ui.BTN_SM, ui.SM_PRIMARY)}>
+            {ctx.pending.has(key) && <Loader className={ui.LOADER} />}
+            {t("admin.save")}
+          </button>
+        ) : (
+          <button type="button" className={ui.SM_INERT} aria-disabled="true">
+            {t("admin.save")}
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
 // The same details in two frames: a sticky panel beside the list on a wide workspace, or the net's own
 // screen with a sticky back bar on a narrow one. The title takes focus once, right after the net was opened.
 function Frame({
@@ -114,6 +209,7 @@ function Frame({
   path,
   name,
   testId,
+  action,
   children,
 }: {
   ctx: TreeCtx;
@@ -121,6 +217,8 @@ function Frame({
   path: string;
   name: string;
   testId: string;
+  // A button beside the title, such as editing the net
+  action?: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useTranslation(NS);
@@ -159,6 +257,7 @@ function Frame({
       >
         <div className={ui.DETAIL_HEAD}>
           {heading}
+          {action}
           <button
             type="button"
             className={ui.ICON_BTN_GHOST}
@@ -194,6 +293,7 @@ function Frame({
           <ArrowLeft className={ui.ICON} />
         </button>
         {heading}
+        {action}
       </div>
       <div className={ui.VIEW_INNER}>{children}</div>
     </section>
@@ -201,7 +301,7 @@ function Frame({
 }
 
 // Where focus goes once a picker, form or confirmation gives way to the plain details again
-type Return = "member" | "subnet" | "remove" | { chip: string };
+type Return = "member" | "subnet" | "remove" | "edit" | { chip: string };
 
 export function NetDetails({
   node,
@@ -231,6 +331,7 @@ export function NetDetails({
   const addMember = useRef<HTMLButtonElement>(null);
   const addSubnet = useRef<HTMLButtonElement>(null);
   const removeNet = useRef<HTMLButtonElement>(null);
+  const editNet = useRef<HTMLButtonElement>(null);
   // After a chip's x removes it, focus moves to the next chip's x, or to '+ Jäsen'
   const refocus = useRef<{ callsign: string; index: number } | null>(null);
   const returnTo = useRef<Return | null>(null);
@@ -253,12 +354,14 @@ export function NetDetails({
           ? addSubnet.current
           : back === "remove"
             ? removeNet.current
-            : ([
-                ...(chips.current?.querySelectorAll<HTMLElement>(
-                  "[data-callsign]",
-                ) ?? []),
-              ].find((b) => b.dataset.callsign === back.chip) ??
-              addMember.current);
+            : back === "edit"
+              ? editNet.current
+              : ([
+                  ...(chips.current?.querySelectorAll<HTMLElement>(
+                    "[data-callsign]",
+                  ) ?? []),
+                ].find((b) => b.dataset.callsign === back.chip) ??
+                addMember.current);
     if (target) {
       returnTo.current = null;
       target.focus();
@@ -307,14 +410,34 @@ export function NetDetails({
       path={path}
       name={channel.name}
       testId="net-panel"
+      action={
+        <button
+          ref={editNet}
+          type="button"
+          className={ui.ICON_BTN_GHOST}
+          data-testid="edit-net"
+          aria-label={t("admin.editNet")}
+          title={t("admin.editNet")}
+          aria-pressed={mode === "edit"}
+          onClick={() =>
+            mode === "edit" ? backTo("edit") : ctx.setMode("edit")
+          }
+        >
+          <Pencil className={ui.ICON} />
+        </button>
+      }
     >
       {notice}
-      {hasDesc && <p className={ui.PANEL_DESC}>{channel.description}</p>}
+      {mode === "edit" ? (
+        <EditForm node={node} ctx={ctx} onDone={() => backTo("edit")} />
+      ) : (
+        hasDesc && <p className={ui.PANEL_DESC}>{channel.description}</p>
+      )}
       {/* On the phone screen the bar's own border already separates a net without a description */}
       <div
         className={ui.cx(
           ui.DETAIL_BODY,
-          (ctx.wide || hasDesc) && ui.DETAIL_SPLIT,
+          (ctx.wide || hasDesc || mode === "edit") && ui.DETAIL_SPLIT,
         )}
       >
         <AccessChoice node={node} ctx={ctx} />

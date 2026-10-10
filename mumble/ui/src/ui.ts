@@ -196,6 +196,13 @@ export const CONFIRM =
 // The details are narrow at every size, so the sentence always takes the full width, buttons below it
 export const CONFIRM_TEXT = "min-w-0 basis-full text-foreground";
 export const CONFIRM_CANCEL = "ml-auto";
+// Editing the open net's name and description
+export const EDIT = "space-y-3";
+export const FIELD = "block space-y-1";
+export const FIELD_LABEL = "block text-xs text-muted-foreground";
+export const TEXTAREA =
+  "min-h-16 w-full resize-y field-sizing-content rounded-md border border-input bg-transparent px-2 py-1.5 text-base placeholder:text-muted-foreground md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+export const FORM_BTNS = "flex items-center gap-2";
 export const PICKER = "space-y-2";
 export const PICKER_ROW = "flex items-center gap-2";
 export const FORM = "flex items-center gap-2";
