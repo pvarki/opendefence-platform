@@ -23,6 +23,7 @@ function VoiceSwitch({
       type="button"
       role="switch"
       aria-checked={on}
+      title={t("admin.voiceFor", { callsign: user.callsign, ...RAW })}
       aria-label={t("admin.voiceFor", { callsign: user.callsign, ...RAW })}
       className={ui.SWITCH_BTN}
       disabled={busy}
@@ -50,9 +51,12 @@ function VoiceSwitch({
   );
 }
 
-function presenceDot(user: User) {
-  if (user.online === null) return ui.DOT_UNKNOWN;
-  return user.online.length ? ui.DOT_ON : ui.DOT_OFF;
+// The dot's class and the words a screen reader hears in its place
+function presence(user: User): [string, string] {
+  if (user.online === null) return [ui.DOT_UNKNOWN, "admin.presenceUnknown"];
+  return user.online.length
+    ? [ui.DOT_ON, "admin.isOnline"]
+    : [ui.DOT_OFF, "admin.isOffline"];
 }
 
 export function UsersList({
@@ -76,29 +80,39 @@ export function UsersList({
     );
   }
   return (
-    <ul className={ui.USER_LIST}>
-      {shown.map((user) => (
-        <li
-          key={user.callsign}
-          className={ui.USER_ROW}
-          data-testid={`user-${user.callsign}`}
-        >
-          <span className={presenceDot(user)} />
-          <span className={ui.USER_CALLSIGN}>{user.callsign}</span>
-          {user.voice_disabled ? (
-            <span className={ui.USER_WHERE_OFF}>{t("admin.voiceOff")}</span>
-          ) : (
-            <span className={ui.USER_WHERE}>
-              {user.online?.map(pathLabel).join(", ")}
-            </span>
-          )}
-          <VoiceSwitch
-            user={user}
-            run={run}
-            busy={pending.has(`voice:${user.callsign}`)}
-          />
-        </li>
-      ))}
-    </ul>
+    <div className={ui.USER_LIST}>
+      {/* Names the switch column; each switch has its own label */}
+      <div className={ui.USER_HEAD} aria-hidden="true">
+        <span className={ui.USER_HEAD_VOICE}>{t("title")}</span>
+      </div>
+      <ul>
+        {shown.map((user) => {
+          const [dot, words] = presence(user);
+          return (
+            <li
+              key={user.callsign}
+              className={ui.USER_ROW}
+              data-testid={`user-${user.callsign}`}
+            >
+              <span className={dot} />
+              <span className={ui.USER_CALLSIGN}>{user.callsign}</span>
+              <span className={ui.SR}>{t(words)}</span>
+              {user.voice_disabled ? (
+                <span className={ui.USER_WHERE_OFF}>{t("admin.voiceOff")}</span>
+              ) : (
+                <span className={ui.USER_WHERE}>
+                  {user.online?.map(pathLabel).join(", ")}
+                </span>
+              )}
+              <VoiceSwitch
+                user={user}
+                run={run}
+                busy={pending.has(`voice:${user.callsign}`)}
+              />
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
