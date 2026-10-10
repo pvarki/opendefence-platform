@@ -1,3 +1,6 @@
+# The standard company channel plan (2022 schema), offered to admins as a template; never applied by itself.
+name: Komppanian vakiokanavasuunnitelma
+description: Tehtäväkanavat, johto, tulenjohto ja neljä joukkuetta ryhmineen
 channels:
 - name: 00 Tehtäväkanavat
   description: "Tilannepäivystys ja käskettäessä käyttöön otettavat tehtäväkanavat"

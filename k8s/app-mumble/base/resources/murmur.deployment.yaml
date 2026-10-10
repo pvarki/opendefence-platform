@@ -122,8 +122,6 @@ spec:
               key: MUMBLE_CONFIG_ICESECRETWRITE
         - name: AGENT_CA_BUNDLE
           value: /trust/ca-cert.pem
-        - name: AGENT_CHANNELS_FILE
-          value: /config/channels.yaml
         - name: AGENT_DATA_DIR
           value: /data/agent
         # Who is refused and the Units/ nets with their members; the Linkerd proxy carries the murmur identity.
@@ -137,9 +135,6 @@ spec:
           mountPath: /data/agent
         - name: trust-bundle
           mountPath: /trust
-          readOnly: true
-        - name: murmur-channels
-          mountPath: /config
           readOnly: true
         # Ice's Slice preprocessor writes temporary files
         - name: tmp
@@ -173,8 +168,5 @@ spec:
           # Root + external CA from trust-manager (k8s/opendefence-pki/base/external-ca-bundle.bundle.yaml):
           # the only CAs whose client certificates the agent accepts.
           name: external-ca-bundle
-      - name: murmur-channels
-        configMap:
-          name: murmur-channels
       - name: tmp
         emptyDir: {}

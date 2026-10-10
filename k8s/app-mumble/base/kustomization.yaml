@@ -14,7 +14,8 @@ resources:
 - resources/mumblermapi.server.yaml
 
 configMapGenerator:
-# The Units/ channel plan, in the schema used since 2022 (pvarki/golang-ptt-mumble_createchannels).
-- name: murmur-channels
+# Channel plan templates admins can apply from the voice UI, in the schema used since 2022
+# (pvarki/golang-ptt-mumble_createchannels) plus a name and description. Nothing is applied by default.
+- name: voice-templates
   files:
-  - files/channels.yaml
+  - files/templates/komppania.yaml

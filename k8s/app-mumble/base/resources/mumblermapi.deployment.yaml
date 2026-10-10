@@ -52,9 +52,6 @@ spec:
           value: traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
         - name: MUMBLERMAPI_DATABASE
           value: /data/mumblermapi.db
-        # Imported once, into an empty store
-        - name: MUMBLERMAPI_SEED_PLAN
-          value: /config/channels.yaml
         # Missions and subscribers, read as a plain TAK user that takrmapi registers through rmapi's
         # product interop; the names come from the overlay's mumblermapi-config.
         - name: MUMBLERMAPI_TAK_URL
@@ -79,8 +76,8 @@ spec:
         volumeMounts:
         - name: mumblermapi-data
           mountPath: /data
-        - name: murmur-channels
-          mountPath: /config
+        - name: voice-templates
+          mountPath: /templates
           readOnly: true
         - name: trust-bundle
           mountPath: /trust
@@ -95,9 +92,9 @@ spec:
       - name: mumblermapi-data
         persistentVolumeClaim:
           claimName: mumblermapi-data
-      - name: murmur-channels
+      - name: voice-templates
         configMap:
-          name: murmur-channels
+          name: voice-templates
       - name: trust-bundle
         configMap:
           # Root + external CA from trust-manager; TAK's certificate must chain to it.
