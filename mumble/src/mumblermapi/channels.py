@@ -1,0 +1,127 @@
+"""The channel tree the agent keeps in Murmur"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Protocol
+
+import yaml
+
+# ATAK's team colours and roles. They are self-asserted in ATAK, so their channels are open to every user.
+TEAM_COLOURS = (
+    "White",
+    "Yellow",
+    "Orange",
+    "Magenta",
+    "Red",
+    "Maroon",
+    "Purple",
+    "Dark Blue",
+    "Blue",
+    "Cyan",
+    "Teal",
+    "Green",
+    "Dark Green",
+    "Brown",
+)
+ROLES = ("Team Member", "Team Lead", "HQ", "Sniper", "Medic", "Forward Observer", "RTO", "K9")
+
+# Murmur's default channelname pattern, so the agent never asks for a name Murmur would refuse.
+_NAME_RE = re.compile(r"^[ \-=\w#\[\]{}()@|]{1,100}$")
+
+
+class ChannelPlanError(ValueError):
+    """The channel plan is malformed"""
+
+
+@dataclass(frozen=True)
+class ChannelSpec:
+    """A channel and its children"""
+
+    name: str
+    description: str = ""
+    children: tuple[ChannelSpec, ...] = ()
+
+
+def _parse_list(items: object, where: str) -> tuple[ChannelSpec, ...]:
+    if not isinstance(items, list):
+        raise ChannelPlanError(f"{where}: expected a list")
+    specs: list[ChannelSpec] = []
+    seen: set[str] = set()
+    for index, item in enumerate(items):
+        at = f"{where}[{index}]"
+        if not isinstance(item, dict):
+            raise ChannelPlanError(f"{at}: expected a mapping")
+        name, description = item.get("name"), item.get("description", "")
+        # bool is an int to Python, and YAML reads yes/no as booleans
+        if isinstance(name, bool) or not isinstance(name, str | int) or not _NAME_RE.match(str(name)):
+            raise ChannelPlanError(f"{at}: invalid name {name!r}")
+        name = str(name)  # YAML reads "101" as a number
+        if name in seen:
+            raise ChannelPlanError(f"{at}: duplicate name {name!r}")
+        if not isinstance(description, str):
+            raise ChannelPlanError(f"{at}: description must be text")
+        seen.add(name)
+        children = _parse_list(item["channels"], f"{at}.channels") if "channels" in item else ()
+        specs.append(ChannelSpec(name=name, description=description, children=children))
+    return tuple(specs)
+
+
+def parse_plan(data: object) -> tuple[ChannelSpec, ...]:
+    """Parse the channel plan schema used since 2022: channels: [{name, description, channels}]"""
+    if not isinstance(data, dict) or "channels" not in data:
+        raise ChannelPlanError("channel plan needs a top-level 'channels' list")
+    return _parse_list(data["channels"], "channels")
+
+
+def load_plan(path: Path) -> tuple[ChannelSpec, ...]:
+    """Read a channel plan YAML file"""
+    return parse_plan(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
+def desired_tree(units: tuple[ChannelSpec, ...]) -> tuple[ChannelSpec, ...]:
+    """Units/ from the plan, plus the fixed Teams/ and Roles/ branches"""
+    return (
+        ChannelSpec("Units", "Organisation nets", units),
+        ChannelSpec("Teams", "ATAK team colours", tuple(ChannelSpec(colour) for colour in TEAM_COLOURS)),
+        ChannelSpec("Roles", "ATAK roles", tuple(ChannelSpec(role) for role in ROLES)),
+    )
+
+
+@dataclass(frozen=True)
+class ExistingChannel:
+    """A channel as Murmur reports it"""
+
+    id: int
+    parent: int
+    name: str
+
+
+class ChannelServer(Protocol):
+    """The part of Murmur the reconciler needs"""
+
+    def channels(self) -> list[ExistingChannel]:
+        """Every channel on the server"""
+
+    def add_channel(self, name: str, parent: int, description: str) -> int:
+        """Create a channel and return its id"""
+
+
+def reconcile(server: ChannelServer, desired: tuple[ChannelSpec, ...], root: int = 0) -> list[str]:
+    """Create the channels that are missing and return their paths. Existing channels are left alone."""
+    existing = {(channel.parent, channel.name): channel.id for channel in server.channels()}
+    created: list[str] = []
+
+    def walk(specs: tuple[ChannelSpec, ...], parent: int, prefix: str) -> None:
+        for spec in specs:
+            path = f"{prefix}/{spec.name}"
+            channel_id = existing.get((parent, spec.name))
+            if channel_id is None:
+                channel_id = server.add_channel(spec.name, parent, spec.description)
+                created.append(path)
+            walk(spec.children, channel_id, path)
+
+    walk(desired, root, "")
+    return created
