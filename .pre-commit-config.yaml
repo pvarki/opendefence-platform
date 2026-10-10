@@ -156,5 +156,26 @@ repos:
     pass_filenames: false
     files: ^tests/ui/
     stages: [pre-commit]
+  - id: prettier-mumble-ui
+    name: Prettier (mumble/ui)
+    entry: pnpm -C mumble/ui exec prettier --write .
+    language: system
+    pass_filenames: false
+    files: ^mumble/ui/
+    stages: [pre-commit]
+  - id: eslint-mumble-ui
+    name: ESLint (mumble/ui)
+    entry: pnpm -C mumble/ui exec eslint --fix --max-warnings 0
+    language: system
+    pass_filenames: false
+    files: ^mumble/ui/
+    stages: [pre-commit]
+  - id: tsc-mumble-ui
+    name: TypeScript type check (mumble/ui)
+    entry: pnpm -C mumble/ui exec tsc --noEmit
+    language: system
+    pass_filenames: false
+    files: ^mumble/ui/
+    stages: [pre-commit]
 
-exclude: ^tests/ui/pnpm-lock\.yaml$
+exclude: ^(tests/ui|mumble/ui)/pnpm-lock\.yaml$
