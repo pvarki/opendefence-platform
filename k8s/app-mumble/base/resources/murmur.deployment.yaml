@@ -102,7 +102,7 @@ spec:
           limits:
             memory: "512Mi"
       - name: murmur-agent
-        image: murmur-agent-image
+        image: mumble-integration-image
         imagePullPolicy: IfNotPresent
         securityContext:
           runAsUser: 10001

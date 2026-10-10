@@ -13,6 +13,6 @@ images:
 - name: murmur-image
   newName: mumblevoip/mumble-server
   newTag: v1.5.915
-- name: murmur-agent-image
+- name: mumble-integration-image
   newName: ghcr.io/pvarki/mumble-integration
   newTag: 0.1.0
