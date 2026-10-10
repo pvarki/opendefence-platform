@@ -209,3 +209,21 @@ export function suggest(
     )
     .slice(0, limit);
 }
+
+// A field's text once the add of `sent` has succeeded: anything typed while it was pending is kept
+export function afterSent(current: string, sent: string): string {
+  if (current === sent) return "";
+  return current.startsWith(sent) ? current.slice(sent.length) : current;
+}
+
+// The row that takes focus after a net is removed: its parent, or at the top level the next (else previous)
+// visible net. Null when it was the last one.
+export function focusAfterRemove(
+  node: NetNode,
+  roots: NetNode[],
+): number | null {
+  if (node.parentId) return node.parentId;
+  const shown = roots.filter((r) => r.visible);
+  const i = shown.indexOf(node);
+  return (shown[i + 1] ?? shown[i - 1])?.channel.id ?? null;
+}

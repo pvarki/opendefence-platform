@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  afterSent,
   deriveTree,
+  focusAfterRemove,
   listUsers,
   pathLabel,
   ruleOf,
@@ -194,5 +196,30 @@ describe("suggest", () => {
   });
   it("caps the list", () => {
     assert.equal(suggest(people, [], "alfa", 2).length, 2);
+  });
+});
+
+describe("afterSent", () => {
+  it("clears the sent text and keeps what was typed after it", () => {
+    assert.equal(afterSent("501", "501"), "");
+    assert.equal(afterSent("501502", "501"), "502");
+    assert.equal(afterSent("other", "501"), "other");
+  });
+});
+
+describe("focusAfterRemove", () => {
+  const roots = deriveTree(
+    [net(1, "A", [], [net(11, "A1")]), net(2, "B"), net(3, "C")],
+    [],
+    [],
+    "",
+  ).roots;
+  it("focuses the parent of a sub-net", () => {
+    assert.equal(focusAfterRemove(roots[0].children[0], roots), 1);
+  });
+  it("focuses the next top-level net, else the previous, else none", () => {
+    assert.equal(focusAfterRemove(roots[1], roots), 3);
+    assert.equal(focusAfterRemove(roots[2], roots), 2);
+    assert.equal(focusAfterRemove(roots[0], roots.slice(0, 1)), null);
   });
 });
