@@ -30,6 +30,7 @@ import {
   MoreHorizontal,
   Plus,
   Search,
+  Trash,
   Upload,
   X,
 } from "../icons";
@@ -42,7 +43,13 @@ import {
 } from "../paths";
 import * as ui from "../ui";
 import { MissionDetails, NetDetails } from "./Details";
-import { MissionRow, NameForm, NetCard, adding } from "./NetTree";
+import {
+  InlineConfirm,
+  MissionRow,
+  NameForm,
+  NetCard,
+  adding,
+} from "./NetTree";
 import { TemplatePanel } from "./Templates";
 import type { FocusTarget, Mode, Open, Run, TreeCtx } from "./types";
 import { UsersList } from "./Users";
@@ -58,8 +65,8 @@ const FOLDS_KEY = "mumble.folds";
 const WIDE_FROM = 760;
 
 type Tab = "nets" | "users";
-// What shows at the top of the net list: a new net's name or the template chooser
-type Top = "net" | "templates" | null;
+// What shows at the top of the net list: a new net's name, the template chooser, or removing the whole plan
+type Top = "net" | "templates" | "clear" | null;
 
 interface MenuItem {
   label: string;
@@ -860,6 +867,13 @@ export function Admin() {
       },
     );
 
+  const clearPlan = () =>
+    void run("clear", api.clearChannels, ({ removed }) => {
+      setOpen(null);
+      closeTop(moreButton);
+      showNotice({ kind: "ok", text: t("admin.cleared", { count: removed }) });
+    });
+
   const menu: MenuItem[] = [
     ...(templates.length
       ? [
@@ -880,6 +894,15 @@ export function Admin() {
       icon: <Download className={ui.ICON} />,
       action: onExport,
     },
+    ...(data?.channels.length
+      ? [
+          {
+            label: t("admin.clearAll"),
+            icon: <Trash className={ui.cx(ui.ICON, ui.LINK_DANGER_ICON)} />,
+            action: () => openTop("clear"),
+          },
+        ]
+      : []),
   ];
 
   const topPanel =
@@ -897,6 +920,30 @@ export function Admin() {
         pending={pending}
         onApply={applyTemplate}
         onClose={() => closeTop(moreButton)}
+      />
+    ) : top === "clear" && derived ? (
+      <InlineConfirm
+        text={[
+          t("admin.confirmClear", { count: derived.unitCount }),
+          derived.roots.some((r) => r.subtreeOnline) && t("admin.movesOut"),
+          t("admin.clearExportFirst"),
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        busy={pending.has("clear")}
+        confirmLabel={t("admin.removeAll")}
+        extra={
+          <button
+            type="button"
+            className={ui.cx(ui.BTN_SM, ui.SM_GHOST)}
+            onClick={onExport}
+          >
+            <Download className={ui.ICON} />
+            {t("admin.exportFirst")}
+          </button>
+        }
+        onCancel={() => closeTop(moreButton)}
+        onConfirm={clearPlan}
       />
     ) : null;
 

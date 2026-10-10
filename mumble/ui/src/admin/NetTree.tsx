@@ -108,17 +108,21 @@ function takeAsked(
   element.focus({ preventScroll: target.center });
 }
 
-// Replaces window.confirm; the safe choice, Peruuta, has focus
+// Replaces window.confirm; the safe choice, Peruuta, has focus. extra sits on the left, before the choice.
 export function InlineConfirm({
   text,
   busy,
   onCancel,
   onConfirm,
+  confirmLabel,
+  extra,
 }: {
   text: string;
   busy: boolean;
   onCancel: () => void;
   onConfirm: () => void;
+  confirmLabel?: string;
+  extra?: ReactNode;
 }) {
   const { t } = useTranslation(NS);
   const id = useId();
@@ -137,6 +141,7 @@ export function InlineConfirm({
       <p id={id} className={ui.CONFIRM_TEXT}>
         {text}
       </p>
+      {extra}
       <button
         type="button"
         autoFocus
@@ -151,7 +156,7 @@ export function InlineConfirm({
         aria-disabled={busy || undefined}
         onClick={onConfirm}
       >
-        {t("admin.remove")}
+        {confirmLabel ?? t("admin.remove")}
       </button>
     </div>
   );
