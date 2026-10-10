@@ -181,7 +181,9 @@ def _enforce(mumble: ModuleType, server: Any, policy: Policy, ids: UserIds, unit
             _set_acl(mumble, server, channel_id, acl)
             LOGGER.info("Set access rules of channel %d", channel_id)
 
-    remaining = [s for s in sessions if s.session not in kicked]
+    # Read again: anyone who entered a net before its rules were written is still inside, and reconcile may
+    # have moved people
+    remaining = [s for s in _sessions(server) if s.session not in kicked]
     listeners = {channel_id: server.getListeningUsers(channel_id) for channel_id in access.admitted}
     actions = violations(access, remaining, listeners, shadows(existing, roots["Missions"]))
     for session, target in actions.move:

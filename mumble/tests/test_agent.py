@@ -71,6 +71,23 @@ def test_enforce_pass(ids: UserIds) -> None:
     assert server.log == []
 
 
+
+def test_entered_before_the_rules(ids: UserIds) -> None:
+    """Someone who enters a net between its creation and its ACL is moved out in the same pass"""
+    server = murmur()
+    server.users[4].channel = 0
+    create = server.addChannel
+
+    def add_and_enter(name: str, parent: int) -> int:
+        channel_id = create(name, parent)
+        if name == "10":
+            server.users[4].channel = channel_id
+        return channel_id
+
+    server.addChannel = add_and_enter  # type: ignore[method-assign]
+    agent._enforce(MUMBLE, server, POLICY, ids, units=True)
+    assert server.users[4].channel == 0
+
 def test_enforce_before_policy(ids: UserIds) -> None:
     """Without mumblermapi's state yet, refused users are still kicked but Units/ and Missions/ stay as they are"""
     server = murmur()
