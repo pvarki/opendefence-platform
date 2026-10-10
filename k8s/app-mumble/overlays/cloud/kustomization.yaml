@@ -7,6 +7,7 @@ resources:
 - ../../base
 - murmur-tls.certificate.yaml
 - murmur.service.yaml
+- mumblermapi.ingressroute.yaml
 
 images:
 # 1.6.870 terminates on the first login it did not register itself, so stay on 1.5 for external authentication.
