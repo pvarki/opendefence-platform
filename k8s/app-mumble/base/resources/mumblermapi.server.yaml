@@ -1,0 +1,163 @@
+# Each mumblermapi route admits only the mesh identity that may call it. mumblermapi checks the same
+# identities itself; this keeps a mistake there from opening a route.
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  name: mumblermapi
+spec:
+  podSelector:
+    matchLabels:
+      app: mumblermapi
+  port: api
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: mumblermapi-users
+spec:
+  parentRefs:
+  - name: mumblermapi
+    kind: Server
+    group: policy.linkerd.io
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /api/v1/users
+---
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: mumblermapi-agent
+spec:
+  parentRefs:
+  - name: mumblermapi
+    kind: Server
+    group: policy.linkerd.io
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /api/v1/agent
+---
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: mumblermapi-admin
+spec:
+  parentRefs:
+  - name: mumblermapi
+    kind: Server
+    group: policy.linkerd.io
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /api/v1/admin
+---
+# Health and descriptions, for the kubelet and rmapi. Attaching any HTTPRoute to a Server disables
+# Linkerd's automatic probe authorization, so the probes rely on this catch-all route.
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: mumblermapi-default
+spec:
+  parentRefs:
+  - name: mumblermapi
+    kind: Server
+    group: policy.linkerd.io
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata:
+  name: rmapi-identity
+spec:
+  identities:
+  - rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata:
+  name: murmur-identity
+spec:
+  identities:
+  - murmur.app-mumble.serviceaccount.identity.linkerd.cluster.local
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata:
+  name: traefik-identity
+spec:
+  identities:
+  - traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: NetworkAuthentication
+metadata:
+  name: all-networks
+spec:
+  networks:
+  - cidr: 0.0.0.0/0
+  - cidr: ::/0
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: mumblermapi-users
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: HTTPRoute
+    name: mumblermapi-users
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: MeshTLSAuthentication
+    name: rmapi-identity
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: mumblermapi-agent
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: HTTPRoute
+    name: mumblermapi-agent
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: MeshTLSAuthentication
+    name: murmur-identity
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: mumblermapi-admin
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: HTTPRoute
+    name: mumblermapi-admin
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: MeshTLSAuthentication
+    name: traefik-identity
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: mumblermapi-default
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: HTTPRoute
+    name: mumblermapi-default
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: NetworkAuthentication
+    name: all-networks

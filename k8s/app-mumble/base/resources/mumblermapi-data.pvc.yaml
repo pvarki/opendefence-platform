@@ -1,0 +1,11 @@
+# Users, Units/ channels and members (SQLite).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mumblermapi-data
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 64Mi

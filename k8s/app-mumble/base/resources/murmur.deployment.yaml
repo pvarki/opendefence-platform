@@ -18,7 +18,7 @@ spec:
       annotations:
         linkerd.io/inject: enabled
         config.linkerd.io/proxy-await: enabled
-        # Mumble's own TLS and UDP voice; the proxy only carries the agent's outbound OCSP calls.
+        # Mumble's own TLS and UDP voice; the proxy only carries the agent's calls to rmapi and mumblermapi.
         config.linkerd.io/skip-inbound-ports: "64738"
     spec:
       serviceAccountName: murmur
@@ -124,6 +124,9 @@ spec:
           value: /config/channels.yaml
         - name: AGENT_DATA_DIR
           value: /data/agent
+        # Who is refused and the Units/ nets with their members; the Linkerd proxy carries the murmur identity.
+        - name: AGENT_STATE_URL
+          value: http://mumblermapi.app-mumble.svc.cluster.local:8000/api/v1/agent/state
         volumeMounts:
         - name: murmur-agent-data
           mountPath: /data/agent

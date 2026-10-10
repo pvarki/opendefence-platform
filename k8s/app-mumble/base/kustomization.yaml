@@ -7,6 +7,11 @@ resources:
 - resources/murmur-data.pvc.yaml
 - resources/murmur.externalsecret.yaml
 - resources/murmur.deployment.yaml
+- resources/mumblermapi.serviceaccount.yaml
+- resources/mumblermapi-data.pvc.yaml
+- resources/mumblermapi.deployment.yaml
+- resources/mumblermapi.service.yaml
+- resources/mumblermapi.server.yaml
 
 configMapGenerator:
 # The Units/ channel plan, in the schema used since 2022 (pvarki/golang-ptt-mumble_createchannels).
