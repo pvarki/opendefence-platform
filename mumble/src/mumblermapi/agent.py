@@ -9,6 +9,9 @@ from __future__ import annotations
 import logging
 import signal
 import threading
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from importlib.resources import files
 from types import ModuleType
 from typing import Any
@@ -16,10 +19,12 @@ from typing import Any
 from libpvarki.logging import init_logging
 
 from .authenticator import Authenticator
-from .channels import ChannelSpec, ExistingChannel, desired_tree, load_plan, reconcile
+from .channels import ExistingChannel, desired_tree, load_plan, prune, reconcile
 from .config import AgentConfig
+from .enforce import Acl, Session, acl_of, plan, violations
 from .identity import CertVerifier
 from .ocsp import OcspChecker
+from .policy import Policy, PolicySource, from_plan
 from .userids import UserIds
 
 LOGGER = logging.getLogger(__name__)
@@ -112,6 +117,66 @@ def _sweep(mumble: ModuleType, server: Any, auth: Authenticator) -> None:
             server.kickUser(session, refusal.reason)
 
 
+def _set_acl(mumble: ModuleType, server: Any, channel_id: int, acl: Acl) -> None:
+    inherit, rules, groups = acl
+    server.setACL(
+        channel_id,
+        [mumble.ACL(here, subs, False, user, group, allow, deny) for here, subs, user, group, allow, deny in rules],
+        [
+            mumble.Group(name, False, inh, inheritable, list(add), list(rem), [])
+            for name, inh, inheritable, add, rem in groups
+        ],
+        inherit,
+    )
+
+
+def _enforce(mumble: ModuleType, server: Any, policy: Policy, ids: UserIds, units: bool) -> None:
+    """Make Murmur match the policy. Until the policy is known, Units/ is left as it is."""
+    channels = IceChannels(server)
+    created = reconcile(channels, desired_tree(policy.specs() if units else ()))
+    if created:
+        LOGGER.info("Created channels: %s", ", ".join(created))
+    if not units:
+        return
+    existing = channels.channels()
+    units_root = next(c.id for c in existing if c.parent == 0 and c.name == "Units")
+    removed = prune(channels, policy.specs(), units_root, "/Units")
+    if removed:
+        LOGGER.info("Removed channels: %s", ", ".join(removed))
+        existing = channels.channels()
+    access = plan(policy, existing, units_root, ids.names())
+    for channel_id, acl in access.acls.items():
+        if acl_of(*server.getACL(channel_id)) != acl:
+            _set_acl(mumble, server, channel_id, acl)
+            LOGGER.info("Set access rules of channel %d", channel_id)
+
+    sessions = [Session(session, user.name, user.channel) for session, user in server.getUsers().items()]
+    listeners = {channel_id: server.getListeningUsers(channel_id) for channel_id in access.admitted}
+    actions = violations(policy, access, sessions, listeners)
+    for session in actions.kick:
+        with _session_may_be_gone(mumble):
+            LOGGER.warning("Disconnecting session %d: refused by mumblermapi", session)
+            server.kickUser(session, "revoked or voice disabled in Deploy App")
+    for session in actions.move:
+        with _session_may_be_gone(mumble):
+            state = server.getState(session)
+            LOGGER.info("Moving %r out of channel %d, which no longer admits them", state.name, state.channel)
+            state.channel = 0
+            server.setState(state)
+    for session, channel_id in actions.unlisten:
+        with _session_may_be_gone(mumble):
+            LOGGER.info("Stopping session %d listening to channel %d", session, channel_id)
+            server.stopListening(session, channel_id)
+
+
+@contextmanager
+def _session_may_be_gone(mumble: ModuleType) -> Iterator[None]:
+    try:
+        yield
+    except mumble.InvalidSessionException:
+        pass  # left meanwhile
+
+
 def _server(meta: Any, server_id: int | None) -> Any:
     """The configured virtual server, or the only one running"""
     if server_id is not None:
@@ -129,12 +194,20 @@ def run(config: AgentConfig, stop: threading.Event) -> None:
     """Register with Murmur and keep it in shape until stopped"""
     ice, mumble = _load_ice()
     config.data_dir.mkdir(parents=True, exist_ok=True)
+    ids = UserIds(config.data_dir / "user-ids.json")
+    # With mumblermapi, its store is the plan (seeded from the same file); without, the file is.
+    source = PolicySource(config.state_url, Policy()) if config.state_url else None
+    fixed = None if source else from_plan(load_plan(config.channels_file))
+
+    def policy() -> Policy:
+        return source.policy if source else fixed or Policy()
+
     auth = Authenticator(
         CertVerifier.from_pem_file(config.ca_bundle),
         OcspChecker(url_override=config.ocsp_url, cache_seconds=config.ocsp_cache_seconds),
-        UserIds(config.data_dir / "user-ids.json"),
+        ids,
+        policy=policy,
     )
-    desired: tuple[ChannelSpec, ...] = desired_tree(load_plan(config.channels_file))
 
     properties = ice.createProperties()
     properties.setProperty("Ice.ImplicitContext", "Shared")
@@ -148,18 +221,21 @@ def run(config: AgentConfig, stop: threading.Event) -> None:
         meta = mumble.MetaPrx.uncheckedCast(
             communicator.stringToProxy(f"Meta:tcp -h {config.ice_host} -p {config.ice_port}")
         )
+        next_sweep = 0.0
         while not stop.is_set():
+            if source:
+                source.refresh()
             try:
                 server = _server(meta, config.server_id)
                 # Re-registering every round re-attaches the authenticator after a Murmur restart.
                 server.setAuthenticator(authenticator)
-                created = reconcile(IceChannels(server), desired)
-                if created:
-                    LOGGER.info("Created channels: %s", ", ".join(created))
-                _sweep(mumble, server, auth)
+                _enforce(mumble, server, policy(), ids, units=source is None or source.ready)
+                if time.monotonic() >= next_sweep:
+                    _sweep(mumble, server, auth)
+                    next_sweep = time.monotonic() + config.sweep_seconds
             except (ice.Exception, RuntimeError) as exc:
                 LOGGER.warning("Murmur not ready: %s", exc)
-            stop.wait(config.sweep_seconds)
+            stop.wait(config.poll_seconds)
 
 
 def main() -> None:

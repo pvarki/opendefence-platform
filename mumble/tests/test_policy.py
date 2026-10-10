@@ -85,7 +85,9 @@ def test_source_polls_with_etag_and_survives_outages() -> None:
     body = json.dumps(STATE).encode()
     get = FakeGet((200, body), (304, b""), OSError("down"), (500, b""), (200, b"junk"), (200, b"{}"), (200, body))
     source = PolicySource(url="http://mumblermapi/api/v1/agent/state", policy=Policy(), get=get)
+    assert not source.ready
     assert source.refresh() is True
+    assert source.ready
     assert source.policy.version == 7
     assert get.headers[0] == {}
     for _ in range(5):

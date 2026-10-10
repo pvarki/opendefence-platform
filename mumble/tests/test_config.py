@@ -31,6 +31,8 @@ def test_overrides() -> None:
             "AGENT_OCSP_URL": "http://ocsp",
             "AGENT_OCSP_CACHE_SECONDS": "10",
             "AGENT_SWEEP_SECONDS": "5",
+            "AGENT_STATE_URL": "http://mumblermapi/api/v1/agent/state",
+            "AGENT_POLL_SECONDS": "2",
         }
     )
     assert config == AgentConfig(
@@ -45,6 +47,8 @@ def test_overrides() -> None:
         ocsp_url="http://ocsp",
         ocsp_cache_seconds=10.0,
         sweep_seconds=5.0,
+        state_url="http://mumblermapi/api/v1/agent/state",
+        poll_seconds=2.0,
     )
 
 

@@ -110,6 +110,7 @@ class PolicySource:
     policy: Policy
     get: Get = http_get
     timeout: float = 5.0
+    ready: bool = field(default=False, init=False)  # a policy has been fetched since start
     _etag: str = field(default="", init=False)
 
     def refresh(self) -> bool:
@@ -126,6 +127,7 @@ class PolicySource:
             LOGGER.warning("Keeping policy version %d, mumblermapi unavailable: %s", self.policy.version, exc)
             return False
         self._etag = str(policy.version)
+        self.ready = True
         changed = policy != self.policy
         self.policy = policy
         return changed

@@ -22,7 +22,9 @@ class AgentConfig:
     data_dir: Path = Path("/data/agent")
     ocsp_url: str | None = None
     ocsp_cache_seconds: float = 300.0
-    sweep_seconds: float = 60.0
+    sweep_seconds: float = 60.0  # full certificate and OCSP recheck of everyone connected
+    state_url: str | None = None  # mumblermapi's /api/v1/agent/state; None runs on the channels file alone
+    poll_seconds: float = 5.0  # how soon mumblermapi changes reach Murmur
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] = os.environ) -> AgentConfig:
@@ -43,4 +45,6 @@ class AgentConfig:
             ocsp_url=env.get("AGENT_OCSP_URL") or None,
             ocsp_cache_seconds=float(env.get("AGENT_OCSP_CACHE_SECONDS", defaults.ocsp_cache_seconds)),
             sweep_seconds=float(env.get("AGENT_SWEEP_SECONDS", defaults.sweep_seconds)),
+            state_url=env.get("AGENT_STATE_URL") or None,
+            poll_seconds=float(env.get("AGENT_POLL_SECONDS", defaults.poll_seconds)),
         )
