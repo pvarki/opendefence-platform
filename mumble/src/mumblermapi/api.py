@@ -228,6 +228,10 @@ def export_channels(_: AdminDep, store: StoreDep) -> str:
 @admin.post("/channels/import")
 async def import_channels(request: Request, who: AdminDep, store: StoreDep) -> dict[str, int]:
     """Add a channel plan (YAML, 2022 schema); existing channels are kept"""
+    # The browser sends the client certificate to any site's request, so refuse the content types a cross-site
+    # form can POST without a CORS preflight.
+    if request.headers.get("content-type", "").split(";")[0].strip() not in ("application/yaml", "application/x-yaml"):
+        raise HTTPException(status_code=415, detail="send the plan as application/yaml")
     try:
         plan: tuple[ChannelSpec, ...] = parse_plan(yaml.safe_load(await request.body()))
     except (ChannelPlanError, yaml.YAMLError) as exc:

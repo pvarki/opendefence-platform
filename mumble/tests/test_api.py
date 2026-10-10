@@ -84,6 +84,8 @@ def test_admin_channel_management(client: TestClient) -> None:
     assert new.status_code == 200
     assert client.post("/api/v1/admin/channels", json={"name": "07 TJ"}, headers=as_("VOICE1")).status_code == 400
     assert client.post("/api/v1/admin/channels", json={"name": "a/b"}, headers=as_("VOICE1")).status_code == 400
+    cross_site_form = as_("VOICE1") | {"Content-Type": "text/plain"}
+    assert client.post("/api/v1/admin/channels", content='{"name": "X"}', headers=cross_site_form).status_code == 422
     assert client.delete(f"/api/v1/admin/channels/{new.json()['id']}", headers=as_("VOICE1")).status_code == 200
     assert client.delete("/api/v1/admin/channels/999", headers=as_("VOICE1")).status_code == 404
 
@@ -92,12 +94,16 @@ def test_plan_export_and_import(client: TestClient) -> None:
     """Channel plans go out and come in as the 2022 YAML schema"""
     exported = client.get("/api/v1/admin/channels/export", headers=as_("VOICE1")).text
     assert "name: '10'" in exported and "name: '101'" in exported
+    yaml_from = as_("VOICE1") | {"Content-Type": "application/yaml"}
     added = client.post(
-        "/api/v1/admin/channels/import", content="channels:\n  - name: 20\n  - name: 10\n", headers=as_("VOICE1")
+        "/api/v1/admin/channels/import", content="channels:\n  - name: 20\n  - name: 10\n", headers=yaml_from
     )
     assert added.json() == {"created": 1}
-    bad = client.post("/api/v1/admin/channels/import", content="nets: []", headers=as_("VOICE1"))
+    bad = client.post("/api/v1/admin/channels/import", content="nets: []", headers=yaml_from)
     assert bad.status_code == 400
+    cross_site_form = as_("VOICE1") | {"Content-Type": "text/plain"}
+    forged = client.post("/api/v1/admin/channels/import", content="channels:\n  - name: 30\n", headers=cross_site_form)
+    assert forged.status_code == 415
 
 
 def test_voice_off_for_one_callsign(client: TestClient) -> None:
