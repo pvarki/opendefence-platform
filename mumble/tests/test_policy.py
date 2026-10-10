@@ -44,6 +44,10 @@ def test_parse_state() -> None:
     assert policy.mission_specs() == (ChannelSpec("RECON"),)
     assert policy.missions[0].members == {"VOICE1", "VOICE3"}
     assert parse_state({"version": 1}).missions == ()
+    assert policy.units[0].access == ""
+    assert (
+        parse_state({"version": 1, "units": [{"id": 1, "name": "a", "access": "invite"}]}).units[0].access == "invite"
+    )
 
 
 @pytest.mark.parametrize(
@@ -54,6 +58,7 @@ def test_parse_state() -> None:
         {"version": 1, "refused": "x"},
         {"version": 1, "units": [{"id": 1, "name": "a", "children": 5}]},
         {"version": 1, "units": ["a"]},
+        {"version": 1, "units": [{"id": 1, "name": "a", "access": "secret"}]},
     ],
 )
 def test_parse_state_rejects(bad: object) -> None:
@@ -63,8 +68,9 @@ def test_parse_state_rejects(bad: object) -> None:
 
 
 def test_from_plan() -> None:
-    """Without mumblermapi, the plan file gives open channels"""
+    """Without mumblermapi, the plan file gives channels with no members, keeping the plan's access"""
     policy = from_plan((ChannelSpec("10", children=(ChannelSpec("101"),)),))
+    assert from_plan((ChannelSpec("10", access="invite"),)).units[0].access == "invite"
     assert policy.specs() == (ChannelSpec("10", children=(ChannelSpec("101"),)),)
     assert not policy.refused
 

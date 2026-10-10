@@ -8,7 +8,7 @@ import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from .channels import ChannelSpec
+from .channels import ACCESS, ChannelSpec
 
 LOGGER = logging.getLogger(__name__)
 MAX_STATE_BYTES = 4 * 1024 * 1024
@@ -16,13 +16,15 @@ MAX_STATE_BYTES = 4 * 1024 * 1024
 
 @dataclass(frozen=True)
 class Unit:
-    """A Units/ channel; no members means open to every user"""
+    """A Units/ channel. access is one of channels.ACCESS; "" (from an older mumblermapi) means the members
+    decide: any member makes it invite-only, otherwise it is open at the top level and inherits below."""
 
     id: int
     name: str
     description: str = ""
     members: frozenset[str] = frozenset()
     children: tuple[Unit, ...] = ()
+    access: str = ""
 
 
 @dataclass(frozen=True)
@@ -58,10 +60,14 @@ def _unit(data: object) -> Unit:
     members = data.get("members") or []
     if not isinstance(children, list) or not isinstance(members, list):
         raise TypeError("malformed unit")
+    access = str(data.get("access", ""))
+    if access not in ("", *ACCESS):
+        raise TypeError(f"unknown access {access!r}")
     return Unit(
         id=int(str(data["id"])),
         name=str(data["name"]),
         description=str(data.get("description", "")),
+        access=access,
         members=frozenset(str(m) for m in members),
         children=tuple(_unit(c) for c in children),
     )
@@ -86,7 +92,13 @@ def from_plan(plan: tuple[ChannelSpec, ...]) -> Policy:
     """A policy from a channel plan alone, for running without mumblermapi"""
 
     def unit(spec: ChannelSpec) -> Unit:
-        return Unit(id=0, name=spec.name, description=spec.description, children=tuple(unit(c) for c in spec.children))
+        return Unit(
+            id=0,
+            name=spec.name,
+            description=spec.description,
+            access=spec.access,
+            children=tuple(unit(c) for c in spec.children),
+        )
 
     return Policy(units=tuple(unit(s) for s in plan))
 
