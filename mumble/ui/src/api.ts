@@ -26,10 +26,28 @@ export interface Mission {
   members: string[];
 }
 
+// FastAPI's {"detail": "..."} reads better as just the sentence; anything else is shown as sent
+function detail(body: string): string {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      "detail" in parsed &&
+      typeof parsed.detail === "string"
+    ) {
+      return parsed.detail;
+    }
+  } catch {
+    // not JSON
+  }
+  return body;
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(BASE + path, init);
   if (!response.ok) {
-    throw new Error(`${response.status} ${await response.text()}`);
+    throw new Error(`${response.status} ${detail(await response.text())}`);
   }
   const type = response.headers.get("content-type") ?? "";
   return (
