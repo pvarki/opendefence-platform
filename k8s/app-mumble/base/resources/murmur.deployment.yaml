@@ -1,0 +1,156 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: murmur
+  labels:
+    app: murmur
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: murmur
+  template:
+    metadata:
+      labels:
+        app: murmur
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
+        # Mumble's own TLS and UDP voice; the proxy only carries the agent's outbound OCSP calls.
+        config.linkerd.io/skip-inbound-ports: "64738"
+    spec:
+      serviceAccountName: murmur
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 10000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: murmur
+        image: murmur-image
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 10000
+          runAsGroup: 10000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        env:
+        # Ice listens on the pod's loopback only; the secret comes from /run/secrets.
+        - name: MUMBLE_CONFIG_ICE
+          value: tcp -h 127.0.0.1 -p 6502
+        - name: MUMBLE_CONFIG_SSLCERT
+          value: /certs/tls.crt
+        - name: MUMBLE_CONFIG_SSLKEY
+          value: /certs/tls.key
+        - name: MUMBLE_CONFIG_CERTREQUIRED
+          value: "true"
+        - name: MUMBLE_CONFIG_SENDVERSION
+          value: "false"
+        - name: MUMBLE_CONFIG_ALLOWPING
+          value: "false"
+        - name: MUMBLE_CONFIG_ALLOWHTML
+          value: "false"
+        ports:
+        - containerPort: 64738
+          name: mumble-tcp
+          protocol: TCP
+        - containerPort: 64738
+          name: mumble-udp
+          protocol: UDP
+        readinessProbe:
+          tcpSocket:
+            port: mumble-tcp
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket:
+            port: mumble-tcp
+          initialDelaySeconds: 30
+          periodSeconds: 20
+        volumeMounts:
+        - name: murmur-data
+          mountPath: /data
+        - name: murmur-tls
+          mountPath: /certs
+          readOnly: true
+        - name: murmur-run-secrets
+          mountPath: /run/secrets
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "128Mi"
+          limits:
+            memory: "512Mi"
+      - name: murmur-agent
+        image: murmur-agent-image
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 10001
+          runAsGroup: 10000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        env:
+        - name: MURMUR_ICE_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: murmur-secrets
+              key: MUMBLE_CONFIG_ICESECRETWRITE
+        - name: AGENT_CA_BUNDLE
+          value: /trust/ca-cert.pem
+        - name: AGENT_CHANNELS_FILE
+          value: /config/channels.yaml
+        - name: AGENT_DATA_DIR
+          value: /data/agent
+        volumeMounts:
+        - name: murmur-agent-data
+          mountPath: /data/agent
+        - name: trust-bundle
+          mountPath: /trust
+          readOnly: true
+        - name: murmur-channels
+          mountPath: /config
+          readOnly: true
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "64Mi"
+          limits:
+            memory: "256Mi"
+      volumes:
+      - name: murmur-data
+        persistentVolumeClaim:
+          claimName: murmur-data
+      - name: murmur-agent-data
+        persistentVolumeClaim:
+          claimName: murmur-agent-data
+      - name: murmur-tls
+        secret:
+          secretName: murmur-tls
+      - name: murmur-run-secrets
+        secret:
+          secretName: murmur-secrets
+          items:
+          - key: MUMBLE_CONFIG_ICESECRETWRITE
+            path: MUMBLE_CONFIG_ICESECRETWRITE
+          - key: MUMBLE_CONFIG_SERVERPASSWORD
+            path: MUMBLE_CONFIG_SERVERPASSWORD
+      - name: trust-bundle
+        configMap:
+          # Root + external CA from trust-manager (k8s/opendefence-pki/base/external-ca-bundle.bundle.yaml):
+          # the only CAs whose client certificates the agent accepts.
+          name: external-ca-bundle
+      - name: murmur-channels
+        configMap:
+          name: murmur-channels
+      - name: tmp
+        emptyDir: {}
