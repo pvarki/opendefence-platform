@@ -12,3 +12,8 @@ resources:
 - resources/mumblermapi.deployment.yaml
 - resources/mumblermapi.service.yaml
 - resources/mumblermapi.server.yaml
+- resources/voice-gateway-ca.certificate.yaml
+- resources/voice-gateway.serviceaccount.yaml
+- resources/voice-gateway.deployment.yaml
+- resources/voice-gateway.service.yaml
+- resources/voice-gateway.server.yaml
