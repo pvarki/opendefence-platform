@@ -60,6 +60,16 @@ tasks:
     - task: test:api
     - task: test:ui
 
+  test:go:
+    desc: Unit test the voice gateway, holding its coverage at 75 % or more
+    dir: voice-gateway
+    cmds:
+    - go test -race -count=1 -coverprofile=coverage.out ./...
+    - |
+      total="$(go tool cover -func=coverage.out | awk '/^total:/ {sub("%", "", $3); print $3}')"
+      rm -f coverage.out
+      awk -v t="$total" 'BEGIN { if (t < 75) { print "voice-gateway coverage " t " % is under 75 %"; exit 1 } }'
+
   test:setup:
     desc: Fetch the test CA, signing key and UI client certificate from the local cluster and seed the test users
     preconditions:

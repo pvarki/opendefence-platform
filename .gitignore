@@ -22,3 +22,4 @@ __pycache__/
 pytest*.xml
 .ruff_cache/
 .venv
+voice-gateway/coverage.out

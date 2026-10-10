@@ -132,6 +132,31 @@ repos:
     files: ^mumble/
     stages: [pre-commit]
 
+# The voice gateway (Go)
+- repo: local
+  hooks:
+  - id: gofmt-voice-gateway
+    name: gofmt (voice-gateway)
+    entry: bash -c 'out="$(gofmt -l voice-gateway)"; test -z "$out" || { echo "$out"; exit 1; }'
+    language: system
+    pass_filenames: false
+    files: ^voice-gateway/
+    stages: [pre-commit]
+  - id: go-vet-voice-gateway
+    name: go vet (voice-gateway)
+    entry: go -C voice-gateway vet ./...
+    language: system
+    pass_filenames: false
+    files: ^voice-gateway/
+    stages: [pre-commit]
+  - id: go-test-voice-gateway
+    name: go test (voice-gateway)
+    entry: task test:go
+    language: system
+    pass_filenames: false
+    files: ^voice-gateway/
+    stages: [pre-commit]
+
 # Playwright UI tests
 - repo: local
   hooks:
