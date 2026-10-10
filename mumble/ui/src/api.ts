@@ -16,6 +16,14 @@ export interface User {
   admin: boolean;
   revoked: boolean;
   voice_disabled: boolean;
+  // Nets the callsign is connected to now; null when murmur-agent has not reported lately
+  online: string[] | null;
+}
+
+// A TAK mission's net; subscribers are managed in TAK, not here
+export interface Mission {
+  name: string;
+  members: string[];
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
@@ -35,6 +43,7 @@ const member = (channel: number, callsign: string) =>
 export const api = {
   channels: () => call<Channel[]>("/channels"),
   users: () => call<User[]>("/users"),
+  missions: () => call<Mission[]>("/missions"),
   addChannel: (name: string, parent: number) =>
     call<{ id: number }>("/channels", {
       method: "POST",

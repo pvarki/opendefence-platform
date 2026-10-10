@@ -30,6 +30,14 @@
     "import": "Importera YAML",
     "imported": "{{count}} nya nät importerade",
     "error": "Röstservicen vägrade: {{message}}",
-    "loading": "Laddar…"
+    "loading": "Laddar…",
+    "online": "Ansluten i {{nets}}",
+    "offline": "Inte ansluten",
+    "statusUnknown": "Status okänd",
+    "inNet": "I nätet nu: {{callsigns}}",
+    "missions": "Uppdragsnät",
+    "missionsHelp": "Varje TAK-uppdrag med prenumeranter får ett nät som bara dess prenumeranter kan använda. Prenumerera eller avsluta i ATAK Data Sync; ändringar når röstservern inom en minut.",
+    "subscribersOnly": "Endast prenumeranter",
+    "noMissions": "Inga TAK-uppdrag med prenumeranter."
   }
 }

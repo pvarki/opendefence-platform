@@ -30,6 +30,14 @@
     "import": "Tuo YAML",
     "imported": "{{count}} uutta verkkoa tuotu",
     "error": "Puhepalvelu kieltäytyi: {{message}}",
-    "loading": "Ladataan…"
+    "loading": "Ladataan…",
+    "online": "Linjoilla: {{nets}}",
+    "offline": "Ei linjoilla",
+    "statusUnknown": "Tila ei tiedossa",
+    "inNet": "Verkossa nyt: {{callsigns}}",
+    "missions": "Tehtäväverkot",
+    "missionsHelp": "Jokainen TAK-tehtävä, jolla on tilaajia, saa puheverkon, jota vain sen tilaajat voivat käyttää. Tilaa tai peru tilaus ATAKin Data Syncissä; muutokset ehtivät puhepalvelimelle minuutissa.",
+    "subscribersOnly": "Vain tilaajat",
+    "noMissions": "Ei TAK-tehtäviä, joilla on tilaajia."
   }
 }

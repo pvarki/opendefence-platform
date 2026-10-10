@@ -30,6 +30,14 @@
     "import": "Import YAML",
     "imported": "{{count}} new nets imported",
     "error": "The voice service refused: {{message}}",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "online": "Online in {{nets}}",
+    "offline": "Offline",
+    "statusUnknown": "Online status unknown",
+    "inNet": "In this net now: {{callsigns}}",
+    "missions": "Mission nets",
+    "missionsHelp": "Each TAK mission with subscribers gets a net that only its subscribers can use. Subscribe or unsubscribe in ATAK Data Sync; changes reach the voice server within a minute.",
+    "subscribersOnly": "Subscribers only",
+    "noMissions": "No TAK missions with subscribers."
   }
 }
