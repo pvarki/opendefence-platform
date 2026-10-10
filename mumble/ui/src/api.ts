@@ -3,12 +3,31 @@
 const BASE = "/ui/mumble/api/v1/admin";
 const JSON_BODY = { "Content-Type": "application/json" };
 
+// open: everyone; invite: its members and those of the invite-only nets above it; inherit: as the nearest net
+// above that sets its own
+export type Access = "open" | "invite" | "inherit";
+
 export interface Channel {
   id: number;
   name: string;
   description: string;
+  access: Access;
   members: string[];
   children: Channel[];
+}
+
+// A channel plan admins may apply; applying adds the nets that are missing
+export interface Template {
+  id: string;
+  name: string;
+  description: string;
+  nets: number;
+}
+
+export interface ChannelEdit {
+  name?: string;
+  description?: string;
+  access?: Access;
 }
 
 export interface User {
@@ -71,6 +90,21 @@ export const api = {
     }),
   removeChannel: (id: number) =>
     call<null>(`/channels/${id}`, { method: "DELETE" }),
+  editChannel: (id: number, edit: ChannelEdit) =>
+    call<null>(`/channels/${id}`, {
+      method: "PATCH",
+      headers: JSON_BODY,
+      body: JSON.stringify(edit),
+    }),
+  clearChannels: () =>
+    call<{ removed: number }>("/channels", { method: "DELETE" }),
+  templates: () => call<Template[]>("/templates"),
+  applyTemplate: (template: string) =>
+    call<{ created: number }>("/templates/apply", {
+      method: "POST",
+      headers: JSON_BODY,
+      body: JSON.stringify({ template }),
+    }),
   addMember: (channel: number, callsign: string) =>
     call<null>(member(channel, callsign), { method: "PUT" }),
   removeMember: (channel: number, callsign: string) =>
