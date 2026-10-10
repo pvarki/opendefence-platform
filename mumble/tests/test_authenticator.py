@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from mumblermapi.authenticator import REJECT, UNKNOWN, Authenticator
+from mumblermapi.authenticator import REJECT, TRY_LATER, UNKNOWN, Authenticator, Refusal
 from mumblermapi.identity import CertVerifier, Identity
 from mumblermapi.ocsp import OcspUnavailable
 from mumblermapi.userids import UserIds
@@ -66,9 +66,10 @@ def test_rejects_without_or_with_foreign_certificate(pki: Pki, tmp_path: Path) -
 
 
 def test_rejects_revoked_and_unverifiable(pki: Pki, tmp_path: Path) -> None:
-    """Revoked certificates, and unknown ones while OCSP is down, are refused"""
+    """Revoked certificates are refused; unknown ones while OCSP is down are told to retry"""
     assert _auth(pki, tmp_path, FakeRevocation({"ALPHA 1"})).authenticate("ALPHA_1---vs1", [pki.alpha.der]) == REJECT
-    assert _auth(pki, tmp_path, FakeRevocation(down=True)).authenticate("ALPHA_1---vs1", [pki.alpha.der]) == REJECT
+    down = _auth(pki, tmp_path, FakeRevocation(down=True))
+    assert down.authenticate("ALPHA_1---vs1", [pki.alpha.der]) == TRY_LATER
 
 
 def test_refusal_explains(pki: Pki, tmp_path: Path) -> None:
@@ -77,7 +78,9 @@ def test_refusal_explains(pki: Pki, tmp_path: Path) -> None:
     auth = _auth(pki, tmp_path, revocation)
     assert auth.refusal("ALPHA_1---vs1", [pki.alpha.der]) is None
     revocation.revoked.add("ALPHA 1")
-    assert auth.refusal("ALPHA_1---vs1", [pki.alpha.der]) == "certificate revoked"
+    assert auth.refusal("ALPHA_1---vs1", [pki.alpha.der]) == Refusal("certificate revoked")
+    revocation.down = True
+    assert auth.refusal("ALPHA_1---vs1", [pki.alpha.der]) == Refusal("down", transient=True)
 
 
 def test_unknown_names_and_ids(pki: Pki, tmp_path: Path) -> None:

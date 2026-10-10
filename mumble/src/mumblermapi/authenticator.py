@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Protocol
 
@@ -13,9 +14,11 @@ from .userids import UserIds
 
 LOGGER = logging.getLogger(__name__)
 
-# Murmur's ServerAuthenticator return codes
+# Murmur's ServerAuthenticator return codes. The agent never answers UNKNOWN from authenticate(): Murmur then
+# demands the server password, which nobody is given, so nothing the agent did not vouch for gets in.
 REJECT = -1
 UNKNOWN = -2
+TRY_LATER = -3
 
 
 class RevocationCheck(Protocol):
@@ -27,6 +30,14 @@ class RevocationCheck(Protocol):
 
 def _utcnow() -> datetime:
     return datetime.now(UTC)
+
+
+@dataclass(frozen=True)
+class Refusal:
+    """Why a connection is refused; transient refusals may succeed on retry"""
+
+    reason: str
+    transient: bool = False
 
 
 class Authenticator:
@@ -44,7 +55,7 @@ class Authenticator:
         self._ids = ids
         self._clock = clock
 
-    def refusal(self, name: str, certificates: list[bytes]) -> str | None:
+    def refusal(self, name: str, certificates: list[bytes]) -> Refusal | None:
         """Why this connection must not be in, or None when it may"""
         now = self._clock()
         try:
@@ -52,17 +63,19 @@ class Authenticator:
             identity = self._verifier.verify(certificates, now)
             bind(username, identity)
             if self._revocation.is_revoked(identity, now):
-                return "certificate revoked"
-        except (IdentityError, OcspUnavailable) as exc:
-            return str(exc)
+                return Refusal("certificate revoked")
+        except IdentityError as exc:
+            return Refusal(str(exc))
+        except OcspUnavailable as exc:
+            return Refusal(str(exc), transient=True)
         return None
 
     def authenticate(self, name: str, certificates: list[bytes]) -> int:
-        """Murmur's authenticate(): a user id, or REJECT"""
-        reason = self.refusal(name, certificates)
-        if reason is not None:
-            LOGGER.warning("Refused %r: %s", name, reason)
-            return REJECT
+        """Murmur's authenticate(): a user id, REJECT, or TRY_LATER while revocation cannot be checked"""
+        refusal = self.refusal(name, certificates)
+        if refusal is not None:
+            LOGGER.warning("Refused %r: %s", name, refusal.reason)
+            return TRY_LATER if refusal.transient else REJECT
         user_id = self._ids.get_or_assign(name)
         LOGGER.info("Accepted %r as user %d", name, user_id)
         return user_id
