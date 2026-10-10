@@ -10,7 +10,7 @@ from libpvarki.logging import init_logging
 from .api import create_app
 
 
-def main() -> None:
+def main() -> None:  # pragma: no cover  # the container entrypoint
     """Serve the integration API"""
     init_logging(logging.INFO)
     # The pod network is the only interface; Linkerd and the API's own identity checks guard it.

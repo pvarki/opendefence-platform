@@ -45,9 +45,6 @@ packages = ["src/mumblermapi"]
 [tool.pytest.ini_options]
 addopts = "--cov=mumblermapi --cov-branch --cov-fail-under=90"
 
-[tool.coverage.run]
-# Entry points and the Ice glue need a running Murmur or server; they are exercised in the cluster, not unit tests.
-omit = ["*/mumblermapi/agent.py", "*/mumblermapi/console.py"]
 
 [tool.ruff]
 line-length = 120

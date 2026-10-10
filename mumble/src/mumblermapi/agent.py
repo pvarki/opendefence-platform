@@ -1,7 +1,8 @@
 """murmur-agent: the Ice glue between Murmur and the authentication and channel logic.
 
 Ice comes from the container image (Ubuntu's python3-zeroc-ice, the same Ice 3.7 that Murmur links), so this
-module imports it lazily and is exercised against a real Murmur rather than in unit tests.
+module imports it lazily. The glue is unit-tested against a fake Murmur; loading Ice and the run loop need
+the real one.
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ LOGGER = logging.getLogger(__name__)
 _SLICE_FALLBACK_DIR = "/usr/share/ice/slice"
 
 
-def _load_ice() -> tuple[ModuleType, ModuleType]:
+def _load_ice() -> tuple[ModuleType, ModuleType]:  # pragma: no cover  # needs the image's Ice
     import Ice  # provided by the container image
 
     slice_dir = Ice.getSliceDir() or _SLICE_FALLBACK_DIR
@@ -212,7 +213,7 @@ def _server(meta: Any, server_id: int | None) -> Any:
     return booted[0]
 
 
-def run(config: AgentConfig, stop: threading.Event) -> None:
+def run(config: AgentConfig, stop: threading.Event) -> None:  # pragma: no cover  # needs Ice and Murmur
     """Register with Murmur and keep it in shape until stopped"""
     ice, mumble = _load_ice()
     config.data_dir.mkdir(parents=True, exist_ok=True)
@@ -264,7 +265,7 @@ def run(config: AgentConfig, stop: threading.Event) -> None:
             stop.wait(config.poll_seconds)
 
 
-def main() -> None:
+def main() -> None:  # pragma: no cover  # the container entrypoint
     """murmur-agent entrypoint"""
     init_logging(logging.INFO)
     config = AgentConfig.from_env()

@@ -179,3 +179,10 @@ def test_mesh_identity(client: TestClient) -> None:
     assert client.get("/api/v1/admin/channels", headers={"X-ClientCert-DN": "CN=VOICE1"}).status_code == 403
     forged_via_other_service = {"l5d-client-id": AGENT, "X-ClientCert-DN": "CN=VOICE1"}
     assert client.get("/api/v1/admin/channels", headers=forged_via_other_service).status_code == 403
+
+
+def test_console_entrypoint() -> None:
+    """The container entrypoint is importable"""
+    from mumblermapi import console
+
+    assert callable(console.main)
