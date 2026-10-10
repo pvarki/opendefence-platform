@@ -37,7 +37,7 @@ function YouLine({ data }: { data: ClientData }) {
             {t("voiceOff")}
           </span>
         )}
-        {nets.length ? (
+        {data.voice === false ? null : nets.length ? (
           nets.map((net) => (
             <span key={net} className={ui.NET_TAG}>
               {net.startsWith(MISSIONS) && <Flag className={ui.FLAG} />}
