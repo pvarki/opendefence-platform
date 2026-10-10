@@ -45,10 +45,11 @@ spec:
         type: PathPrefix
         value: /api/v1/agent
 ---
+# What Traefik publishes on the mTLS host: the admin API and the UI remote
 apiVersion: policy.linkerd.io/v1beta1
 kind: HTTPRoute
 metadata:
-  name: mumblermapi-admin
+  name: mumblermapi-edge
 spec:
   parentRefs:
   - name: mumblermapi
@@ -59,6 +60,9 @@ spec:
     - path:
         type: PathPrefix
         value: /api/v1/admin
+    - path:
+        type: PathPrefix
+        value: /ui/mumble
 ---
 # Health and descriptions, for the kubelet and rmapi. Attaching any HTTPRoute to a Server disables
 # Linkerd's automatic probe authorization, so the probes rely on this catch-all route.
@@ -141,12 +145,12 @@ spec:
 apiVersion: policy.linkerd.io/v1alpha1
 kind: AuthorizationPolicy
 metadata:
-  name: mumblermapi-admin
+  name: mumblermapi-edge
 spec:
   targetRef:
     group: policy.linkerd.io
     kind: HTTPRoute
-    name: mumblermapi-admin
+    name: mumblermapi-edge
   requiredAuthenticationRefs:
   - group: policy.linkerd.io
     kind: MeshTLSAuthentication
