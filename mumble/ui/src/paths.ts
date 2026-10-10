@@ -29,6 +29,8 @@ export interface NetNode {
   parentId: number;
   depth: number;
   rule: Rule;
+  // The nearest net above that sets its own access: what 'inherit' would follow
+  above: Setter | null;
   // Callsigns connected to this net now
   online: string[];
   descendants: number;
@@ -141,6 +143,7 @@ export function deriveTree(
       parentId,
       depth,
       rule: ruleOf(access, invites, nearest),
+      above: nearest,
       online,
       descendants: children.reduce((n, c) => n + 1 + c.descendants, 0),
       subtreeOnline: online.length > 0 || children.some((c) => c.subtreeOnline),

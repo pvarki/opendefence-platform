@@ -128,6 +128,9 @@ describe("deriveTree", () => {
     assert.deepEqual(rules.get(3).rule, { kind: "membersPlus", nets: ["10"] });
     assert.deepEqual(rules.get(4).rule, { kind: "open" });
     assert.deepEqual(rules.get(6).rule, { kind: "follows", net: "10" });
+    assert.deepEqual(rules.get(3).above, { name: "101", invite: false });
+    assert.deepEqual(rules.get(6).above, { name: "10", invite: true });
+    assert.equal(rules.get(1).above, null);
   });
 
   it("counts descendants and who is connected", () => {
