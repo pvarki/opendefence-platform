@@ -6,11 +6,13 @@ import pytest
 
 from mumblermapi.config import AgentConfig
 
+FAKE_SECRET = "not-a-real-ice-secret"  # nosec B105  # pragma: allowlist secret
+
 
 def test_defaults() -> None:
     """Only the secret is required"""
-    config = AgentConfig.from_env({"MURMUR_ICE_SECRET": "s3"})
-    assert config == AgentConfig(ice_secret="s3")
+    config = AgentConfig.from_env({"MURMUR_ICE_SECRET": FAKE_SECRET})
+    assert config == AgentConfig(ice_secret=FAKE_SECRET)
     assert config.ocsp_url is None
 
 
@@ -18,7 +20,7 @@ def test_overrides() -> None:
     """Every setting can come from the environment"""
     config = AgentConfig.from_env(
         {
-            "MURMUR_ICE_SECRET": "s3",
+            "MURMUR_ICE_SECRET": FAKE_SECRET,
             "MURMUR_ICE_HOST": "10.0.0.1",
             "MURMUR_ICE_PORT": "7000",
             "AGENT_CALLBACK_PORT": "7001",
@@ -32,7 +34,7 @@ def test_overrides() -> None:
         }
     )
     assert config == AgentConfig(
-        ice_secret="s3",
+        ice_secret=FAKE_SECRET,
         ice_host="10.0.0.1",
         ice_port=7000,
         callback_port=7001,
