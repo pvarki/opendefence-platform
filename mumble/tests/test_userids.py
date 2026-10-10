@@ -32,3 +32,12 @@ def test_refuses_corrupt_store(tmp_path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
     with pytest.raises(ValueError):
         UserIds(path)
+
+
+def test_names(tmp_path: Path) -> None:
+    """All assignments, as a copy"""
+    ids = UserIds(tmp_path / "ids.json")
+    ids.get_or_assign("A---vs1")
+    names = ids.names()
+    names["B"] = 9
+    assert ids.names() == {"A---vs1": 1}

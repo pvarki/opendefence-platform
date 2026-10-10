@@ -59,3 +59,8 @@ class UserIds:
         """The name holding an id, if any"""
         with self._lock:
             return self._by_id.get(user_id)
+
+    def names(self) -> dict[str, int]:
+        """Every name and its id"""
+        with self._lock:
+            return dict(self._by_name)
