@@ -71,7 +71,6 @@ def test_enforce_pass(ids: UserIds) -> None:
     assert server.log == []
 
 
-
 def test_entered_before_the_rules(ids: UserIds) -> None:
     """Someone who enters a net between its creation and its ACL is moved out in the same pass"""
     server = murmur()
@@ -100,6 +99,21 @@ def test_temporary_twin_of_a_net(ids: UserIds) -> None:
     assert server.channels[server.id_of("/Units/10/101")].parent == platoon
     assert acl_of(*server.getACL(platoon)) == members_only([1])
     assert server.users[4].channel == 1
+
+
+def test_temporary_channel_in_a_restricted_net(ids: UserIds) -> None:
+    """Its creator's rights are dropped; one that empties during the pass is skipped"""
+    server = murmur()
+    agent._enforce(MUMBLE, server, POLICY, ids, units=True)
+    platoon = server.id_of("/Units/10")
+    server.channel(50, platoon, "huddle", temporary=True)
+    server.channel(51, platoon, "gone", temporary=True)
+    server.acls[50] = ([MUMBLE.ACL(True, False, False, 4, "", 1, 0)], [], True)
+    read = server.getChannels
+    server.getChannels = lambda: read() | {52: SimpleNamespace(**vars(read()[51]) | {"id": 52})}  # type: ignore[method-assign]
+    agent._enforce(MUMBLE, server, POLICY, ids, units=True)
+    assert server.acls[50] == ([], [], True)
+
 
 def test_enforce_before_policy(ids: UserIds) -> None:
     """Without mumblermapi's state yet, refused users are still kicked but Units/ and Missions/ stay as they are"""

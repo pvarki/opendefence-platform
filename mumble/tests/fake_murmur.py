@@ -11,6 +11,10 @@ class InvalidSessionException(Exception):
     """Murmur's: the session is gone"""
 
 
+class InvalidChannelException(Exception):
+    """Murmur's: the channel is gone"""
+
+
 class ServerAuthenticator:
     """Base class the agent's servant derives from"""
 
@@ -43,6 +47,7 @@ class Group(SimpleNamespace):
 # Stands in for the MumbleServer module that Ice generates from the slice
 MUMBLE = ModuleType("MumbleServer")
 MUMBLE.InvalidSessionException = InvalidSessionException  # type: ignore[attr-defined]
+MUMBLE.InvalidChannelException = InvalidChannelException  # type: ignore[attr-defined]
 MUMBLE.ServerAuthenticator = ServerAuthenticator  # type: ignore[attr-defined]
 MUMBLE.UserInfo = SimpleNamespace(UserName=0)  # type: ignore[attr-defined]
 MUMBLE.ACL = ACL  # type: ignore[attr-defined]
@@ -109,6 +114,8 @@ class FakeServer:
         self.log.append(f"remove {channel_id}")
 
     def getACL(self, channel_id: int) -> tuple[list[Any], list[Any], bool]:
+        if channel_id not in self.channels:
+            raise InvalidChannelException()
         return self.acls.get(channel_id, ([], [], True))
 
     def setACL(self, channel_id: int, acls: list[Any], groups: list[Any], inherit: bool) -> None:
@@ -136,6 +143,8 @@ class FakeServer:
         self.log.append(f"move {state.session} {state.channel}")
 
     def getListeningUsers(self, channel_id: int) -> list[int]:
+        if channel_id not in self.channels:
+            raise InvalidChannelException()
         return list(self.listeners.get(channel_id, []))
 
     def stopListening(self, session: int, channel_id: int) -> None:

@@ -65,7 +65,7 @@ def callsign_of(name: str) -> str | None:
 class Access:
     """The policy mapped onto Murmur's channel ids"""
 
-    acls: dict[int, Acl]  # every permanent channel under Units/: the ACL it must have
+    acls: dict[int, Acl]  # every permanent channel under Units/, and temporary ones in restricted nets
     admitted: dict[int, frozenset[str]]  # every channel inside a restricted net: callsigns (username form) let in
 
 
@@ -127,15 +127,18 @@ def plan(units: tuple[Unit, ...], channels: list[ExistingChannel], root: int, na
             here = rules.get(channel.id, inherited)  # a stored None is an explicitly open net
             if here is not None:
                 admitted[channel.id] = here
-            # Temporary channels keep what Murmur gave their creator; the sessions check covers them.
-            if not channel.temporary:
-                if channel.id in members_of:
-                    allowed = members_of[channel.id]
-                    acls[channel.id] = members_only(
-                        user_id for name, user_id in names.items() if callsign_of(name) in allowed
-                    )
-                else:
-                    acls[channel.id] = own.get(channel.id, OPEN)
+            if channel.temporary:
+                # Murmur makes the creator of a temporary channel its admin, and Write gives back Enter, Listen
+                # and LinkChannel. In a restricted net that must go: the net's own rules then apply.
+                if here is not None:
+                    acls[channel.id] = OPEN
+            elif channel.id in members_of:
+                allowed = members_of[channel.id]
+                acls[channel.id] = members_only(
+                    user_id for name, user_id in names.items() if callsign_of(name) in allowed
+                )
+            else:
+                acls[channel.id] = own.get(channel.id, OPEN)
             spread(channel.id, here)
 
     spread(root, None)

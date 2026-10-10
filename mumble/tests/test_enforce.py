@@ -23,7 +23,7 @@ from mumblermapi.enforce import (
 )
 from mumblermapi.policy import Policy, Unit
 
-from .murmur_acl import may_enter
+from .murmur_acl import created_by, may_enter
 
 CHANNELS = [
     ExistingChannel(0, -1, "Root"),
@@ -53,9 +53,10 @@ NAMES = {"LEADER---vs1": 1, "LEADER---vs2": 2, "ALPHA_1---vs1": 3, "BRAVO_2---vs
 
 
 def test_plan() -> None:
-    """Members get their nets and their sub-nets; open nets get no rules; temporary channels are left to Murmur"""
+    """Members get their nets and their sub-nets; open nets get no rules; a temporary channel in a restricted net
+    loses what Murmur gave its creator"""
     access = plan(POLICY.units, CHANNELS, root=1, names=NAMES)
-    assert access.acls == {2: members_only([1, 2]), 3: members_only([1, 2, 3]), 4: OPEN, 5: OPEN}
+    assert access.acls == {2: members_only([1, 2]), 3: members_only([1, 2, 3]), 4: OPEN, 5: OPEN, 6: OPEN}
     assert access.admitted == {
         2: {"LEADER"},
         3: {"LEADER", "ALPHA_1"},
@@ -154,6 +155,7 @@ MIXED_CHANNELS = [
     ExistingChannel(10, 9, "201"),
     ExistingChannel(11, 1, "30"),
     ExistingChannel(12, 6, "huddle", temporary=True),
+    ExistingChannel(13, 9, "chat", temporary=True),  # in an open net: Murmur's creator rights stay
 ]
 MIXED = (
     Unit(
@@ -196,18 +198,21 @@ def test_explicit_access() -> None:
     assert access.acls[3] == OPEN_OVERRIDE  # 101 is open although 10 is not
     assert access.acls[5] == OPEN and access.acls[6] == OPEN  # inherit: no rules of its own
     assert access.acls[9] == OPEN and access.acls[11] == OPEN  # open at the top needs no override
+    assert access.acls[12] == OPEN and 13 not in access.acls
 
 
 def _murmur_agrees(units: tuple[Unit, ...], channels: list[ExistingChannel]) -> None:
     access = plan(units, channels, root=1, names=NAMES)
     parents = {c.id: c.parent for c in channels if c.parent >= 0}
+    # BRAVO 2 made every temporary channel; the agent's ACLs replace what Murmur gave them for it
+    acls = {c.id: created_by(NAMES["BRAVO_2---vs1"]) for c in channels if c.temporary} | access.acls
     for channel in channels:
         if channel.id in (0, 1):
             continue
         for name, user_id in NAMES.items():
             callsign = callsign_of(name)
             expected = channel.id not in access.admitted or callsign in access.admitted[channel.id]
-            assert may_enter(user_id, channel.id, parents, access.acls) == expected, (channel.name, name)
+            assert may_enter(user_id, channel.id, parents, acls) == expected, (channel.name, name)
 
 
 def test_murmur_enforces_explicit_access() -> None:

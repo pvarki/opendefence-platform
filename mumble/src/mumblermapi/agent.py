@@ -124,7 +124,7 @@ def _sweep(mumble: ModuleType, server: Any, auth: Authenticator) -> None:
             continue  # left meanwhile
         refusal = auth.refusal(user.name, chain)
         if refusal is not None and not refusal.transient:
-            with _session_may_be_gone(mumble):
+            with _may_be_gone(mumble):
                 LOGGER.warning("Disconnecting %r: %s", user.name, refusal.reason)
                 server.kickUser(session, refusal.reason)
 
@@ -154,7 +154,7 @@ def _enforce(mumble: ModuleType, server: Any, policy: Policy, ids: UserIds, unit
     sessions = _sessions(server)
     kicked = refused(policy, sessions)
     for session in kicked:
-        with _session_may_be_gone(mumble):
+        with _may_be_gone(mumble):
             LOGGER.warning("Disconnecting session %d: refused by mumblermapi", session)
             server.kickUser(session, "revoked or voice disabled in Deploy App")
 
@@ -177,23 +177,27 @@ def _enforce(mumble: ModuleType, server: Any, policy: Policy, ids: UserIds, unit
         plan(policy.missions, existing, roots["Missions"], names),
     )
     for channel_id, acl in access.acls.items():
-        if acl_of(*server.getACL(channel_id)) != acl:
-            _set_acl(mumble, server, channel_id, acl)
-            LOGGER.info("Set access rules of channel %d", channel_id)
+        with _may_be_gone(mumble):
+            if acl_of(*server.getACL(channel_id)) != acl:
+                _set_acl(mumble, server, channel_id, acl)
+                LOGGER.info("Set access rules of channel %d", channel_id)
 
     # Read again: anyone who entered a net before its rules were written is still inside, and reconcile may
     # have moved people
     remaining = [s for s in _sessions(server) if s.session not in kicked]
-    listeners = {channel_id: server.getListeningUsers(channel_id) for channel_id in access.admitted}
+    listeners = {}
+    for channel_id in access.admitted:
+        with _may_be_gone(mumble):
+            listeners[channel_id] = server.getListeningUsers(channel_id)
     actions = violations(access, remaining, listeners, shadows(existing, roots["Missions"]))
     for session, target in actions.move:
-        with _session_may_be_gone(mumble):
+        with _may_be_gone(mumble):
             state = server.getState(session)
             LOGGER.info("Moving %r from channel %d to %d", state.name, state.channel, target)
             state.channel = target
             server.setState(state)
     for session, channel_id in actions.unlisten:
-        with _session_may_be_gone(mumble):
+        with _may_be_gone(mumble):
             LOGGER.info("Stopping session %d listening to channel %d", session, channel_id)
             server.stopListening(session, channel_id)
 
@@ -204,11 +208,11 @@ def _presence(server: Any) -> list[Entry]:
 
 
 @contextmanager
-def _session_may_be_gone(mumble: ModuleType) -> Iterator[None]:
+def _may_be_gone(mumble: ModuleType) -> Iterator[None]:
     try:
         yield
-    except mumble.InvalidSessionException:
-        pass  # left meanwhile
+    except (mumble.InvalidSessionException, mumble.InvalidChannelException):
+        pass  # the user left, or the temporary channel emptied, meanwhile
 
 
 def _server(meta: Any, server_id: int | None) -> Any:
