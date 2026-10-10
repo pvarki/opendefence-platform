@@ -73,7 +73,7 @@ export const HEAD_ONLINE =
   "inline-flex w-10 shrink-0 items-center justify-center gap-1 tabular-nums text-green-600";
 
 export const TABLIST =
-  "inline-flex h-11 w-full shrink-0 items-center rounded-lg bg-muted p-[3px] md:w-auto";
+  "inline-flex h-11 w-full shrink-0 items-center rounded-lg bg-muted p-px md:w-auto";
 export const TAB = `inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors ${FOCUS}`;
 export const TAB_ON = "bg-background text-foreground shadow-sm";
 export const TAB_OFF = "text-muted-foreground hover:text-foreground";
