@@ -25,6 +25,7 @@ from .enforce import Acl, Session, acl_of, combine, plan, refused, shadows, viol
 from .identity import CertVerifier
 from .ocsp import OcspChecker
 from .policy import Policy, PolicySource, from_plan
+from .presence import Entry, PresenceReporter, channel_paths, presence
 from .userids import UserIds
 
 LOGGER = logging.getLogger(__name__)
@@ -185,6 +186,11 @@ def _enforce(mumble: ModuleType, server: Any, policy: Policy, ids: UserIds, unit
             server.stopListening(session, channel_id)
 
 
+def _presence(server: Any) -> list[Entry]:
+    """Who is connected, and in which net"""
+    return presence(_sessions(server), channel_paths(IceChannels(server).channels()))
+
+
 @contextmanager
 def _session_may_be_gone(mumble: ModuleType) -> Iterator[None]:
     try:
@@ -218,6 +224,8 @@ def run(config: AgentConfig, stop: threading.Event) -> None:
     def policy() -> Policy:
         return source.policy if source else fixed or Policy()
 
+    reporter = PresenceReporter(config.presence_url) if config.presence_url else None
+
     auth = Authenticator(
         CertVerifier.from_pem_file(config.ca_bundle),
         OcspChecker(url_override=config.ocsp_url, cache_seconds=config.ocsp_cache_seconds),
@@ -246,6 +254,8 @@ def run(config: AgentConfig, stop: threading.Event) -> None:
                 # Re-registering every round re-attaches the authenticator after a Murmur restart.
                 server.setAuthenticator(authenticator)
                 _enforce(mumble, server, policy(), ids, units=source is None or source.ready)
+                if reporter:
+                    reporter.report(_presence(server), time.monotonic())
                 if time.monotonic() >= next_sweep:
                     _sweep(mumble, server, auth)
                     next_sweep = time.monotonic() + config.sweep_seconds

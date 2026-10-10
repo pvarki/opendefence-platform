@@ -33,6 +33,7 @@ def test_overrides() -> None:
             "AGENT_SWEEP_SECONDS": "5",
             "AGENT_STATE_URL": "http://mumblermapi/api/v1/agent/state",
             "AGENT_POLL_SECONDS": "2",
+            "AGENT_PRESENCE_URL": "http://mumblermapi/api/v1/agent/presence",
         }
     )
     assert config == AgentConfig(
@@ -49,6 +50,7 @@ def test_overrides() -> None:
         sweep_seconds=5.0,
         state_url="http://mumblermapi/api/v1/agent/state",
         poll_seconds=2.0,
+        presence_url="http://mumblermapi/api/v1/agent/presence",
     )
 
 
