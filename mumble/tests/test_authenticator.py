@@ -10,6 +10,7 @@ import pytest
 from mumblermapi.authenticator import REJECT, TRY_LATER, UNKNOWN, Authenticator, Refusal
 from mumblermapi.identity import CertVerifier, Identity
 from mumblermapi.ocsp import OcspUnavailable
+from mumblermapi.policy import Policy
 from mumblermapi.userids import UserIds
 
 from .conftest import NOW, Pki, issue
@@ -88,3 +89,17 @@ def test_unknown_names_and_ids(pki: Pki, tmp_path: Path) -> None:
     auth = _auth(pki, tmp_path)
     assert auth.name_to_id("SuperUser") == UNKNOWN
     assert auth.id_to_name(0) == ""
+
+
+def test_rejects_callsigns_mumblermapi_refuses(pki: Pki, tmp_path: Path) -> None:
+    """A refused callsign is out for good, even while OCSP cannot answer"""
+    policy = Policy(refused=frozenset({"ALPHA 1"}))
+    auth = Authenticator(
+        CertVerifier([pki.root.cert, pki.ca.cert]),
+        FakeRevocation(down=True),
+        UserIds(tmp_path / "ids.json"),
+        clock=lambda: NOW,
+        policy=lambda: policy,
+    )
+    assert auth.authenticate("ALPHA_1---vs1", [pki.alpha.der]) == REJECT
+    assert auth.refusal("ALPHA_1---vs1", [pki.alpha.der]) == Refusal("revoked or voice disabled in Deploy App")

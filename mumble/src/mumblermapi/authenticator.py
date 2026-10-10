@@ -10,6 +10,7 @@ from typing import Protocol
 
 from .identity import CertVerifier, Identity, IdentityError, bind, parse_username
 from .ocsp import OcspUnavailable
+from .policy import Policy
 from .userids import UserIds
 
 LOGGER = logging.getLogger(__name__)
@@ -41,7 +42,8 @@ class Refusal:
 
 
 class Authenticator:
-    """Accepts a connection only on a valid, unrevoked platform certificate whose CN is the username's callsign"""
+    """Accepts a connection only on a valid, unrevoked platform certificate whose CN is the username's callsign,
+    and only while mumblermapi does not refuse that callsign"""
 
     def __init__(
         self,
@@ -49,11 +51,13 @@ class Authenticator:
         revocation: RevocationCheck,
         ids: UserIds,
         clock: Callable[[], datetime] = _utcnow,
+        policy: Callable[[], Policy] = Policy,
     ) -> None:
         self._verifier = verifier
         self._revocation = revocation
         self._ids = ids
         self._clock = clock
+        self._policy = policy
 
     def refusal(self, name: str, certificates: list[bytes]) -> Refusal | None:
         """Why this connection must not be in, or None when it may"""
@@ -62,6 +66,8 @@ class Authenticator:
             username = parse_username(name)
             identity = self._verifier.verify(certificates, now)
             bind(username, identity)
+            if self._policy().refuses(identity.callsign):
+                return Refusal("revoked or voice disabled in Deploy App")
             if self._revocation.is_revoked(identity, now):
                 return Refusal("certificate revoked")
         except IdentityError as exc:
