@@ -120,6 +120,9 @@ spec:
         - name: murmur-channels
           mountPath: /config
           readOnly: true
+        # Ice's Slice preprocessor writes temporary files
+        - name: tmp
+          mountPath: /tmp
         resources:
           requests:
             cpu: "10m"
