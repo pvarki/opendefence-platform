@@ -21,6 +21,8 @@ AclRule = tuple[bool, bool, int, str, int, int]
 AclGroup = tuple[str, bool, bool, tuple[int, ...], tuple[int, ...]]
 Acl = tuple[bool, tuple[AclRule, ...], tuple[AclGroup, ...]]
 OPEN: Acl = (True, (), ())
+# An open net under an invite-only one: re-allow, for everyone, what the nets above deny
+OPEN_OVERRIDE: Acl = (True, ((True, True, -1, "all", MEMBERS_ONLY, 0),), ())
 
 
 def members_only(user_ids: Iterable[int]) -> Acl:
@@ -67,26 +69,52 @@ class Access:
     admitted: dict[int, frozenset[str]]  # every channel inside a restricted net: callsigns (username form) let in
 
 
+def effective_access(unit: Unit, top: bool) -> str:
+    """open, invite or inherit, resolving an older mumblermapi's implicit access and a top-level inherit"""
+    access = unit.access or ("invite" if unit.members else "inherit")
+    return "open" if top and access == "inherit" else access
+
+
 def plan(units: tuple[Unit, ...], channels: list[ExistingChannel], root: int, names: Mapping[str, int]) -> Access:
     """What Murmur should enforce. names maps every username the authenticator has seen to its user id.
 
-    A net with members admits them and everyone its restricted parent nets admit, so platoon members can use
-    their squads' nets. A net without members has no rules of its own and inherits its parent's.
+    - invite: the net admits its members and everyone the invite-only nets above it admit, so platoon members
+      can use their squads' nets, even across an open net in between.
+    - open: everyone, even under an invite-only net; its own ACL then re-allows what the nets above deny.
+    - inherit: the same as the nearest net above with access of its own.
     """
     index = {(c.parent, c.name): c.id for c in channels}
-    restricted: dict[int, frozenset[str]] = {}
+    rules: dict[int, frozenset[str] | None] = {}  # who each net admits; None is everyone
+    own: dict[int, Acl] = {}  # nets that need an ACL of their own, as callsign sets until ids are known
+    members_of: dict[int, frozenset[str]] = {}
 
-    def walk(units: tuple[Unit, ...], parent: int, inherited: frozenset[str]) -> None:
+    def walk(
+        units: tuple[Unit, ...],
+        parent: int,
+        rule: frozenset[str] | None,
+        leaders: frozenset[str],
+        restricted_above: bool,
+    ) -> None:
         for unit in units:
             channel_id = index.get((parent, unit.name))
             if channel_id is None:
                 continue  # not created yet
-            admitted = frozenset(normalize_callsign(m) for m in unit.members) | inherited
-            if unit.members:
-                restricted[channel_id] = admitted
-            walk(unit.children, channel_id, admitted)
+            access = effective_access(unit, top=parent == root)
+            if access == "invite":
+                admitted = frozenset(normalize_callsign(m) for m in unit.members) | leaders
+                rules[channel_id] = admitted
+                members_of[channel_id] = admitted
+                walk(unit.children, channel_id, admitted, admitted, True)
+            elif access == "open":
+                rules[channel_id] = None
+                if restricted_above:
+                    own[channel_id] = OPEN_OVERRIDE
+                walk(unit.children, channel_id, None, leaders, restricted_above)
+            else:
+                rules[channel_id] = rule
+                walk(unit.children, channel_id, rule, leaders, restricted_above)
 
-    walk(units, root, frozenset())
+    walk(units, root, None, frozenset(), False)
 
     children: dict[int, list[ExistingChannel]] = {}
     for channel in channels:
@@ -96,17 +124,18 @@ def plan(units: tuple[Unit, ...], channels: list[ExistingChannel], root: int, na
 
     def spread(parent: int, inherited: frozenset[str] | None) -> None:
         for channel in children.get(parent, []):
-            here = restricted.get(channel.id, inherited)
+            here = rules.get(channel.id, inherited)  # a stored None is an explicitly open net
             if here is not None:
                 admitted[channel.id] = here
-            # Temporary channels keep what Murmur gave their creator; the sessions check below covers them.
+            # Temporary channels keep what Murmur gave their creator; the sessions check covers them.
             if not channel.temporary:
-                own = restricted.get(channel.id)
-                acls[channel.id] = (
-                    OPEN
-                    if own is None
-                    else members_only(user_id for name, user_id in names.items() if callsign_of(name) in own)
-                )
+                if channel.id in members_of:
+                    allowed = members_of[channel.id]
+                    acls[channel.id] = members_only(
+                        user_id for name, user_id in names.items() if callsign_of(name) in allowed
+                    )
+                else:
+                    acls[channel.id] = own.get(channel.id, OPEN)
             spread(channel.id, here)
 
     spread(root, None)
