@@ -118,3 +118,25 @@ def test_clear(tmp_path: Path) -> None:
     assert store.clear() == 2
     assert store.tree() == [] and store.is_empty()
     assert store.add_channel("10") > ten
+
+
+def test_changes_are_atomic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A change that fails halfway leaves nothing behind"""
+    store = Store(tmp_path / "db.sqlite")
+    ten = store.add_channel("10")
+    store.add_channel("101", parent=ten)
+    store.upsert_user("VOICE1", "u1")
+    store.set_member(ten, "VOICE1", True)
+    before = store.version()
+
+    class Boom(Exception):
+        pass
+
+    def fail(*args: object) -> None:
+        raise Boom
+
+    monkeypatch.setattr(store, "_bump", fail)
+    with pytest.raises(Boom):
+        store.clear()
+    assert [c.name for c in store.tree()] == ["10"] and store.tree()[0].members == ["VOICE1"]
+    assert store.version() == before

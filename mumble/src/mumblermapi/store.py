@@ -82,7 +82,9 @@ class Store:
     """SQLite-backed state. Every change bumps a version so murmur-agent can poll cheaply."""
 
     def __init__(self, path: Path) -> None:
-        self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+        # Default isolation: "with self._db" then wraps each change in one transaction, so a multi-statement
+        # change (a subtree removal, a plan clear) lands whole or not at all.
+        self._db = sqlite3.connect(path, check_same_thread=False)
         self._db.execute("PRAGMA foreign_keys = ON")
         self._db.executescript(SCHEMA)
         self._lock = threading.Lock()
