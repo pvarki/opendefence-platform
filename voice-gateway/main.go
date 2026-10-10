@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -22,7 +23,7 @@ func ecsLogger() *slog.Logger {
 			case slog.TimeKey:
 				a.Key = "@timestamp"
 			case slog.LevelKey:
-				return slog.String("log.level", a.Value.String())
+				return slog.String("log.level", strings.ToLower(a.Value.String()))
 			case slog.MessageKey:
 				a.Key = "message"
 			}

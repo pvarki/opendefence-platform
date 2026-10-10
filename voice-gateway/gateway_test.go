@@ -488,7 +488,7 @@ func TestECSLogger(t *testing.T) {
 			t.Fatalf("no %s in %v", key, line)
 		}
 	}
-	if line["log.level"] != "INFO" || line["message"] != "hello" {
+	if line["log.level"] != "info" || line["message"] != "hello" {
 		t.Fatal(line)
 	}
 }
