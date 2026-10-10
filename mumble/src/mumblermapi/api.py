@@ -23,7 +23,7 @@ from libpvarki.schemas.generic import OperationResultResponse
 from libpvarki.schemas.product import ProductDescription, ProductHealthCheckResponse, UserCRUDRequest
 from pydantic import BaseModel, ConfigDict, Field
 
-from .channels import ChannelPlanError, ChannelSpec, parse_plan
+from .channels import GUARD, ChannelPlanError, ChannelSpec, parse_plan
 from .identity import normalize_callsign
 from .store import Channel, NoSuchChannel, Store, StoreError
 from .tak import TakSettings, watch
@@ -423,8 +423,11 @@ def list_users(request: Request, _: AdminDep, store: StoreDep) -> list[dict[str,
 
 @admin.get("/missions")
 def list_missions(_: AdminDep, store: StoreDep) -> list[dict[str, Any]]:
-    """Mission nets and their subscribers, as last read from TAK; they are managed in TAK, not here"""
-    return [{"name": name, "members": sorted(members)} for name, members in sorted(store.missions().items())]
+    """Guard, open to everyone, then the mission nets and their subscribers as last read from TAK; those are
+    managed in TAK, not here"""
+    return [{"name": GUARD, "members": [], "open": True}] + [
+        {"name": name, "members": sorted(members), "open": False} for name, members in sorted(store.missions().items())
+    ]
 
 
 @admin.put("/users/{callsign}/voice")

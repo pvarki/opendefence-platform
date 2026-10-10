@@ -8,7 +8,7 @@ import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from .channels import ACCESS, ChannelSpec
+from .channels import ACCESS, GUARD, ChannelSpec
 
 LOGGER = logging.getLogger(__name__)
 MAX_STATE_BYTES = 4 * 1024 * 1024
@@ -49,8 +49,8 @@ class Policy:
         return tuple(spec(u) for u in self.units)
 
     def mission_specs(self) -> tuple[ChannelSpec, ...]:
-        """The Missions/ nets, for the reconciler"""
-        return tuple(ChannelSpec(m.name) for m in self.missions)
+        """The Missions/ nets, for the reconciler: TAK's missions and Guard, which no mission rule gates"""
+        return (*(ChannelSpec(m.name) for m in self.missions), ChannelSpec(GUARD, "Emergency net, open to everyone"))
 
 
 def _unit(data: object) -> Unit:
@@ -84,7 +84,7 @@ def parse_state(data: object) -> Policy:
         version=int(data["version"]),
         refused=frozenset(str(r) for r in refused),
         units=tuple(_unit(u) for u in units),
-        missions=tuple(_unit({"id": 0} | m) for m in missions if isinstance(m, dict)),
+        missions=tuple(_unit({"id": 0} | m) for m in missions if isinstance(m, dict) and m.get("name") != GUARD),
     )
 
 

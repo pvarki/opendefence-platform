@@ -216,10 +216,11 @@ def test_presence(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
 def test_missions(client: TestClient) -> None:
     """Admins see mission nets with subscribers; subscribers see theirs among their nets"""
     store = client.app.state.store  # type: ignore[attr-defined]
-    store.set_missions({"RECON": frozenset({"VOICE3"})})
+    store.set_missions({"RECON": frozenset({"VOICE3"}), "Guard": frozenset({"VOICE1"})})
     assert client.get("/api/v1/admin/missions", headers=as_("VOICE3")).status_code == 403
     assert client.get("/api/v1/admin/missions", headers=as_("VOICE1")).json() == [
-        {"name": "RECON", "members": ["VOICE3"]}
+        {"name": "Guard", "members": [], "open": True},
+        {"name": "RECON", "members": ["VOICE3"], "open": False},
     ]
     data = client.post("/api/v2/clients/data", json=user("VOICE3"), headers=as_(RMAPI)).json()["data"]
     assert data["nets"] == ["/Missions/RECON"]

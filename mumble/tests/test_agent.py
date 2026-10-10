@@ -10,7 +10,7 @@ import pytest
 
 from mumblermapi import agent
 from mumblermapi.authenticator import Refusal
-from mumblermapi.enforce import acl_of, members_only
+from mumblermapi.enforce import OPEN, acl_of, members_only
 from mumblermapi.policy import Policy, Unit
 from mumblermapi.userids import UserIds
 
@@ -57,6 +57,9 @@ def test_enforce_pass(ids: UserIds) -> None:
     assert "remove 2" in server.log
     assert acl_of(*server.getACL(platoon)) == members_only([1])
     assert acl_of(*server.getACL(mission)) == members_only([2])
+    # Guard is a mission net open to everyone: no rules of its own, and nobody is moved out of it
+    guard = server.id_of("/Missions/Guard")
+    assert acl_of(*server.getACL(guard)) == OPEN
     # The subscriber goes from XVoice's stand-in to the real net, the outsider to the root
     assert server.users[2].channel == mission and server.users[4].channel == 0
 
@@ -125,6 +128,19 @@ def test_restricted_nets_are_unlinked(ids: UserIds) -> None:
     server.setChannelState(state)
     agent._enforce(MUMBLE, server, POLICY, ids, units=True)
     assert server.channels[platoon].links == [] and server.channels[open_net].links == []
+
+
+def test_guard_is_open(ids: UserIds) -> None:
+    """Anyone may stay in Guard, and a stand-in named Guard elsewhere sends everyone to it"""
+    server = murmur()
+    agent._enforce(MUMBLE, server, POLICY, ids, units=True)
+    guard = server.id_of("/Missions/Guard")
+    server.users[4].channel = guard
+    server.channel(60, 0, "Guard", temporary=True)
+    server.users[1].channel = 60
+    server.log.clear()
+    agent._enforce(MUMBLE, server, POLICY, ids, units=True)
+    assert server.users[4].channel == guard and server.users[1].channel == guard
 
 
 def test_enforce_before_policy(ids: UserIds) -> None:

@@ -9,7 +9,7 @@ import urllib.request
 
 import pytest
 
-from mumblermapi.channels import ChannelSpec
+from mumblermapi.channels import GUARD, ChannelSpec
 from mumblermapi.policy import Policy, PolicySource, Unit, from_plan, http_get, parse_state
 
 STATE = {
@@ -41,7 +41,9 @@ def test_parse_state() -> None:
         ChannelSpec("10", "Alfa", (ChannelSpec("101"), ChannelSpec("102"))),
         ChannelSpec("07 TJ"),
     )
-    assert policy.mission_specs() == (ChannelSpec("RECON"),)
+    assert [s.name for s in policy.mission_specs()] == ["RECON", GUARD]
+    # A TAK mission named like Guard cannot gate it
+    assert parse_state({"version": 1, "missions": [{"name": GUARD, "members": ["X"]}]}).missions == ()
     assert policy.missions[0].members == {"VOICE1", "VOICE3"}
     assert parse_state({"version": 1}).missions == ()
     assert policy.units[0].access == ""

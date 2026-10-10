@@ -28,6 +28,10 @@ TEAM_COLOURS = (
 )
 ROLES = ("Team Member", "Team Lead", "HQ", "Sniper", "Medic", "Forward Observer", "RTO", "K9")
 
+# The emergency net among the mission nets: always there and open to every user, so anyone can call for help.
+# A TAK mission of the same name is ignored rather than allowed to gate it.
+GUARD = "Guard"
+
 # Murmur's default channelname pattern, so the agent never asks for a name Murmur would refuse.
 NAME_RE = re.compile(r"^[ \-=\w#\[\]{}()@|]{1,100}$")
 
@@ -103,7 +107,7 @@ def desired_tree(units: tuple[ChannelSpec, ...], missions: tuple[ChannelSpec, ..
     """Units/ from the plan and Missions/ from TAK, plus the fixed Teams/ and Roles/ branches"""
     return (
         ChannelSpec("Units", "Organisation nets", units),
-        ChannelSpec("Missions", "TAK missions, for their subscribers", missions),
+        ChannelSpec("Missions", "TAK missions, for their subscribers, and the open Guard net", missions),
         ChannelSpec("Teams", "ATAK team colours", tuple(ChannelSpec(colour) for colour in TEAM_COLOURS)),
         ChannelSpec("Roles", "ATAK roles", tuple(ChannelSpec(role) for role in ROLES)),
     )

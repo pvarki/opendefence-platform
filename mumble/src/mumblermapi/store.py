@@ -7,7 +7,7 @@ import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .channels import ACCESS, ChannelSpec
+from .channels import ACCESS, GUARD, ChannelSpec
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -287,8 +287,9 @@ class Store:
         return {mission: frozenset(members) for mission, members in result.items()}
 
     def set_missions(self, missions: dict[str, frozenset[str]]) -> bool:
-        """Replace the missions; True, and a new version, only when something changed"""
-        wanted = {mission: members for mission, members in missions.items() if members}
+        """Replace the missions; True, and a new version, only when something changed. A TAK mission named
+        like Guard is left out: Guard stays open to everyone."""
+        wanted = {mission: members for mission, members in missions.items() if members and mission != GUARD}
         if wanted == self.missions():
             return False
         with self._lock, self._db:
