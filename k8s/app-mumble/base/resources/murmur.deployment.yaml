@@ -130,11 +130,17 @@ spec:
         # Who is connected where, for the admin UI
         - name: AGENT_PRESENCE_URL
           value: http://mumblermapi.app-mumble.svc.cluster.local:8000/api/v1/agent/presence
+        # The voice gateway's CA: certificates from it fill browser slots, on a mumblermapi ticket only
+        - name: AGENT_GATEWAY_CA
+          value: /gateway/ca.crt
         volumeMounts:
         - name: murmur-agent-data
           mountPath: /data/agent
         - name: trust-bundle
           mountPath: /trust
+          readOnly: true
+        - name: gateway-ca
+          mountPath: /gateway
           readOnly: true
         # Ice's Slice preprocessor writes temporary files
         - name: tmp
@@ -168,5 +174,12 @@ spec:
           # Root + external CA from trust-manager (k8s/opendefence-pki/base/external-ca-bundle.bundle.yaml):
           # the only CAs whose client certificates the agent accepts.
           name: external-ca-bundle
+      - name: gateway-ca
+        secret:
+          secretName: voice-gateway-ca
+          # The CA's certificate only; its key never leaves the secret
+          items:
+          - key: tls.crt
+            path: ca.crt
       - name: tmp
         emptyDir: {}
