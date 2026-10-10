@@ -55,6 +55,10 @@ spec:
           value: "false"
         - name: MUMBLE_CONFIG_ALLOWHTML
           value: "false"
+        # Only failed logins count toward autoban: many devices share one address behind carrier NAT,
+        # and XVoice opens two connections per device.
+        - name: MUMBLE_CONFIG_AUTOBANSUCCESSFULCONNECTIONS
+          value: "false"
         ports:
         - containerPort: 64738
           name: mumble-tcp
@@ -62,13 +66,15 @@ spec:
         - containerPort: 64738
           name: mumble-udp
           protocol: UDP
+        # Probe Murmur's loopback Ice port: probes on 64738 count as connections and get the node's
+        # address autobanned, and every local client shares that address.
         readinessProbe:
-          tcpSocket:
-            port: mumble-tcp
+          exec:
+            command: ["bash", "-c", "</dev/tcp/127.0.0.1/6502"]
           periodSeconds: 10
         livenessProbe:
-          tcpSocket:
-            port: mumble-tcp
+          exec:
+            command: ["bash", "-c", "</dev/tcp/127.0.0.1/6502"]
           initialDelaySeconds: 30
           periodSeconds: 20
         volumeMounts:
