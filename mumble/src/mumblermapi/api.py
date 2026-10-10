@@ -509,7 +509,10 @@ def voice_ticket(choice: TicketRequest, request: Request, store: StoreDep) -> Ti
     except IdentityError as exc:
         raise _refuse(403, str(exc)) from exc
     record = store.user(identity.callsign)
-    if record is None or record.revoked or record.voice_disabled:
+    if record is None:
+        # Users enrolled before voice was installed stay unknown until rmapi next tells us about them
+        raise _refuse(404, "voice does not know this callsign yet", identity.callsign)
+    if record.revoked or record.voice_disabled:
         raise _refuse(403, "voice is not enabled for this callsign in Deploy App", identity.callsign)
     username = web_username(normalize_callsign(identity.callsign), choice.slot)
     LOGGER.info("Voice ticket for %s", username)

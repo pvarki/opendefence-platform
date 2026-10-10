@@ -87,9 +87,9 @@ def test_refuses_a_certificate_from_another_ca(client: TestClient) -> None:
 
 
 def test_refuses_unknown_revoked_and_disabled(client: TestClient, pki: Pki) -> None:
-    """Tickets fail closed: the callsign must be known, unrevoked and have voice on"""
+    """Tickets fail closed: the callsign must be known (404 tells the UI to say so), unrevoked and have voice on"""
     stranger = issue("CHARLIE 3", pki.ca)
-    assert client.post("/api/v1/voice/token", json={"slot": 1}, headers=edge(stranger)).status_code == 403
+    assert client.post("/api/v1/voice/token", json={"slot": 1}, headers=edge(stranger)).status_code == 404
     bravo = issue("BRAVO 2", pki.ca)
     assert client.post("/api/v1/voice/token", json={"slot": 1}, headers=edge(bravo)).status_code == 200
     client.post("/api/v1/users/promoted", json=user("ALPHA 1"), headers=as_(RMAPI))
