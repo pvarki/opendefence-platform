@@ -165,6 +165,8 @@ export const TITLE_NAME = "block break-words text-base font-semibold";
 export const VIEW = "min-h-svh";
 export const VIEW_BAR =
   "sticky top-0 z-10 flex h-14 items-center gap-1 border-b border-border bg-background";
+// A secondary button in the phone's net bar, as large as the back button
+export const BAR_BTN = `inline-flex h-11 w-12 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground ${FOCUS}`;
 export const BACK_BTN = `inline-flex h-11 w-12 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-muted ${FOCUS}`;
 export const VIEW_TITLE = "min-w-0 flex-1 outline-none";
 export const VIEW_NAME = "block truncate text-base font-semibold";

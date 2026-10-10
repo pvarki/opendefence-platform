@@ -139,6 +139,9 @@ export function MemberPicker({
           {t("admin.noCallsign")}
         </p>
       )}
+      {node.channel.access !== "invite" && (
+        <p className={ui.MUTED_XS}>{t("admin.firstMember")}</p>
+      )}
     </div>
   );
 }

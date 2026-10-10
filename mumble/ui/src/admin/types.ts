@@ -1,9 +1,16 @@
-import type { User } from "../api";
+import type { Access, User } from "../api";
 import type { Derived } from "../paths";
 
-// What the one open net shows; { last } is the guard before removing the last member
+// What the one open net shows; { last } is the guard before removing the last member, { access } the one
+// before an access change that moves connected people out
 export type Mode =
-  "view" | "picker" | "subnet" | "remove" | "edit" | { last: string };
+  | "view"
+  | "picker"
+  | "subnet"
+  | "remove"
+  | "edit"
+  | { last: string }
+  | { access: Access };
 
 // key is 'u:<channel id>' for a unit net or 'm:<mission name>' for a mission
 export interface Open {

@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { useTranslation } from "react-i18next";
 
 import { api, type Access, type ChannelEdit } from "../api";
@@ -57,61 +64,75 @@ const CHOICES: [Access, string][] = [
   ["inherit", "admin.choiceInherit"],
 ];
 
-// Open, members only, or (below the top level) as the net above. Arrow keys move and choose, as in any
-// radio group.
-function AccessChoice({ node, ctx }: { node: NetNode; ctx: TreeCtx }) {
+// Open, members only, or (below the top level) as the net above. A choice changes who can talk at once, so
+// arrow keys only move focus; Space, Enter or a click chooses.
+function AccessChoice({
+  node,
+  ctx,
+  group,
+  onChoose,
+}: {
+  node: NetNode;
+  ctx: TreeCtx;
+  group: RefObject<HTMLDivElement>;
+  onChoose: (access: Access) => void;
+}) {
   const { t } = useTranslation(NS);
   const { id, access } = node.channel;
-  const key = `acc:${id}`;
+  const labelId = useId();
   const choices = node.depth ? CHOICES : CHOICES.slice(0, 2);
   const current = choices.some(([value]) => value === access) ? access : "open";
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const choose = (next: Access) => {
-    ctx.setMode("view");
-    if (next !== current) {
-      void ctx.run(key, () => api.editChannel(id, { access: next }));
-    }
-  };
   return (
-    <div
-      role="radiogroup"
-      aria-label={t("admin.accessLabel")}
-      className={ui.SEG}
-      onKeyDown={(event) => {
-        const step = {
-          ArrowRight: 1,
-          ArrowDown: 1,
-          ArrowLeft: -1,
-          ArrowUp: -1,
-        }[event.key];
-        if (step === undefined) return;
-        event.preventDefault();
-        const at = choices.findIndex(([value]) => value === current);
-        const next = (at + step + choices.length) % choices.length;
-        buttons.current[next]?.focus();
-        choose(choices[next][0]);
-      }}
-    >
-      {choices.map(([value, label], index) => (
-        <button
-          key={value}
-          ref={(button) => {
-            buttons.current[index] = button;
-          }}
-          type="button"
-          role="radio"
-          aria-checked={value === current}
-          aria-disabled={ctx.pending.has(key) || undefined}
-          tabIndex={value === current ? 0 : -1}
-          className={ui.cx(
-            ui.SEG_OPT,
-            value === current ? ui.TAB_ON : ui.TAB_OFF,
-          )}
-          onClick={() => choose(value)}
-        >
-          {t(label)}
-        </button>
-      ))}
+    <div className={ui.FIELD}>
+      <span id={labelId} className={ui.FIELD_LABEL}>
+        {t("admin.accessLabel")}
+      </span>
+      <div
+        ref={group}
+        role="radiogroup"
+        aria-labelledby={labelId}
+        className={ui.SEG}
+        onKeyDown={(event) => {
+          const step = {
+            ArrowRight: 1,
+            ArrowDown: 1,
+            ArrowLeft: -1,
+            ArrowUp: -1,
+          }[event.key];
+          if (step === undefined) return;
+          event.preventDefault();
+          const at = buttons.current.indexOf(
+            document.activeElement as HTMLButtonElement,
+          );
+          const next = (at + step + choices.length) % choices.length;
+          buttons.current[next]?.focus();
+        }}
+      >
+        {choices.map(([value, label], index) => (
+          <button
+            key={value}
+            ref={(button) => {
+              buttons.current[index] = button;
+            }}
+            type="button"
+            role="radio"
+            data-access={value}
+            aria-checked={value === current}
+            aria-disabled={ctx.pending.has(`acc:${id}`) || undefined}
+            tabIndex={value === current ? 0 : -1}
+            className={ui.cx(
+              ui.SEG_OPT,
+              value === current ? ui.TAB_ON : ui.TAB_OFF,
+            )}
+            onClick={() => {
+              if (value !== current) onChoose(value);
+            }}
+          >
+            {t(label)}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -128,10 +149,14 @@ function EditForm({
 }) {
   const { t } = useTranslation(NS);
   const { channel } = node;
+  const warnId = useId();
   const [name, setName] = useState(channel.name);
   const [description, setDescription] = useState(channel.description);
   const key = `edit:${channel.id}`;
   const renamed = name.trim() !== channel.name;
+  // Murmur recreates a renamed net, so the warning is read out with the name field and Save
+  const warn = renamed && node.subtreeOnline;
+  const describedBy = warn ? warnId : undefined;
   const ready =
     name.trim() !== "" && (renamed || description !== channel.description);
   const save = () => {
@@ -162,6 +187,7 @@ function EditForm({
           type="text"
           maxLength={100}
           className={ui.INPUT_SM}
+          aria-describedby={describedBy}
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
@@ -175,8 +201,10 @@ function EditForm({
           onChange={(event) => setDescription(event.target.value)}
         />
       </label>
-      {renamed && node.subtreeOnline && (
-        <p className={ui.MUTED_XS}>{t("admin.renameMovesOut")}</p>
+      {warn && (
+        <p id={warnId} className={ui.MUTED_XS}>
+          {t("admin.renameMovesOut")}
+        </p>
       )}
       <div className={ui.FORM_BTNS}>
         <button
@@ -187,7 +215,11 @@ function EditForm({
           {t("admin.cancel")}
         </button>
         {ready ? (
-          <button type="submit" className={ui.cx(ui.BTN_SM, ui.SM_PRIMARY)}>
+          <button
+            type="submit"
+            className={ui.cx(ui.BTN_SM, ui.SM_PRIMARY)}
+            aria-describedby={describedBy}
+          >
             {ctx.pending.has(key) && <Loader className={ui.LOADER} />}
             {t("admin.save")}
           </button>
@@ -301,7 +333,13 @@ function Frame({
 }
 
 // Where focus goes once a picker, form or confirmation gives way to the plain details again
-type Return = "member" | "subnet" | "remove" | "edit" | { chip: string };
+type Return =
+  | "member"
+  | "subnet"
+  | "remove"
+  | "edit"
+  | { choice: Access }
+  | { chip: string };
 
 export function NetDetails({
   node,
@@ -322,7 +360,9 @@ export function NetDetails({
   const revoked = new Set(
     ctx.users.filter((u) => u.revoked).map((u) => u.callsign),
   );
-  const last = typeof mode === "object" ? mode.last : null;
+  const last = typeof mode === "object" && "last" in mode ? mode.last : null;
+  const narrowTo =
+    typeof mode === "object" && "access" in mode ? mode.access : null;
   const memberKey = (callsign: string) => `mem:${id}:${callsign}`;
   const subnetsId = useId();
   // Names added since the sub-net form opened, in the order they succeeded
@@ -332,6 +372,7 @@ export function NetDetails({
   const addSubnet = useRef<HTMLButtonElement>(null);
   const removeNet = useRef<HTMLButtonElement>(null);
   const editNet = useRef<HTMLButtonElement>(null);
+  const accessGroup = useRef<HTMLDivElement>(null);
   // After a chip's x removes it, focus moves to the next chip's x, or to '+ Jäsen'
   const refocus = useRef<{ callsign: string; index: number } | null>(null);
   const returnTo = useRef<Return | null>(null);
@@ -356,12 +397,16 @@ export function NetDetails({
             ? removeNet.current
             : back === "edit"
               ? editNet.current
-              : ([
-                  ...(chips.current?.querySelectorAll<HTMLElement>(
-                    "[data-callsign]",
-                  ) ?? []),
-                ].find((b) => b.dataset.callsign === back.chip) ??
-                addMember.current);
+              : "choice" in back
+                ? accessGroup.current?.querySelector<HTMLElement>(
+                    `[data-access="${back.choice}"]`,
+                  )
+                : ([
+                    ...(chips.current?.querySelectorAll<HTMLElement>(
+                      "[data-callsign]",
+                    ) ?? []),
+                  ].find((b) => b.dataset.callsign === back.chip) ??
+                  addMember.current);
     if (target) {
       returnTo.current = null;
       target.focus();
@@ -373,8 +418,9 @@ export function NetDetails({
     ctx.setMode("view");
   };
 
+  // Removals still in flight count as done, so two quick x's cannot skip the guard
   const removeMember = (callsign: string) => {
-    if (members.length > 1) {
+    if (members.filter((m) => !ctx.pending.has(memberKey(m))).length > 1) {
       refocus.current = { callsign, index: members.indexOf(callsign) };
       void ctx
         .run(memberKey(callsign), () => api.removeMember(id, callsign))
@@ -399,6 +445,28 @@ export function NetDetails({
     .filter(Boolean)
     .join(" ");
 
+  // Members only on a net with nobody in it would lock everyone out, the people about to be added too, so the
+  // picker opens instead: the first member makes the net members-only. A change that lets fewer people in asks
+  // first while anyone is connected.
+  const admitsAll = (access: Access) =>
+    access === "open" || (access === "inherit" && !node.above?.invite);
+  const chooseAccess = (next: Access) => {
+    if (next === "invite" && !members.length) {
+      ctx.setMode("picker");
+      return;
+    }
+    const narrows =
+      !admitsAll(next) &&
+      (admitsAll(channel.access) ||
+        (channel.access === "invite" && members.length > 0));
+    if (narrows && node.subtreeOnline) {
+      ctx.setMode({ access: next });
+      return;
+    }
+    ctx.setMode("view");
+    void ctx.run(`acc:${id}`, () => api.editChannel(id, { access: next }));
+  };
+
   const above = ancestors(id, byId).map((a) => byId.get(a)?.channel.name);
   const path = above.length ? `${above.join(" › ")} ›` : "";
   const hasDesc = channel.description !== "";
@@ -411,208 +479,246 @@ export function NetDetails({
       name={channel.name}
       testId="net-panel"
       action={
-        <button
-          ref={editNet}
-          type="button"
-          className={ui.ICON_BTN_GHOST}
-          data-testid="edit-net"
-          aria-label={t("admin.editNet")}
-          title={t("admin.editNet")}
-          aria-pressed={mode === "edit"}
-          onClick={() =>
-            mode === "edit" ? backTo("edit") : ctx.setMode("edit")
-          }
-        >
-          <Pencil className={ui.ICON} />
-        </button>
+        mode !== "edit" && (
+          <button
+            ref={editNet}
+            type="button"
+            className={ctx.wide ? ui.ICON_BTN_GHOST : ui.BAR_BTN}
+            data-testid="edit-net"
+            aria-label={t("admin.editNet")}
+            title={t("admin.editNet")}
+            onClick={() => ctx.setMode("edit")}
+          >
+            <Pencil className={ui.ICON} />
+          </button>
+        )
       }
     >
       {notice}
       {mode === "edit" ? (
+        // Alone while editing, so nothing else can close the form and lose what was typed
         <EditForm node={node} ctx={ctx} onDone={() => backTo("edit")} />
       ) : (
-        hasDesc && <p className={ui.PANEL_DESC}>{channel.description}</p>
-      )}
-      {/* On the phone screen the bar's own border already separates a net without a description */}
-      <div
-        className={ui.cx(
-          ui.DETAIL_BODY,
-          (ctx.wide || hasDesc || mode === "edit") && ui.DETAIL_SPLIT,
-        )}
-      >
-        <AccessChoice node={node} ctx={ctx} />
-        {/* The sentence only where the choice alone does not say it all: whose members, or which net */}
-        {(channel.access === "inherit" || node.rule.kind === "membersPlus") && (
-          <AccessLine rule={node.rule} />
-        )}
-        {channel.access !== "invite" ? (
-          members.length > 0 && (
-            <p className={ui.MUTED_XS}>
-              {t("admin.membersKept", { count: members.length })}
-            </p>
-          )
-        ) : last !== null ? (
-          <InlineConfirm
-            text={
-              node.rule.kind === "membersPlus"
-                ? t("admin.lastMemberOnly", {
-                    callsign: last,
-                    count: node.rule.nets.length,
-                    nets: node.rule.nets.join(", "),
-                    ...RAW,
-                  })
-                : t("admin.lastMemberNobody", { callsign: last, ...RAW })
-            }
-            busy={ctx.pending.has(memberKey(last))}
-            onCancel={() => backTo({ chip: last })}
-            onConfirm={() =>
-              void ctx.run(
-                memberKey(last),
-                () => api.removeMember(id, last),
-                () => backTo("member"),
+        <>
+          {hasDesc && <p className={ui.PANEL_DESC}>{channel.description}</p>}
+          {/* On the phone screen the bar's own border already separates a net without a description */}
+          <div
+            className={ui.cx(
+              ui.DETAIL_BODY,
+              (ctx.wide || hasDesc) && ui.DETAIL_SPLIT,
+            )}
+          >
+            <AccessChoice
+              node={node}
+              ctx={ctx}
+              group={accessGroup}
+              onChoose={chooseAccess}
+            />
+            {/* The sentence only where the choice alone does not say it all: whose members, or which net */}
+            {(channel.access === "inherit" ||
+              node.rule.kind === "membersPlus") && (
+              <AccessLine rule={node.rule} />
+            )}
+            {narrowTo !== null ? (
+              <InlineConfirm
+                text={t("admin.confirmNarrow")}
+                busy={ctx.pending.has(`acc:${id}`)}
+                confirmLabel={t("admin.change")}
+                onCancel={() => backTo({ choice: channel.access })}
+                onConfirm={() =>
+                  void ctx.run(
+                    `acc:${id}`,
+                    () => api.editChannel(id, { access: narrowTo }),
+                    () => backTo({ choice: narrowTo }),
+                  )
+                }
+              />
+            ) : channel.access !== "invite" ? (
+              mode !== "picker" &&
+              members.length > 0 && (
+                <p className={ui.MUTED_XS}>
+                  {t("admin.membersKept", { count: members.length })}
+                </p>
               )
-            }
-          />
-        ) : (
-          <div ref={chips} className={ui.CHIPS_ROW}>
-            {members.map((callsign) => {
-              const where = ctx.derived.whereOnline.get(callsign);
-              const gone = revoked.has(callsign);
-              return (
-                <span
-                  key={callsign}
-                  className={ui.cx(ui.CHIP_X, gone && ui.CHIP_DIM)}
-                  title={
-                    gone ? t("admin.revoked") : where?.map(pathLabel).join(", ")
-                  }
-                >
-                  {where && (
-                    <>
-                      <span className={ui.DOT_ON} />
-                      <span className={ui.SR}>{t("admin.isOnline")}</span>
-                    </>
-                  )}
-                  <span className={ui.CHIP_TEXT}>{callsign}</span>
+            ) : last !== null ? (
+              <InlineConfirm
+                text={
+                  node.rule.kind === "membersPlus"
+                    ? t("admin.lastMemberOnly", {
+                        callsign: last,
+                        count: node.rule.nets.length,
+                        nets: node.rule.nets.join(", "),
+                        ...RAW,
+                      })
+                    : t("admin.lastMemberNobody", { callsign: last, ...RAW })
+                }
+                busy={ctx.pending.has(memberKey(last))}
+                onCancel={() => backTo({ chip: last })}
+                onConfirm={() =>
+                  void ctx.run(
+                    memberKey(last),
+                    () => api.removeMember(id, last),
+                    () => backTo("member"),
+                  )
+                }
+              />
+            ) : (
+              <div ref={chips} className={ui.CHIPS_ROW}>
+                {members.map((callsign) => {
+                  const where = ctx.derived.whereOnline.get(callsign);
+                  const gone = revoked.has(callsign);
+                  return (
+                    <span
+                      key={callsign}
+                      className={ui.cx(ui.CHIP_X, gone && ui.CHIP_DIM)}
+                      title={
+                        gone
+                          ? t("admin.revoked")
+                          : where?.map(pathLabel).join(", ")
+                      }
+                    >
+                      {where && (
+                        <>
+                          <span className={ui.DOT_ON} />
+                          <span className={ui.SR}>{t("admin.isOnline")}</span>
+                        </>
+                      )}
+                      <span className={ui.CHIP_TEXT}>{callsign}</span>
+                      <button
+                        type="button"
+                        className={ui.CHIP_X_BTN}
+                        data-callsign={callsign}
+                        aria-label={t("admin.removeMember", {
+                          callsign,
+                          ...RAW,
+                        })}
+                        aria-disabled={
+                          ctx.pending.has(memberKey(callsign)) || undefined
+                        }
+                        onClick={() => removeMember(callsign)}
+                      >
+                        <X className={ui.ICON_META} />
+                      </button>
+                    </span>
+                  );
+                })}
+                {mode !== "picker" && (
                   <button
+                    ref={addMember}
                     type="button"
-                    className={ui.CHIP_X_BTN}
-                    data-callsign={callsign}
-                    aria-label={t("admin.removeMember", { callsign, ...RAW })}
-                    aria-disabled={
-                      ctx.pending.has(memberKey(callsign)) || undefined
-                    }
-                    onClick={() => removeMember(callsign)}
+                    className={ui.CHIP_ADD}
+                    onClick={() => ctx.setMode("picker")}
                   >
-                    <X className={ui.ICON_META} />
+                    <Plus className={ui.ICON_META} />
+                    {t("admin.addMember")}
                   </button>
-                </span>
-              );
-            })}
-            {mode !== "picker" && (
-              <button
-                ref={addMember}
-                type="button"
-                className={ui.CHIP_ADD}
-                onClick={() => ctx.setMode("picker")}
+                )}
+              </div>
+            )}
+            {mode === "picker" && (
+              <MemberPicker
+                node={node}
+                ctx={ctx}
+                onClose={() =>
+                  backTo(
+                    channel.access === "invite"
+                      ? "member"
+                      : { choice: channel.access },
+                  )
+                }
+              />
+            )}
+            <InNet callsigns={node.online} />
+            {node.children.length > 0 && (
+              <div
+                role="group"
+                aria-labelledby={subnetsId}
+                className={ui.SUBNETS}
               >
-                <Plus className={ui.ICON_META} />
-                {t("admin.addMember")}
-              </button>
+                <span id={subnetsId}>{t("admin.subnets")}</span>
+                {node.children.map((child) => (
+                  <button
+                    key={child.channel.id}
+                    type="button"
+                    className={ui.SUBNET_LINK}
+                    data-testid="subnet-link"
+                    onClick={() => ctx.openNet(`u:${child.channel.id}`)}
+                  >
+                    {child.channel.name}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
-        )}
-        {mode === "picker" && channel.access === "invite" && (
-          <MemberPicker
-            node={node}
-            ctx={ctx}
-            onClose={() => backTo("member")}
-          />
-        )}
-        <InNet callsigns={node.online} />
-        {node.children.length > 0 && (
-          <div role="group" aria-labelledby={subnetsId} className={ui.SUBNETS}>
-            <span id={subnetsId}>{t("admin.subnets")}</span>
-            {node.children.map((child) => (
+          {mode === "view" && (
+            <div className={ui.DETAIL_FOOT}>
               <button
-                key={child.channel.id}
+                ref={addSubnet}
                 type="button"
-                className={ui.SUBNET_LINK}
-                data-testid="subnet-link"
-                onClick={() => ctx.openNet(`u:${child.channel.id}`)}
+                className={ui.cx(ui.LINK_BTN, ui.LINK_MUTED)}
+                onClick={() => {
+                  setAdded([]);
+                  ctx.setMode("subnet");
+                }}
               >
-                {child.channel.name}
+                <Plus className={ui.ICON_META} />
+                {t("admin.addSubnet")}
               </button>
-            ))}
-          </div>
-        )}
-      </div>
-      {mode === "view" && (
-        <div className={ui.DETAIL_FOOT}>
-          <button
-            ref={addSubnet}
-            type="button"
-            className={ui.cx(ui.LINK_BTN, ui.LINK_MUTED)}
-            onClick={() => {
-              setAdded([]);
-              ctx.setMode("subnet");
-            }}
-          >
-            <Plus className={ui.ICON_META} />
-            {t("admin.addSubnet")}
-          </button>
-          <button
-            ref={removeNet}
-            type="button"
-            className={ui.cx(ui.LINK_BTN, ui.LINK_DANGER)}
-            onClick={() => ctx.setMode("remove")}
-          >
-            <Trash className={ui.cx(ui.ICON_META, ui.LINK_DANGER_ICON)} />
-            {t("admin.removeNet")}
-          </button>
-        </div>
-      )}
-      {mode === "subnet" && (
-        <div className={ui.DETAIL_FOOT_BLOCK}>
-          <NameForm
-            placeholder={t("admin.subnetName")}
-            busy={adding(ctx.pending, id)}
-            onCancel={() => backTo("subnet")}
-            onSubmit={(name) =>
-              ctx.run(
-                `add:${id}:${name}`,
-                () => api.addChannel(name, id),
-                () => {
-                  ctx.setExpanded(id, true);
-                  setAdded((names) => [...names, name]);
-                },
-              )
-            }
-          />
-          {added.length > 0 && (
-            <p role="status" className={ui.MUTED_XS}>
-              {t("admin.added", { names: added.join(", "), ...RAW })}
-            </p>
+              <button
+                ref={removeNet}
+                type="button"
+                className={ui.cx(ui.LINK_BTN, ui.LINK_DANGER)}
+                onClick={() => ctx.setMode("remove")}
+              >
+                <Trash className={ui.cx(ui.ICON_META, ui.LINK_DANGER_ICON)} />
+                {t("admin.removeNet")}
+              </button>
+            </div>
           )}
-        </div>
-      )}
-      {mode === "remove" && (
-        <div className={ui.DETAIL_FOOT_BLOCK}>
-          <InlineConfirm
-            text={removeText}
-            busy={ctx.pending.has(`rm:${id}`)}
-            onCancel={() => backTo("remove")}
-            onConfirm={() =>
-              void ctx.run(
-                `rm:${id}`,
-                () => api.removeChannel(id),
-                () => {
-                  const next = focusAfterRemove(node, ctx.derived.roots);
-                  ctx.closeNet(next === null ? null : `u:${next}`);
-                },
-              )
-            }
-          />
-        </div>
+          {mode === "subnet" && (
+            <div className={ui.DETAIL_FOOT_BLOCK}>
+              <NameForm
+                placeholder={t("admin.subnetName")}
+                busy={adding(ctx.pending, id)}
+                onCancel={() => backTo("subnet")}
+                onSubmit={(name) =>
+                  ctx.run(
+                    `add:${id}:${name}`,
+                    () => api.addChannel(name, id),
+                    () => {
+                      ctx.setExpanded(id, true);
+                      setAdded((names) => [...names, name]);
+                    },
+                  )
+                }
+              />
+              {added.length > 0 && (
+                <p role="status" className={ui.MUTED_XS}>
+                  {t("admin.added", { names: added.join(", "), ...RAW })}
+                </p>
+              )}
+            </div>
+          )}
+          {mode === "remove" && (
+            <div className={ui.DETAIL_FOOT_BLOCK}>
+              <InlineConfirm
+                text={removeText}
+                busy={ctx.pending.has(`rm:${id}`)}
+                onCancel={() => backTo("remove")}
+                onConfirm={() =>
+                  void ctx.run(
+                    `rm:${id}`,
+                    () => api.removeChannel(id),
+                    () => {
+                      const next = focusAfterRemove(node, ctx.derived.roots);
+                      ctx.closeNet(next === null ? null : `u:${next}`);
+                    },
+                  )
+                }
+              />
+            </div>
+          )}
+        </>
       )}
     </Frame>
   );
