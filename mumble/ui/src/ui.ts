@@ -21,7 +21,7 @@ export const cx = (...parts: (string | false | null | undefined)[]) =>
 export const PAGE = "mx-auto max-w-4xl space-y-6 p-4 md:p-6";
 export const H1 = "text-2xl font-bold";
 
-export const BTN = `inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium ${DISABLED} ${FOCUS}`;
+export const BTN = `inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium ${DISABLED} ${FOCUS}`;
 export const BTN_PRIMARY_V =
   "bg-primary text-primary-foreground hover:bg-primary/90";
 export const BTN_OUTLINE_V = "border border-input hover:bg-muted";
