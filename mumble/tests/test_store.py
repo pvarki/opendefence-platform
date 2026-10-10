@@ -1,5 +1,6 @@
 """The mumblermapi store"""
 
+import sqlite3
 from pathlib import Path
 
 import pytest
@@ -140,3 +141,56 @@ def test_changes_are_atomic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
         store.clear()
     assert [c.name for c in store.tree()] == ["10"] and store.tree()[0].members == ["VOICE1"]
     assert store.version() == before
+
+
+def test_access_defaults_and_changes(tmp_path: Path) -> None:
+    """Top-level nets start open and sub-nets follow their parent; a top-level net cannot inherit"""
+    store = Store(tmp_path / "db.sqlite")
+    ten = store.add_channel("10")
+    squad = store.add_channel("101", parent=ten)
+    fire = store.add_channel("07 TJ", access="invite")
+    assert [(c.name, c.access, [k.access for k in c.children]) for c in store.tree()] == [
+        ("07 TJ", "invite", []),
+        ("10", "open", ["inherit"]),
+    ]
+    store.update_channel(squad, access="open")
+    store.update_channel(ten, access="inherit")
+    store.update_channel(fire, description="Tulenjohto")
+    assert [(c.name, c.access) for c in store.tree()] == [("07 TJ", "invite"), ("10", "open")]
+    assert store.tree()[1].children[0].access == "open"
+    with pytest.raises(StoreError):
+        store.update_channel(ten, access="secret")
+    with pytest.raises(StoreError):
+        store.add_channel("20", access="secret")
+
+
+def test_import_keeps_plan_access(tmp_path: Path) -> None:
+    """A plan's access lands as written; unspecified access takes the default"""
+    store = Store(tmp_path / "db.sqlite")
+    store.import_plan((ChannelSpec("10", access="invite", children=(ChannelSpec("101"),)),))
+    platoon = store.tree()[0]
+    assert (platoon.access, platoon.children[0].access) == ("invite", "inherit")
+
+
+def test_migrates_implicit_access(tmp_path: Path) -> None:
+    """A store from before explicit access keeps the access its members gave it"""
+    path = tmp_path / "db.sqlite"
+    old = sqlite3.connect(path)
+    old.executescript(
+        """
+        CREATE TABLE channels (id INTEGER PRIMARY KEY AUTOINCREMENT, parent INTEGER NOT NULL DEFAULT 0,
+            name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', UNIQUE (parent, name));
+        CREATE TABLE members (channel INTEGER NOT NULL, callsign TEXT NOT NULL, PRIMARY KEY (channel, callsign));
+        INSERT INTO channels (id, parent, name) VALUES (1, 0, '10'), (2, 1, '101'), (3, 1, '102'), (4, 0, '20');
+        INSERT INTO members VALUES (1, 'LEADER'), (2, 'ALPHA');
+        """
+    )
+    old.commit()
+    old.close()
+    store = Store(path)
+    platoon, company = store.tree()
+    assert (platoon.access, [c.access for c in platoon.children], company.access) == (
+        "invite",
+        ["invite", "inherit"],
+        "open",
+    )

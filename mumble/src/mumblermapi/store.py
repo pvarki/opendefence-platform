@@ -7,7 +7,7 @@ import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .channels import ChannelSpec
+from .channels import ACCESS, ChannelSpec
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS channels (
     parent INTEGER NOT NULL DEFAULT 0,  -- 0 is Units/ itself
     name TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
+    access TEXT NOT NULL DEFAULT '',  -- open, invite or inherit; '' only in stores older than the column
     UNIQUE (parent, name)
 );
 CREATE TABLE IF NOT EXISTS members (
@@ -69,11 +70,12 @@ class User:
 
 @dataclass
 class Channel:
-    """A Units/ channel; members empty means open to every user"""
+    """A Units/ channel; access says whether its members restrict it (see channels.ACCESS)"""
 
     id: int
     name: str
     description: str
+    access: str = "open"
     members: list[str] = field(default_factory=list)
     children: list[Channel] = field(default_factory=list)
 
@@ -87,7 +89,29 @@ class Store:
         self._db = sqlite3.connect(path, check_same_thread=False)
         self._db.execute("PRAGMA foreign_keys = ON")
         self._db.executescript(SCHEMA)
+        self._migrate()
         self._lock = threading.Lock()
+
+    def _migrate(self) -> None:
+        """Give stores from before explicit access the access they had implicitly: members restricted a net"""
+        with self._db:
+            columns = {row[1] for row in self._db.execute("PRAGMA table_info(channels)")}
+            if "access" not in columns:
+                self._db.execute("ALTER TABLE channels ADD COLUMN access TEXT NOT NULL DEFAULT ''")
+            self._db.execute(
+                "UPDATE channels SET access = CASE"
+                " WHEN EXISTS (SELECT 1 FROM members m WHERE m.channel = channels.id) THEN 'invite'"
+                " WHEN parent = 0 THEN 'open' ELSE 'inherit' END WHERE access = ''"
+            )
+
+    @staticmethod
+    def _access(access: str | None, parent: int) -> str:
+        """The default, and a top-level net cannot inherit from anything: that is open"""
+        if access is not None and access not in ACCESS:
+            raise StoreError(f"access must be one of {', '.join(ACCESS)}")
+        if parent == 0 and access in (None, "inherit"):
+            return "open"
+        return access or "inherit"
 
     # ---- version
     def version(self) -> int:
@@ -131,14 +155,17 @@ class Store:
         return next((u for u in self.users() if u.callsign == callsign), None)
 
     # ---- channels
-    def add_channel(self, name: str, description: str = "", parent: int = 0) -> int:
-        """Create a channel under Units/ (parent 0) or under another channel"""
+    def add_channel(self, name: str, description: str = "", parent: int = 0, access: str | None = None) -> int:
+        """Create a channel under Units/ (parent 0) or under another channel. By default a top-level net is open
+        and a sub-net follows its parent."""
+        access = self._access(access, parent)
         with self._lock, self._db:
             if parent and not self._db.execute("SELECT 1 FROM channels WHERE id = ?", (parent,)).fetchone():
                 raise NoSuchChannel(f"no channel {parent}")
             try:
                 cur = self._db.execute(
-                    "INSERT INTO channels (parent, name, description) VALUES (?, ?, ?)", (parent, name, description)
+                    "INSERT INTO channels (parent, name, description, access) VALUES (?, ?, ?, ?)",
+                    (parent, name, description, access),
                 )
             except sqlite3.IntegrityError as exc:
                 raise StoreError(f"channel {name!r} already exists there") from exc
@@ -162,16 +189,26 @@ class Store:
             self._db.executemany("DELETE FROM channels WHERE id = ?", [(i,) for i in ids])
             self._bump()
 
-    def update_channel(self, channel_id: int, name: str | None = None, description: str | None = None) -> None:
-        """Rename a channel or change its description"""
+    def update_channel(
+        self, channel_id: int, name: str | None = None, description: str | None = None, access: str | None = None
+    ) -> None:
+        """Rename a channel, change its description, or change who may use it"""
         with self._lock, self._db:
-            row = self._db.execute("SELECT name, description FROM channels WHERE id = ?", (channel_id,)).fetchone()
+            row = self._db.execute(
+                "SELECT name, description, access, parent FROM channels WHERE id = ?", (channel_id,)
+            ).fetchone()
             if not row:
                 raise NoSuchChannel(f"no channel {channel_id}")
+            new_access = row[2] if access is None else self._access(access, row[3])
             try:
                 self._db.execute(
-                    "UPDATE channels SET name = ?, description = ? WHERE id = ?",
-                    (row[0] if name is None else name, row[1] if description is None else description, channel_id),
+                    "UPDATE channels SET name = ?, description = ?, access = ? WHERE id = ?",
+                    (
+                        row[0] if name is None else name,
+                        row[1] if description is None else description,
+                        new_access,
+                        channel_id,
+                    ),
                 )
             except sqlite3.IntegrityError as exc:
                 raise StoreError(f"channel {name!r} already exists there") from exc
@@ -202,9 +239,11 @@ class Store:
     def tree(self) -> list[Channel]:
         """The Units/ tree with members"""
         with self._lock:
-            rows = self._db.execute("SELECT id, parent, name, description FROM channels ORDER BY name").fetchall()
+            rows = self._db.execute(
+                "SELECT id, parent, name, description, access FROM channels ORDER BY name"
+            ).fetchall()
             members = self._db.execute("SELECT channel, callsign FROM members ORDER BY callsign").fetchall()
-        nodes = {r[0]: Channel(r[0], r[2], r[3]) for r in rows}
+        nodes = {r[0]: Channel(r[0], r[2], r[3], r[4]) for r in rows}
         for channel, callsign in members:
             nodes[channel].members.append(callsign)
         top: list[Channel] = []
@@ -217,7 +256,7 @@ class Store:
         created = 0
         for spec in plan:
             try:
-                channel_id = self.add_channel(spec.name, spec.description, parent)
+                channel_id = self.add_channel(spec.name, spec.description, parent, spec.access or None)
                 created += 1
             except StoreError:
                 with self._lock:
