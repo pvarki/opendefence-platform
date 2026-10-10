@@ -85,7 +85,7 @@ export const SEARCH_ICON =
 export const SEARCH_CLEAR = `${HIT_AREA} absolute right-1 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground ${FOCUS}`;
 export const MENU_WRAP = "relative";
 export const MENU =
-  "absolute right-0 top-full z-50 mt-1 w-56 rounded-md border bg-popover p-1 text-popover-foreground shadow-md";
+  "absolute right-0 top-full z-50 mt-1 w-64 rounded-md border bg-popover p-1 text-popover-foreground shadow-md";
 export const MENU_ITEM = `flex h-10 w-full cursor-pointer items-center gap-2 rounded-sm px-2 text-left text-sm hover:bg-muted ${FOCUS}`;
 
 export const NOTICE =
