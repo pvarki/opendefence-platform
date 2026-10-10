@@ -2,9 +2,9 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { api } from "../api";
-import { NS } from "../i18n";
+import { NS, RAW } from "../i18n";
 import { X } from "../icons";
-import { suggest, type NetNode } from "../paths";
+import { afterSent, suggest, type NetNode } from "../paths";
 import * as ui from "../ui";
 import type { TreeCtx } from "./types";
 
@@ -27,15 +27,23 @@ export function MemberPicker({
 
   const add = (callsign: string) => {
     if (ctx.pending.has(keyOf(callsign))) return;
+    const sent = text;
     void ctx.run(
       keyOf(callsign),
       () => api.addMember(id, callsign),
       () => {
-        setText("");
+        setText((current) => afterSent(current, sent));
         input.current?.focus();
       },
     );
   };
+  const typed = text.trim() !== "";
+  // Read out what Enter would add, since only an outline marks it on screen
+  const status = !typed
+    ? ""
+    : hits.length
+      ? t("admin.enterAdds", { callsign: hits[0].callsign, ...RAW })
+      : t("admin.noCallsign");
 
   return (
     <div className={ui.PICKER}>
@@ -68,7 +76,10 @@ export function MemberPicker({
           <X className={ui.ICON} />
         </button>
       </div>
-      {text.trim() !== "" &&
+      <p className={ui.SR} aria-live="polite">
+        {status}
+      </p>
+      {typed &&
         (hits.length ? (
           <div className={ui.CHIPS_ROW} data-testid="suggestions">
             {hits.map((user, index) => (
@@ -82,7 +93,12 @@ export function MemberPicker({
                 disabled={ctx.pending.has(keyOf(user.callsign))}
                 onClick={() => add(user.callsign)}
               >
-                {user.online?.length ? <span className={ui.DOT_ON} /> : null}
+                {user.online?.length ? (
+                  <>
+                    <span className={ui.DOT_ON} />
+                    <span className={ui.SR}>{t("admin.isOnline")}</span>
+                  </>
+                ) : null}
                 {user.callsign}
               </button>
             ))}
