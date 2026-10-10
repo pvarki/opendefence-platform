@@ -103,7 +103,9 @@ export function UsersList({
               data-testid={`user-${user.callsign}`}
             >
               <span className={dot} />
-              <span className={ui.USER_CALLSIGN}>{user.callsign}</span>
+              <span className={ui.USER_CALLSIGN} title={user.callsign}>
+                {user.callsign}
+              </span>
               <span className={ui.SR}>{t(words)}</span>
               {user.voice_disabled ? (
                 <span className={ui.USER_WHERE_OFF}>
