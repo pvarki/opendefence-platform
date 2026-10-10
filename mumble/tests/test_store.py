@@ -164,6 +164,19 @@ def test_access_defaults_and_changes(tmp_path: Path) -> None:
         store.add_channel("20", access="secret")
 
 
+def test_member_makes_net_invite_only(tmp_path: Path) -> None:
+    """Adding a member closes an open net; removing the last one leaves it closed, and opening it keeps them"""
+    store = Store(tmp_path / "db.sqlite")
+    ten = store.add_channel("10")
+    store.set_member(ten, "ALPHA", True)
+    assert store.tree()[0].access == "invite"
+    store.set_member(ten, "ALPHA", False)
+    assert store.tree()[0].access == "invite"
+    store.set_member(ten, "ALPHA", True)
+    store.update_channel(ten, access="open")
+    assert (store.tree()[0].access, store.tree()[0].members) == ("open", ["ALPHA"])
+
+
 def test_import_keeps_plan_access(tmp_path: Path) -> None:
     """A plan's access lands as written; unspecified access takes the default"""
     store = Store(tmp_path / "db.sqlite")

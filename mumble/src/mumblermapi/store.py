@@ -224,7 +224,7 @@ class Store:
             return removed
 
     def set_member(self, channel_id: int, callsign: str, member: bool) -> None:
-        """Add or remove a member"""
+        """Add or remove a member. Members are invited, so adding one makes the net invite-only."""
         with self._lock, self._db:
             if not self._db.execute("SELECT 1 FROM channels WHERE id = ?", (channel_id,)).fetchone():
                 raise NoSuchChannel(f"no channel {channel_id}")
@@ -232,6 +232,7 @@ class Store:
                 self._db.execute(
                     "INSERT OR IGNORE INTO members (channel, callsign) VALUES (?, ?)", (channel_id, callsign)
                 )
+                self._db.execute("UPDATE channels SET access = 'invite' WHERE id = ?", (channel_id,))
             else:
                 self._db.execute("DELETE FROM members WHERE channel = ? AND callsign = ?", (channel_id, callsign))
             self._bump()
