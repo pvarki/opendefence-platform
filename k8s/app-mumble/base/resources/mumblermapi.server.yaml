@@ -25,6 +25,10 @@ spec:
     - path:
         type: PathPrefix
         value: /api/v1/users
+    # A user's view, which rmapi asks for on their behalf
+    - path:
+        type: PathPrefix
+        value: /api/v2/clients
 ---
 apiVersion: policy.linkerd.io/v1beta1
 kind: HTTPRoute
