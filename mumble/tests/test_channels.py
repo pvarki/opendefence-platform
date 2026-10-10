@@ -86,9 +86,16 @@ class FakeServer:
 
     def add_channel(self, name: str, parent: int, description: str) -> int:
         channel_id = len(self.existing) + 1
-        self.existing.append(ExistingChannel(channel_id, parent, name))
+        self.existing.append(ExistingChannel(channel_id, parent, name, description=description))
         self.descriptions[channel_id] = description
         return channel_id
+
+    def set_description(self, channel_id: int, description: str) -> None:
+        self.descriptions[channel_id] = description
+        self.existing = [
+            ExistingChannel(c.id, c.parent, c.name, c.temporary, description) if c.id == channel_id else c
+            for c in self.existing
+        ]
 
     def remove_channel(self, channel_id: int) -> None:
         gone = {channel_id}
@@ -140,3 +147,14 @@ def test_prune_removes_what_the_plan_dropped() -> None:
     assert removed == ["/Units/10/102", "/Units/20"]
     assert sorted(c.id for c in server.existing) == [1, 2, 3, 7, 8]
     assert prune(server, (ChannelSpec("10", children=(ChannelSpec("101"),)),), root=1) == []
+
+
+def test_reconcile_corrects_descriptions() -> None:
+    """An edited description reaches Murmur once; an unchanged one is left alone"""
+    server = FakeServer([ExistingChannel(1, 0, "Units"), ExistingChannel(2, 1, "10", description="old")])
+    plan = (ChannelSpec("Units", children=(ChannelSpec("10", "Alfa-joukkue"),)),)
+    assert reconcile(server, plan) == []
+    assert server.descriptions == {2: "Alfa-joukkue"}
+    server.descriptions.clear()
+    reconcile(server, plan)
+    assert server.descriptions == {}

@@ -90,7 +90,10 @@ class IceChannels:
 
     def channels(self) -> list[ExistingChannel]:
         """Every channel on the server"""
-        return [ExistingChannel(c.id, c.parent, c.name, c.temporary) for c in self._server.getChannels().values()]
+        return [
+            ExistingChannel(c.id, c.parent, c.name, c.temporary, c.description)
+            for c in self._server.getChannels().values()
+        ]
 
     def add_channel(self, name: str, parent: int, description: str) -> int:
         """Create a channel, with its description"""
@@ -100,6 +103,12 @@ class IceChannels:
             state.description = description
             self._server.setChannelState(state)
         return channel_id
+
+    def set_description(self, channel_id: int, description: str) -> None:
+        """Change a channel's description"""
+        state = self._server.getChannelState(channel_id)
+        state.description = description
+        self._server.setChannelState(state)
 
     def remove_channel(self, channel_id: int) -> None:
         """Remove a channel; Murmur moves its users to the parent"""

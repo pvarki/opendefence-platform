@@ -99,6 +99,7 @@ class ExistingChannel:
     parent: int
     name: str
     temporary: bool = False
+    description: str = ""
 
 
 class ChannelServer(Protocol):
@@ -110,22 +111,34 @@ class ChannelServer(Protocol):
     def add_channel(self, name: str, parent: int, description: str) -> int:
         """Create a channel and return its id"""
 
+    def set_description(self, channel_id: int, description: str) -> None:
+        """Change a channel's description"""
+
     def remove_channel(self, channel_id: int) -> None:
         """Remove a channel and everything under it"""
 
 
 def reconcile(server: ChannelServer, desired: tuple[ChannelSpec, ...], root: int = 0) -> list[str]:
-    """Create the channels that are missing and return their paths. Existing channels are left alone."""
-    existing = {(channel.parent, channel.name): channel.id for channel in server.channels()}
+    """Create the channels that are missing and return their paths; correct the descriptions of the others.
+
+    Channels are matched by name, so a renamed net is a new channel and the old one is pruned.
+    """
+    # ponytail: rename = recreate, which moves anyone in the net to its parent; keep a store-id map if renames
+    # of busy nets become common
+    existing = {(channel.parent, channel.name): channel for channel in server.channels()}
     created: list[str] = []
 
     def walk(specs: tuple[ChannelSpec, ...], parent: int, prefix: str) -> None:
         for spec in specs:
             path = f"{prefix}/{spec.name}"
-            channel_id = existing.get((parent, spec.name))
-            if channel_id is None:
+            channel = existing.get((parent, spec.name))
+            if channel is None:
                 channel_id = server.add_channel(spec.name, parent, spec.description)
                 created.append(path)
+            else:
+                channel_id = channel.id
+                if channel.description != spec.description:
+                    server.set_description(channel_id, spec.description)
             walk(spec.children, channel_id, path)
 
     walk(desired, root, "")
