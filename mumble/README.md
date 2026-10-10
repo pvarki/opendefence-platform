@@ -11,7 +11,8 @@ One image, three parts:
     the certificate CN.
   - refuses and disconnects callsigns that are revoked or have voice turned off in mumblermapi
   - keeps the channel tree in place:
-    - `Units/` from mumblermapi, with members-only nets
+    - `Units/` from mumblermapi. Each net is open, invite-only (its members and those of invite-only nets
+      above it), or as the net above.
     - `Missions/` from TAK, for each mission's subscribers
     - `Teams/` and `Roles/` for the ATAK team colours and roles
   - moves people out of nets they lost access to, and stops their listeners
@@ -38,7 +39,7 @@ The design is in `VOICE-PLAN.md` in `markdown-opendefence-pm`.
 | `AGENT_STATE_URL` | agent | mumblermapi's `/api/v1/agent/state`; unset runs on `AGENT_CHANNELS_FILE` alone |
 | `AGENT_PRESENCE_URL` | agent | mumblermapi's `/api/v1/agent/presence`; unset reports nothing |
 | `AGENT_CA_BUNDLE`, `AGENT_DATA_DIR`, `AGENT_OCSP_URL`, `AGENT_POLL_SECONDS`, `AGENT_SWEEP_SECONDS` | agent | see `config.py` |
-| `MUMBLERMAPI_DATABASE`, `MUMBLERMAPI_TEMPLATES_DIR`, `MUMBLERMAPI_UI_DIR` | mumblermapi | SQLite file, channel plan templates admins may apply (`*.yaml`: `name`, `description`, `channels`; none is applied by default), built UI |
+| `MUMBLERMAPI_DATABASE`, `MUMBLERMAPI_TEMPLATES_DIR`, `MUMBLERMAPI_UI_DIR` | mumblermapi | SQLite file, channel plan templates admins may apply (`*.yaml`: `name`, `description`, `channels`, each channel with an optional `access` of `open`, `invite` or `inherit`; none is applied by default), built UI |
 | `MUMBLERMAPI_RMAPI_IDENTITY`, `MUMBLERMAPI_AGENT_IDENTITY` | mumblermapi | Linkerd identities allowed to send user events and read agent state |
 | `MUMBLERMAPI_TAK_URL`, `MUMBLERMAPI_TAK_SERVER_NAME`, `MUMBLERMAPI_TAK_CN` | mumblermapi | TAK's API, the name on TAK's certificate, our TAK identity's CN; unset leaves `Missions/` empty |
 
