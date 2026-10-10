@@ -71,19 +71,24 @@ class Settings(BaseModel):
 
 
 # ---- request bodies
+Access = Literal["open", "invite", "inherit"]
+
+
 class NewChannel(BaseModel):
     """A channel to create"""
 
     name: str = Field(min_length=1, max_length=100)
     description: str = ""
     parent: int = 0
+    access: Access | None = None
 
 
 class ChannelEdit(BaseModel):
-    """A new name or description for a channel; omitted fields stay"""
+    """A new name, description or access for a channel; omitted fields stay"""
 
     name: str | None = Field(default=None, min_length=1, max_length=100)
     description: str | None = Field(default=None, max_length=1000)
+    access: Access | None = None
 
 
 class TemplateChoice(BaseModel):
@@ -264,7 +269,7 @@ def create_channel(channel: NewChannel, who: AdminDep, store: StoreDep) -> dict[
     """Create a Units/ channel"""
     try:
         parse_plan({"channels": [{"name": channel.name, "description": channel.description}]})
-        channel_id = store.add_channel(channel.name, channel.description, channel.parent)
+        channel_id = store.add_channel(channel.name, channel.description, channel.parent, channel.access)
     except (StoreError, ChannelPlanError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     LOGGER.info("%s created channel %r", who, channel.name)
@@ -283,11 +288,11 @@ def delete_channel(channel_id: int, who: AdminDep, store: StoreDep) -> None:
 
 @admin.patch("/channels/{channel_id}")
 def edit_channel(channel_id: int, edit: ChannelEdit, who: AdminDep, store: StoreDep) -> None:
-    """Rename a channel or change its description"""
+    """Rename a channel, change its description, or change who may use it"""
     try:
         if edit.name is not None:
             parse_plan({"channels": [{"name": edit.name}]})
-        store.update_channel(channel_id, edit.name, edit.description)
+        store.update_channel(channel_id, edit.name, edit.description, edit.access)
     except NoSuchChannel as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except (ChannelPlanError, StoreError) as exc:
@@ -325,7 +330,8 @@ def remove_member(channel_id: int, callsign: str, _: AdminDep, store: StoreDep) 
 
 def _plan_of(channels: list[Channel]) -> list[dict[str, Any]]:
     return [
-        {"name": c.name, "description": c.description} | ({"channels": _plan_of(c.children)} if c.children else {})
+        {"name": c.name, "description": c.description, "access": c.access}
+        | ({"channels": _plan_of(c.children)} if c.children else {})
         for c in channels
     ]
 

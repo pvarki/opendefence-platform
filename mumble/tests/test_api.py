@@ -288,6 +288,22 @@ def test_edit_channel(client: TestClient) -> None:
     assert client.patch("/api/v1/admin/channels/999", json={"name": "x"}, headers=as_("VOICE1")).status_code == 404
 
 
+def test_channel_access(client: TestClient) -> None:
+    """Admins make nets open or invite-only; the plan export keeps it"""
+    created = client.post(
+        "/api/v1/admin/channels", json={"name": "07 TJ", "access": "invite"}, headers=as_("VOICE1")
+    ).json()
+    url = f"/api/v1/admin/channels/{created['id']}"
+    tree = {c["name"]: c for c in client.get("/api/v1/admin/channels", headers=as_("VOICE1")).json()}
+    assert (tree["10"]["access"], tree["07 TJ"]["access"]) == ("open", "invite")
+    assert tree["10"]["children"][0]["access"] == "inherit"
+    assert client.patch(url, json={"access": "secret"}, headers=as_("VOICE1")).status_code == 422
+    assert client.patch(url, json={"access": "open"}, headers=as_("VOICE1")).status_code == 200
+    assert client.get("/api/v1/admin/channels", headers=as_("VOICE1")).json()[0]["access"] == "open"
+    exported = client.get("/api/v1/admin/channels/export", headers=as_("VOICE1")).text
+    assert "access: open" in exported and "access: inherit" in exported
+
+
 def test_clear_plan(client: TestClient) -> None:
     """Admins remove the whole plan at once"""
     assert client.delete("/api/v1/admin/channels", headers=as_("VOICE3")).status_code == 403
