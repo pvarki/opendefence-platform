@@ -10,6 +10,7 @@ import type { TreeCtx } from "./types";
 
 // Type-to-filter suggestions instead of a 150-option select, as an ARIA combobox: focus stays in the input,
 // arrow keys move the highlighted suggestion, Enter adds it, and the input keeps focus for the next member.
+// The first Esc only hides the suggestions, keeping the text; the next one closes the picker.
 export function MemberPicker({
   node,
   ctx,
@@ -22,13 +23,15 @@ export function MemberPicker({
   const { t } = useTranslation(NS);
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
+  // Esc hid the suggestions; typing or ArrowDown shows them again
+  const [dismissed, setDismissed] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
   const id = node.channel.id;
   const hits = suggest(ctx.users, node.channel.members, text);
   const keyOf = (callsign: string) => `mem:${id}:${callsign}`;
   const typed = text.trim() !== "";
-  const expanded = typed && hits.length > 0;
+  const expanded = typed && hits.length > 0 && !dismissed;
   const current = expanded ? Math.min(active, hits.length - 1) : -1;
   const optionId = (index: number) => `${listId}-${index}`;
 
@@ -66,9 +69,13 @@ export function MemberPicker({
           onChange={(event) => {
             setText(event.target.value);
             setActive(0);
+            setDismissed(false);
           }}
           onKeyDown={(event) => {
-            if (event.key === "ArrowDown" && expanded) {
+            if (event.key === "ArrowDown" && dismissed) {
+              event.preventDefault();
+              setDismissed(false);
+            } else if (event.key === "ArrowDown" && expanded) {
               event.preventDefault();
               move(1);
             } else if (event.key === "ArrowUp" && expanded) {
@@ -79,7 +86,8 @@ export function MemberPicker({
               add(hits[current].callsign);
             } else if (event.key === "Escape") {
               event.stopPropagation();
-              onClose();
+              if (expanded) setDismissed(true);
+              else onClose();
             }
           }}
         />
