@@ -256,3 +256,21 @@ export const NOMATCH = "py-12 text-center text-sm text-muted-foreground";
 export const HIDDEN_INPUT = "hidden";
 export const ADMIN_WRAP = "space-y-2";
 export const SR = "sr-only";
+
+// Talking in the browser: the panel above the admin tools
+export const TALK = "space-y-3 rounded-lg border border-border bg-card p-4";
+export const TALK_TITLE = "text-base font-semibold";
+export const TALK_STATUS =
+  "flex flex-wrap items-center justify-between gap-2 text-sm";
+export const TALK_HERE = "text-sm font-medium";
+export const TALK_DETAIL = "block text-xs text-muted-foreground";
+export const TALK_KEY =
+  "flex flex-wrap items-center gap-2 text-xs text-muted-foreground";
+// The push-to-talk button: big enough for a thumb, unmistakable while it transmits
+export const TALK_PTT = `flex w-full select-none flex-col items-center justify-center gap-1 rounded-xl border-2 text-base font-semibold transition-colors ${DISABLED} ${FOCUS}`;
+export const TALK_PTT_OFF = "border-primary bg-primary/10 text-primary";
+export const TALK_PTT_ON = "border-primary bg-primary text-primary-foreground";
+export const TALK_PTT_ICON = "size-8";
+export const TALK_ROW = `relative flex h-11 w-full items-center gap-2 px-3 text-left text-sm ${DISABLED} ${FOCUS_IN}`;
+export const TALK_COUNT =
+  "ml-auto shrink-0 text-xs tabular-nums text-muted-foreground";
