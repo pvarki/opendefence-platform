@@ -4,7 +4,7 @@ set -e
 # TODO: Remove this script + the one in python-mediamtx-rmmtxauthz once
 # docker-rasenmaeher-integration is deprecated.
 
-echo "No container init required :D"
+echo "No container init required"
 
 # LE staging roots; staging deployments only. The Bundle only ever carries the roots of the
 # deployment's own ACME environment, so production cannot pick up a staging root here.
