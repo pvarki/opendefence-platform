@@ -15,3 +15,9 @@ fi
 if [[ ! -L "${TR}/CoreConfig.xml"  ]];then
   ln -f -s "${TR}/data/CoreConfig.xml" "${TR}/CoreConfig.xml"
 fi
+
+# LE staging roots into the data-package CA bundle; staging deployments only. The image ships
+# only ISRG Root X1 there, and tak_pkg_helpers.py rglobs *.pem in that directory.
+if [ "${LETSENCRYPT_ENVIRONMENT:-}" = staging ] && [ -f /le-trust/letsencrypt-ca.pem ]; then
+  cp /le-trust/letsencrypt-ca.pem /usr/local/lib/python3.12/dist-packages/takrmapi/templates/2_letsencrypt-roots.pem
+fi

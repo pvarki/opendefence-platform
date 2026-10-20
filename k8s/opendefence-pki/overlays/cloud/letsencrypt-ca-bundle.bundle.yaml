@@ -1,5 +1,6 @@
-# Roots of whichever ACME environment this deployment issues from. A production deployment
-# therefore never receives the staging roots at all -- consumers cannot trust them even by mistake.
+# LE staging roots (not in any image or in trust-manager's default package). Always
+# distributed, but only merged into a trust store when LETSENCRYPT_ENVIRONMENT=staging --
+# see the consumers.
 # ConfigMap target only: the LE roots must never reach the Traefik clientAuth pool that
 # external-ca-bundle's secret target feeds (see opendefence-system/mtls.tlsoption.yaml).
 apiVersion: trust.cert-manager.io/v1alpha1
@@ -10,7 +11,7 @@ spec:
   sources:
   - useDefaultCAs: false
   - configMap:
-      name: "letsencrypt-###ZARF_VAR_LETSENCRYPT_ENVIRONMENT###-roots"
+      name: "letsencrypt-staging-roots"
       key: "letsencrypt-ca.pem"
   target:
     configMap:

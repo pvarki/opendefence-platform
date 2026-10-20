@@ -1,7 +1,4 @@
-# The tak-integration image ships only ISRG Root X1 in its data-package CA bundle, so ATAK
-# clients cannot validate a server whose cert chains to a different ACME environment.
-# tak_pkg_helpers.py rglobs *.pem in that directory, so adding a second file is enough.
-# The Bundle only ever carries this deployment's own environment roots.
+# container-init.sh copies /le-trust/letsencrypt-ca.pem into the data-package CA bundle.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -13,8 +10,7 @@ spec:
       - name: takrmapi
         volumeMounts:
         - name: letsencrypt-trust
-          mountPath: /usr/local/lib/python3.12/dist-packages/takrmapi/templates/2_letsencrypt-roots.pem
-          subPath: letsencrypt-ca.pem
+          mountPath: /le-trust
           readOnly: true
       volumes:
       - name: letsencrypt-trust
