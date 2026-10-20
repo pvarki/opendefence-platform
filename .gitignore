@@ -21,6 +21,3 @@ __pycache__/
 pytest*.xml
 .ruff_cache/
 .venv
-
-# Fetched by `task certs:letsencrypt-roots`
-k8s/opendefence-pki/overlays/cloud/files/letsencrypt-*-ca.pem

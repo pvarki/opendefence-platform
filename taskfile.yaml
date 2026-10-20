@@ -16,7 +16,6 @@ vars:
     sh: git rev-parse --show-toplevel
   ZARF_ARCHITECTURE: amd64
   ZARF_YOLO: "false"
-  LE_CA_DIR: k8s/opendefence-pki/overlays/cloud/files
   ZARF_FIND_IMAGES_OPENDEFENCE_HOST: placeholder.invalid
   ZARF_OPENDEFENCE_EXTRA_IMAGE: ghcr.io/cloudnative-pg/postgresql:18.3
   ZARF_PACKAGE_NAME:
@@ -44,7 +43,6 @@ tasks:
     - sh: command -v kubectl >/dev/null 2>&1
       msg: kubectl is required to render the kustomizations
     cmds:
-    - task: certs:letsencrypt-roots
     - |
       status=0
       for target in {{.KUSTOMIZE_TARGETS | catLines}}; do
@@ -200,52 +198,10 @@ tasks:
   deploy:cloud:
     desc: Deploy the cloud kustomization to the k3s VM
     cmds:
-    - task: certs:letsencrypt-roots
     - task: deploy:_apply
       vars:
         KUBEFLAGS: "--kubeconfig {{.CLOUD_KUBECONFIG}}"
         KUSTOMIZE_ROOT: "{{.CLOUD_KUSTOMIZE_ROOT}}"
-
-  certs:letsencrypt-roots:
-    desc: Fetch the Let's Encrypt root certificates for both ACME environments
-    status:
-    - test -s "{{.LE_CA_DIR}}/letsencrypt-production-ca.pem"
-    - test -s "{{.LE_CA_DIR}}/letsencrypt-staging-ca.pem"
-    cmds:
-    - |
-      set -e
-      dir="{{.LE_CA_DIR}}"
-      mkdir -p "$dir"
-      trap 'rm -f "$dir"/*.tmp' EXIT
-
-      for root in isrgrootx1 isrg-root-x2; do
-        curl -fsSL "https://letsencrypt.org/certs/$root.pem"
-      done > "$dir/letsencrypt-production-ca.pem.tmp"
-
-      for root in letsencrypt-stg-root-x1 letsencrypt-stg-root-x2; do
-        curl -fsSL "https://letsencrypt.org/certs/staging/$root.pem"
-      done > "$dir/letsencrypt-staging-ca.pem.tmp"
-
-      # Guard against a redirect or error page landing in either bundle, and against the
-      # two environments being swapped -- production must never carry a STAGING root.
-      for env in production staging; do
-        f="$dir/letsencrypt-$env-ca.pem.tmp"
-        if [ "$(grep -c 'BEGIN CERTIFICATE' "$f")" != 2 ]; then
-          echo "unexpected LE $env root download" >&2
-          exit 1
-        fi
-      done
-      if ! openssl x509 -in "$dir/letsencrypt-staging-ca.pem.tmp" -noout -subject | grep -q STAGING; then
-        echo "staging bundle is not a STAGING root" >&2
-        exit 1
-      fi
-      if openssl crl2pkcs7 -nocrl -certfile "$dir/letsencrypt-production-ca.pem.tmp" \
-           | openssl pkcs7 -print_certs -noout | grep -q STAGING; then
-        echo "production bundle contains a STAGING root" >&2
-        exit 1
-      fi
-
-      for f in "$dir"/*.tmp; do mv "$f" "${f%.tmp}"; done
 
   zarf:package:cloud:
     desc: Build the cloud Zarf package from the phased cloud kustomizations
@@ -260,7 +216,6 @@ tasks:
     - sh: test -f "{{.ZARF_CLOUD_TEMPLATE}}"
       msg: Missing Zarf package template at {{.ZARF_CLOUD_TEMPLATE}}
     cmds:
-    - task: certs:letsencrypt-roots
     - mkdir -p "{{.ZARF_CLOUD_MANIFESTS_DIR}}/infra-phase1" "{{.ZARF_PACKAGE_OUTPUT_DIR}}"
     - cp "{{.ZARF_CLOUD_TEMPLATE}}" "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
     - yq -oy --inplace '.metadata.version = "{{.ZARF_PACKAGE_VERSION}}"' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"

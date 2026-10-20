@@ -1,6 +1,5 @@
-# Roots of whichever ACME environment this deployment issues from, fetched at build time by
-# `task certs:letsencrypt-roots` (not committed). A production deployment therefore never
-# receives the staging roots at all -- consumers cannot trust them even by mistake.
+# Roots of whichever ACME environment this deployment issues from. A production deployment
+# therefore never receives the staging roots at all -- consumers cannot trust them even by mistake.
 # ConfigMap target only: the LE roots must never reach the Traefik clientAuth pool that
 # external-ca-bundle's secret target feeds (see opendefence-system/mtls.tlsoption.yaml).
 apiVersion: trust.cert-manager.io/v1alpha1

@@ -11,8 +11,8 @@ resources:
 - internal-root-ca.certificate.yaml
 - letsencrypt-ca-bundle.bundle.yaml
 
-# Populated by `task certs:letsencrypt-roots`; the PEMs are not committed. Both ship and the
-# Bundle picks one by templated name, the same idiom as the two letsencrypt ClusterIssuers.
+# Both ship and the Bundle picks one by templated name, the same idiom as the two
+# letsencrypt ClusterIssuers.
 # disableNameSuffixHash is required: kustomize cannot follow a name reference through a token.
 configMapGenerator:
 - name: letsencrypt-production-roots
