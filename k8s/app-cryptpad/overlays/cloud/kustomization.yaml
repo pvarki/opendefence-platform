@@ -28,7 +28,7 @@ configMapGenerator:
   - CPAD_SSO_DISCOVERY_URL=http://127.0.0.1:8000
   - CPAD_SSO_CLIENT_ID=cryptpad
   - HOME=/tmp
-  - NODE_EXTRA_CA_CERTS=/tmp/opendefence-ca.pem
+  - NODE_EXTRA_CA_CERTS=/tmp/cryptpad-extra-ca.pem
 - name: cryptpadrmapi-config
   literals:
   - RMCRYPTPAD_PUBLIC_URL=https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###

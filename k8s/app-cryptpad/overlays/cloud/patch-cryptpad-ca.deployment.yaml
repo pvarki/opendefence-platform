@@ -7,10 +7,10 @@ spec:
     spec:
       initContainers:
       # Neither consumer can append to its OS trust store (cryptpadrmapi has
-      # readOnlyRootFilesystem), so build the merged PEMs into their tmp emptyDirs here.
-      # cryptpad-server: NODE_EXTRA_CA_CERTS is additive to Node's built-in roots, so it
-      # needs only the OpenDefence chain + LE roots. cryptpadrmapi: SSL_CERT_FILE replaces,
-      # so it needs the full image store + LE roots.
+      # readOnlyRootFilesystem), so build the merged PEMs here.
+      # cryptpad-server: its entrypoint rebuilds $NODE_EXTRA_CA_CERTS from
+      # /ca_public/ca_chain.pem, so the LE roots go into a replacement /ca_public.
+      # cryptpadrmapi: SSL_CERT_FILE replaces, so it needs the full image store + LE roots.
       - name: ca-merge
         image: cryptpad-rmapi-image
         imagePullPolicy: IfNotPresent
@@ -23,7 +23,7 @@ spec:
           else
             EXTRA=/dev/null
           fi
-          cat /ca_public/ca_chain.pem "$EXTRA" > /tmp-cpad/opendefence-ca.pem
+          cat /ca_public/ca_chain.pem "$EXTRA" > /ca-merged/ca_chain.pem
           cat /etc/ssl/certs/ca-certificates.crt "$EXTRA" > /tmp-rmapi/ca-bundle.pem
         env:
         - name: LETSENCRYPT_ENVIRONMENT
@@ -35,11 +35,16 @@ spec:
         - name: letsencrypt-trust
           mountPath: /le-trust
           readOnly: true
-        - name: tmp
-          mountPath: /tmp-cpad
+        - name: ca-public-merged
+          mountPath: /ca-merged
         - name: rmapi-tmp
           mountPath: /tmp-rmapi
       containers:
+      - name: cryptpad-server
+        volumeMounts:
+        - name: ca-public-merged
+          mountPath: /ca_public
+          readOnly: true
       - name: cryptpadrmapi
         env:
         - name: SSL_CERT_FILE
@@ -47,6 +52,9 @@ spec:
         - name: REQUESTS_CA_BUNDLE
           value: /tmp/ca-bundle.pem
       volumes:
+      - name: ca-public-merged
+        emptyDir:
+          medium: Memory
       - name: letsencrypt-trust
         configMap:
           name: letsencrypt-ca-bundle
