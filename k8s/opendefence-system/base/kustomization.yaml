@@ -79,6 +79,7 @@ configMapGenerator:
   - JWT_PUBKEY_PATH="/data/persistent/public"
   - JWT_PRIVKEY_PATH="/data/persistent/private/rm_jwtsign.key"
   - EXTERNAL_JWT_PUBKEY_B64=
+  - RM_DATABASE_DRIVER="postgresql+psycopg2"
   - RM_CERT_BACKEND="cert_manager"
   - RM_CERT_KEY_TYPE="EC"
   - RM_CERT_MANAGER_NAMESPACE="opendefence-system"

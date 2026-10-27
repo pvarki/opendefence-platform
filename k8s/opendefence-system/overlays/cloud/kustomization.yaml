@@ -36,6 +36,8 @@ configMapGenerator:
   literals:
   - LOG_CONSOLE_FORMATTER="ecs"
   - RM_LOG_LEVEL="INFO"
+  - JWT_LIFETIME="7200"
+  - RELEASE_TAG="###ZARF_VAR_RELEASE_TAG###"
 - name: rmui-env
   literals:
   - DEPLOYMENT_NAME=###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###

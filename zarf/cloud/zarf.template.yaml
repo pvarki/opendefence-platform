@@ -23,6 +23,9 @@ variables:
   description: UI branding
   default: default
   pattern: "^(default|fdf)$"
+- name: RELEASE_TAG
+  description: Release version rmapi reports from /api/v1/healthcheck
+  default: unreleased
 
 components:
 - name: infra-phase1

@@ -220,6 +220,10 @@ tasks:
     - cp "{{.ZARF_CLOUD_TEMPLATE}}" "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
     - yq -oy --inplace '.metadata.version = "{{.ZARF_PACKAGE_VERSION}}"' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
     - >-
+      yq -oy --inplace
+      '(.variables[] | select(.name == "RELEASE_TAG")).default = "{{.ZARF_PACKAGE_VERSION}}"'
+      "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
+    - >-
       if [ "{{.ZARF_YOLO}}" = "true" ]; then
         yq -oy --inplace '.metadata.yolo = true' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       else
