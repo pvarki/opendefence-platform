@@ -31,7 +31,7 @@ jobs:
     - name: Wait for the integrations to start
       run: |
         set -euo pipefail
-        for ns in opendefence-system app-battlelog app-tak app-mtx app-matrix app-cryptpad; do
+        for ns in opendefence-system opendefence-scep app-battlelog app-tak app-mtx app-matrix app-cryptpad; do
           kubectl -n "$ns" wait --for=condition=Available deployment --all --timeout=900s
         done
 

@@ -1,0 +1,37 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: opendefence-scep
+
+resources:
+- ../../base
+- scep.ingressroute.yaml
+
+images:
+# feat-mvp-deployment, unmerged: pinned by digest because a branch tag moves on every build.
+- name: scep
+  newName: ghcr.io/pvarki/rasenmaeher-scep-server
+  digest: sha256:ed5ed1c981cdad2920d83f39ff966dc7f0538c7b22e27e0be612e4a2c12dc50d
+
+configMapGenerator:
+- name: scep-env
+  behavior: merge
+  literals:
+  # Not a secret: the MDM holds it and hands it to every device. Empty refuses every enrolment.
+  - RMSCEP_CHALLENGE="###ZARF_VAR_SCEP_CHALLENGE###"
+
+patches:
+# The ConfigMap hash is taken from the placeholder, not the value: roll the pod when it changes.
+- target:
+    kind: Deployment
+    name: scep
+  patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: scep
+    spec:
+      template:
+        metadata:
+          annotations:
+            opendefence.fi/scep-challenge: "###ZARF_VAR_SCEP_CHALLENGE###"

@@ -6,3 +6,4 @@ resources:
 - ../../../traefik/overlays/local
 - ../../../traefik/middleware/overlays/local
 - ../../../opendefence-system/overlays/local
+- ../../../opendefence-scep/overlays/local
