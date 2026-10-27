@@ -25,7 +25,9 @@ images:
   digest: sha256:3b90f361a568a01042dce252a591d0fa38610343541337c2504590152a4d916b
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-###ZARF_VAR_UI_THEME###-ui
-  newTag: 2.6.2-260811
+  # feat/mdm-devices, unmerged: the MDM Devices page. A tag, not a digest, because each theme is
+  # its own image; zarf resolves it once, when the package is built.
+  newTag: feat-mdm-devices
 
 configMapGenerator:
 - name: keycloak-env
