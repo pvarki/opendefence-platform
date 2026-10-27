@@ -96,3 +96,6 @@ configMapGenerator:
   - MTLS_TRUST_L5D=true
   # Meshed Traefik is a trusted ingress: use the forwarded cert/JWT for user auth, not its l5d id.
   - MTLS_TRUSTED_INGRESS_IDENTITIES=traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
+  # The SCEP responder's mesh identity. It may complete a device enrolment an admin planned, and
+  # nothing else. Deliberately not a product CN: those can have any CSR signed.
+  - RM_MDM_AGENT_CNS=scep.opendefence-scep.serviceaccount.identity.linkerd.cluster.local

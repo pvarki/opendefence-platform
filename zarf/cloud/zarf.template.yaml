@@ -23,6 +23,10 @@ variables:
   description: UI branding
   default: default
   pattern: "^(default|fdf)$"
+- name: SCEP_CHALLENGE
+  description: SCEP challenge the MDM is configured with. Not a secret; empty refuses every device enrolment
+  default: ""
+  pattern: "^[A-Za-z0-9_-]*$"
 
 components:
 - name: infra-phase1

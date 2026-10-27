@@ -19,9 +19,10 @@ images:
 - name: openldap
   newName: ghcr.io/pvarki/openldap-server
   newTag: 2.5.14-260812
+# feat/mdm-list-codes, unmerged: MDM enrolment. Pinned by digest because a branch tag moves.
 - name: rmapi
   newName: ghcr.io/pvarki/rasenmaeher-api
-  newTag: 1.19.3-260916
+  digest: sha256:3b90f361a568a01042dce252a591d0fa38610343541337c2504590152a4d916b
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-###ZARF_VAR_UI_THEME###-ui
   newTag: 2.6.2-260811
@@ -36,6 +37,8 @@ configMapGenerator:
   literals:
   - LOG_CONSOLE_FORMATTER="ecs"
   - RM_LOG_LEVEL="INFO"
+  # Shown to admins so they can configure the MDM; the same value the responder checks.
+  - RM_MDM_SCEP_CHALLENGE="###ZARF_VAR_SCEP_CHALLENGE###"
 - name: rmui-env
   literals:
   - DEPLOYMENT_NAME=###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###
@@ -46,6 +49,20 @@ configMapGenerator:
     disableNameSuffixHash: true
 
 patches:
+# The ConfigMap hash is taken from the placeholder, not the value: roll rmapi when the challenge changes.
+- target:
+    kind: Deployment
+    name: rmapi
+  patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: rmapi
+    spec:
+      template:
+        metadata:
+          annotations:
+            opendefence.fi/scep-challenge: "###ZARF_VAR_SCEP_CHALLENGE###"
 - target:
     kind: PersistentVolumeClaim
     name: openldap-data

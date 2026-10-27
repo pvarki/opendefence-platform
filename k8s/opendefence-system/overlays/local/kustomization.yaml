@@ -19,9 +19,10 @@ images:
 - name: openldap
   newName: ghcr.io/pvarki/openldap-server
   newTag: 2.5.14-260812
+# feat/mdm-list-codes, unmerged: MDM enrolment. Pinned by digest because a branch tag moves.
 - name: rmapi
   newName: ghcr.io/pvarki/rasenmaeher-api
-  newTag: 1.19.3-260916
+  digest: sha256:3b90f361a568a01042dce252a591d0fa38610343541337c2504590152a4d916b
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-default-ui
   newTag: 2.6.2-260811
