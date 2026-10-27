@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: opendefence-scep
+
+resources:
+- resources/opendefence-scep.namespace.yaml
+- resources/scep.serviceaccount.yaml
+- resources/scep-data.pvc.yaml
+- resources/scep.deployment.yaml
+- resources/scep.service.yaml
+- resources/scep.server.yaml
+- resources/scep.middleware.yaml
+
+configMapGenerator:
+- name: scep-env
+  literals:
+  # Over the mesh, like the product integrations: the Linkerd identity of the scep service
+  # account is the credential rmapi checks, so there is no client certificate to issue or renew.
+  - RMSCEP_RMAPI_URL=http://rmapi.opendefence-system.svc.cluster.local:8000
+  - RMSCEP_CA_CHAIN_PATH=/ca_public/ca_chain.pem
+  - RMSCEP_DATA_DIR=/data/persistent
+  - LOG_CONSOLE_FORMATTER=ecs

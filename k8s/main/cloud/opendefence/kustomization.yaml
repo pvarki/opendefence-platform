@@ -6,3 +6,4 @@ resources:
 - ../../../traefik/overlays/cloud
 - ../../../traefik/middleware/overlays/cloud
 - ../../../opendefence-system/overlays/cloud
+- ../../../opendefence-scep/overlays/cloud

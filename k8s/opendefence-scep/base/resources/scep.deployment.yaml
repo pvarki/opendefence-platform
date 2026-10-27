@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scep
+spec:
+  # Devices encrypt to the RA key on the volume, so every request must reach the pod holding it.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: scep
+  template:
+    metadata:
+      labels:
+        app: scep
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
+    spec:
+      serviceAccountName: scep
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      # No command or args: the image entrypoint creates the RA key before the workers start.
+      - name: scep
+        image: scep
+        ports:
+        - containerPort: 8000
+          name: http
+        envFrom:
+        - configMapRef:
+            name: scep-env
+        readinessProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /api/v1/healthcheck
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 15
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - mountPath: /data/persistent
+          name: scep-data
+        - mountPath: /ca_public
+          name: ca-chain
+          readOnly: true
+        # gunicorn worker heartbeats
+        - mountPath: /tmp
+          name: tmp
+      volumes:
+      - name: scep-data
+        persistentVolumeClaim:
+          claimName: scep-data
+      # Handed to devices in GetCACert: the chain that signs their certificates.
+      - name: ca-chain
+        configMap:
+          name: external-ca-bundle
+          items:
+          - key: ca-cert.pem
+            path: ca_chain.pem
+      - name: tmp
+        emptyDir:
+          medium: Memory
