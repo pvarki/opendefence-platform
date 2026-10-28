@@ -5,7 +5,7 @@ kind: Kustomization
 helmCharts:
 - name: traefik-crds
   repo: https://traefik.github.io/charts
-  version: 1.13.0
+  version: 1.18.0
   releaseName: traefik-crds
   namespace: traefik-system
   valuesFile: values-crds.yaml

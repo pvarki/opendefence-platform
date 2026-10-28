@@ -4,7 +4,7 @@ nodes:
 - role: control-plane
   # This can be used to select correct node (master) for ingress,
   # if testing multi node clusters
-  image: kindest/node:v1.35.1
+  image: kindest/node:v1.35.8
   kubeadmConfigPatches:
   - |
     kind: InitConfiguration
