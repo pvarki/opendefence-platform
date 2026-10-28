@@ -1,7 +1,7 @@
 # Copied from docker-synapse-server, modified to support Element Calls
 # Should be moved when/if docker compose either wants to support this
 # or is no longer in use.
-version: 1.2.0+260708
+version: 1.2.1+261027
 
 server_name: "${SERVER_DOMAIN}"
 public_baseurl: "${SYNAPSE_PUBLIC_BASEURL}"
