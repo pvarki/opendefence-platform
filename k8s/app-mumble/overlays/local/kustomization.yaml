@@ -34,4 +34,4 @@ configMapGenerator:
 - name: voice-gateway-config
   literals:
   - GATEWAY_ORIGIN=https://mtls.localmaeher.dev.pvarki.fi
-  - GATEWAY_MURMUR_NAME=tak.localmaeher.dev.pvarki.fi
+  - GATEWAY_MURMUR_NAME=mumble.localmaeher.dev.pvarki.fi

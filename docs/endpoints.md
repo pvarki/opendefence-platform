@@ -5,7 +5,7 @@ used via the Zarf variable `###ZARF_VAR_OPENDEFENCE_HOST###` in the k8s manifest
 
 ## Domains
 
-Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own TLS on 9443). Names are SANs of one of two certificates: `mtls-tls` for the hosts that request a client certificate on 443 (`mtls`, `bl`, `mtx`, `tak`, `tak-ephemeral`, `cryptpad`, `sandbox.cryptpad`, `rmcryptpad`, `matrix`), `public-tls` for the rest.
+Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own TLS on 9443) and `mumble`. Names but `mumble` are SANs of one of two certificates: `mtls-tls` for the hosts that request a client certificate on 443 (`mtls`, `bl`, `mtx`, `tak`, `tak-ephemeral`, `cryptpad`, `sandbox.cryptpad`, `rmcryptpad`, `matrix`), `public-tls` for the rest.
 
 | FQDN | Usage |
 |------|-------|
@@ -13,6 +13,7 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 | `mtls.<domain>`       | mTLS UI/API; under `/ui/mumble`: voice UI remote, admin API, voice tickets and the browser voice WebSocket (voice-gateway) |
 | `bl.<domain>`         | Battlelog integration |
 | `mtx.<domain>`        | MediaMTX integration API |
+| `mumble.<domain>`     | Voice: Murmur on TCP 64738 with its own deployment-CA certificate |
 | `tak.<domain>`        | TAK integration API / Admin UI |
 | `tak-ephemeral.<domain>`    | TAK ephemeral API |
 | `cryptpad.<domain>`         | CryptPad app |
@@ -60,7 +61,7 @@ mediamtx (`app-mtx/mtx-server`)
 | 9996 | TCP | playback |
 | 9997 | TCP | control API |
 
-mumble (`app-mumble/murmur`), on `tak.<domain>` where the TAK clients already point
+mumble (`app-mumble/murmur`), on `mumble.<domain>`
 | Port | Proto | Usage |
 |------|-------|-------|
 | 64738 | TCP | Mumble control and voice (TLS, TAK client certificate required). No UDP: Mumble's UDP crypto is OCB2 |

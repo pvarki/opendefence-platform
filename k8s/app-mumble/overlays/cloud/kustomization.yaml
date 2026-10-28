@@ -34,4 +34,4 @@ configMapGenerator:
 - name: voice-gateway-config
   literals:
   - GATEWAY_ORIGIN=https://mtls.###ZARF_VAR_OPENDEFENCE_HOST###
-  - GATEWAY_MURMUR_NAME=tak.###ZARF_VAR_OPENDEFENCE_HOST###
+  - GATEWAY_MURMUR_NAME=mumble.###ZARF_VAR_OPENDEFENCE_HOST###
