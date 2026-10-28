@@ -10,18 +10,15 @@ theme. The design and the MDM side are described in
 
 ## Turn it on
 
-The challenge is empty by default, so the responder refuses every enrolment. Set one when you
-deploy:
+Nothing to set at deploy time. Device enrolment starts closed: an admin opens it in the admin UI,
+on the MDM page, with **Open for 24 hours**, and it closes itself when the time runs out. **Close
+now** turns it off at once. While it is closed rmapi refuses every device before it looks at the
+request.
 
-```bash
-zarf package deploy ... --set-variables SCEP_CHALLENGE="$(python3 -c 'import secrets;print(secrets.token_urlsafe(18))')"
-```
-
-Pass it on every deploy: a deploy without it turns enrolment off again. A change restarts the
-responder.
-
-The challenge is not a secret: the MDM hands it to every device. What proves a device was
-assigned its callsign is the per-enrolment code in its certificate request.
+The same page shows the SCEP URL and the challenge. rmapi makes the challenge and checks it; the
+responder only passes each device's challenge on, so the cluster never holds it. It is not a
+secret: the MDM hands it to every device. What proves a device was assigned its callsign is the
+per-enrolment code in its certificate request.
 
 ## Connect the MDM
 
@@ -30,13 +27,13 @@ enters the cluster. The template is `mdm/template.json` from the integration bra
 
 ```bash
 docker run --rm \
-  -e RMSCEP_CHALLENGE="<challenge>" -e RMSCEP_MDM_TOKEN_FILE=/mdm/token \
+  -e RMSCEP_CHALLENGE="<challenge from the MDM page>" -e RMSCEP_MDM_TOKEN_FILE=/mdm/token \
   -v "$PWD/fleet.token:/mdm/token:ro" -v "$PWD/template.json:/mdm/template.json:ro" \
-  ghcr.io/pvarki/rasenmaeher-scep-server@sha256:884bd03c703d4948a57e781877ac964a1610e63c779ad04de1ff3a61cdbf4ef1 \
+  ghcr.io/pvarki/rasenmaeher-scep-server@sha256:1a4995748ae4ddb6f492cce6754a27722c6ae2d1f7a4b8a79e33d3a5f4ea19f6 \
   rmscep mdm-apply --domain <domain> --mdm-url https://<fleet> --template /mdm/template.json
 ```
 
-Then plan devices in the admin UI, on the MDM page.
+Then plan devices on the MDM page, and open enrolment when the phones are ready to enrol.
 
 The compose stack's periodic reconciler is not deployed here, because it holds the Fleet token.
 After you name newly enrolled devices in Fleet, run the same command with `mdm-reconcile`

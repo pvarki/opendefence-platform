@@ -31,10 +31,6 @@ variables:
     Base64 PEM public key of an external JWT signer. Trusted for every
     JWT-authenticated rmapi route. Empty trusts none.
   default: ""
-- name: SCEP_CHALLENGE
-  description: SCEP challenge the MDM is configured with. Not a secret; empty refuses every device enrolment
-  default: ""
-  pattern: "^[A-Za-z0-9_-]*$"
 
 components:
 - name: infra-phase1

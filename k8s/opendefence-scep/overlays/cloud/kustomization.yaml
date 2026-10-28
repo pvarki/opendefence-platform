@@ -11,27 +11,4 @@ images:
 # feat-mvp-deployment, unmerged: pinned by digest because a branch tag moves on every build.
 - name: scep
   newName: ghcr.io/pvarki/rasenmaeher-scep-server
-  digest: sha256:884bd03c703d4948a57e781877ac964a1610e63c779ad04de1ff3a61cdbf4ef1
-
-configMapGenerator:
-- name: scep-env
-  behavior: merge
-  literals:
-  # Not a secret: the MDM holds it and hands it to every device. Empty refuses every enrolment.
-  - RMSCEP_CHALLENGE="###ZARF_VAR_SCEP_CHALLENGE###"
-
-patches:
-# The ConfigMap hash is taken from the placeholder, not the value: roll the pod when it changes.
-- target:
-    kind: Deployment
-    name: scep
-  patch: |-
-    apiVersion: apps/v1
-    kind: Deployment
-    metadata:
-      name: scep
-    spec:
-      template:
-        metadata:
-          annotations:
-            opendefence.fi/scep-challenge: "###ZARF_VAR_SCEP_CHALLENGE###"
+  digest: sha256:1a4995748ae4ddb6f492cce6754a27722c6ae2d1f7a4b8a79e33d3a5f4ea19f6
