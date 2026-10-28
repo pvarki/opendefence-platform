@@ -17,17 +17,17 @@ deployment:
 additionalArguments:
 - --providers.kubernetescrd.allowCrossNamespace=true
 
-logs:
-  access:
-    enabled: true
-    format: json
-    fields:
-      headers:
-        names:
-          X-Request-ID: keep
+accessLog:
+  enabled: true
+  format: json
+  fields:
+    headers:
+      names:
+        X-Request-ID: keep
 
 service:
-  type: ClusterIP
+  spec:
+    type: ClusterIP
 
 ports:
   web:
@@ -36,21 +36,23 @@ ports:
     expose:
       default: true
     exposedPort: 80
-    redirections:
-      entryPoint:
-        to: websecure
-        scheme: https
-        permanent: true
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
   websecure:
     port: 443
     hostPort: 443
     expose:
       default: true
     exposedPort: 443
-    middlewares:
-    - traefik-system-strip-identity-headers@kubernetescrd
-    - traefik-system-request-id@kubernetescrd
-    - traefik-system-hsts@kubernetescrd
+    http:
+      middlewares:
+      - traefik-system-strip-identity-headers@kubernetescrd
+      - traefik-system-request-id@kubernetescrd
+      - traefik-system-hsts@kubernetescrd
 
 experimental:
   # Plugin sources, from github.com/pvarki/golang-traefik-plugins. Each is a

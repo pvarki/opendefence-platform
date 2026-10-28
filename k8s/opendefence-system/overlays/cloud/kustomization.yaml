@@ -15,7 +15,7 @@ images:
   newTag: 24.0.6-261027
 - name: keycloak-init
   newName: adorsys/keycloak-config-cli
-  newTag: 6.1.6-24
+  newTag: 6.5.1-24
 - name: openldap
   newName: ghcr.io/pvarki/openldap-server
   newTag: 2.5.15-261027
