@@ -23,11 +23,11 @@ images:
 # feat/mdm-list-codes, unmerged: MDM enrolment. Pinned by digest because a branch tag moves.
 - name: rmapi
   newName: ghcr.io/pvarki/rasenmaeher-api
-  digest: sha256:3b90f361a568a01042dce252a591d0fa38610343541337c2504590152a4d916b
+  digest: sha256:44e09bafd2e91e998e201a792093929dd5005063f5dcbdc3a7e85d136bab1444
 # feat/mdm-devices, unmerged: the MDM Devices page. Pinned by digest because a branch tag moves.
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-default-ui
-  digest: sha256:969895d0c403ec57b35fd6024580456389c7aee055c8263e1db54d10a3cb5ca1
+  digest: sha256:5a5c35653a13066ce3a910bf578c38364988b10373f06328ea5a1aab924b2fc2
 
 configMapGenerator:
 - name: keycloak-env

@@ -23,12 +23,12 @@ images:
 # feat/mdm-list-codes, unmerged: MDM enrolment. Pinned by digest because a branch tag moves.
 - name: rmapi
   newName: ghcr.io/pvarki/rasenmaeher-api
-  digest: sha256:3b90f361a568a01042dce252a591d0fa38610343541337c2504590152a4d916b
+  digest: sha256:44e09bafd2e91e998e201a792093929dd5005063f5dcbdc3a7e85d136bab1444
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-###ZARF_VAR_UI_THEME###-ui
   # feat/mdm-devices, unmerged: the MDM Devices page. A tag, not a digest, because each theme is
-  # its own image; zarf resolves it once, when the package is built.
-  newTag: feat-mdm-devices
+  # its own image. The timestamped PR tag is never reused; zarf resolves it when the package is built.
+  newTag: 2.8.0-261028-pr76-20261028T0926
 
 configMapGenerator:
 - name: keycloak-env
@@ -43,8 +43,6 @@ configMapGenerator:
   - JWT_LIFETIME="7200"
   - RELEASE_TAG="###ZARF_VAR_RELEASE_TAG###"
   - EXTERNAL_JWT_PUBKEY_B64="###ZARF_VAR_EXTERNAL_JWT_PUBKEY_B64###"
-  # Shown to admins so they can configure the MDM; the same value the responder checks.
-  - RM_MDM_SCEP_CHALLENGE="###ZARF_VAR_SCEP_CHALLENGE###"
 - name: rmui-env
   literals:
   - DEPLOYMENT_NAME=###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###
@@ -55,20 +53,6 @@ configMapGenerator:
     disableNameSuffixHash: true
 
 patches:
-# The ConfigMap hash is taken from the placeholder, not the value: roll rmapi when the challenge changes.
-- target:
-    kind: Deployment
-    name: rmapi
-  patch: |-
-    apiVersion: apps/v1
-    kind: Deployment
-    metadata:
-      name: rmapi
-    spec:
-      template:
-        metadata:
-          annotations:
-            opendefence.fi/scep-challenge: "###ZARF_VAR_SCEP_CHALLENGE###"
 - target:
     kind: PersistentVolumeClaim
     name: openldap-data

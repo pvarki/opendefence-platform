@@ -18,7 +18,7 @@ zarf package deploy ... --set-variables SCEP_CHALLENGE="$(python3 -c 'import sec
 ```
 
 Pass it on every deploy: a deploy without it turns enrolment off again. A change restarts the
-responder and rmapi.
+responder.
 
 The challenge is not a secret: the MDM hands it to every device. What proves a device was
 assigned its callsign is the per-enrolment code in its certificate request.
@@ -32,7 +32,7 @@ enters the cluster. The template is `mdm/template.json` from the integration bra
 docker run --rm \
   -e RMSCEP_CHALLENGE="<challenge>" -e RMSCEP_MDM_TOKEN_FILE=/mdm/token \
   -v "$PWD/fleet.token:/mdm/token:ro" -v "$PWD/template.json:/mdm/template.json:ro" \
-  ghcr.io/pvarki/rasenmaeher-scep-server@sha256:ed5ed1c981cdad2920d83f39ff966dc7f0538c7b22e27e0be612e4a2c12dc50d \
+  ghcr.io/pvarki/rasenmaeher-scep-server@sha256:884bd03c703d4948a57e781877ac964a1610e63c779ad04de1ff3a61cdbf4ef1 \
   rmscep mdm-apply --domain <domain> --mdm-url https://<fleet> --template /mdm/template.json
 ```
 

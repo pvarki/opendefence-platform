@@ -11,4 +11,4 @@ images:
 # feat-mvp-deployment, unmerged: pinned by digest because a branch tag moves on every build.
 - name: scep
   newName: ghcr.io/pvarki/rasenmaeher-scep-server
-  digest: sha256:ed5ed1c981cdad2920d83f39ff966dc7f0538c7b22e27e0be612e4a2c12dc50d
+  digest: sha256:884bd03c703d4948a57e781877ac964a1610e63c779ad04de1ff3a61cdbf4ef1
