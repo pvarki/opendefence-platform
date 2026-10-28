@@ -13,7 +13,7 @@ test.describe("admin tools page", () => {
     await expect(selector.getByTestId("admin-tool-card")).toHaveCount(2);
   });
 
-  test("the user management section links to the three user pages", async ({
+  test("the user management section links to the user and MDM pages", async ({
     adminPage,
   }) => {
     await gotoMtls(adminPage, "/admin-tools?type=users");
@@ -27,7 +27,7 @@ test.describe("admin tools page", () => {
     ).toHaveAttribute("data-section-key", "common.userManagement");
 
     const cards = adminPage.getByTestId("admin-tool-card");
-    await expect(cards).toHaveCount(3);
+    await expect(cards).toHaveCount(4);
     for (const card of await cards.all()) {
       await expect(card).toHaveAttribute("data-admin-tool-action", "navigate");
     }
