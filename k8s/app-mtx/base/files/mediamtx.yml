@@ -60,7 +60,7 @@ apiEncryption: yes
 apiServerKey: /le_certs/rasenmaeher/privkey.pem
 apiServerCert: /le_certs/rasenmaeher/fullchain.pem
 # Value of the Access-Control-Allow-Origin header provided in every HTTP response.
-apiAllowOrigin: '*'
+apiAllowOrigins: ['*']
 # List of IPs or CIDRs of proxies placed before the HTTP server.
 # If the server receives a request from one of these entries, IP in logs
 # will be taken from the X-Forwarded-For header.
@@ -78,7 +78,7 @@ metricsEncryption: yes
 metricsServerKey: /le_certs/rasenmaeher/privkey.pem
 metricsServerCert: /le_certs/rasenmaeher/fullchain.pem
 # Value of the Access-Control-Allow-Origin header provided in every HTTP response.
-metricsAllowOrigin: '*'
+metricsAllowOrigins: ['*']
 # List of IPs or CIDRs of proxies placed before the HTTP server.
 # If the server receives a request from one of these entries, IP in logs
 # will be taken from the X-Forwarded-For header.
@@ -96,7 +96,7 @@ pprofEncryption: yes
 pprofServerKey: /le_certs/rasenmaeher/privkey.pem
 pprofServerCert: /le_certs/rasenmaeher/fullchain.pem
 # Value of the Access-Control-Allow-Origin header provided in every HTTP response.
-pprofAllowOrigin: '*'
+pprofAllowOrigins: ['*']
 # List of IPs or CIDRs of proxies placed before the HTTP server.
 # If the server receives a request from one of these entries, IP in logs
 # will be taken from the X-Forwarded-For header.
@@ -114,7 +114,7 @@ playbackEncryption: yes
 playbackServerKey: /le_certs/rasenmaeher/privkey.pem
 playbackServerCert: /le_certs/rasenmaeher/fullchain.pem
 # Value of the Access-Control-Allow-Origin header provided in every HTTP response.
-playbackAllowOrigin: '*'
+playbackAllowOrigins: ['*']
 # List of IPs or CIDRs of proxies placed before the HTTP server.
 # If the server receives a request from one of these entries, IP in logs
 # will be taken from the X-Forwarded-For header.
@@ -184,7 +184,7 @@ hlsServerKey: /le_certs/rasenmaeher/privkey.pem
 hlsServerCert: /le_certs/rasenmaeher/fullchain.pem
 # Value of the Access-Control-Allow-Origin header provided in every HTTP response.
 # This allows to play the HLS stream from an external website.
-hlsAllowOrigin: '*'
+hlsAllowOrigins: ['*']
 # List of IPs or CIDRs of proxies placed before the HLS server.
 # If the server receives a request from one of these entries, IP in logs
 # will be taken from the X-Forwarded-For header.
@@ -237,7 +237,7 @@ webrtcServerKey: /le_certs/rasenmaeher/privkey.pem
 webrtcServerCert: /le_certs/rasenmaeher/fullchain.pem
 # Value of the Access-Control-Allow-Origin header provided in every HTTP response.
 # This allows to play the WebRTC stream from an external website.
-webrtcAllowOrigin: '*'
+webrtcAllowOrigins: ['*']
 # List of IPs or CIDRs of proxies placed before the WebRTC server.
 # If the server receives a request from one of these entries, IP in logs
 # will be taken from the X-Forwarded-For header.
@@ -281,6 +281,29 @@ webrtcSTUNGatherTimeout: 5s
 srt: yes
 # Address of the SRT listener.
 srtAddress: :8890
+
+###############################################
+# Global settings -> MoQ server
+
+# Enable the MoQ (Media over QUIC) server, which allows to publish and read streams with the MoQ protocol.
+moq: no # Disabled until decided if / when we want to use this
+# Address of the TCP/HTTP2 listener.
+# This hosts the web client.
+# moqHTTP2Address: :8892
+# Address of the UDP/HTTP3 listener.
+# This hosts the WebTransport endpoint.
+# moqHTTP3Address: :8892
+# Address of the UDP/QUIC listener used for native MoQ-over-QUIC.
+# moqQUICAddress: :8893
+# Path to the server key.
+# If set to "auto.key", a key is generated automatically and saved in the current folder.
+# moqServerKey: /le_certs/rasenmaeher/privkey.pem
+# Path to the server certificate.
+# moqServerCert: /le_certs/rasenmaeher/fullchain.pem
+# Allowed origins for CORS.
+# moqAllowOrigins: ["*"]
+# Proxies which are trusted to provide the client's real IP via the X-Forwarded-For header.
+# moqTrustedProxies: []
 
 ###############################################
 # Default path settings
@@ -330,9 +353,6 @@ pathDefaults:
   maxReaders: 0
   # SRT encryption passphrase required to read from this path.
   srtReadPassphrase:
-  # If the stream is not available, redirect readers to this path.
-  # It can be can be a relative path (i.e. /otherstream) or an absolute RTSP URL.
-  fallback:
   # Route original absolute timestamps of RTSP and WebRTC frames, instead of replacing them.
   useAbsoluteTimestamp: false
 
@@ -433,9 +453,8 @@ pathDefaults:
   # Environment variables are the same of runOnDemand.
   runOnUnDemand:
 
-  # Command to run when the stream is ready to be read, whenever it is
-  # published by a client or pulled from a server / camera.
-  # This is terminated with SIGINT when the stream is not ready anymore.
+  # Command to run when the stream is available to be read.
+  # This is terminated with SIGINT when the stream is not available anymore.
   # The following environment variables are available:
   # * MTX_PATH: path name
   # * MTX_QUERY: query parameters (passed by publisher)
@@ -444,12 +463,12 @@ pathDefaults:
   # * RTSP_PORT: RTSP server port
   # * G1, G2, ...: regular expression groups, if path name is
   #   a regular expression.
-  runOnReady:
+  runOnAvailable:
   # Restart the command if it exits.
-  runOnReadyRestart: no
+  runOnAvailableRestart: no
   # Command to run when the stream is not available anymore.
-  # Environment variables are the same of runOnReady.
-  runOnNotReady:
+  # Environment variables are the same as runOnAvailable.
+  runOnUnavailable:
 
   # Command to run when a client starts reading.
   # This is terminated with SIGINT when a client stops reading.
