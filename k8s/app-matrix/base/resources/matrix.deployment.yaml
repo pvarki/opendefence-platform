@@ -163,6 +163,9 @@ spec:
         - name: synapse-templates
           mountPath: /opt/synapse/templates/homeserver.yaml
           subPath: homeserver.yaml
+        - name: synapse-templates
+          mountPath: /opt/synapse/templates/lk-jwt-registration.yaml
+          subPath: lk-jwt-registration.yaml
       # Matrix Authentication Service
       - name: mas
         image: mas-server-image
@@ -314,6 +317,16 @@ spec:
             secretKeyRef:
               name: matrix-secrets
               key: LIVEKIT_API_SECRET
+        - name: LIVEKIT_AS_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: matrix-secrets
+              key: LIVEKIT_AS_TOKEN
+        - name: LIVEKIT_HS_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: matrix-secrets
+              key: LIVEKIT_HS_TOKEN
         readinessProbe:
           httpGet:
             path: /healthz

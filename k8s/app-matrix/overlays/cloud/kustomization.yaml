@@ -23,10 +23,10 @@ images:
   newTag: 1.0.0-260708
 - name: livekit-server
   newName: livekit/livekit-server
-  newTag: v1.13.7
+  newTag: v1.13.11
 - name: matrix-rtc
   newName: ghcr.io/element-hq/lk-jwt-service
-  newTag: 0.7.0
+  newTag: 0.9.0
 
 configMapGenerator:
 - name: matrix-config
@@ -63,6 +63,8 @@ configMapGenerator:
   - LIVEKIT_KEY=opendefence
   - LIVEKIT_FULL_ACCESS_HOMESERVERS=###ZARF_VAR_OPENDEFENCE_HOST###
   - LIVEKIT_JWT_BIND=:6080
+  - LIVEKIT_HS_SERVER_NAME=###ZARF_VAR_OPENDEFENCE_HOST###
+  - LIVEKIT_CS_API_URL_OVERRIDES=###ZARF_VAR_OPENDEFENCE_HOST###=http://127.0.0.1:8008
 - name: matrix-wellknown
   files:
   - client=files/wellknown-client.json

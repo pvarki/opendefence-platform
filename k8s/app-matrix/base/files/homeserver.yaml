@@ -31,6 +31,13 @@ experimental_features:
   msc3266_enabled: true
   # https://github.com/matrix-org/matrix-spec-proposals/blob/erikj/sync_v2_state_after/proposals/4222-sync-v2-state-after.md
   msc4222_enabled: true
+  # Required by lk-jwt-service as an application service: membership look-up
+  # scope (4502) and /rtc/livekit proxying (4512).
+  msc4502_enabled: true
+  msc4512_enabled: true
+
+app_service_config_files:
+  - /data/lk-jwt-registration.yaml
 # k8s specicific
 
 report_stats: no

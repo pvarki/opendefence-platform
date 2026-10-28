@@ -1,0 +1,15 @@
+# Application service registration for lk-jwt-service, rendered into /data by
+# synapse-entrypoint.sh. Registering the service is what lets it check room
+# membership before issuing a LiveKit token.
+id: lk-jwt-service
+as_token: "${LIVEKIT_AS_TOKEN}"
+hs_token: "${LIVEKIT_HS_TOKEN}"
+sender_localpart: "_lk_jwt_service"
+namespaces:
+  users:
+  - exclusive: false
+    regex: "@.*:${SERVER_DOMAIN}"
+url: null
+io.element.msc4502.scopes: ["urn:matrix:client:io.element.msc4502:rooms:is_joined"]
+io.element.msc4512.proxy_prefix: "rtc/livekit"
+io.element.msc4512.proxy_url: "http://127.0.0.1:6080"

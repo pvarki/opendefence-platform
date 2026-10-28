@@ -5,6 +5,8 @@ DATA_DIR="/data"
 CERT_DIR="$DATA_DIR/certs"
 CONFIG_TEMPLATE="/opt/synapse/templates/homeserver.yaml"
 CONFIG_FILE="$DATA_DIR/homeserver.yaml"
+REGISTRATION_TEMPLATE="/opt/synapse/templates/lk-jwt-registration.yaml"
+REGISTRATION_FILE="$DATA_DIR/lk-jwt-registration.yaml"
 
 /opt/synapse/scripts/init_certs.sh
 
@@ -12,6 +14,8 @@ CONFIG_FILE="$DATA_DIR/homeserver.yaml"
 : "${DEPLOYMENT_NAME:?DEPLOYMENT_NAME must be set}"
 : "${MAS_ENDPOINT:?MAS_ENDPOINT must be set}"
 : "${LIVEKIT_JWT_URL:?LIVEKIT_JWT_URL must be set}"
+: "${LIVEKIT_AS_TOKEN:?LIVEKIT_AS_TOKEN must be set}"
+: "${LIVEKIT_HS_TOKEN:?LIVEKIT_HS_TOKEN must be set}"
 
 if [[ ! -f "$CONFIG_FILE" ]]; then
   echo "Creating homeserver.yaml..."
@@ -38,6 +42,9 @@ ${DOMAIN_LINES}"
   mkdir -p "$DATA_DIR"
   envsubst < "$CONFIG_TEMPLATE" > "$CONFIG_FILE"
   chmod 600 "$CONFIG_FILE"
+
+  envsubst < "$REGISTRATION_TEMPLATE" > "$REGISTRATION_FILE"
+  chmod 600 "$REGISTRATION_FILE"
 fi
 
 # In Kubernetes, postgres hostname comes from POSTGRES_HOST env var set by CNPG secret

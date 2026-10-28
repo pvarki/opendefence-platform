@@ -34,6 +34,7 @@ configMapGenerator:
 - name: synapse-templates
   files:
   - files/homeserver.yaml
+  - files/lk-jwt-registration.yaml
 - name: matrix-ui-nginx-conf
   files:
   - default.conf=files/nginx-default.conf
