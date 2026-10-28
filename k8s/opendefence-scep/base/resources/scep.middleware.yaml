@@ -8,11 +8,11 @@ spec:
     average: 5
     burst: 20
 ---
-# A PKCSReq is a few KB; the responder refuses anything over 64 KiB as well.
+# A PKCSReq is a few KB; the responder refuses anything over 16 KiB as well.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
   name: scep-body-limit
 spec:
   buffering:
-    maxRequestBodyBytes: 65536
+    maxRequestBodyBytes: 16384
