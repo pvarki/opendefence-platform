@@ -23,12 +23,13 @@ images:
 # feat/mdm-list-codes, unmerged: MDM enrolment. Pinned by digest because a branch tag moves.
 - name: rmapi
   newName: ghcr.io/pvarki/rasenmaeher-api
-  digest: sha256:a0f3a05ff7063e2ba828045604370d1ce51d0dc60cff5ee16e6c98aaba7d7747
+  digest: sha256:0e90be456650a21f8be9667b344668faa7b3edc4fb30553b4fd76d9e75e433a5
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-###ZARF_VAR_UI_THEME###-ui
   # feat/mdm-devices, unmerged: the MDM Devices page. A tag, not a digest, because each theme is
-  # its own image. The timestamped PR tag is never reused; zarf resolves it when the package is built.
-  newTag: 2.8.0-261028-pr76-20261028T2046
+  # its own image. The PR version tag names the same build for both themes; zarf resolves it to a
+  # digest when the package is built.
+  newTag: 2.8.0-261028-pr76
 
 configMapGenerator:
 - name: keycloak-env
