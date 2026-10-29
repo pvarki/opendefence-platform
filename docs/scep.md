@@ -31,7 +31,7 @@ enters the cluster. The template is `mdm/template.json` from the integration bra
 docker run --rm \
   -e RMSCEP_CHALLENGE="<challenge from the MDM page>" -e RMSCEP_MDM_TOKEN_FILE=/mdm/token \
   -v "$PWD/fleet.token:/mdm/token:ro" -v "$PWD/template.json:/mdm/template.json:ro" \
-  ghcr.io/pvarki/rasenmaeher-scep-server@sha256:1bb9fd6ad3e0c9fd832f1ec65897d2b20e6e430ac4738bbbe8548cc87fafb716 \
+  ghcr.io/pvarki/rasenmaeher-scep-server@sha256:2ec1a3d3e24eb117873719cd04404aa423800b41f27a274c1ef3441de493f217 \
   rmscep mdm-apply --domain <domain> --mdm-url https://<fleet> --template /mdm/template.json
 ```
 
