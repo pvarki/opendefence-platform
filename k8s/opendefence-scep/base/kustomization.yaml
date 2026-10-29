@@ -7,6 +7,7 @@ resources:
 - resources/opendefence-scep.namespace.yaml
 - resources/scep.serviceaccount.yaml
 - resources/scep-data.pvc.yaml
+- resources/scep-ra.certificate.yaml
 - resources/scep.deployment.yaml
 - resources/scep.service.yaml
 - resources/scep.server.yaml

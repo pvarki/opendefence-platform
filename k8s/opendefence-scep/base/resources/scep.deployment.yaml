@@ -55,6 +55,10 @@ spec:
         volumeMounts:
         - mountPath: /data/persistent
           name: scep-data
+        # Over the generated RA identity on the volume, which the responder loads when present.
+        - mountPath: /data/persistent/ra
+          name: scep-ra
+          readOnly: true
         - mountPath: /ca_public
           name: ca-chain
           readOnly: true
@@ -72,6 +76,15 @@ spec:
           items:
           - key: ca-cert.pem
             path: ca_chain.pem
+      - name: scep-ra
+        secret:
+          secretName: scep-ra
+          defaultMode: 0440
+          items:
+          - key: tls.key
+            path: ra.key
+          - key: tls.crt
+            path: ra.crt
       - name: tmp
         emptyDir:
           medium: Memory
