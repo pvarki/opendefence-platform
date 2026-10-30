@@ -23,7 +23,7 @@ images:
 # feat/mdm-list-codes, unmerged: MDM enrolment. Pinned by digest because a branch tag moves.
 - name: rmapi
   newName: ghcr.io/pvarki/rasenmaeher-api
-  digest: sha256:d580d13b79dd558e23023b09b67871a455662f566c30a6f1986f5e4f89bf2c36
+  digest: sha256:f5108c3bf00a62e02818e55fc0d024b8c92dd4fa3a665c9f38fef9d7d02d988f
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-###ZARF_VAR_UI_THEME###-ui
   # feat/mdm-devices, unmerged: the MDM Devices page. A tag, not a digest, because each theme is
