@@ -1,5 +1,5 @@
-# The RA certificate devices encrypt their requests to. The deployment CA must issue it: Fleet's
-# Android agent (jscep) checks the RA against the CA served next to it in GetCACert, and a
+# The RA certificate devices encrypt their requests to. The deployment CA must issue it: Android
+# agents built on jscep check the RA against the CA served next to it in GetCACert, and a
 # self-signed RA beside an ECDSA CA fails that check outright. RSA, because SCEP's key transport
 # needs it.
 # ponytail: the responder reads it at startup, so restart it after a renewal; renewBefore leaves a month.
