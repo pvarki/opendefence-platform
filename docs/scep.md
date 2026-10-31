@@ -39,6 +39,11 @@ Then open enrolment when the phones are ready to enrol. The template's subject i
 `CN=$FLEET_VAR_HOST_HARDWARE_SERIAL`, so each phone enrols under its serial number and nothing is
 named by hand. The MDM page lists the phones as they arrive.
 
+To name the phones instead, set the subject to `CN=$FLEET_VAR_HOST_END_USER_IDP_USERNAME_LOCAL_PART`
+and add `--team "Deploy App" --prep-team Preparation`. Phones enrol into Preparation, which has no
+certificate, and are named there with Edit user; with enrolment open, transfer them to Deploy App.
+Both teams get the same launcher, because a phone keeps the apps it enrolled with.
+
 The compose stack's periodic reconciler is not deployed here, because it holds the Fleet token.
 It is only needed when the subject uses a field somebody sets by hand after enrolment; then,
 after setting it, run the same command with `mdm-reconcile` instead of `mdm-apply`. A run that
