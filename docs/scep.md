@@ -35,9 +35,12 @@ docker run --rm \
   rmscep mdm-apply --domain <domain> --mdm-url https://<fleet> --template /mdm/template.json
 ```
 
-Then open enrolment when the phones are ready to enrol. The template's subject is
-`CN=$FLEET_VAR_HOST_HARDWARE_SERIAL`, so each phone enrols under its serial number and nothing is
-named by hand. The MDM page lists the phones as they arrive.
+Open enrolment when the phones are ready to enrol. Every opening makes a new challenge, so run
+the command again with it, or paste it into Fleet under Settings → Integrations → Certificate
+enrollment.
+
+The template's subject is `CN=$FLEET_VAR_HOST_HARDWARE_SERIAL`, so each phone enrols under its
+serial number and nothing is named by hand. The MDM page lists the phones as they arrive.
 
 To name the phones instead, set the subject to `CN=$FLEET_VAR_HOST_END_USER_IDP_USERNAME_LOCAL_PART`
 and add `--team "Deploy App" --prep-team Preparation`. Phones enrol into Preparation, which has no
