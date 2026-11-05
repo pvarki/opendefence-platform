@@ -26,6 +26,11 @@ variables:
 - name: RELEASE_TAG
   description: Release version rmapi reports from /api/v1/healthcheck
   default: unreleased
+- name: EXTERNAL_JWT_PUBKEY_B64
+  description: |-
+    Base64 PEM public key of an external JWT signer. Trusted for every
+    JWT-authenticated rmapi route. Empty trusts none.
+  default: ""
 
 components:
 - name: infra-phase1
