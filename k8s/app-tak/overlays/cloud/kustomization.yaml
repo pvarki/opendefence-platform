@@ -16,7 +16,7 @@ images:
   newTag: 5.8.84-261027
 - name: tak-rmapi-image
   newName: ghcr.io/pvarki/tak-integration
-  newTag: 1.17.2-261028
+  newTag: 1.18.0-261027
 - name: tak-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
   newTag: alpine-slim
