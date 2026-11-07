@@ -16,10 +16,10 @@ images:
   newTag: v1.5.939
 - name: mumble-integration-image
   newName: ghcr.io/pvarki/mumble-integration
-  newTag: 1.0.0-261028
+  newTag: 1.0.2-261028
 - name: voice-gateway-image
   newName: ghcr.io/pvarki/voice-gateway-server
-  newTag: 1.0.0-261028
+  newTag: 1.0.1-261028
 
 configMapGenerator:
 # The product manifest every Deploy App product gets
