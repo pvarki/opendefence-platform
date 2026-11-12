@@ -261,6 +261,15 @@ async def enrolled_user(tp_issuer: Issuer) -> EnrolledUser:
     return _SHARED_USER
 
 
+@pytest_asyncio.fixture
+async def user_mtls_client(
+    enrolled_user: EnrolledUser, mtls_session_factory: MTLSSessionFactory
+) -> aiohttp.ClientSession:
+    """mTLS session for an approved user"""
+    session, _ = await mtls_session_factory(enrolled_user.pfx, enrolled_user.callsign)
+    return session
+
+
 @pytest.fixture
 def error_messages() -> dict[str, str]:
     """Error strings and pydantic validation details the API is expected to return"""

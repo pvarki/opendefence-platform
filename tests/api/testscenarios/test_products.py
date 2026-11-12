@@ -7,7 +7,6 @@ from typing import Any
 
 import aiohttp
 import pytest
-import pytest_asyncio
 
 from ..conftest import (
     API,
@@ -15,8 +14,6 @@ from ..conftest import (
     PRODUCTS,
     VER,
     VER_V2,
-    EnrolledUser,
-    MTLSSessionFactory,
     new_testcas_session,
     product_url,
 )
@@ -25,15 +22,6 @@ LOGGER = logging.getLogger(__name__)
 
 LANGUAGES = ("fi", "en", "sv")
 REQUIRED_LANGUAGE = "fi"
-
-
-@pytest_asyncio.fixture
-async def user_mtls_client(
-    enrolled_user: EnrolledUser, mtls_session_factory: MTLSSessionFactory
-) -> aiohttp.ClientSession:
-    """mTLS session for an approved user"""
-    session, _ = await mtls_session_factory(enrolled_user.pfx, enrolled_user.callsign)
-    return session
 
 
 @pytest.mark.asyncio
