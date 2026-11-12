@@ -21,7 +21,7 @@ images:
   newTag: 2.5.15-261027
 - name: rmapi
   newName: ghcr.io/pvarki/rasenmaeher-api
-  newTag: 1.20.0-261027
+  newTag: 1.20.1-261112
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-###ZARF_VAR_UI_THEME###-ui
   newTag: 2.7.7-261028
