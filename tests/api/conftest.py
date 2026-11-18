@@ -68,8 +68,8 @@ if platform.system() == "Windows":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())  # type: ignore[attr-defined]
 
 
-def new_testcas_session() -> aiohttp.ClientSession:
-    """aiohttp session trusting the deployment CA, for use outside a fixture"""
+def ssl_context_with_testcas() -> ssl.SSLContext:
+    """Client TLS context trusting the deployment CA fetched by `task test:setup`"""
     ssl_ctx = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
     LOGGER.info(f"Loading local CA certs from {CA_PATH}")
     for cafile in CA_PATH.glob("*ca*.pem"):
@@ -77,7 +77,12 @@ def new_testcas_session() -> aiohttp.ClientSession:
             continue
         LOGGER.debug(f"Adding cert {cafile}")
         ssl_ctx.load_verify_locations(str(cafile))
-    return aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=ssl_ctx))
+    return ssl_ctx
+
+
+def new_testcas_session() -> aiohttp.ClientSession:
+    """aiohttp session trusting the deployment CA, for use outside a fixture"""
+    return aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=ssl_context_with_testcas()))
 
 
 @pytest_asyncio.fixture

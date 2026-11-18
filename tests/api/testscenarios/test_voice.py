@@ -1,12 +1,15 @@
 """The voice product. Unlike the others it publishes no API host of its own: only its UI remote and admin API,
 on the mTLS host, while user events and agent state stay inside the mesh."""
 
+import asyncio
 import logging
+from pathlib import Path
 from typing import Any
 
 import aiohttp
 import pytest
 import pytest_asyncio
+from yarl import URL
 
 from ..conftest import (
     API,
@@ -15,13 +18,17 @@ from ..conftest import (
     VER_V2,
     EnrolledUser,
     MTLSSessionFactory,
+    _write_pfx_pem,
     new_testcas_session,
+    ssl_context_with_testcas,
 )
 
 LOGGER = logging.getLogger(__name__)
 
 VOICE = "mumble"
 UI = f"{MTLS_API.removesuffix('/api')}/ui/{VOICE}"
+MURMUR_HOST = f"mumble.{URL(API).host}"
+MURMUR_PORT = 64738
 
 
 @pytest_asyncio.fixture
@@ -105,6 +112,24 @@ async def test_voice_ticket_needs_a_certificate() -> None:
             f"{UI}/api/v1/voice/token", json={"slot": 1}, timeout=DEFAULT_TIMEOUT, allow_redirects=False
         )
     assert response.status in (302, 403), f"answered {response.status} without a client cert"
+
+
+@pytest.mark.asyncio
+async def test_murmur_cert_chain_works(enrolled_user: EnrolledUser, tmp_path: Path) -> None:
+    """A native client trusts Murmur's certificate chain"""
+    keypath, certpath = tmp_path / "user.key", tmp_path / "user.crt"
+    _write_pfx_pem(enrolled_user.pfx, enrolled_user.callsign, keypath, certpath)
+    ssl_ctx = ssl_context_with_testcas()
+    ssl_ctx.load_cert_chain(certpath, keypath)
+    reader, writer = await asyncio.wait_for(
+        asyncio.open_connection(URL(API).host, MURMUR_PORT, ssl=ssl_ctx, server_hostname=MURMUR_HOST),
+        DEFAULT_TIMEOUT.total,
+    )
+    try:
+        header = await asyncio.wait_for(reader.readexactly(6), DEFAULT_TIMEOUT.total)
+    finally:
+        writer.transport.abort()
+    assert int.from_bytes(header[:2]) == 0, f"first message is type {int.from_bytes(header[:2])}, not Version"
 
 
 @pytest.mark.asyncio
