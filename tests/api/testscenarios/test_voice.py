@@ -3,8 +3,10 @@ on the mTLS host, while user events and agent state stay inside the mesh."""
 
 import asyncio
 import logging
+import re
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import aiohttp
 import pytest
@@ -94,14 +96,23 @@ async def test_voice_internal_routes_are_not_published(
 async def test_voice_ticket_for_the_callers_own_certificate(
     enrolled_user: EnrolledUser, user_mtls_client: aiohttp.ClientSession
 ) -> None:
-    """A browser gets a voice ticket for its own callsign and the slot it asked for, nothing else"""
-    response = await user_mtls_client.post(f"{UI}/api/v1/voice/token", json={"slot": 4}, timeout=DEFAULT_TIMEOUT)
-    assert response.status == 200
-    body = await response.json()
-    assert body["username"] == f"{enrolled_user.callsign.replace(' ', '_')}---web-4"
-    assert body["ticket"].count(".") == 1
-    response = await user_mtls_client.post(f"{UI}/api/v1/voice/token", json={"slot": 10}, timeout=DEFAULT_TIMEOUT)
-    assert response.status == 422
+    """A browser gets a voice ticket for its own callsign, and each of the caller's browsers a web slot of its own"""
+
+    async def username(body: dict[str, str]) -> str:
+        response = await user_mtls_client.post(f"{UI}/api/v1/voice/token", json=body, timeout=DEFAULT_TIMEOUT)
+        assert response.status == 200
+        ticket = await response.json()
+        assert ticket["ticket"].count(".") == 1
+        return str(ticket["username"])
+
+    laptop, phone = {"browser": str(uuid4())}, {"browser": str(uuid4())}
+    first = await username(laptop)
+    assert re.fullmatch(rf"{re.escape(enrolled_user.callsign.replace(' ', '_'))}---web-[1-9]", first)
+    assert await username(laptop) == first
+    assert await username(phone) != first
+    for refused in ({"browser": "short"}, {"slot": 4}):
+        response = await user_mtls_client.post(f"{UI}/api/v1/voice/token", json=refused, timeout=DEFAULT_TIMEOUT)
+        assert response.status == 422
 
 
 @pytest.mark.asyncio
@@ -109,7 +120,7 @@ async def test_voice_ticket_needs_a_certificate() -> None:
     """Without a client certificate there is no ticket"""
     async with new_testcas_session() as anonymous:
         response = await anonymous.post(
-            f"{UI}/api/v1/voice/token", json={"slot": 1}, timeout=DEFAULT_TIMEOUT, allow_redirects=False
+            f"{UI}/api/v1/voice/token", json={"browser": str(uuid4())}, timeout=DEFAULT_TIMEOUT, allow_redirects=False
         )
     assert response.status in (302, 403), f"answered {response.status} without a client cert"
 
