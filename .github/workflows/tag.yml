@@ -22,7 +22,10 @@ jobs:
       with:
         fetch-depth: 0
 
-    - uses: jdx/mise-action@v2
+    - uses: jdx/mise-action@v4
+      with:
+        install_args: uv pipx:bump-my-version
+        cache: false
 
     - name: Compute next CalVer and push tag
       run: |
