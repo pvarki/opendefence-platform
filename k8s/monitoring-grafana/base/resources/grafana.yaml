@@ -17,9 +17,9 @@ spec:
           - name: grafana
             resources:
               requests:
-                memory: 256Mi
+                memory: 512Mi
               limits:
-                memory: 256Mi
+                memory: 512Mi
             env:
             - name: GF_SECURITY_ADMIN_USER
               value: admin
