@@ -349,6 +349,7 @@ tasks:
     - kubectl {{.KUBEFLAGS}} wait --for=condition=Ready cluster.postgresql.cnpg.io/keycloak-postgres -n opendefence-system --timeout=420s
     - kubectl {{.KUBEFLAGS}} rollout status deployment/rmapi    -n opendefence-system --timeout=300s
     - kubectl {{.KUBEFLAGS}} rollout status deployment/keycloak -n opendefence-system --timeout=300s
+    - kubectl {{.KUBEFLAGS}} rollout status deployment/scep     -n opendefence-scep   --timeout=300s
     - >-
       kubectl kustomize
       --enable-helm
