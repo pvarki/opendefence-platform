@@ -117,7 +117,7 @@ When changing deployment phases, kustomization paths, or rollout dependencies un
 - Keep namespace naming explicit and consistent between base and overlay for that service.
 - Keep resource selectors stable (`metadata.name`, labels/selectors, service name alignment).
 - Keep generators scoped to the owning service only.
-- One public `Certificate` per deployment: `public-tls` in `opendefence-system` lists every hostname. Routes carry no `tls.secretName`; a pod terminating its own public TLS includes `_shared/public-tls-mirror` instead of declaring a Certificate.
+- Two public `Certificate`s per deployment, both in `opendefence-system`: `public-tls` lists the hostnames whose routes use the default TLS options, `mtls-tls` the hostnames whose routes request a client certificate (`mtls-optional`, `mtls-strict`). Never put a hostname from one group on the other certificate: browsers reuse a connection for any name on the certificate, and Traefik answers a TLS option mismatch with 421. Routes carry no `tls.secretName`; a pod terminating its own public TLS includes `_shared/public-tls-mirror` or `_shared/mtls-tls-mirror`, whichever lists its hostname, instead of declaring a Certificate.
 - Linting must pass before any commit (`task lint`); Traefik plugin changes also need `task test:go` (75% coverage floor).
 
 ## Do / Do Not
