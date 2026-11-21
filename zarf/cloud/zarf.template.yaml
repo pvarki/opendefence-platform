@@ -170,6 +170,10 @@ components:
     namespace: opendefence-system
     apiVersion: cert-manager.io/v1
     kind: Certificate
+  - name: mtls-tls
+    namespace: opendefence-system
+    apiVersion: cert-manager.io/v1
+    kind: Certificate
   - name: rmapi
     namespace: opendefence-system
     apiVersion: apps/v1

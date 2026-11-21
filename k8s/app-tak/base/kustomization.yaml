@@ -3,7 +3,7 @@ kind: Kustomization
 
 components:
 - ../../_shared/java-memory-tuning
-- ../../_shared/public-tls-mirror
+- ../../_shared/mtls-tls-mirror
 
 resources:
 - resources/app-tak.namespace.yaml

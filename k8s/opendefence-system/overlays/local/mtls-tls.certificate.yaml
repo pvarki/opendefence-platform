@@ -1,0 +1,28 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mtls-tls
+spec:
+  secretName: mtls-tls
+  issuerRef:
+    name: external-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  usages: [digital signature, server auth]
+  dnsNames:
+  - mtls.localmaeher.dev.pvarki.fi
+  - tak-ephemeral.localmaeher.dev.pvarki.fi
+  - bl.localmaeher.dev.pvarki.fi
+  - cryptpad.localmaeher.dev.pvarki.fi
+  - sandbox.cryptpad.localmaeher.dev.pvarki.fi
+  - rmcryptpad.localmaeher.dev.pvarki.fi
+  - matrix.localmaeher.dev.pvarki.fi
+  - mtx.localmaeher.dev.pvarki.fi
+  - tak.localmaeher.dev.pvarki.fi
+  - battlelog.localhost
+  - mtx.localhost
+  - tak.localhost
+  - tak-ephemeral.localhost

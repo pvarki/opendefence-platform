@@ -1,0 +1,23 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mtls-tls
+spec:
+  secretName: mtls-tls
+  issuerRef:
+    name: letsencrypt-http01-###ZARF_VAR_LETSENCRYPT_ENVIRONMENT###
+    kind: ClusterIssuer
+    group: cert-manager.io
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  dnsNames:
+  - mtls.###ZARF_VAR_OPENDEFENCE_HOST###
+  - tak-ephemeral.###ZARF_VAR_OPENDEFENCE_HOST###
+  - bl.###ZARF_VAR_OPENDEFENCE_HOST###
+  - cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - matrix.###ZARF_VAR_OPENDEFENCE_HOST###
+  - mtx.###ZARF_VAR_OPENDEFENCE_HOST###
+  - tak.###ZARF_VAR_OPENDEFENCE_HOST###

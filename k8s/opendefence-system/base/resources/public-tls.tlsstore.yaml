@@ -6,5 +6,6 @@ metadata:
 spec:
   certificates:
   - secretName: public-tls
+  - secretName: mtls-tls
   defaultCertificate:
     secretName: public-tls
