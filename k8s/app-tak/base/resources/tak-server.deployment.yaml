@@ -439,7 +439,7 @@ spec:
             path: truststore.jks
       - name: public-tls-chain
         secret:
-          secretName: public-tls
+          secretName: mtls-tls
           items:
           - key: tls.crt
             path: tls.crt

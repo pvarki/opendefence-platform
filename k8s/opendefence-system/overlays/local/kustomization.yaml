@@ -6,6 +6,7 @@ namespace: opendefence-system
 resources:
 - ../../base
 - public-tls.certificate.yaml
+- mtls-tls.certificate.yaml
 - rmapi.ingressroute.yaml
 - rmui.ingressroute.yaml
 

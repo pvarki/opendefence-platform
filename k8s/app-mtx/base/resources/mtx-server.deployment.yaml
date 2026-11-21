@@ -228,7 +228,7 @@ spec:
           claimName: mtx-data
       - name: server-key
         secret:
-          secretName: public-tls
+          secretName: mtls-tls
           items:
           - key: tls.key
             path: privkey.pem
