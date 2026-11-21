@@ -30,3 +30,42 @@ hand is in `docs/mdm-integration-howto.md` on the integration branch.
 
 Open enrolment when the phones are ready to enrol. Every opening makes a new challenge, so give it
 to the MDM again before they do. The MDM page lists the phones as they arrive.
+
+## Limit /scep to the MDM server's addresses
+
+Optional, cloud only, off by default. Leave it off when phones call `/scep` themselves, as some
+MDMs have them do: the allow-list would refuse every phone. Switch it on only when the MDM server
+makes every call from known addresses.
+
+To switch it on, add the component to `k8s/opendefence-scep/overlays/cloud/kustomization.yaml`,
+build the package, and give the range at deploy time:
+
+```yaml
+components:
+- source-allowlist
+```
+
+```bash
+zarf package deploy <package> --set OPENDEFENCE_HOST=example.fi --set SCEP_SOURCE_RANGE=198.51.100.0/24 --confirm
+```
+
+`SCEP_SOURCE_RANGE` takes one range in CIDR form. Traefik refuses any other source with 403
+before the rate limit counts the request. With the component on and the variable unset, the
+middleware is invalid and the route stops serving: it fails closed.
+
+What Traefik sees as the source address, from the manifests:
+
+- **Cloud:** the caller's own address. Traefik listens on the node's ports 80 and 443 through
+  `hostPort` (its Service is `ClusterIP`, so no load balancer or `externalTrafficPolicy` is
+  involved), and the Linkerd proxy skips inbound 80 and 443. There is no proxy protocol, and no
+  `forwardedHeaders.trustedIPs`, so a client cannot claim another address in `X-Forwarded-For`;
+  the allow-list and the rate limit both use the connection's address. This holds only while
+  nothing in front of the VM rewrites source addresses. That part is outside this repository: a
+  load balancer or proxy put in front would make every caller look the same.
+- **Local (kind):** not the caller's address. Ports 80 and 443 are Docker port mappings bound to
+  `127.0.0.1`, so every request comes from the same Docker-side address. The allow-list does not
+  work there and is not offered.
+
+The rate limit (`scep-ratelimit`: 5 requests a second, bursts of 20) counts per source address.
+When the MDM server forwards the phones' requests, all of them share that server's one budget, so
+a large batch can be slowed by it. Locally all callers share one budget too.

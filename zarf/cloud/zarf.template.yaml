@@ -31,6 +31,8 @@ variables:
     Base64 PEM public key of an external JWT signer. Trusted for every
     JWT-authenticated rmapi route. Empty trusts none.
   default: ""
+- name: SCEP_SOURCE_RANGE
+  description: One CIDR range allowed to call /scep, used only with the SCEP source-allowlist component
 
 components:
 - name: infra-phase1
