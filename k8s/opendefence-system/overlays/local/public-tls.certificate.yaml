@@ -4,6 +4,10 @@ metadata:
   name: public-tls
 spec:
   secretName: public-tls
+  # Keycloak, LiveKit and TAK keep the copy they read at their start, and a deployment lives three
+  # months at most: a new one does not renew this in its first 100 days
+  duration: 2880h # 120 days
+  renewBefore: 480h # 20 days
   issuerRef:
     name: external-ca-issuer
     kind: ClusterIssuer
