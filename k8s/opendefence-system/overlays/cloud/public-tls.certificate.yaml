@@ -4,6 +4,8 @@ metadata:
   name: public-tls
 spec:
   secretName: public-tls
+  # Let's Encrypt sets the lifetime. Keycloak, LiveKit and TAK keep the copy they read at their start:
+  # restart them after a renewal, before the old certificate ends
   issuerRef:
     name: letsencrypt-http01-###ZARF_VAR_LETSENCRYPT_ENVIRONMENT###
     kind: ClusterIssuer
