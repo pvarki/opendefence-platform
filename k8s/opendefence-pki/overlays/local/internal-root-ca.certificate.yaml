@@ -13,6 +13,9 @@ spec:
   privateKey:
     algorithm: ECDSA
     size: 256
+    # Linkerd's trust anchor: with a new key the mesh stops, so a re-issue keeps the key.
+    # Do not delete internal-root-secret: cert-manager would make a new key
+    rotationPolicy: Never
   issuerRef:
     name: selfsigned-issuer
     kind: ClusterIssuer

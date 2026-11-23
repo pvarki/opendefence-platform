@@ -13,6 +13,9 @@ spec:
   privateKey:
     algorithm: ECDSA
     size: 256
+    # external-ca is signed with this key and not re-signed with the root, so a re-issue keeps the key.
+    # Do not delete external-root-secret: cert-manager would make a new key
+    rotationPolicy: Never
   issuerRef:
     name: selfsigned-issuer
     kind: ClusterIssuer
