@@ -10,6 +10,9 @@ spec:
     organizations: [PVARKI]
     organizationalUnits: [localmaeher]
   secretName: internal-root-secret
+  # A deployment lives three months at most: a new one does not renew this in its first 100 days
+  duration: 2880h # 120 days
+  renewBefore: 480h # 20 days
   privateKey:
     algorithm: ECDSA
     size: 256
