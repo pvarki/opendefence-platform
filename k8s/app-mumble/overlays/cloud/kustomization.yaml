@@ -16,7 +16,7 @@ images:
   newTag: v1.5.939
 - name: mumble-integration-image
   newName: ghcr.io/pvarki/mumble-integration
-  newTag: 1.0.5-261119
+  newTag: 1.1.0-261125
 - name: voice-gateway-image
   newName: ghcr.io/pvarki/voice-gateway-server
   newTag: 1.0.1-261028
