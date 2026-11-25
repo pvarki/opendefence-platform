@@ -8,6 +8,7 @@ resources:
 - resources/murmur.externalsecret.yaml
 - resources/murmur-disablesu.configmap.yaml
 - resources/murmur.deployment.yaml
+- resources/mumble-postgres.cluster.yaml
 - resources/mumblermapi.serviceaccount.yaml
 - resources/mumblermapi-data.pvc.yaml
 - resources/mumblermapi.deployment.yaml
