@@ -6,7 +6,7 @@ metadata:
     app: mumblermapi
 spec:
   replicas: 1
-  # One writer for the SQLite file
+  # One pod at a time on the ReadWriteOnce volume
   strategy:
     type: Recreate
   selector:
@@ -48,8 +48,31 @@ spec:
           value: "true"
         - name: MTLS_TRUSTED_INGRESS_IDENTITIES
           value: traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
-        - name: MUMBLERMAPI_DATABASE
-          value: /data/mumblermapi.db
+        - name: MUMBLERMAPI_DATABASE_HOST
+          valueFrom:
+            secretKeyRef:
+              name: mumble-postgres-app
+              key: host
+        - name: MUMBLERMAPI_DATABASE_PORT
+          valueFrom:
+            secretKeyRef:
+              name: mumble-postgres-app
+              key: port
+        - name: MUMBLERMAPI_DATABASE_NAME
+          valueFrom:
+            secretKeyRef:
+              name: mumble-postgres-app
+              key: dbname
+        - name: MUMBLERMAPI_DATABASE_USER
+          valueFrom:
+            secretKeyRef:
+              name: mumble-postgres-app
+              key: username
+        - name: MUMBLERMAPI_DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mumble-postgres-app
+              key: password
         # Mission nets are off until rmapi and takrmapi can register mumblermapi as a plain TAK user through
         # the product interop (python-mumble-rmapi's README). To turn them on, set MUMBLERMAPI_TAK_URL here to
         # https://tak-server.app-tak.svc.cluster.local:8443 and skip outbound port 8443 in the proxy (TAK's API
