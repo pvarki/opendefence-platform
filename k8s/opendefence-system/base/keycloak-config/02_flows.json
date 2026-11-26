@@ -746,7 +746,7 @@
     {
       "alias": "browser_no_certificate",
       "config": {
-        "denyErrorMessage": "Signing in needs your Deploy App certificate, and the browser did not send a valid one. Close the browser completely (swipe it away from recent apps, or Force stop it in its app info), start the sign-in again, and choose your Deploy App certificate when the phone asks."
+        "denyErrorMessage": "Signing in needs your Deploy App certificate, and the browser did not send a valid one. Stop the browser completely (in the phone's settings, open the browser's app info and tap Force stop), start the sign-in again, and choose your Deploy App certificate when the phone asks."
       },
       "id": "8e2a4b71-3f9d-4c06-a5e8-71c3d2f0b694"
     },
