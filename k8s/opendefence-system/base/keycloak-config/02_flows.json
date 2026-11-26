@@ -315,6 +315,14 @@
           "autheticatorFlow": true,
           "flowAlias": "browser_certauth forms",
           "priority": 4,
+          "requirement": "DISABLED",
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "autheticatorFlow": true,
+          "flowAlias": "browser_certauth no certificate",
+          "priority": 5,
           "requirement": "ALTERNATIVE",
           "userSetupAllowed": false
         }
@@ -374,6 +382,25 @@
       "builtIn": false,
       "description": "Username, password, otp and other auth forms.",
       "id": "b2438250-fb93-4e7d-89da-e5136b04c0a6",
+      "providerId": "basic-flow",
+      "topLevel": false
+    },
+    {
+      "alias": "browser_certauth no certificate",
+      "authenticationExecutions": [
+        {
+          "authenticator": "deny-access-authenticator",
+          "authenticatorConfig": "browser_no_certificate",
+          "authenticatorFlow": false,
+          "autheticatorFlow": false,
+          "priority": 0,
+          "requirement": "REQUIRED",
+          "userSetupAllowed": false
+        }
+      ],
+      "builtIn": false,
+      "description": "No valid client certificate: an error page that says what to do, never a password form",
+      "id": "5d0c6f3e-8a51-4c1e-9f6b-2b7e0d4a9c13",
       "providerId": "basic-flow",
       "topLevel": false
     },
@@ -717,10 +744,18 @@
   ],
   "authenticatorConfig": [
     {
+      "alias": "browser_no_certificate",
+      "config": {
+        "denyErrorMessage": "Signing in needs your Deploy App certificate, and the browser did not send a valid one. Close the browser completely (swipe it away from recent apps, or Force stop it in its app info), start the sign-in again, and choose your Deploy App certificate when the phone asks."
+      },
+      "id": "8e2a4b71-3f9d-4c06-a5e8-71c3d2f0b694"
+    },
+    {
       "alias": "browser_x509_ocsp",
       "config": {
         "x509-cert-auth.canonical-dn-enabled": "false",
         "x509-cert-auth.certificate-policy-mode": "All",
+        "x509-cert-auth.confirmation-page-disallowed": "true",
         "x509-cert-auth.crldp-checking-enabled": "false",
         "x509-cert-auth.mapper-selection": "Custom Attribute Mapper",
         "x509-cert-auth.mapper-selection.user-attribute-name": "callsign",
