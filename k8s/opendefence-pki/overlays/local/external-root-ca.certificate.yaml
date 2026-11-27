@@ -13,6 +13,8 @@ spec:
   privateKey:
     algorithm: ECDSA
     size: 256
+    rotationPolicy: Never
+  duration: 17520h # 2 years
   issuerRef:
     name: selfsigned-issuer
     kind: ClusterIssuer
