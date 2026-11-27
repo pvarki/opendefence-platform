@@ -8,6 +8,9 @@ if [[ ! -f "${TR}/data/certs/files/fed-truststore.jks" ]]; then
   cp /tak-truststore/truststore.jks "${TR}/data/certs/files/fed-truststore.jks"
 fi
 
+openssl pkcs12 -export -in /mtls-tls/tls.crt -inkey /mtls-tls/tls.key \
+  -out /tak-https-keystore/takserver-https.p12 -passout env:TAKSERVER_CERT_PASS
+
 if [[ -f "${TR}/data/firstrun.done" ]]; then
   exit 0
 fi
