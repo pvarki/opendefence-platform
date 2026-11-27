@@ -9,7 +9,6 @@ resources:
 - resources/app-tak.namespace.yaml
 - resources/tak-postgres.cluster.yaml
 - resources/tak.externalsecret.yaml
-- resources/tak-https-keystore.externalsecret.yaml
 - resources/tak-server.deployment.yaml
 - resources/tak.pvc.yaml
 - resources/tak-server.service.yaml
