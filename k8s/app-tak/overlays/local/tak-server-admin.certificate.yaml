@@ -15,6 +15,7 @@ spec:
   privateKey:
     algorithm: RSA
     size: 2048
+  duration: 17520h # 2 years
   usages:
   - digital signature
   - key encipherment
