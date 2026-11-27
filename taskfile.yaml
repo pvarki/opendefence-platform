@@ -316,6 +316,7 @@ tasks:
     - kubectl {{.KUBEFLAGS}} rollout status deployment cert-manager-webhook -n cert-manager --timeout=180s
     - kubectl {{.KUBEFLAGS}} rollout status deployment external-secrets-operator -n external-secrets-system --timeout=180s
     - kubectl {{.KUBEFLAGS}} rollout status deployment external-secrets-operator-webhook -n external-secrets-system --timeout=180s
+    - kubectl {{.KUBEFLAGS}} rollout status deployment reloader -n reloader-system --timeout=180s
     - >-
       kubectl kustomize
       --enable-helm

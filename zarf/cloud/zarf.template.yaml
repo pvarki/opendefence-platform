@@ -73,6 +73,11 @@ components:
     - manifests/infra-phase1/prometheus-operator.yaml
     serverSideApply: "true"
     noWait: true
+  - name: infra-phase1-reloader
+    files:
+    - manifests/infra-phase1/reloader.yaml
+    serverSideApply: "true"
+    noWait: true
   healthChecks:
   - name: cnpg-controller-manager
     namespace: cnpg-system
@@ -88,6 +93,10 @@ components:
     kind: Deployment
   - name: external-secrets-operator-webhook
     namespace: external-secrets-system
+    apiVersion: apps/v1
+    kind: Deployment
+  - name: reloader
+    namespace: reloader-system
     apiVersion: apps/v1
     kind: Deployment
 

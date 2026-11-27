@@ -15,3 +15,5 @@ resources:
 - ../../../prometheus-operator/operator/overlays/local
 # Grafana Operator
 - ../../../grafana-operator/overlays/local
+# Reloader
+- ../../../reloader/overlays/local
