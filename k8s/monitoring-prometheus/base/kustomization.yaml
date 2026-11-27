@@ -11,6 +11,7 @@ resources:
 - resources/service-monitor.yaml
 - resources/kubernetes-control-plane-service-monitors.yaml
 - resources/kube-state-metrics-service-monitor.yaml
+- resources/cert-manager-service-monitor.yaml
 - resources/cluster-alerts.yaml
 - resources/alertmanager.yaml
 - resources/linkerd-scrapeconfigs.yaml

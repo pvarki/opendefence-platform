@@ -80,3 +80,25 @@ spec:
       annotations:
         summary: "Kubernetes Job failed"
         description: "Job {{ $labels.namespace }}/{{ $labels.job_name }} has failed."
+
+  - name: certificate-alerts
+    rules:
+    - alert: CertificateRenewalOverdue
+      expr: |
+        certmanager_certificate_renewal_timestamp_seconds < time()
+      for: 6h
+      labels:
+        severity: warning
+      annotations:
+        summary: "Certificate renewal is overdue"
+        description: "Certificate {{ $labels.namespace }}/{{ $labels.name }} was due to renew more than 6 hours ago and has not."
+
+    - alert: CertificateNotReady
+      expr: |
+        certmanager_certificate_ready_status{condition="False"} == 1
+      for: 1h
+      labels:
+        severity: critical
+      annotations:
+        summary: "Certificate is not Ready"
+        description: "Certificate {{ $labels.namespace }}/{{ $labels.name }} has not been Ready for more than 1 hour."
