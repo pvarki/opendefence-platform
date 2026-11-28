@@ -6,6 +6,7 @@ resources:
 - resources/murmur.serviceaccount.yaml
 - resources/murmur-data.pvc.yaml
 - resources/murmur.externalsecret.yaml
+- resources/murmur-disablesu.configmap.yaml
 - resources/murmur.deployment.yaml
 - resources/mumblermapi.serviceaccount.yaml
 - resources/mumblermapi-data.pvc.yaml

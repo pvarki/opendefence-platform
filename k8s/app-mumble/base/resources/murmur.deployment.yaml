@@ -27,6 +27,37 @@ spec:
         fsGroup: 10000
         seccompProfile:
           type: RuntimeDefault
+      # Murmur makes SuperUser on its first start and logs its random password. That password logs in past
+      # murmur-agent whenever the agent is not attached, and past the user limit; removing it before every start
+      # leaves SuperUser nothing to log in with. The image's entrypoint cannot pass -disablesu, which must be
+      # Murmur's last argument, so Murmur runs directly with an ini that names the database only.
+      initContainers:
+      - name: disable-superuser
+        image: murmur-image
+        imagePullPolicy: IfNotPresent
+        command: ["/usr/bin/mumble-server", "-ini", "/etc/murmur-superuser/disablesu.ini", "-disablesu", "1"]
+        securityContext:
+          runAsUser: 10000
+          runAsGroup: 10000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: murmur-data
+          mountPath: /data
+        - name: murmur-disablesu
+          mountPath: /etc/murmur-superuser
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "32Mi"
+          limits:
+            memory: "128Mi"
       containers:
       - name: murmur
         image: murmur-image
@@ -40,6 +71,9 @@ spec:
             drop:
             - ALL
         env:
+        # The file disable-superuser's ini names (murmur-disablesu.configmap.yaml)
+        - name: MUMBLE_CONFIG_DATABASE
+          value: /data/mumble-server.sqlite
         # Ice listens on the pod's loopback only; the secret comes from /run/secrets.
         - name: MUMBLE_CONFIG_ICE
           value: tcp -h 127.0.0.1 -p 6502
@@ -159,6 +193,9 @@ spec:
       - name: murmur-tls
         secret:
           secretName: murmur-tls
+      - name: murmur-disablesu
+        configMap:
+          name: murmur-disablesu
       - name: murmur-run-secrets
         secret:
           secretName: murmur-secrets
