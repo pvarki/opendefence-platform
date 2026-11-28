@@ -93,6 +93,9 @@ spec:
           value: "false"
         - name: MUMBLE_CONFIG_ALLOWHTML
           value: "false"
+        # Sessions, not people: a phone and a browser are two. The image's default is 100.
+        - name: MUMBLE_CONFIG_USERS
+          value: "250"
         # Turns autoban off in effect: Murmur clears an address's attempt counter on every accepted socket,
         # before TLS or login, so nothing is ever counted. Keep it: many devices share one address behind
         # carrier NAT, and the browser gateway connects from a single address. Native clients reach this port
