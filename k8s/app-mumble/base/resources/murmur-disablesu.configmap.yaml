@@ -1,0 +1,9 @@
+# The ini of murmur.deployment.yaml's disable-superuser init container: the database alone, the same file
+# as the murmur container's MUMBLE_CONFIG_DATABASE
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: murmur-disablesu
+data:
+  disablesu.ini: |
+    database=/data/mumble-server.sqlite
