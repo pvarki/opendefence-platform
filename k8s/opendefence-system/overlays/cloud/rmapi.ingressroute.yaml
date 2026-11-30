@@ -12,8 +12,7 @@ spec:
     services:
     - name: rmapi
       port: 8000
-  # zarf's Helm apply sends an empty tls as null, which the CRD refuses; naming the default store, the only
-  # one Traefik allows, keeps the meaning of tls: {}
+  # zarf sends an empty tls as null, which the CRD refuses; the default store means the same
   tls:
     store:
       name: default

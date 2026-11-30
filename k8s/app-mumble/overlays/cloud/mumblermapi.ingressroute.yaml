@@ -1,6 +1,4 @@
-# The UI remote and its admin API, same-origin with rmui on the mTLS host so the UI needs no CORS.
-# Only /api/v1/admin and /api/v1/voice/token are published from the API, and /ws goes to the voice gateway;
-# user events and agent state stay inside the mesh.
+# Same-origin with rmui, so no CORS. User events and agent state are not published.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -10,8 +8,7 @@ spec:
     prefixes:
     - /ui/mumble
 ---
-# Browser voice sessions are long-lived; this caps how many one address holds open at once. Traefik listens on
-# the node's port 443 itself, so the remote address is where each connection came from.
+# Caps the long-lived voice sessions one client address holds open
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:

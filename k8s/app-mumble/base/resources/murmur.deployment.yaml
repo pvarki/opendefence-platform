@@ -20,7 +20,7 @@ spec:
       annotations:
         linkerd.io/inject: enabled
         config.linkerd.io/proxy-await: enabled
-        # Mumble's own TLS, which also carries the voice; the proxy only carries the agent's calls to rmapi and mumblermapi.
+        # Murmur's own TLS. The proxy carries only the agent's calls.
         config.linkerd.io/skip-inbound-ports: "64738"
     spec:
       serviceAccountName: murmur
@@ -29,10 +29,8 @@ spec:
         fsGroup: 10000
         seccompProfile:
           type: RuntimeDefault
-      # Murmur makes SuperUser on its first start and logs its random password. That password logs in past
-      # murmur-agent whenever the agent is not attached, and past the user limit; removing it before every start
-      # leaves SuperUser nothing to log in with. The image's entrypoint cannot pass -disablesu, which must be
-      # Murmur's last argument, so Murmur runs directly with an ini that names the database only.
+      # Murmur logs SuperUser's password, which logs in while murmur-agent is not attached. -disablesu must
+      # come last, which the image's entrypoint cannot do, so Murmur runs directly.
       initContainers:
       - name: disable-superuser
         image: murmur-image
@@ -73,18 +71,17 @@ spec:
             drop:
             - ALL
         env:
-        # The file disable-superuser's ini names (murmur-disablesu.configmap.yaml)
+        # The same file as murmur-disablesu's ini
         - name: MUMBLE_CONFIG_DATABASE
           value: /data/mumble-server.sqlite
-        # Ice listens on the pod's loopback only; the secret comes from /run/secrets.
+        # Ice on loopback only
         - name: MUMBLE_CONFIG_ICE
           value: tcp -h 127.0.0.1 -p 6502
         - name: MUMBLE_CONFIG_SSLCERT
           value: /certs/tls.crt
         - name: MUMBLE_CONFIG_SSLKEY
           value: /certs/tls.key
-        # Lets Murmur complete client chains (leaf + external CA) instead of dropping the certificate.
-        # Who gets in is still decided by murmur-agent, against this same bundle.
+        # Lets Murmur complete client chains. murmur-agent decides who gets in.
         - name: MUMBLE_CONFIG_SSLCA
           value: /trust/ca-cert.pem
         - name: MUMBLE_CONFIG_CERTREQUIRED
@@ -95,22 +92,18 @@ spec:
           value: "false"
         - name: MUMBLE_CONFIG_ALLOWHTML
           value: "false"
-        # Sessions, not people: a phone and a browser are two. The image's default is 100.
+        # Sessions, not people (image default 100)
         - name: MUMBLE_CONFIG_USERS
           value: "250"
-        # Turns autoban off in effect: Murmur clears an address's attempt counter on every accepted socket,
-        # before TLS or login, so nothing is ever counted. Keep it: many devices share one address behind
-        # carrier NAT, and the browser gateway connects from a single address. Native clients reach this port
-        # directly, so nothing throttles their connections; browsers come through Traefik, which caps the
-        # sessions each address holds open (VOICE-PLAN §4.10).
+        # Keeps autoban off: phones share addresses behind carrier NAT, and every browser comes from the
+        # gateway's address
         - name: MUMBLE_CONFIG_AUTOBANSUCCESSFULCONNECTIONS
           value: "false"
         ports:
         - containerPort: 64738
           name: mumble-tcp
           protocol: TCP
-        # Probe Murmur's loopback Ice port: probes on 64738 count as connections and get the node's
-        # address autobanned, and every local client shares that address.
+        # Probe Ice on loopback rather than open connections to 64738
         readinessProbe:
           exec:
             command: ["bash", "-c", "</dev/tcp/127.0.0.1/6502"]
@@ -161,13 +154,11 @@ spec:
           value: /trust/ca-cert.pem
         - name: AGENT_DATA_DIR
           value: /data/agent
-        # Who is refused and the Units/ nets with their members; the Linkerd proxy carries the murmur identity.
         - name: AGENT_STATE_URL
           value: http://mumblermapi.app-mumble.svc.cluster.local:8000/api/v1/agent/state
-        # Who is connected where, for the admin UI
         - name: AGENT_PRESENCE_URL
           value: http://mumblermapi.app-mumble.svc.cluster.local:8000/api/v1/agent/presence
-        # The voice gateway's CA: certificates from it fill browser slots, on a mumblermapi ticket only
+        # Certificates from this CA may fill browser slots only
         - name: AGENT_GATEWAY_CA
           value: /gateway/ca.crt
         volumeMounts:
@@ -211,13 +202,12 @@ spec:
             path: MUMBLE_CONFIG_SERVERPASSWORD
       - name: trust-bundle
         configMap:
-          # Root + external CA from trust-manager (k8s/opendefence-pki/base/external-ca-bundle.bundle.yaml):
-          # the only CAs whose client certificates the agent accepts.
+          # The only CAs whose client certificates the agent accepts
           name: external-ca-bundle
       - name: gateway-ca
         secret:
           secretName: voice-gateway-ca
-          # The CA's certificate only; its key never leaves the secret
+          # The certificate, never the key
           items:
           - key: tls.crt
             path: ca.crt
