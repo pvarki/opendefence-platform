@@ -57,7 +57,7 @@ spec:
         resources:
           requests:
             cpu: "10m"
-            memory: "32Mi"
+            memory: "128Mi"
           limits:
             memory: "128Mi"
       containers:
@@ -137,7 +137,7 @@ spec:
         resources:
           requests:
             cpu: "50m"
-            memory: "128Mi"
+            memory: "512Mi"
           limits:
             memory: "512Mi"
       - name: murmur-agent
@@ -185,7 +185,7 @@ spec:
         resources:
           requests:
             cpu: "10m"
-            memory: "64Mi"
+            memory: "256Mi"
           limits:
             memory: "256Mi"
       volumes:
