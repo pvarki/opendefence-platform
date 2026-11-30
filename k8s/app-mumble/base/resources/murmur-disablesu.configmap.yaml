@@ -1,5 +1,4 @@
-# The ini of murmur.deployment.yaml's disable-superuser init container: the database alone, the same file
-# as the murmur container's MUMBLE_CONFIG_DATABASE
+# disable-superuser's ini (murmur.deployment.yaml): Murmur's database alone
 apiVersion: v1
 kind: ConfigMap
 metadata:

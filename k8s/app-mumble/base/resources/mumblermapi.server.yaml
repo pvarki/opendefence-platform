@@ -1,6 +1,5 @@
-# Linkerd admits the users, agent and edge routes only from the mesh identity that may call each, backing
-# up mumblermapi's own checks there. Every other path falls to the catch-all default route, which admits
-# all networks, so mumblermapi's own checks are all that guard it.
+# Each route admits only the identity that may call it. The catch-all last admits anyone, so there
+# mumblermapi's own checks are the only guard.
 apiVersion: policy.linkerd.io/v1beta1
 kind: Server
 metadata:
@@ -46,7 +45,7 @@ spec:
         type: PathPrefix
         value: /api/v1/agent
 ---
-# What Traefik publishes on the mTLS host: the admin API, browser voice tickets and the UI remote
+# What Traefik publishes on the mTLS host
 apiVersion: policy.linkerd.io/v1beta1
 kind: HTTPRoute
 metadata:
@@ -68,8 +67,7 @@ spec:
         type: PathPrefix
         value: /ui/mumble
 ---
-# Health and descriptions, for the kubelet and rmapi. Attaching any HTTPRoute to a Server disables
-# Linkerd's automatic probe authorization, so the probes rely on this catch-all route.
+# Health and descriptions. Any HTTPRoute turns off Linkerd's own probe authorization, so probes need this.
 apiVersion: policy.linkerd.io/v1beta1
 kind: HTTPRoute
 metadata:

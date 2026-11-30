@@ -1,6 +1,4 @@
-# Murmur is a mutual-TLS port with a name of its own, mumble.<domain>, so it never holds a key that TAK clients
-# would take for TAK's. Like TAK's CoT port it serves a deployment-CA certificate and no public one; ODVoice
-# trusts the CA that issued its own client certificate.
+# A name of its own, so Murmur never holds TAK's key, and a deployment-CA certificate like TAK's CoT port
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:

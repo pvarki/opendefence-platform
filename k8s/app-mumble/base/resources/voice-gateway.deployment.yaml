@@ -1,5 +1,4 @@
-# Lets browsers into Murmur: a WebSocket from rmui's origin, through Traefik's mTLS chain, logged in to
-# Murmur with the gateway's own certificate and a mumblermapi ticket (VOICE-PLAN §4.10).
+# Browsers' WebSockets into Murmur, logged in with the gateway's certificate and a mumblermapi ticket
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -18,7 +17,7 @@ spec:
       annotations:
         linkerd.io/inject: enabled
         config.linkerd.io/proxy-await: enabled
-        # Murmur's port skips Murmur's proxy, so the gateway's own TLS goes to it directly.
+        # Murmur's port has no proxy, so the gateway's own TLS goes straight to it
         config.linkerd.io/skip-outbound-ports: "64738"
     spec:
       serviceAccountName: voice-gateway

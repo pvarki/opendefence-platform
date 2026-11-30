@@ -6,7 +6,6 @@ metadata:
     app: mumblermapi
 spec:
   replicas: 1
-  # One pod at a time on the ReadWriteOnce volume
   strategy:
     type: Recreate
   selector:
@@ -40,8 +39,7 @@ spec:
             drop:
             - ALL
         env:
-        # Callers are known by their Linkerd identity: services by their own, people by the client
-        # certificate Traefik checked. Requests without one are refused.
+        # Callers are known by their Linkerd identity, and requests without one are refused
         - name: MTLS_TRUST_L5D
           value: "true"
         - name: MTLS_REQUIRE_L5D
@@ -73,11 +71,7 @@ spec:
             secretKeyRef:
               name: mumble-postgres-app
               key: password
-        # Mission nets are off until rmapi and takrmapi can register mumblermapi as a plain TAK user through
-        # the product interop (python-mumble-rmapi's README). To turn them on, set MUMBLERMAPI_TAK_URL here to
-        # https://tak-server.app-tak.svc.cluster.local:8443 and skip outbound port 8443 in the proxy (TAK's API
-        # port bypasses TAK's proxy). TAK's name comes from the overlay's mumblermapi-config; our TAK CN is the
-        # product manifest's product.dns.
+        # Mission nets stay off (no MUMBLERMAPI_TAK_URL) until TAK's product interop is upstream
         envFrom:
         - configMapRef:
             name: mumblermapi-config
@@ -117,9 +111,7 @@ spec:
           claimName: mumblermapi-data
       - name: kraftwerk-init
         configMap:
-          # The product manifest every Deploy App product gets: rmapi's address and identity, and our name
           name: kraftwerk-init
       - name: trust-bundle
         configMap:
-          # Root + external CA from trust-manager; TAK's certificate must chain to it.
           name: external-ca-bundle

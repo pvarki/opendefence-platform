@@ -26,11 +26,11 @@ configMapGenerator:
 - name: kraftwerk-init
   files:
   - files/kraftwerk-init.json
-# TAK's certificate carries tak.<domain>. Unused while mission nets are off (base mumblermapi.deployment.yaml).
+# Unused while mission nets are off
 - name: mumblermapi-config
   literals:
   - MUMBLERMAPI_TAK_SERVER_NAME=tak.localmaeher.dev.pvarki.fi
-# Browsers open voice from rmui's page only, and the gateway dials Murmur by the name on its certificate.
+# rmui's origin, and the name on Murmur's certificate
 - name: voice-gateway-config
   literals:
   - GATEWAY_ORIGIN=https://mtls.localmaeher.dev.pvarki.fi

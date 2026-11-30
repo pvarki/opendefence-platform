@@ -1,6 +1,5 @@
-# The voice gateway's own CA (VOICE-PLAN §4.10). It signs the gateway's certificate and nothing else, so a
-# certificate chaining to it can only be the gateway's: murmur-agent lets that certificate fill browser slots
-# on a mumblermapi ticket, and nothing else. A namespaced issuer keeps other namespaces from using it.
+# Signs the gateway's certificate only, which murmur-agent lets fill browser slots. The issuer is namespaced
+# so no other namespace can use it.
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:

@@ -85,8 +85,7 @@ spec:
     services:
     - name: synapse-server
       port: 8008
-  # zarf's Helm apply sends an empty tls as null, which the CRD refuses; naming the default store, the only
-  # one Traefik allows, keeps the meaning of tls: {}
+  # zarf sends an empty tls as null, which the CRD refuses; the default store means the same
   tls:
     store:
       name: default
@@ -106,8 +105,7 @@ spec:
     services:
     - name: mas
       port: 8080
-  # zarf's Helm apply sends an empty tls as null, which the CRD refuses; naming the default store, the only
-  # one Traefik allows, keeps the meaning of tls: {}
+  # zarf sends an empty tls as null, which the CRD refuses; the default store means the same
   tls:
     store:
       name: default
@@ -147,8 +145,7 @@ spec:
     services:
     - name: matrix-rtc
       port: 7880
-  # zarf's Helm apply sends an empty tls as null, which the CRD refuses; naming the default store, the only
-  # one Traefik allows, keeps the meaning of tls: {}
+  # zarf sends an empty tls as null, which the CRD refuses; the default store means the same
   tls:
     store:
       name: default
@@ -168,8 +165,7 @@ spec:
     services:
     - name: matrix
       port: 8080
-  # zarf's Helm apply sends an empty tls as null, which the CRD refuses; naming the default store, the only
-  # one Traefik allows, keeps the meaning of tls: {}
+  # zarf sends an empty tls as null, which the CRD refuses; the default store means the same
   tls:
     store:
       name: default

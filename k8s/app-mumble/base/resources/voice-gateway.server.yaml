@@ -25,8 +25,7 @@ spec:
         type: Exact
         value: /ws
 ---
-# The kubelet's probes and mumblermapi's health check (/readyz: this pod's proxy is ready); attaching any HTTPRoute to
-# a Server disables Linkerd's automatic probe authorization.
+# Probes and mumblermapi's /readyz. Any HTTPRoute turns off Linkerd's own probe authorization.
 apiVersion: policy.linkerd.io/v1beta1
 kind: HTTPRoute
 metadata:
