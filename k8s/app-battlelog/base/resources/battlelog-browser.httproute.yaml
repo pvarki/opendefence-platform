@@ -1,0 +1,14 @@
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: battlelog-browser
+spec:
+  parentRefs:
+  - group: policy.linkerd.io
+    kind: Server
+    name: battlelog
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /

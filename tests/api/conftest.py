@@ -47,7 +47,7 @@ def _mtls_base(api: str) -> str:
 MTLS_API = _mtls_base(API)
 
 # Integration-API host per product shortname.
-PRODUCT_API_HOSTS = {"tak": "tak", "mtx": "mtx", "matrix": "matrix", "cryptpad": "rmcryptpad"}
+PRODUCT_API_HOSTS = {"bl": "bl", "tak": "tak", "mtx": "mtx", "matrix": "matrix", "cryptpad": "rmcryptpad"}
 PRODUCTS: list[str] = [name.strip() for name in os.environ.get("TEST_PRODUCTS", "").split(",") if name.strip()]
 if not PRODUCTS:
     PRODUCTS = sorted(PRODUCT_API_HOSTS)

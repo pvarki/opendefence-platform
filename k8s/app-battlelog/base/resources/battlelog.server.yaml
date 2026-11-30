@@ -1,0 +1,10 @@
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  name: battlelog
+spec:
+  podSelector:
+    matchLabels:
+      app: battlelog
+  port: 3000
+  proxyProtocol: HTTP/1

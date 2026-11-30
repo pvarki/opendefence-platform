@@ -21,6 +21,11 @@
       "api": "https://rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
       "uri": "https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
       "certcn": "rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###"
+    },
+    "bl": {
+      "api": "http://battlelog.app-battlelog.svc.cluster.local/rmapi/",
+      "uri": "https://bl.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "certcn": "battlelog.app-battlelog.serviceaccount.identity.linkerd.cluster.local"
     }
   }
 }

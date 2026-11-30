@@ -21,6 +21,11 @@
       "api": "https://rmcryptpad.localmaeher.dev.pvarki.fi/",
       "uri": "https://cryptpad.localmaeher.dev.pvarki.fi/",
       "certcn": "rmcryptpad.localmaeher.dev.pvarki.fi"
+    },
+    "bl": {
+      "api": "http://battlelog.app-battlelog.svc.cluster.local/rmapi/",
+      "uri": "https://bl.localmaeher.dev.pvarki.fi/",
+      "certcn": "battlelog.app-battlelog.serviceaccount.identity.linkerd.cluster.local"
     }
   }
 }

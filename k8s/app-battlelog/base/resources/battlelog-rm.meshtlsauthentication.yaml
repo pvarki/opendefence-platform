@@ -1,0 +1,7 @@
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata:
+  name: battlelog-rm
+spec:
+  identities:
+  - rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local
