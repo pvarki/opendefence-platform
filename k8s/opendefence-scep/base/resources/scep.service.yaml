@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: scep
+spec:
+  selector:
+    app: scep
+  ports:
+  - name: http
+    port: 8000
+    targetPort: http

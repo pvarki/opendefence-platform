@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: opendefence-scep
+
+resources:
+- ../../base
+- scep.ingressroute.yaml
+
+images:
+# feat-mvp-deployment, unmerged: pinned by digest because a branch tag moves on every build.
+- name: scep
+  newName: ghcr.io/pvarki/rasenmaeher-scep-server
+  digest: sha256:dad8ca480e249a27b86b2939788ef113937f70984b2abf20271ac62fa61b1c4a

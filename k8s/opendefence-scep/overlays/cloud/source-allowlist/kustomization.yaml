@@ -1,0 +1,18 @@
+# Opt-in: list this component under `components:` in ../kustomization.yaml and set
+# SCEP_SOURCE_RANGE at deploy time. See docs/scep.md before switching it on.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+resources:
+- scep-source-allowlist.middleware.yaml
+
+patches:
+# First, so refused addresses do not use up the rate limit.
+- patch: |-
+    - op: add
+      path: /spec/routes/0/middlewares/0
+      value:
+        name: scep-source-allowlist
+  target:
+    kind: IngressRoute
+    name: scep

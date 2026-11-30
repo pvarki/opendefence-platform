@@ -20,12 +20,16 @@ images:
 - name: openldap
   newName: ghcr.io/pvarki/openldap-server
   newTag: 2.5.15-261027
+# feat/mdm-list-codes, unmerged: MDM enrolment. Pinned by digest because a branch tag moves.
 - name: rmapi
   newName: ghcr.io/pvarki/rasenmaeher-api
-  newTag: 1.20.1-261112
+  digest: sha256:63d07ae38f4bc98518bdc109a07009a5516b0bb8ba501c96c166867a8122bb01
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-###ZARF_VAR_UI_THEME###-ui
-  newTag: 2.7.7-261028
+  # feat/mdm-devices, unmerged: the MDM Devices page. A tag, not a digest, because each theme is
+  # its own image. The pull request's dated tag names one build for both themes;
+  # zarf resolves it to a digest when the package is built.
+  newTag: 2.9.0-261122-pr76-20261124T1347
 
 configMapGenerator:
 - name: keycloak-env

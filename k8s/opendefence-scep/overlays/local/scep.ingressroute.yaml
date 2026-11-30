@@ -1,0 +1,20 @@
+# On the public host, not mtls.: the MDM proxies device requests here and presents no client
+# certificate. Admins are shown https://<host>/scep, port 443.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: scep
+  namespace: opendefence-scep
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - match: Host(`localmaeher.dev.pvarki.fi`) && PathPrefix(`/scep`)
+    kind: Rule
+    middlewares:
+    - name: scep-ratelimit
+    - name: scep-body-limit
+    services:
+    - name: scep
+      port: 8000
+  tls: {}

@@ -1,0 +1,18 @@
+# The only throttle on approvecode guessing: the responder and rmapi count no attempts.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: scep-ratelimit
+spec:
+  rateLimit:
+    average: 5
+    burst: 20
+---
+# A PKCSReq is a few KB; the responder refuses anything over 16 KiB as well.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: scep-body-limit
+spec:
+  buffering:
+    maxRequestBodyBytes: 16384

@@ -1,0 +1,10 @@
+# Only the MDM server's addresses reach /scep. Matches the connection's source address;
+# forwarded headers are not consulted.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: scep-source-allowlist
+  namespace: opendefence-scep
+spec:
+  ipAllowList:
+    sourceRange: ["###ZARF_VAR_SCEP_SOURCE_RANGE###"]
