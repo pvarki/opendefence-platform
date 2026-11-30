@@ -27,9 +27,9 @@ images:
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-###ZARF_VAR_UI_THEME###-ui
   # feat/mdm-devices, unmerged: the MDM Devices page. A tag, not a digest, because each theme is
-  # its own image. The branch tag names the same build for both themes and moves with the branch;
+  # its own image. The pull request's dated tag names one build for both themes;
   # zarf resolves it to a digest when the package is built.
-  newTag: feat-mdm-devices
+  newTag: 2.9.0-261122-pr76-20261124T1347
 
 configMapGenerator:
 - name: keycloak-env

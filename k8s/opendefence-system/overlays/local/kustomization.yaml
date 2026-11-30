@@ -27,7 +27,7 @@ images:
 # feat/mdm-devices, unmerged: the MDM Devices page. Pinned by digest because a branch tag moves.
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-default-ui
-  digest: sha256:32afd2391bf49aa0ed77d3be6f6ed12b4225582fdec1e028b9c6ce03a5b722b9
+  digest: sha256:0cea602f932753a4696078080987401dbbce2401eff88d803133d6bdc9ffea57
 
 configMapGenerator:
 - name: keycloak-env
