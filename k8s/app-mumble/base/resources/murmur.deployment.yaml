@@ -4,6 +4,8 @@ metadata:
   name: murmur
   labels:
     app: murmur
+  annotations:
+    secret.reloader.stakater.com/reload: murmur-tls
 spec:
   replicas: 1
   strategy:

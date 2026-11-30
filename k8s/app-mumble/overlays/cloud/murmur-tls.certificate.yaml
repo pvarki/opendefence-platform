@@ -14,6 +14,7 @@ spec:
   commonName: mumble.###ZARF_VAR_OPENDEFENCE_HOST###
   dnsNames:
   - mumble.###ZARF_VAR_OPENDEFENCE_HOST###
+  duration: 17520h # 2 years, like TAK's admin certificate
   usages:
   - digital signature
   - server auth
