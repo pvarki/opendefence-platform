@@ -2,6 +2,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: scep
+  annotations:
+    # The responder loads the RA identity once, at startup.
+    secret.reloader.stakater.com/reload: scep-ra
 spec:
   # Devices encrypt to the RA key on the volume, so every request must reach the pod holding it.
   replicas: 1
