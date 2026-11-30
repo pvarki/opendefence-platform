@@ -14,6 +14,7 @@ spec:
   commonName: mumble.localmaeher.dev.pvarki.fi
   dnsNames:
   - mumble.localmaeher.dev.pvarki.fi
+  duration: 17520h # 2 years, like TAK's admin certificate
   usages:
   - digital signature
   - server auth
