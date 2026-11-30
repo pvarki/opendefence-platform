@@ -10,7 +10,6 @@ from uuid import uuid4
 
 import aiohttp
 import pytest
-import pytest_asyncio
 from yarl import URL
 
 from ..conftest import (
@@ -19,7 +18,6 @@ from ..conftest import (
     MTLS_API,
     VER_V2,
     EnrolledUser,
-    MTLSSessionFactory,
     _write_pfx_pem,
     new_testcas_session,
     ssl_context_with_testcas,
@@ -31,15 +29,6 @@ VOICE = "mumble"
 UI = f"{MTLS_API.removesuffix('/api')}/ui/{VOICE}"
 MURMUR_HOST = f"mumble.{URL(API).host}"
 MURMUR_PORT = 64738
-
-
-@pytest_asyncio.fixture
-async def user_mtls_client(
-    enrolled_user: EnrolledUser, mtls_session_factory: MTLSSessionFactory
-) -> aiohttp.ClientSession:
-    """mTLS session for an approved user who is not an admin"""
-    session, _ = await mtls_session_factory(enrolled_user.pfx, enrolled_user.callsign)
-    return session
 
 
 @pytest.mark.asyncio
