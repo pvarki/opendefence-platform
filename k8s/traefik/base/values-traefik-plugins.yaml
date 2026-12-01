@@ -24,6 +24,8 @@ accessLog:
     headers:
       names:
         X-Request-ID: keep
+    queryParameters:
+      defaultMode: drop
 
 service:
   spec:
