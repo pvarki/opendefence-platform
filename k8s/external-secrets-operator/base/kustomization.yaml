@@ -4,7 +4,7 @@ kind: Kustomization
 helmCharts:
 - name: external-secrets
   repo: https://charts.external-secrets.io/
-  version: 1.1.1
+  version: 2.15.0
   releaseName: external-secrets-operator
   namespace: external-secrets-system
   includeCRDs: true
