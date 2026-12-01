@@ -13,7 +13,7 @@ resources:
 images:
 - name: keycloak
   newName: ghcr.io/pvarki/keycloak-server
-  newTag: 24.0.6-261027
+  newTag: 24.0.6-261126
 - name: keycloak-init
   newName: adorsys/keycloak-config-cli
   newTag: 6.5.1-24
