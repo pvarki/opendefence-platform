@@ -5,7 +5,7 @@ metadata:
   labels:
     dashboards: "grafana"
 spec:
-  version: "12.4.16"
+  version: docker.io/grafana/grafana:12.4.16
   config:
     log:
       mode: "console"

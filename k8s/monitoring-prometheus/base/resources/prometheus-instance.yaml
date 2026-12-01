@@ -4,6 +4,7 @@ metadata:
   name: prometheus
 spec:
   version: v3.11.3
+  image: quay.io/prometheus/prometheus:v3.11.3
   serviceAccountName: prometheus
   externalLabels:
     cluster: opendefence

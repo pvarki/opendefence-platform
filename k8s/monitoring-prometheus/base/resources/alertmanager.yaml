@@ -28,5 +28,6 @@ metadata:
   name: main
 spec:
   version: v0.35.1
+  image: quay.io/prometheus/alertmanager:v0.35.1
   replicas: 1
   configSecret: alertmanager-main # pragma: allowlist secret
