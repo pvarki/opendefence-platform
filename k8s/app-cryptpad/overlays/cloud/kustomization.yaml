@@ -16,7 +16,7 @@ images:
   newTag: 1.1.0-261027
 - name: cryptpad-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
-  newTag: alpine-slim
+  newTag: 1.31.7-alpine-slim
 
 configMapGenerator:
 - name: cryptpad-config
