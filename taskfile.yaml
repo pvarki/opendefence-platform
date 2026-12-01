@@ -17,7 +17,7 @@ vars:
   ZARF_ARCHITECTURE: amd64
   ZARF_YOLO: "false"
   ZARF_FIND_IMAGES_OPENDEFENCE_HOST: placeholder.invalid
-  ZARF_OPENDEFENCE_EXTRA_IMAGE: ghcr.io/cloudnative-pg/postgresql:18.3
+  ZARF_OPENDEFENCE_EXTRA_IMAGE: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
   ZARF_PACKAGE_NAME:
     sh: yq -r '.metadata.name' "{{.ZARF_CLOUD_TEMPLATE}}"
   ZARF_PACKAGE_VERSION:
