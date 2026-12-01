@@ -3,6 +3,7 @@ kind: Prometheus
 metadata:
   name: prometheus
 spec:
+  version: v3.11.3
   serviceAccountName: prometheus
   externalLabels:
     cluster: opendefence

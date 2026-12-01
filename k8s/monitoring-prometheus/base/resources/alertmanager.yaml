@@ -27,5 +27,6 @@ kind: Alertmanager
 metadata:
   name: main
 spec:
+  version: v0.35.1
   replicas: 1
   configSecret: alertmanager-main # pragma: allowlist secret
