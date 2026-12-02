@@ -18,9 +18,9 @@
       "certcn": "matrix.app-matrix.serviceaccount.identity.linkerd.cluster.local"
     },
     "cryptpad": {
-      "api": "https://rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "api": "http://cryptpad.app-cryptpad.svc.cluster.local:8000/",
       "uri": "https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
-      "certcn": "rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###"
+      "certcn": "cryptpad.app-cryptpad.serviceaccount.identity.linkerd.cluster.local"
     }
   }
 }
