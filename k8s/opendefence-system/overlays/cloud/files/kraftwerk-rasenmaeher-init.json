@@ -17,15 +17,15 @@
       "uri": "https://matrix.###ZARF_VAR_OPENDEFENCE_HOST###:9996/",
       "certcn": "matrix.app-matrix.serviceaccount.identity.linkerd.cluster.local"
     },
-    "cryptpad": {
-      "api": "https://rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
-      "uri": "https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
-      "certcn": "rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###"
-    },
     "files": {
       "api": "http://files-integration.app-files.svc.cluster.local:8015/",
       "uri": "https://files.###ZARF_VAR_OPENDEFENCE_HOST###/",
       "certcn": "files-integration.app-files.serviceaccount.identity.linkerd.cluster.local"
+    },
+    "cryptpad": {
+      "api": "https://rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "uri": "https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "certcn": "rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###"
     }
   }
 }

@@ -17,15 +17,15 @@
       "uri": "https://matrix.localmaeher.dev.pvarki.fi:9996/",
       "certcn": "matrix.app-matrix.serviceaccount.identity.linkerd.cluster.local"
     },
-    "cryptpad": {
-      "api": "https://rmcryptpad.localmaeher.dev.pvarki.fi/",
-      "uri": "https://cryptpad.localmaeher.dev.pvarki.fi/",
-      "certcn": "rmcryptpad.localmaeher.dev.pvarki.fi"
-    },
     "files": {
       "api": "http://files-integration.app-files.svc.cluster.local:8015/",
       "uri": "https://files.localmaeher.dev.pvarki.fi/",
       "certcn": "files-integration.app-files.serviceaccount.identity.linkerd.cluster.local"
+    },
+    "cryptpad": {
+      "api": "https://rmcryptpad.localmaeher.dev.pvarki.fi/",
+      "uri": "https://cryptpad.localmaeher.dev.pvarki.fi/",
+      "certcn": "rmcryptpad.localmaeher.dev.pvarki.fi"
     }
   }
 }
