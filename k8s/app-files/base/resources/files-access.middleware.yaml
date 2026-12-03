@@ -9,4 +9,4 @@ spec:
     - Callsign
     - Callsign-Valid
     authResponseHeaders:
-    - X-Files-Group
+    - X-Files-User

@@ -1,0 +1,13 @@
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: accounts
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: accounts
+  requiredAuthenticationRefs:
+  - group: ""
+    kind: ServiceAccount
+    name: files-integration

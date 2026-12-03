@@ -37,6 +37,7 @@ done
 kubectl -n "$namespace" wait --for=condition=Ready pod --all --timeout=180s >/dev/null
 printf 'Files mesh transfer' | human --upload-file - "$url" >/dev/null
 upload_created=true
+human "https://$host/published/?ls&lim=1" | jq -e '.acct == "PLAYWRIGHTADMIN"' >/dev/null
 for mode in enabled disabled; do
   kubectl -n "$namespace" exec -i "$mode" -c "$mode" -- python3 - "$mode" "$name" < k8s/app-files/tests/check_client.py
 done

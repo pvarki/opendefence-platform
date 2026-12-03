@@ -1,0 +1,10 @@
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  name: accounts
+spec:
+  podSelector:
+    matchLabels:
+      app: files
+  port: 3925
+  proxyProtocol: HTTP/1

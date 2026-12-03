@@ -19,7 +19,7 @@ spec:
     middlewares:
     - name: mtls-chain
       namespace: traefik-system
-    - name: files-strip-group
+    - name: files-strip-identity
     - name: files-access
     services:
     - name: files-browser

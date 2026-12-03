@@ -14,6 +14,8 @@ resources:
 - resources/files.deployment.yaml
 - resources/files-integration.deployment.yaml
 - resources/files-browser.server.yaml
+- resources/accounts.server.yaml
+- resources/accounts.authorizationpolicy.yaml
 - resources/files-read.server.yaml
 - resources/files-integration.server.yaml
 - resources/ingress.meshtlsauthentication.yaml
@@ -29,7 +31,7 @@ resources:
 - resources/files-health.httproute.yaml
 - resources/files-health.authorizationpolicy.yaml
 - resources/files-health-rm.authorizationpolicy.yaml
-- resources/files-strip-group.middleware.yaml
+- resources/files-strip-identity.middleware.yaml
 - resources/files-access.middleware.yaml
 
 configMapGenerator:

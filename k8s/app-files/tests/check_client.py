@@ -8,7 +8,7 @@ mode, name = sys.argv[1:]
 service = "files.app-files.svc.cluster.local"
 path = "/published/" + name
 payload = b"Files mesh transfer"
-identity_headers = {"Callsign": "PLAYWRIGHTADMIN", "X-Files-Group": "publishers"}
+identity_headers = {"Callsign": "PLAYWRIGHTADMIN", "X-Files-User": "PLAYWRIGHTADMIN", "X-Files-Group": "publishers"}
 
 
 def request(method, url, headers=None, host=service, port=80):
@@ -40,6 +40,7 @@ else:
         assert status in (401, 403, 404, 405), (method, status)
     for service_name, port, url in [
         ("files-browser", 80, path),
+        ("files-browser", 3925, "/internal/accounts"),
         ("files-integration", 8015, "/internal/access"),
         ("files-integration", 8015, "/api/v2/description/en"),
     ]:

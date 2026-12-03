@@ -1,8 +1,9 @@
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
-  name: files-strip-group
+  name: files-strip-identity
 spec:
   headers:
     customRequestHeaders:
       X-Files-Group: ""
+      X-Files-User: ""

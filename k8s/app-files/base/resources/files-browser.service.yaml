@@ -9,3 +9,6 @@ spec:
   - name: http
     port: 80
     targetPort: browser
+  - name: accounts
+    port: 3925
+    targetPort: accounts
