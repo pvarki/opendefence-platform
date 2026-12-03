@@ -1,0 +1,123 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: files
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: files
+  template:
+    metadata:
+      labels:
+        app: files
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
+    spec:
+      serviceAccountName: files
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: browser
+        image: copyparty-image
+        command: [python3, -m, copyparty]
+        args: [-c, /etc/copyparty/common.conf, -c, /etc/copyparty/browser.conf]
+        env:
+        - name: XDG_CONFIG_HOME
+          value: /state
+        - name: HOME
+          value: /tmp
+        ports:
+        - name: browser
+          containerPort: 3923
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 512Mi
+        readinessProbe:
+          exec:
+            command: [wget, -q, -O, /dev/null, "http://127.0.0.1:3923/.cpr/copyparty.gif"]
+          periodSeconds: 10
+          timeoutSeconds: 3
+        volumeMounts:
+        - name: config
+          mountPath: /etc/copyparty
+          readOnly: true
+        - name: data
+          mountPath: /srv/published
+          subPath: published
+        - name: data
+          mountPath: /state
+          subPath: browser-state
+        - name: browser-tmp
+          mountPath: /tmp
+      - name: read
+        image: copyparty-image
+        command: [python3, -m, copyparty]
+        args: [-c, /etc/copyparty/common.conf, -c, /etc/copyparty/read.conf]
+        env:
+        - name: XDG_CONFIG_HOME
+          value: /state
+        - name: HOME
+          value: /tmp
+        ports:
+        - name: read
+          containerPort: 3924
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 512Mi
+        readinessProbe:
+          exec:
+            command: [wget, -q, -O, /dev/null, "http://127.0.0.1:3924/published/?ls&lim=1"]
+          periodSeconds: 10
+          timeoutSeconds: 3
+        volumeMounts:
+        - name: config
+          mountPath: /etc/copyparty
+          readOnly: true
+        - name: data
+          mountPath: /srv/published
+          subPath: published
+          readOnly: true
+        - name: read-state
+          mountPath: /state
+        - name: read-tmp
+          mountPath: /tmp
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: files-data
+      - name: config
+        configMap:
+          name: copyparty-config
+      - name: read-state
+        emptyDir: {}
+      - name: read-tmp
+        emptyDir: {}
+      - name: browser-tmp
+        emptyDir: {}

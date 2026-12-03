@@ -31,7 +31,7 @@ jobs:
     - name: Wait for the integrations to start
       run: |
         set -euo pipefail
-        for ns in opendefence-system app-battlelog app-tak app-mtx app-matrix app-cryptpad; do
+        for ns in opendefence-system app-battlelog app-tak app-mtx app-matrix app-cryptpad app-files; do
           kubectl -n "$ns" wait --for=condition=Available deployment --all --timeout=900s
         done
 
@@ -53,6 +53,9 @@ jobs:
       with:
         name: pytest-api
         path: tests/api/pytest*.xml
+
+    - name: Test Files workload access
+      run: task test:files-mesh
 
     - name: Test with Playwright
       if: success() || failure()

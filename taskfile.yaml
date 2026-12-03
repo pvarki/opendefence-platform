@@ -57,6 +57,7 @@ tasks:
     desc: Run all test suites
     cmds:
     - task: test:api
+    - task: test:files-mesh
     - task: test:ui
 
   test:setup:
@@ -100,6 +101,15 @@ tasks:
     cmds:
     - task: test:setup
     - uv run pytest {{.CLI_ARGS}}
+
+  test:files-mesh:
+    desc: Check Files downloads and access policies from meshed and unmeshed pods
+    preconditions:
+    - sh: test "$(kubectl config current-context)" = "kind-{{.KIND_CLUSTER_NAME}}"
+      msg: "test:files-mesh requires the local kind cluster ({{.KIND_CLUSTER_NAME}})"
+    cmds:
+    - task: test:setup
+    - bash k8s/app-files/tests/mesh.sh
 
   test:ui:
     desc: "Run the Playwright UI tests against the local cluster"

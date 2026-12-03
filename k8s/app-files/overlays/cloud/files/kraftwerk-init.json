@@ -1,0 +1,17 @@
+{
+  "deployment": "###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###",
+  "rasenmaeher": {
+    "init": {
+      "base_uri": "https://###ZARF_VAR_OPENDEFENCE_HOST###/"
+    },
+    "mtls": {
+      "base_uri": "http://rmapi.opendefence-system.svc.cluster.local:8000/"
+    },
+    "certcn": "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
+  },
+  "product": {
+    "dns": "files.###ZARF_VAR_OPENDEFENCE_HOST###",
+    "api": "http://files-integration.app-files.svc.cluster.local:8015/",
+    "uri": "https://files.###ZARF_VAR_OPENDEFENCE_HOST###/"
+  }
+}

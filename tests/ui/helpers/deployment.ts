@@ -37,7 +37,14 @@ if (!fs.existsSync(ADMIN_PFX)) {
   throw new Error(`${ADMIN_PFX} is missing. Run: task test:setup`);
 }
 
-export const clientCertificates = [BASE_URL, MTLS_BASE_URL].map((origin) => ({
+export const FILES_BASE_URL = new URL(BASE_URL);
+FILES_BASE_URL.hostname = `files.${FILES_BASE_URL.hostname}`;
+
+export const clientCertificates = [
+  BASE_URL,
+  MTLS_BASE_URL,
+  FILES_BASE_URL.origin,
+].map((origin) => ({
   origin,
   pfxPath: ADMIN_PFX,
   passphrase: ADMIN_CALLSIGN,

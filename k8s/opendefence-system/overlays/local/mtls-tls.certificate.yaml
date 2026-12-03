@@ -16,6 +16,7 @@ spec:
   - mtls.localmaeher.dev.pvarki.fi
   - tak-ephemeral.localmaeher.dev.pvarki.fi
   - bl.localmaeher.dev.pvarki.fi
+  - files.localmaeher.dev.pvarki.fi
   - cryptpad.localmaeher.dev.pvarki.fi
   - sandbox.cryptpad.localmaeher.dev.pvarki.fi
   - rmcryptpad.localmaeher.dev.pvarki.fi

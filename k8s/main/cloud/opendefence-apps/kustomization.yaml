@@ -7,3 +7,4 @@ resources:
 - ../../../app-mtx/overlays/cloud
 - ../../../app-matrix/overlays/cloud
 - ../../../app-cryptpad/overlays/cloud
+- ../../../app-files/overlays/cloud

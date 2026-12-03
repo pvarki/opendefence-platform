@@ -1,0 +1,14 @@
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: files-product
+spec:
+  parentRefs:
+  - group: policy.linkerd.io
+    kind: Server
+    name: files-integration
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /api

@@ -15,6 +15,7 @@ spec:
   - mtls.###ZARF_VAR_OPENDEFENCE_HOST###
   - tak-ephemeral.###ZARF_VAR_OPENDEFENCE_HOST###
   - bl.###ZARF_VAR_OPENDEFENCE_HOST###
+  - files.###ZARF_VAR_OPENDEFENCE_HOST###
   - cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
   - sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
   - rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###

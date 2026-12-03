@@ -1,0 +1,19 @@
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: files-read
+spec:
+  parentRefs:
+  - group: policy.linkerd.io
+    kind: Server
+    name: files-read
+  rules:
+  - matches:
+    - method: GET
+      path:
+        type: PathPrefix
+        value: /published
+    - method: HEAD
+      path:
+        type: PathPrefix
+        value: /published

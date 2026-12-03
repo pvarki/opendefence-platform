@@ -1,0 +1,12 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: files-access
+spec:
+  forwardAuth:
+    address: http://files-integration.app-files.svc.cluster.local:8015/internal/access
+    authRequestHeaders:
+    - Callsign
+    - Callsign-Valid
+    authResponseHeaders:
+    - X-Files-Group

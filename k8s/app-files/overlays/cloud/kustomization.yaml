@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: app-files
+
+resources:
+- ../../base
+- files.ingressroute.yaml
+
+images:
+- name: copyparty-image
+  newName: ghcr.io/9001/copyparty-min
+  # Zarf resolves the release to the image for the package architecture.
+  newTag: 1.20.28
+- name: files-integration-image
+  newName: ghcr.io/pvarki/files-integration
+  newTag: 0.0.1-261203
+
+configMapGenerator:
+- name: kraftwerk-init
+  files:
+  - files/kraftwerk-init.json
+
+patches:
+- target:
+    kind: PersistentVolumeClaim
+    name: files-data
+  patch: |-
+    - op: replace
+      path: /spec/resources/requests/storage
+      value: 20Gi

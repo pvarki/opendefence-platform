@@ -1,0 +1,7 @@
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata:
+  name: mesh
+spec:
+  identities:
+  - "*.serviceaccount.identity.linkerd.cluster.local"

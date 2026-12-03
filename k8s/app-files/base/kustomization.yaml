@@ -1,0 +1,40 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: app-files
+
+resources:
+- resources/app-files.namespace.yaml
+- resources/files.serviceaccount.yaml
+- resources/files-integration.serviceaccount.yaml
+- resources/files.service.yaml
+- resources/files-browser.service.yaml
+- resources/files-integration.service.yaml
+- resources/files-data.pvc.yaml
+- resources/files.deployment.yaml
+- resources/files-integration.deployment.yaml
+- resources/files-browser.server.yaml
+- resources/files-read.server.yaml
+- resources/files-integration.server.yaml
+- resources/ingress.meshtlsauthentication.yaml
+- resources/rasenmaeher.meshtlsauthentication.yaml
+- resources/mesh.meshtlsauthentication.yaml
+- resources/files-browser.authorizationpolicy.yaml
+- resources/files-read.httproute.yaml
+- resources/files-read.authorizationpolicy.yaml
+- resources/files-access.httproute.yaml
+- resources/files-access.authorizationpolicy.yaml
+- resources/files-product.httproute.yaml
+- resources/files-product.authorizationpolicy.yaml
+- resources/files-health.httproute.yaml
+- resources/files-health.authorizationpolicy.yaml
+- resources/files-health-rm.authorizationpolicy.yaml
+- resources/files-strip-group.middleware.yaml
+- resources/files-access.middleware.yaml
+
+configMapGenerator:
+- name: copyparty-config
+  files:
+  - files/common.conf
+  - files/browser.conf
+  - files/read.conf

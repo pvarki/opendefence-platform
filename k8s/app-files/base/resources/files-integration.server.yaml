@@ -1,0 +1,10 @@
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  name: files-integration
+spec:
+  podSelector:
+    matchLabels:
+      app: files-integration
+  port: 8015
+  proxyProtocol: HTTP/1

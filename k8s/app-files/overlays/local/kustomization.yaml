@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: app-files
+
+resources:
+- ../../base
+- files.ingressroute.yaml
+
+images:
+- name: copyparty-image
+  newName: ghcr.io/9001/copyparty-min
+  newTag: 1.20.28
+  digest: sha256:090a5082c90944f7045ebb5a9258d622f0a5937da4dc82cf3b15ef223a5aeb43
+- name: files-integration-image
+  newName: ghcr.io/pvarki/files-integration
+  newTag: 0.0.1-261203
+
+configMapGenerator:
+- name: kraftwerk-init
+  files:
+  - files/kraftwerk-init.json

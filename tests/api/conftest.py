@@ -20,7 +20,6 @@ import pytest_asyncio
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.serialization import pkcs12
 from libadvian.logging import init_logging
-from libpvarki.mtlshelp import get_session
 from multikeyjwt import Issuer
 from yarl import URL
 
@@ -47,7 +46,7 @@ def _mtls_base(api: str) -> str:
 MTLS_API = _mtls_base(API)
 
 # Integration-API host per product shortname.
-PRODUCT_API_HOSTS = {"tak": "tak", "mtx": "mtx", "matrix": "matrix", "cryptpad": "rmcryptpad"}
+PRODUCT_API_HOSTS = {"tak": "tak", "mtx": "mtx", "matrix": "matrix", "cryptpad": "rmcryptpad", "files": "files"}
 PRODUCTS: list[str] = [name.strip() for name in os.environ.get("TEST_PRODUCTS", "").split(",") if name.strip()]
 if not PRODUCTS:
     PRODUCTS = sorted(PRODUCT_API_HOSTS)
@@ -68,7 +67,7 @@ if platform.system() == "Windows":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())  # type: ignore[attr-defined]
 
 
-def new_testcas_session() -> aiohttp.ClientSession:
+def new_testcas_session(client_cert: tuple[Path, Path] | None = None) -> aiohttp.ClientSession:
     """aiohttp session trusting the deployment CA, for use outside a fixture"""
     ssl_ctx = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
     LOGGER.info(f"Loading local CA certs from {CA_PATH}")
@@ -77,6 +76,9 @@ def new_testcas_session() -> aiohttp.ClientSession:
             continue
         LOGGER.debug(f"Adding cert {cafile}")
         ssl_ctx.load_verify_locations(str(cafile))
+    if client_cert:
+        # Each client needs its own context so a second identity cannot replace its certificate.
+        ssl_ctx.load_cert_chain(*client_cert)
     return aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=ssl_ctx))
 
 
@@ -170,7 +172,7 @@ class EnrolledUser(NamedTuple):
 
 
 def _write_pfx_pem(pfx_bytes: bytes, callsign: str, keypath: Path, certpath: Path) -> None:
-    """Split a PFX (passphrase is the callsign) into the PEM key/cert pair get_session wants"""
+    """Split a PFX (passphrase is the callsign) into the PEM key/cert pair used by the HTTPS client"""
     pfxdata = pkcs12.load_pkcs12(pfx_bytes, callsign.encode("utf-8"))
     assert pfxdata.key
     keypath.write_bytes(
@@ -199,7 +201,7 @@ async def mtls_session_factory(tmp_path: Path) -> AsyncGenerator[MTLSSessionFact
             keypath = tmp_path / f"mtls_{created}.key"
             certpath = tmp_path / f"mtls_{created}.cert"
             _write_pfx_pem(pfx_bytes, callsign, keypath, certpath)
-            session = await stack.enter_async_context(get_session((certpath, keypath), CA_PATH))
+            session = await stack.enter_async_context(new_testcas_session((certpath, keypath)))
             return session, MTLS_API
 
         yield _factory

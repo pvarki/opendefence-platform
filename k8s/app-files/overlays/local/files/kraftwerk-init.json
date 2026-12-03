@@ -1,0 +1,17 @@
+{
+  "deployment": "localmaeher",
+  "rasenmaeher": {
+    "init": {
+      "base_uri": "https://localmaeher.dev.pvarki.fi/"
+    },
+    "mtls": {
+      "base_uri": "http://rmapi.opendefence-system.svc.cluster.local:8000/"
+    },
+    "certcn": "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
+  },
+  "product": {
+    "dns": "files.localmaeher.dev.pvarki.fi",
+    "api": "http://files-integration.app-files.svc.cluster.local:8015/",
+    "uri": "https://files.localmaeher.dev.pvarki.fi/"
+  }
+}
