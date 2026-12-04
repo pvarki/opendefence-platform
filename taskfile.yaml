@@ -135,7 +135,6 @@ tasks:
     - task: cluster:create
     - task: check-kubecontext
     - task: cluster:wait
-    - task: cluster:load-files
     - task: deploy:local
 
   check-kubecontext:
@@ -158,17 +157,6 @@ tasks:
     desc: Wait for all nodes to be ready
     cmds:
     - kubectl wait --for=condition=Ready nodes --all --timeout=120s
-
-  cluster:load-files:
-    desc: Load the Files adapter from Docker into the local kind cluster
-    cmds:
-    - |
-      set -eu
-      image=$(yq -er '.images[] | select(.name == "files-integration-image") | .newName + ":" + .newTag' k8s/app-files/overlays/local/kustomization.yaml)
-      if [ "${CI:-}" = true ] || ! docker image inspect "$image" >/dev/null 2>&1; then
-        docker pull "$image"
-      fi
-      kind load docker-image --name "{{.KIND_CLUSTER_NAME}}" "$image"
 
   coredns:local:
     desc: Answer *.localmaeher.dev.pvarki.fi with the kind node IP via CoreDNS so in-cluster pods can call exposed services via the real entrypoint
