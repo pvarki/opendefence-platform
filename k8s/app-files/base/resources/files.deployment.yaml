@@ -27,6 +27,35 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+      - name: prepare-storage-probe
+        image: copyparty-image
+        command:
+        - python3
+        - -c
+        - |-
+          from pathlib import Path
+          marker = Path("/srv/published/.opendefence-ready")
+          try:
+              marker.open("xb").close()
+          except FileExistsError:
+              if marker.is_symlink() or not marker.is_file() or marker.stat().st_size:
+                  raise
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 5m
+            memory: 12Mi
+          limits:
+            memory: 32Mi
+        volumeMounts:
+        - name: data
+          mountPath: /srv/published
+          subPath: published
       containers:
       - name: browser
         image: files-integration-image
@@ -81,6 +110,10 @@ spec:
           mountPath: /srv/published
           subPath: published
         - name: data
+          mountPath: /srv/published/.opendefence-ready
+          subPath: published/.opendefence-ready
+          readOnly: true
+        - name: data
           mountPath: /state
           subPath: browser-state
         - name: browser-tmp
@@ -110,7 +143,13 @@ spec:
             memory: 512Mi
         readinessProbe:
           exec:
-            command: [wget, -q, -O, /dev/null, "http://127.0.0.1:3924/published/?ls&lim=1"]
+            command:
+            - python3
+            - -c
+            - |-
+              from urllib.request import urlopen
+              with urlopen("http://127.0.0.1:3924/published/.opendefence-ready", timeout=2) as marker:
+                  raise SystemExit(marker.status != 200 or marker.headers.get("Content-Length") != "0")
           periodSeconds: 10
           timeoutSeconds: 3
         volumeMounts:

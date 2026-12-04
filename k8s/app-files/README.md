@@ -2,7 +2,9 @@
 
 Open the Files card in the deployment portal to browse `/published/`. The browser presents the user's OpenDefence client certificate and Copyparty shows their individual callsign. Active users belong to the `readers` group. Current Rasenmaeher admins also belong to `publishers` and can upload, replace, rename and delete files. A direct HTTPS link works for another enrolled user with a valid certificate.
 
-The adapter synchronizes native accounts at startup, on Rasenmaeher lifecycle events, every 30 seconds and before authorizing browser requests. Removing a user removes their access while keeping published files available to the remaining users.
+The adapter synchronizes native accounts at startup, on Rasenmaeher lifecycle events, every 30 seconds and before authorizing browser requests. Requests already waiting share a roster read. Removing a user removes their access while keeping published files available to the remaining users. The portal's Docs button opens a read-only guide on the Files host in English, Finnish or Swedish.
+
+The read listener and the product health endpoint probe the empty `/published/.opendefence-ready` file on the Files PVC. The pod creates it on first use and mounts it read-only for publishers. Product health also requires a successful account synchronization in the past 60 seconds and reports a synchronization failure immediately.
 
 Folders created in the Files UI inherit their volume’s permissions. To give a folder its own access rules, configure a separate volume in `browser.conf`. A rule can name individual callsigns or groups. In this example, members of `logistics` can browse and download from `/logistics/`.
 
