@@ -123,6 +123,7 @@ tasks:
     - mkdir -p tests/ui/results
     - |
       docker run --rm --network host --ipc=host \
+        --add-host "files.localmaeher.dev.pvarki.fi:${FILES_TEST_ENTRYPOINT_IP:-127.0.0.1}" \
         -u "$(id -u):$(id -g)" -e HOME=/tmp \
         -v "$PWD/tests/ui/testcerts:/workspace/testcerts:ro" \
         -v "$PWD/tests/ui/results:/workspace/results" \

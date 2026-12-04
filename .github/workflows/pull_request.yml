@@ -36,6 +36,9 @@ jobs:
           kubectl -n "$ns" wait --for=condition=Available deployment --all --timeout=900s
         done
 
+    - name: Resolve the Files hostname to the local kind ingress
+      run: echo '127.0.0.1 files.localmaeher.dev.pvarki.fi' | sudo tee -a /etc/hosts >/dev/null
+
     - name: Test with pytest
       run: task test:api -- -v --junitxml=pytest-api.xml
 
