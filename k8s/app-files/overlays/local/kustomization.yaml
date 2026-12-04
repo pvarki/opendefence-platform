@@ -14,7 +14,7 @@ images:
   digest: sha256:090a5082c90944f7045ebb5a9258d622f0a5937da4dc82cf3b15ef223a5aeb43
 - name: files-integration-image
   newName: ghcr.io/pvarki/files-integration
-  newTag: 0.0.2-261203
+  newTag: 0.0.2-261203-pr1
 
 configMapGenerator:
 - name: kraftwerk-init

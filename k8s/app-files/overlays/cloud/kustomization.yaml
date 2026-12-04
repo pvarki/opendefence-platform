@@ -14,7 +14,7 @@ images:
   newTag: 1.20.28
 - name: files-integration-image
   newName: ghcr.io/pvarki/files-integration
-  newTag: 0.0.2-261203
+  newTag: 0.0.2-261203-pr1
 
 configMapGenerator:
 - name: kraftwerk-init

@@ -39,3 +39,9 @@ On the local kind stack, `task test:files-mesh` uploads a temporary file, checks
 ## Registration
 
 Both overlays register `files` in the Rasenmaeher bootstrap catalog and add its hostname to the platform mTLS certificate. Bootstrap registers products on new installations. An existing installation needs the Files product registered with the API URL, browser URI and service account identity from its environment’s catalog before rollout.
+
+## Private adapter image
+
+The local and cloud overlays use the adapter image published by the Copyparty integration PR. For a fresh local cluster, sign Docker in to GHCR with read access to `pvarki/files-integration`, then run `task up`. The task loads the configured image into kind. To refresh it on an existing cluster, pull the updated tag with Docker and run `task cluster:load-files`.
+
+Platform CI uses its workflow token to pull the image. Grant the `pvarki/opendefence-platform` repository **Read** under **Manage Actions access** on the GHCR package. An offline Zarf build needs registry access on the packaging machine. A cloud installation that pulls directly from GHCR needs registry credentials on its nodes or a Kubernetes image pull secret on both Files service accounts (`files` and `files-integration` in `app-files`).
