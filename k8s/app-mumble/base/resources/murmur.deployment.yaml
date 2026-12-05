@@ -95,10 +95,10 @@ spec:
         # Sessions, not people (image default 100)
         - name: MUMBLE_CONFIG_USERS
           value: "250"
-        # Keeps autoban off: phones share addresses behind carrier NAT, and every browser comes from the
+        # Autoban off: phones share addresses behind carrier NAT, and every browser comes from the
         # gateway's address
-        - name: MUMBLE_CONFIG_AUTOBANSUCCESSFULCONNECTIONS
-          value: "false"
+        - name: MUMBLE_CONFIG_AUTOBANATTEMPTS
+          value: "0"
         ports:
         - containerPort: 64738
           name: mumble-tcp
