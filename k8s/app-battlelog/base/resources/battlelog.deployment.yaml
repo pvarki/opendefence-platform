@@ -26,6 +26,7 @@ spec:
       - name: battlelog
         image: battlelog-image
         securityContext:
+          readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
           capabilities:
             drop:
@@ -60,9 +61,19 @@ spec:
         volumeMounts:
         - name: blapi-data
           mountPath: /data/persistent
+          readOnly: true
         - name: kraftwerk-init
           mountPath: /pvarki
           readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "1000m"
+            memory: "512Mi"
       volumes:
       - name: blapi-data
         persistentVolumeClaim:
@@ -70,3 +81,7 @@ spec:
       - name: kraftwerk-init
         configMap:
           name: kraftwerk-init
+      - name: tmp
+        emptyDir:
+          medium: Memory
+          sizeLimit: 64Mi
