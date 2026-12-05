@@ -31,10 +31,12 @@ The rmui image reference is templated by `UI_THEME`, so image discovery resolves
 only one variant. The build reads that reference back from the rendered manifest
 and expands it for every theme the `UI_THEME` pattern allows, since all of them
 must be in the package for the variable to be switchable at deploy time.
-YOLO mode is controlled by the task flag `ZARF_YOLO=true`. In YOLO mode, the
-task sets `metadata.yolo: true` in the generated `zarf.yaml` and removes all
-component `images` keys so the build succeeds and the connected cluster pulls
-images directly from their original registries.
+
+The task flag `ZARF_CONNECTED=true` builds the package for connected clusters.
+It skips image discovery and removes all component `images` keys, so the
+package embeds no images. Deploy it with `zarf package deploy --connected`: the
+cluster needs no `zarf init` and pulls images directly from their original
+registries.
 
 ## Versioning
 
@@ -67,7 +69,7 @@ Releases are tag-driven and run entirely in CI:
 2. The tag push triggers [`.github/workflows/release.yml`](../../.github/workflows/release.yml),
    which validates the tag schema, builds the package at the tagged commit, and
    publishes two OCI artifacts to GHCR:
-   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefense-cloud:<version>-amd64` (YOLO)
+   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefense-cloud:<version>-amd64` (no images embedded, deploy with `--connected`)
    - `oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64` (full, all images embedded)
 3. Each published package is keyless-signed with cosign via the GitHub Actions
    OIDC token. A failed release can be re-run from the same tag using the
@@ -101,10 +103,10 @@ Run:
 task zarf:package:cloud
 ```
 
-To build a YOLO package instead:
+To build a connected package without embedded images instead:
 
 ```bash
-task zarf:package:cloud ZARF_YOLO=true
+task zarf:package:cloud ZARF_CONNECTED=true
 ```
 
 The task writes generated files to:
@@ -146,6 +148,18 @@ You can also deploy the signed package straight from GHCR:
 KUBECONFIG=k3s-azure.yaml zarf package deploy \
   oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64 \
   --set OPENDEFENCE_HOST=example.solution.dev.pvarki.fi \
+  --confirm
+```
+
+The online package embeds no images, so deploy it in connected mode. The
+cluster does not need `zarf init`, and it pulls images from their original
+registries:
+
+```bash
+KUBECONFIG={target_k8s_context} zarf package deploy \
+  oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefence-cloud:<version>-amd64 \
+  --set OPENDEFENCE_HOST=example.solution.dev.pvarki.fi \
+  --connected \
   --confirm
 ```
 
