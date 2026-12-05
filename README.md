@@ -6,15 +6,15 @@ into a Kubernetes-compatible deployment using
 [Kustomize](https://kustomize.io/).
 
 Each application is split into `base/` and `overlays/<env>/` folders.
-`base/` contains essential, environment-agnostic configuration. Overlays
+`base/` holds the environment-agnostic configuration. Overlays
 override environment-specific parts: image registries, pull secrets,
 hostnames, certificates, and ingress.
 
-Naming is kept consistent across the repo: integration folders use an
-`app-` prefix, manifests are named `<name>.<kind>.yaml`, only
-namespaces carry an `app-`/`opendefence-` prefix.
+Integration folders use an `app-` prefix and manifests are named
+`<name>.<kind>.yaml`. Among resources, only namespaces carry an
+`app-`/`opendefence-` prefix.
 
-## Getting Started
+## Getting started
 
 This project uses [Taskfile](https://taskfile.dev/) to manage common
 development tasks and [mise](https://mise.jdx.dev/) for tool version
@@ -27,13 +27,13 @@ management.
 - [kubectl](https://kubernetes.io/docs/tasks/tools/) - Kubernetes CLI
 - [mise](https://mise.jdx.dev/getting-started.html) - Tool version manager (recommended)
 
-> **Note:** Once you have mise installed, it will automatically use the
-> correct version of every tool when you enter the project directory. Run
-> `mise install` to install all required tools and `mise trust` to trust
-> local configuration. To use the tools, run `eval "$(mise activate <SHELL>)"`,
-> `<SHELL>` being your active shell such as bash, zsh etc.
+> Once mise is installed, it uses the correct version of every tool when
+> you enter the project directory. Run `mise install` to install the
+> required tools and `mise trust` to trust the local configuration. To use
+> the tools, run `eval "$(mise activate <SHELL>)"`, where `<SHELL>` is your
+> shell (bash, zsh and so on).
 
-### Quick Start
+### Quick start
 
 ```bash
 task up        # create a kind cluster and deploy all resources
@@ -105,7 +105,7 @@ uses.
 
 Releases use CalVer `YYYY.MM.patch` (e.g. `2026.06.1`), managed by
 [bump-my-version](https://github.com/callowayproject/bump-my-version)
-(see [`.bumpversion.toml`](.bumpversion.toml)). Releases are tag-driven:
+(see [`.bumpversion.toml`](.bumpversion.toml)). Tags drive the releases:
 
 - A push to `main` auto-creates a `vYYYY.MM.patch` git tag
   ([`.github/workflows/tag.yml`](.github/workflows/tag.yml)).
@@ -158,13 +158,13 @@ The screenshot specs are excluded unless `SCREENSHOTS=1` is set:
 `SCREENSHOTS=1 task test:ui` captures authenticated and unauthenticated pages in English,
 Finnish and Swedish to `tests/ui/results/screenshots/`.
 
-## Local development with DevSpace
+## Integration development with DevSpace against this cluster
 
 [DevSpace](https://www.devspace.sh/) live-edits a deployed service against the
 running cluster: `devspace dev` swaps in a local `dev` image and syncs your
 source into the pod. Each repo needs its own `devspace.yaml`.
 
-Install the CLI globally with mise — it's needed in every repo:
+Install the CLI globally with mise, since every repo needs it:
 
 ```bash
 mise use -g devspace
