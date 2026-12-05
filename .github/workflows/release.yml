@@ -74,7 +74,7 @@ jobs:
     - name: Build, publish, and sign packages
       run: |
         set -euo pipefail
-        task zarf:package:cloud ZARF_YOLO=true ZARF_PACKAGE_VERSION="${RELEASE_VERSION}"
+        task zarf:package:cloud ZARF_CONNECTED=true ZARF_PACKAGE_VERSION="${RELEASE_VERSION}"
         zarf package publish \
           "${ZARF_PACKAGE}" \
           "oci://${GHCR_PACKAGE_PREFIX}/zarf-online-full" \
@@ -114,13 +114,13 @@ jobs:
         {
           echo "Signed OCI artifacts published to GHCR:"
           echo ""
-          echo "- \`${ZARF_OCI_ONLINE_REF}\` (YOLO / online)"
+          echo "- \`${ZARF_OCI_ONLINE_REF}\` (online, no images embedded, deploy with --connected)"
           echo "  - signed: \`${ZARF_OCI_ONLINE_DIGEST}\`"
           echo "- \`${ZARF_OCI_OFFLINE_REF}\` (full / offline, all images embedded)"
           echo "  - signed: \`${ZARF_OCI_OFFLINE_DIGEST}\`"
         } > "$notes_file"
 
-        # Only the online (YOLO) package is attached to the GitHub release.
+        # Only the online (connected) package is attached to the GitHub release.
         if gh release view "$TAG" >/dev/null 2>&1; then
           # Re-run (e.g. workflow_dispatch): refresh the asset, keep existing notes.
           gh release upload "$TAG" "${ONLINE_PACKAGE}" --clobber

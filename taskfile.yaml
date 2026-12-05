@@ -15,7 +15,7 @@ vars:
   ZARF_PACKAGE_OUTPUT_DIR:
     sh: git rev-parse --show-toplevel
   ZARF_ARCHITECTURE: amd64
-  ZARF_YOLO: "false"
+  ZARF_CONNECTED: "false"
   ZARF_FIND_IMAGES_OPENDEFENCE_HOST: placeholder.invalid
   ZARF_PACKAGE_NAME:
     sh: yq -r '.metadata.name' "{{.ZARF_CLOUD_TEMPLATE}}"
@@ -279,12 +279,6 @@ tasks:
       yq -oy --inplace
       '(.variables[] | select(.name == "RELEASE_TAG")).default = "{{.ZARF_PACKAGE_VERSION}}"'
       "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
-    - >-
-      if [ "{{.ZARF_YOLO}}" = "true" ]; then
-        yq -oy --inplace '.metadata.yolo = true' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
-      else
-        yq -oy --inplace 'del(.metadata.yolo)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
-      fi
     - for:
         var: CLOUD_INFRA_PHASE1_BUNDLES
         split: "\n"
@@ -319,7 +313,7 @@ tasks:
       "{{.CLOUD_KUSTOMIZE_ROOT}}/opendefence-apps" >
       "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefence-apps.yaml"
     - >-
-      if [ "{{.ZARF_YOLO}}" = "true" ]; then
+      if [ "{{.ZARF_CONNECTED}}" = "true" ]; then
         yq -oy --inplace 'del(.components[].images)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       else
         zarf dev find-images "{{.ZARF_CLOUD_BUILD_DIR}}" --update --deploy-set-variables "OPENDEFENCE_HOST={{.ZARF_FIND_IMAGES_OPENDEFENCE_HOST}}";
