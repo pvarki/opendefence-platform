@@ -19,26 +19,3 @@ spec:
     options:
       name: mtls-strict
       namespace: opendefence-system
----
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
-metadata:
-  name: battlelog-ui
-  namespace: app-battlelog
-spec:
-  entryPoints:
-  - websecure
-  routes:
-  - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/ui/bl`)
-    kind: Rule
-    priority: 120
-    middlewares:
-    - name: mtls-chain
-      namespace: traefik-system
-    services:
-    - name: battlelog
-      port: 80
-  tls:
-    options:
-      name: mtls-optional
-      namespace: opendefence-system
