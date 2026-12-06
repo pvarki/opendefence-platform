@@ -29,6 +29,9 @@ VOICE = "mumble"
 UI = f"{MTLS_API.removesuffix('/api')}/ui/{VOICE}"
 MURMUR_HOST = f"mumble.{URL(API).host}"
 MURMUR_PORT = 64738
+ORIGIN = UI.removesuffix(f"/ui/{VOICE}")
+# Mumble's TCP message types (Mumble.proto order)
+REJECT, SERVER_SYNC = 4, 5
 
 
 @pytest.mark.asyncio
@@ -135,12 +138,31 @@ async def test_murmur_cert_chain_works(enrolled_user: EnrolledUser, tmp_path: Pa
 @pytest.mark.asyncio
 async def test_voice_gateway_wants_rmuis_origin_and_a_ticket(user_mtls_client: aiohttp.ClientSession) -> None:
     """The browser WebSocket refuses other pages, and a first message that is not a ticket"""
-    origin = UI.removesuffix(f"/ui/{VOICE}")
     with pytest.raises(aiohttp.WSServerHandshakeError) as refused:
         await user_mtls_client.ws_connect(f"{UI}/ws", headers={"Origin": "https://evil.example"})
     assert refused.value.status == 403
-    async with user_mtls_client.ws_connect(f"{UI}/ws", headers={"Origin": origin}) as ws:
+    async with user_mtls_client.ws_connect(f"{UI}/ws", headers={"Origin": ORIGIN}) as ws:
         await ws.send_str("not a ticket")
         message = await ws.receive(timeout=10)
     assert message.type == aiohttp.WSMsgType.CLOSE
     assert message.data == aiohttp.WSCloseCode.POLICY_VIOLATION
+
+
+@pytest.mark.asyncio
+async def test_voice_gateway_logs_a_browser_in(user_mtls_client: aiohttp.ClientSession) -> None:
+    """A real ticket over the WebSocket gets the browser into Murmur: the gateway's certificate, the ticket's
+    signature and murmur-agent's check of the user all have to hold"""
+    response = await user_mtls_client.post(
+        f"{UI}/api/v1/voice/token", json={"browser": str(uuid4())}, timeout=DEFAULT_TIMEOUT
+    )
+    response.raise_for_status()
+    ticket = (await response.json())["ticket"]
+    async with user_mtls_client.ws_connect(f"{UI}/ws", headers={"Origin": ORIGIN}) as ws:
+        await ws.send_str(ticket)
+        while True:
+            message = await ws.receive(timeout=DEFAULT_TIMEOUT.total)
+            assert message.type == aiohttp.WSMsgType.BINARY, f"session ended: {message.data} {message.extra}"
+            kind = int.from_bytes(message.data[:2])
+            assert kind != REJECT, f"Murmur refused the login: {message.data[6:]!r}"
+            if kind == SERVER_SYNC:
+                break
