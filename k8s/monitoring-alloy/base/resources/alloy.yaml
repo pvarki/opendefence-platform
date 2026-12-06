@@ -84,10 +84,35 @@ data:
 
     loki.source.kubernetes "pod_logs" {
       targets    = discovery.relabel.pod_logs.output
-      forward_to = [loki.process.pod_logs.receiver, otelcol.receiver.loki.to_otel.receiver]
+      forward_to = [loki.process.pod_logs.receiver, loki.process.ama.receiver]
+    }
+
+    loki.process "ama" {
+      // Keep overflow errors in Loki without feeding them back to AMA.
+      stage.match {
+        selector = "{namespace=\"monitoring\", app=\"opendefence-alloy\", container=\"alloy\"} |= \"component_id=otelcol.exporter.otlphttp.ama\" |= \"sending queue is full\""
+        action   = "drop"
+      }
+
+      stage.match {
+        selector = "{namespace=\"monitoring\", app=\"opendefence-alloy\", container=\"alloy\"} |= \"component_id=otelcol.receiver.loki.to_otel\" |= \"sending queue is full\""
+        action   = "drop"
+      }
+
+      forward_to = [otelcol.receiver.loki.to_otel.receiver]
     }
 
     otelcol.receiver.loki "to_otel" {
+      output {
+        logs = [otelcol.processor.batch.ama.input]
+      }
+    }
+
+    otelcol.processor.batch "ama" {
+      send_batch_size     = 256
+      send_batch_max_size = 256
+      timeout             = "5s"
+
       output {
         logs = [otelcol.exporter.otlphttp.ama.input]
       }
@@ -96,6 +121,10 @@ data:
     otelcol.exporter.otlphttp "ama" {
       client {
         endpoint = "http://127.0.0.1:4320"
+      }
+
+      sending_queue {
+        queue_size = 100
       }
     }
 

@@ -52,7 +52,7 @@ class AlloyManifestTest(unittest.TestCase):
                 self.assertTrue(pod["hostNetwork"])
                 self.assertEqual(pod["dnsPolicy"], "ClusterFirstWithHostNet")
                 self.assertIn("--stability.level=public-preview", alloy["args"])
-                self.assertIn("--server.http.listen-addr=127.0.0.1:12345", alloy["args"])
+                self.assertFalse(any(arg.startswith("--server.http.listen-addr") for arg in alloy["args"]))
                 config = next(r for r in workloads if r["kind"] == "ConfigMap")["data"]["config.alloy"]
                 discovery = component(config, "discovery.kubernetes", "pods")
                 self.assertRegex(discovery, r'selectors\s*\{\s*role\s*=\s*"pod"')
@@ -66,10 +66,26 @@ class AlloyManifestTest(unittest.TestCase):
                 )["data"]["config.alloy"]
                 source = component(config, "loki.source.kubernetes", "pod_logs")
                 self.assertRegex(source, r"forward_to\s*=\s*\[[^\]]*loki\.process\.pod_logs\.receiver")
-                self.assertRegex(source, r"forward_to\s*=\s*\[[^\]]*otelcol\.receiver\.loki\.to_otel\.receiver")
+                self.assertRegex(source, r"forward_to\s*=\s*\[[^\]]*loki\.process\.ama\.receiver")
                 self.assertIn("loki.write.default.receiver", component(config, "loki.process", "pod_logs"))
-                self.assertIn("otelcol.exporter.otlphttp.ama.input", component(config, "otelcol.receiver.loki", "to_otel"))
-                self.assertIn('endpoint = "http://127.0.0.1:4320"', component(config, "otelcol.exporter.otlphttp", "ama"))
+                ama = component(config, "loki.process", "ama")
+                self.assertIn("otelcol.receiver.loki.to_otel.receiver", ama)
+                self.assertEqual(ama.count("sending queue is full"), 2)
+                self.assertEqual(ama.count('action   = "drop"'), 2)
+                self.assertEqual(ama.count(r'namespace=\"monitoring\"'), 2)
+                self.assertEqual(ama.count(r'app=\"opendefence-alloy\"'), 2)
+                self.assertEqual(ama.count(r'container=\"alloy\"'), 2)
+                self.assertIn("component_id=otelcol.exporter.otlphttp.ama", ama)
+                self.assertIn("component_id=otelcol.receiver.loki.to_otel", ama)
+                self.assertIn("otelcol.processor.batch.ama.input", component(config, "otelcol.receiver.loki", "to_otel"))
+                batch = component(config, "otelcol.processor.batch", "ama")
+                self.assertRegex(batch, r"send_batch_size\s*=\s*256")
+                self.assertRegex(batch, r"send_batch_max_size\s*=\s*256")
+                self.assertRegex(batch, r'timeout\s*=\s*"5s"')
+                self.assertIn("otelcol.exporter.otlphttp.ama.input", batch)
+                exporter = component(config, "otelcol.exporter.otlphttp", "ama")
+                self.assertIn('endpoint = "http://127.0.0.1:4320"', exporter)
+                self.assertRegex(exporter, r"queue_size\s*=\s*100")
 
 
 if __name__ == "__main__":
