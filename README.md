@@ -1,18 +1,21 @@
-# OpenDefence Platform (alpha)
+# OpenDefence Platform
 
-This repository converts
-[docker-rasenmaeher-integration](https://github.com/pvarki/docker-rasenmaeher-integration)
-into a Kubernetes-compatible deployment using
-[Kustomize](https://kustomize.io/).
+OpenDefence is an FDF-serving national defence open-source project that aims to offer multi-domain-operation-capable C2 services to soldiers in an easy and interoperable way.
 
-Each application is split into `base/` and `overlays/<env>/` folders.
-`base/` holds the environment-agnostic configuration. Overlays
-override environment-specific parts: image registries, pull secrets,
-hostnames, certificates, and ingress.
+The cornerstone of the project is Deploy App, which accepts product integrations, defines how to spin up servers with them, and lets soldiers easily use them. This repository bundles each individual
+product with the Deploy App into single air-gap compatible release.
 
-Integration folders use an `app-` prefix and manifests are named
-`<name>.<kind>.yaml`. Among resources, only namespaces carry an
-`app-`/`opendefence-` prefix.
+## Background
+
+This is the continuation of previous Docker compose -based platform at
+[docker-rasenmaeher-integration](https://github.com/pvarki/docker-rasenmaeher-integration).
+This repository converts existing featureset into a Kubernetes-compatible deployment using
+[Kustomize](https://kustomize.io/) and [zarf](https://zarf.dev).
+
+This repository is intentionally structured in similar way as the previous integration repository –
+the release will include the platform and all integrations in single "monolithic" artifact. The
+fully modular release of OpenDefence Platform is still being developed. You may follow the work at
+[https://github.com/opendefence/](https://github.com/opendefence/)
 
 ## Getting started
 
@@ -40,6 +43,17 @@ task up        # create a kind cluster and deploy all resources
 task down      # tear the cluster down
 task           # list all available tasks
 ```
+
+### Folder structure
+
+Each application is split into `base/` and `overlays/<env>/` folders.
+`base/` holds the environment-agnostic configuration. Overlays
+override environment-specific parts: image registries, pull secrets,
+hostnames, certificates, and ingress.
+
+Integration folders use an `app-` prefix and manifests are named
+`<name>.<kind>.yaml`. Among resources, only namespaces carry an
+`app-`/`opendefence-` prefix.
 
 ## First admin
 
