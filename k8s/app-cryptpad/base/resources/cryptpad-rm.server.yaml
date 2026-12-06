@@ -1,0 +1,10 @@
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  name: cryptpad-rm
+spec:
+  podSelector:
+    matchLabels:
+      app: cryptpad
+  port: 8000
+  proxyProtocol: HTTP/1

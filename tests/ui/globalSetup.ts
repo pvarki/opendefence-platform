@@ -50,6 +50,6 @@ export default async function globalSetup(): Promise<void> {
 
   await api.dispose();
   console.log(
-    `Invite code ${inviteCode}, products: ${products.map((p) => p.shortname).join(", ")}`,
+    `Registered products: ${products.map((p) => p.shortname).join(", ")}`,
   );
 }

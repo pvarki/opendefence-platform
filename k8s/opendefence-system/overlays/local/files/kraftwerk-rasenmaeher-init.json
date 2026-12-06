@@ -23,9 +23,9 @@
       "certcn": "mumblermapi.app-mumble.serviceaccount.identity.linkerd.cluster.local"
     },
     "cryptpad": {
-      "api": "https://rmcryptpad.localmaeher.dev.pvarki.fi/",
+      "api": "http://cryptpad.app-cryptpad.svc.cluster.local:8000/",
       "uri": "https://cryptpad.localmaeher.dev.pvarki.fi/",
-      "certcn": "rmcryptpad.localmaeher.dev.pvarki.fi"
+      "certcn": "cryptpad.app-cryptpad.serviceaccount.identity.linkerd.cluster.local"
     }
   }
 }

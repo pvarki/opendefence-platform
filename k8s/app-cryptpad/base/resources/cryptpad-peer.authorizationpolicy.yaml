@@ -1,0 +1,14 @@
+# The adapter authorizes interop requests against the product identities registered by Rasenmaeher.
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: cryptpad-peer
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: HTTPRoute
+    name: cryptpad-peer
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: MeshTLSAuthentication
+    name: cryptpad-peer
