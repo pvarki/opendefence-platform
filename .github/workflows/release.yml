@@ -48,7 +48,7 @@ jobs:
       run: |
         set -euo pipefail
         tag="${RELEASE_TAG#refs/tags/}"
-        if ! printf '%s' "$tag" | grep -Eq '^v[0-9]{4}\.[0-9]{2}\.[0-9]+$'; then
+        if ! printf '%s' "$tag" | grep -E '^v[0-9]{4}\.[0-9]{2}\.[0-9]+$' >/dev/null; then
           echo "Invalid tag schema: $tag" >&2
           exit 1
         fi
