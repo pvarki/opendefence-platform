@@ -14,7 +14,7 @@ spec:
   - tak.###ZARF_VAR_OPENDEFENCE_HOST###
   privateKey:
     algorithm: RSA
-    size: 2048
+    size: 4096
   duration: 17520h # 2 years
   usages:
   - digital signature
