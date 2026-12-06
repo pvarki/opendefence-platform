@@ -11,8 +11,8 @@ spec:
     organizations: ["PVARKI"]
     organizationalUnits: ["###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###"]
   privateKey:
-    algorithm: ECDSA
-    size: 256
+    algorithm: RSA
+    size: 4096
   duration: 43800h # 5 years
   issuerRef:
     name: external-root-issuer

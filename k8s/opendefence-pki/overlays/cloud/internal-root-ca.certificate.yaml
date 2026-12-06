@@ -11,8 +11,8 @@ spec:
     organizationalUnits: ["###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###"]
   secretName: internal-root-secret
   privateKey:
-    algorithm: ECDSA
-    size: 256
+    algorithm: RSA
+    size: 4096
     rotationPolicy: Never
   duration: 17520h # 2 years
   issuerRef:
