@@ -9,8 +9,8 @@ spec:
     kind: ClusterIssuer
     group: cert-manager.io
   privateKey:
-    algorithm: ECDSA
-    size: 256
+    algorithm: RSA
+    size: 4096
   dnsNames:
   - mtls.###ZARF_VAR_OPENDEFENCE_HOST###
   - tak-ephemeral.###ZARF_VAR_OPENDEFENCE_HOST###
