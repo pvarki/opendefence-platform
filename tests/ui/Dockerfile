@@ -28,9 +28,10 @@ RUN set -eux; \
 
 WORKDIR /workspace
 
-# An enrolled profile has one client certificate. Use it automatically on the
-# disposable local deployment, including its non-default Keycloak HTTPS port.
+# Playwright ships Chromium on Linux ARM64 and Chrome for Testing on Linux AMD64.
+# Both must select the enrolled certificate for the local deployment.
 COPY local-mtls-policy.json /etc/chromium/policies/managed/local-mtls.json
+COPY local-mtls-policy.json /etc/opt/chrome_for_testing/policies/managed/local-mtls.json
 
 COPY package.json pnpm-lock.yaml ./
 RUN corepack enable && corepack prepare pnpm@10.26.0 --activate
