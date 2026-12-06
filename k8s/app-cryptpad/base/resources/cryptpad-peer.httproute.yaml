@@ -1,0 +1,19 @@
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: cryptpad-peer
+spec:
+  parentRefs:
+  - group: policy.linkerd.io
+    kind: Server
+    name: cryptpad-rm
+  rules:
+  - matches:
+    - path:
+        type: Exact
+        value: /api/v1/healthcheck
+      method: GET
+    - path:
+        type: Exact
+        value: /api/v1/interop/authz
+      method: GET
