@@ -1,12 +1,14 @@
 # Cloud Zarf Package
 
 This package mirrors the current `task deploy:cloud` flow by rendering the same
-four cloud phase aggregators and deploying them in order with Zarf:
+six cloud phase aggregators and deploying them in order with Zarf:
 
 - `infra-phase1`
 - `infra-phase2`
+- `infra-phase3`
 - `monitoring`
 - `opendefence`
+- `opendefence-apps`
 
 The tracked package definition lives in `zarf/cloud/zarf.template.yaml`. The
 build task copies that template into `.build/zarf/cloud/zarf.yaml`, renders the
@@ -113,8 +115,10 @@ The task writes generated files to:
 
 - `.build/zarf/cloud/manifests/infra-phase1/*.yaml`
 - `.build/zarf/cloud/manifests/infra-phase2.yaml`
+- `.build/zarf/cloud/manifests/infra-phase3.yaml`
 - `.build/zarf/cloud/manifests/monitoring.yaml`
 - `.build/zarf/cloud/manifests/opendefence.yaml`
+- `.build/zarf/cloud/manifests/opendefence-apps.yaml`
 - `.build/zarf/cloud/zarf.yaml`
 - `$(git rev-parse --show-toplevel)/zarf-package-opendefence-cloud-<architecture>-<version>.tar.zst`
 
@@ -165,11 +169,14 @@ KUBECONFIG={target_k8s_context} zarf package deploy \
 
 The deploy order matches the current phased cloud workflow:
 
-1. `infra-phase1` deploys first and waits for the CNPG, cert-manager, and
-   external-secrets controllers.
+1. `infra-phase1` deploys first and waits for the CNPG, cert-manager,
+   external-secrets, and Reloader controllers.
 2. `infra-phase2` deploys next, applies the cloud `ClusterIssuer` resources, and
    waits for `trust-manager`.
-3. `monitoring` deploys Grafana, Loki, Alloy, and Prometheus into the
+3. `infra-phase3` deploys the PKI and Linkerd, and waits for the Linkerd
+   injector, identity, and destination so later pods are meshed on creation.
+4. `monitoring` deploys Grafana, Loki, Alloy, and Prometheus into the
    `monitoring` namespace.
-4. `opendefence` deploys last once the infrastructure and monitoring phases are
-   healthy.
+5. `opendefence` deploys Traefik and `opendefence-system`, and waits for the
+   `public-tls` and `mtls-tls` certificates, `rmapi`, and `keycloak`.
+6. `opendefence-apps` deploys the integrations last.

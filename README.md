@@ -137,10 +137,6 @@ Python API tests live in `tests/api/` and are managed with `uv`. Run them
 against a fresh cluster. They first run `test:setup`, which extracts required
 variables for tests.
 
-Traefik plugin unit tests live next to each plugin in
-`k8s/traefik/base/plugins/`. `task test:go` fails below
-75% coverage per plugin.
-
 Playwright UI tests live in `tests/ui/` and run in a container built from
 `tests/ui/Dockerfile`. To work on the suite itself, install its dependencies
 with `pnpm -C tests/ui install`.
@@ -148,7 +144,6 @@ with `pnpm -C tests/ui install`.
 ```bash
 task test              # Run all tests
 task test:api          # Python API tests only
-task test:go           # Traefik plugin tests only
 task test:ui           # Playwright UI tests only
 task test:api -- -k invite_code -v   # args after -- go to pytest
 task test:ui -- --project chromium   # args after -- go to playwright
@@ -180,5 +175,5 @@ devspace dev         # replace with dev container
 devspace reset pods  # restore original containers
 ```
 
-Agent contributors: see [`AGENTS.md`](AGENTS.md) for the full working
-contract under `k8s/`.
+Agent contributors: see [`AGENTS.md`](AGENTS.md), which points to
+[`k8s/AGENTS.md`](k8s/AGENTS.md) and [`tests/AGENTS.md`](tests/AGENTS.md).
