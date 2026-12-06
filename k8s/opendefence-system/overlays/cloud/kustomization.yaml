@@ -19,7 +19,7 @@ images:
   newTag: 6.5.1-24
 - name: openldap
   newName: ghcr.io/pvarki/openldap-server
-  newTag: 2.5.15-261027
+  newTag: 2.5.15-261206
 - name: rmapi
   newName: ghcr.io/pvarki/rasenmaeher-api
   newTag: 1.23.0-261206
