@@ -11,7 +11,7 @@ import pytest
 import pytest_asyncio
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509 import ocsp
 from cryptography.x509.oid import AuthorityInformationAccessOID, ExtendedKeyUsageOID, NameOID
@@ -229,13 +229,14 @@ async def test_5_ocsp_signature_valid(
     _, ocsp_resp = await _post_ocsp(session_with_testcas, _ocsp_der(leaf, issuer))
     assert ocsp_resp.response_status == ocsp.OCSPResponseStatus.SUCCESSFUL
     issuer_pubkey = issuer.public_key()
-    assert isinstance(issuer_pubkey, ec.EllipticCurvePublicKey)
+    assert isinstance(issuer_pubkey, rsa.RSAPublicKey)
     assert ocsp_resp.signature_hash_algorithm is not None
     # verify() raises InvalidSignature on mismatch
     issuer_pubkey.verify(
         ocsp_resp.signature,
         ocsp_resp.tbs_response_bytes,
-        ec.ECDSA(ocsp_resp.signature_hash_algorithm),
+        padding.PKCS1v15(),
+        ocsp_resp.signature_hash_algorithm,
     )
 
 

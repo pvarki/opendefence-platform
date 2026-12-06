@@ -284,6 +284,6 @@ def error_messages() -> dict[str, str]:
         "FIELD_REQUIRED": "Field required",
         "VALUE_MISSING": "missing",
         "BODY_INVITE_CODE": "body invite_code",
-        "FORBIDDEN": "Forbidden",
+        "CALLSIGN_ALREADY_TAKEN": "Callsign already taken",
         "CODE_ALREADY_USED": "Code already used",
     }
