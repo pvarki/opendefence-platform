@@ -1,0 +1,6 @@
+{
+  "AutoSelectCertificateForUrls": [
+    "{\"pattern\":\"https://[*.]localmaeher.dev.pvarki.fi\",\"filter\":{\"ISSUER\":{\"O\":\"PVARKI\"}}}",
+    "{\"pattern\":\"https://kc.localmaeher.dev.pvarki.fi:9443\",\"filter\":{\"ISSUER\":{\"O\":\"PVARKI\"}}}"
+  ]
+}

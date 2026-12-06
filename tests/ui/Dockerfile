@@ -11,6 +11,7 @@ RUN set -eux; \
         fonts-noto-core \
         fonts-noto-color-emoji \
         fonts-dejavu-core \
+        libnss3-tools \
         curl \
         unzip \
         ca-certificates; \
@@ -26,6 +27,10 @@ RUN set -eux; \
     fc-cache -f
 
 WORKDIR /workspace
+
+# An enrolled profile has one client certificate. Use it automatically on the
+# disposable local deployment, including its non-default Keycloak HTTPS port.
+COPY local-mtls-policy.json /etc/chromium/policies/managed/local-mtls.json
 
 COPY package.json pnpm-lock.yaml ./
 RUN corepack enable && corepack prepare pnpm@10.26.0 --activate

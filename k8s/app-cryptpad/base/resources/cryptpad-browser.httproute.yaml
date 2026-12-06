@@ -1,0 +1,17 @@
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: cryptpad-browser
+spec:
+  parentRefs:
+  - group: policy.linkerd.io
+    kind: Server
+    name: cryptpad-http
+  - group: policy.linkerd.io
+    kind: Server
+    name: cryptpad-ui
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
