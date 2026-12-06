@@ -50,22 +50,36 @@ async function openDrive(
   data: ProductData,
 ): Promise<Page> {
   const guide = await context.newPage();
+  await guide.goto("chrome://policy", { waitUntil: "domcontentloaded" });
+  await expect(
+    guide.getByText("AutoSelectCertificateForUrls", { exact: true }),
+    "The native browser must load its client-certificate selection policy before opening the Deploy App",
+  ).toBeVisible({ timeout: 5_000 });
   await setLanguage(guide, "en");
   await suppressWalkthroughDialogs(guide);
   await gotoMtls(guide, "/product/cryptpad");
   const open = guide.getByRole("link", { name: /Open CryptPad/ });
   await expect(open).toHaveAttribute("href", data.url);
-  const [drive] = await Promise.all([
-    guide.waitForEvent("popup"),
-    context.waitForEvent("request", (req) => {
-      const url = new URL(req.url());
-      return (
-        url.origin === new URL(data.oidc_issuer).origin &&
-        url.pathname.endsWith("/protocol/openid-connect/auth")
-      );
-    }),
-    open.click(),
-  ]);
+
+  const drive =
+    await test.step("Open CryptPad and verify its redirect to the platform Keycloak", async () => {
+      const [popup] = await Promise.all([
+        guide.waitForEvent("popup"),
+        context.waitForEvent("request", {
+          predicate: (req) => {
+            const url = new URL(req.url());
+            return (
+              url.origin === new URL(data.oidc_issuer).origin &&
+              url.pathname.endsWith("/protocol/openid-connect/auth")
+            );
+          },
+          timeout: 60_000,
+        }),
+        open.click(),
+      ]);
+      return popup;
+    });
+
   const confirm = drive.locator("#kc-x509-login-info #kc-login");
   await drive.addLocatorHandler(confirm, () => confirm.click());
   const quota = drive
