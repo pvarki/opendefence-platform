@@ -40,12 +40,6 @@ spec:
         # Clients all use plaintext 1389; Linkerd mTLS covers the hop.
         - name: LDAP_ENABLE_TLS
           value: "no"
-        readinessProbe:
-          exec:
-            command:
-            - /opt/bitnami/scripts/openldap/healthcheck.sh
-          periodSeconds: 5
-          timeoutSeconds: 5
         lifecycle:
           postStart:
             exec:
