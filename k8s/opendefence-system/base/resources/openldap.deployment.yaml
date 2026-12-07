@@ -67,6 +67,18 @@ spec:
                 exec ldapadd -H ldap://localhost:1389 \
                   -D cn=admin,dc=example,dc=org -w "$LDAP_ADMIN_PASSWORD" \
                   -f /ldif/init.ldif
+        # Admin bind + base tree: slapd answers on the port even when its first boot init failed
+        readinessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - |
+              ldapsearch -H ldap://localhost:1389 \
+                -D "cn=admin,dc=example,dc=org" -w "$LDAP_ADMIN_PASSWORD" \
+                -b "dc=example,dc=org" -s base "(objectclass=*)" dn
+          periodSeconds: 10
+          timeoutSeconds: 5
         volumeMounts:
         - name: openldap-data
           mountPath: /bitnami/openldap
