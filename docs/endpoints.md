@@ -22,7 +22,7 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 | `kc.<domain>`         | Keycloak (on 9443) |
 | `matrix.<domain>`     | Matrix integration API |
 | `synapse.<domain>`    | Synapse homeserver |
-| `mas.<domain>`        | Matrix Authentication Service |
+| `mas.<domain>`        | Matrix Authentication Service; `/authorize` returns the sign-in handoff page (from the RASENMAEHER UI image) unless the request has the `od_skip_handoff` cookie |
 | `matrix-rtc.<domain>` | Element Call (LiveKit) |
 | `grafana.<domain>`    | Grafana |
 
