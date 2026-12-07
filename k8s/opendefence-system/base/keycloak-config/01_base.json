@@ -2146,6 +2146,7 @@
   "internationalizationEnabled": false,
   "keycloakVersion": "24.0.5",
   "localizationTexts": {},
+  "loginTheme": "opendefence",
   "loginWithEmailAllowed": false,
   "maxDeltaTimeSeconds": 43200,
   "maxFailureWaitSeconds": 900,

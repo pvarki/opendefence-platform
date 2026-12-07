@@ -19,7 +19,7 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 | `cryptpad.<domain>`         | CryptPad app |
 | `sandbox.cryptpad.<domain>` | CryptPad sandbox |
 | `rmcryptpad.<domain>`       | CryptPad integration API / OIDC issuer |
-| `kc.<domain>`         | Keycloak (on 9443) |
+| `kc.<domain>`         | Keycloak (on 9443); the password form shows the sign-in handoff link (login theme `opendefence`), except for the MAS client |
 | `matrix.<domain>`     | Matrix integration API |
 | `synapse.<domain>`    | Synapse homeserver |
 | `mas.<domain>`        | Matrix Authentication Service; `/authorize` returns the sign-in handoff page (from the RASENMAEHER UI image) unless the request has the `od_skip_handoff` cookie |
