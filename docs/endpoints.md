@@ -5,7 +5,7 @@ used via the Zarf variable `###ZARF_VAR_OPENDEFENCE_HOST###` in the k8s manifest
 
 ## Domains
 
-Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own TLS on 9443) and `mumble`. Names but `mumble` are SANs of one of two certificates: `mtls-tls` for the hosts that request a client certificate on 443 (`mtls`, `bl`, `mtx`, `tak`, `tak-ephemeral`, `cryptpad`, `sandbox.cryptpad`, `rmcryptpad`, `matrix`), `public-tls` for the rest.
+Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own TLS on 9443) and `mumble`. Names but `mumble` are SANs of one of two certificates: `mtls-tls` for the hosts that request a client certificate on 443 (`mtls`, `bl`, `mtx`, `tak`, `tak-ephemeral`, `rmcryptpad`, `matrix`), `public-tls` for the rest.
 
 | FQDN | Usage |
 |------|-------|
@@ -16,9 +16,9 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 | `mumble.<domain>`     | Voice: Murmur on TCP 64738 with its own deployment-CA certificate |
 | `tak.<domain>`        | TAK integration API / Admin UI |
 | `tak-ephemeral.<domain>`    | TAK ephemeral API |
-| `cryptpad.<domain>`         | CryptPad app |
-| `sandbox.cryptpad.<domain>` | CryptPad sandbox |
-| `rmcryptpad.<domain>`       | CryptPad integration API / OIDC issuer |
+| `cryptpad.<domain>`         | CryptPad app; no client certificate, sign-in through `rmcryptpad` |
+| `sandbox.cryptpad.<domain>` | CryptPad sandbox; no client certificate |
+| `rmcryptpad.<domain>`       | CryptPad integration API / OIDC issuer; `/oidc/authorize` returns the sign-in handoff page unless the request has the `od_skip_handoff` cookie; all other requests need a valid client certificate |
 | `kc.<domain>`         | Keycloak (on 9443); the password form shows the sign-in handoff link (login theme `opendefence`), except for the MAS client |
 | `matrix.<domain>`     | Matrix integration API |
 | `synapse.<domain>`    | Synapse homeserver |

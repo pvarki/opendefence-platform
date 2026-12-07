@@ -17,6 +17,8 @@ spec:
   - kc.localmaeher.dev.pvarki.fi
   - synapse.localmaeher.dev.pvarki.fi
   - mas.localmaeher.dev.pvarki.fi
+  - cryptpad.localmaeher.dev.pvarki.fi
+  - sandbox.cryptpad.localmaeher.dev.pvarki.fi
   - matrix-rtc.localmaeher.dev.pvarki.fi
   - grafana.localmaeher.dev.pvarki.fi
   - rmui.localhost

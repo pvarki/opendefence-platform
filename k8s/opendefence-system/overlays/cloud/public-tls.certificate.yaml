@@ -16,5 +16,7 @@ spec:
   - kc.###ZARF_VAR_OPENDEFENCE_HOST###
   - synapse.###ZARF_VAR_OPENDEFENCE_HOST###
   - mas.###ZARF_VAR_OPENDEFENCE_HOST###
+  - cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
   - matrix-rtc.###ZARF_VAR_OPENDEFENCE_HOST###
   - grafana.###ZARF_VAR_OPENDEFENCE_HOST###

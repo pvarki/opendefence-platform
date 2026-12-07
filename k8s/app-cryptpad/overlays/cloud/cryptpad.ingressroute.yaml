@@ -18,6 +18,18 @@ spec:
   entryPoints:
   - websecure
   routes:
+  # A sign-in from a browser starts at the authorize URL. A browser with no skip cookie gets the
+  # handoff page, which can give the sign-in to the OpenDefence app. The app and a browser that
+  # selected "Continue in this browser" have the cookie. The certificate is still required below.
+  - match: Host(`rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###`) && Path(`/oidc/authorize`) && !HeaderRegexp(`Cookie`, `(^|; *)od_skip_handoff=1(;|$)`)
+    kind: Rule
+    priority: 200
+    middlewares:
+    - name: signin-handoff-page
+    services:
+    - name: rmui
+      namespace: opendefence-system
+      port: 80
   - match: Host(`rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###`)
     kind: Rule
     priority: 100
@@ -30,10 +42,22 @@ spec:
     services:
     - name: cryptpad
       port: cryptpadrmapi
+  # Optional so that a browser without the certificate gets the handoff page. The middleware chain
+  # above answers 403 to every other request without a valid certificate.
   tls:
     options:
-      name: mtls-strict
+      name: mtls-optional
       namespace: opendefence-system
+---
+# The web UI image has the handoff page.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: signin-handoff-page
+  namespace: app-cryptpad
+spec:
+  replacePath:
+    path: /od-handoff.html
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -47,25 +71,16 @@ spec:
   - match: Host(`cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/cryptpad_websocket`)
     kind: Rule
     priority: 120
-    middlewares:
-    - name: mtls-chain-with-legacy
-      namespace: traefik-system
     services:
     - name: cryptpad
       port: ws
   - match: Host(`cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###`)
     kind: Rule
     priority: 100
-    middlewares:
-    - name: mtls-chain-with-legacy
-      namespace: traefik-system
     services:
     - name: cryptpad
       port: http
-  tls:
-    options:
-      name: mtls-strict
-      namespace: opendefence-system
+  tls: {}
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -78,16 +93,10 @@ spec:
   routes:
   - match: Host(`sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###`)
     kind: Rule
-    middlewares:
-    - name: mtls-chain-with-legacy
-      namespace: traefik-system
     services:
     - name: cryptpad
       port: http
-  tls:
-    options:
-      name: mtls-strict
-      namespace: opendefence-system
+  tls: {}
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute

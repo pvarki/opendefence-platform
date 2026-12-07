@@ -15,8 +15,6 @@ spec:
   - mtls.###ZARF_VAR_OPENDEFENCE_HOST###
   - tak-ephemeral.###ZARF_VAR_OPENDEFENCE_HOST###
   - bl.###ZARF_VAR_OPENDEFENCE_HOST###
-  - cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
-  - sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
   - rmcryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
   - matrix.###ZARF_VAR_OPENDEFENCE_HOST###
   - mtx.###ZARF_VAR_OPENDEFENCE_HOST###
