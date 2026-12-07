@@ -80,7 +80,11 @@ spec:
     services:
     - name: cryptpad
       port: http
-  tls: {}
+  # zarf sends an empty tls as null, which the CRD refuses; the default store means the same
+  tls:
+    store:
+      name: default
+      namespace: opendefence-system
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -96,7 +100,11 @@ spec:
     services:
     - name: cryptpad
       port: http
-  tls: {}
+  # zarf sends an empty tls as null, which the CRD refuses; the default store means the same
+  tls:
+    store:
+      name: default
+      namespace: opendefence-system
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
