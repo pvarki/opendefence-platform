@@ -13,7 +13,7 @@ images:
   newTag: 2025.9.4-261027
 - name: cryptpad-rmapi-image
   newName: ghcr.io/pvarki/cryptpad-integration
-  newTag: 1.1.0-261027
+  newTag: 1.1.2-261208-pr21
 - name: cryptpad-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
   newTag: 1.31.7-alpine-slim
