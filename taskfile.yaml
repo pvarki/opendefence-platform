@@ -94,6 +94,23 @@ tasks:
       kubectl -n opendefence-system exec deploy/rmapi -c rmapi -- \
         base64 -w0 "/app/$UI_CALLSIGN.pfx" | base64 -d > "tests/ui/testcerts/$UI_CALLSIGN.pfx"
 
+      # Products: wait until RMAPI reports each of them healthy. A test that
+      # uses a product that still starts fails for no good reason. Enrollment
+      # tests need the products too, because RMAPI sends each new user to them.
+      API="${RM_API_BASE:-https://localmaeher.dev.pvarki.fi/api}"
+      for attempt in $(seq 1 60); do
+        health="$(curl -sS --max-time 10 --cacert tests/api/testcas/opendefence-ca.pem "$API/v1/healthcheck/services" || true)"
+        if echo "$health" | grep -Eq '"all_ok": ?true'; then
+          echo "products healthy: $health"
+          break
+        fi
+        if [ "$attempt" -eq 60 ]; then
+          echo "products not healthy after 60 attempts: $health" >&2
+          exit 1
+        fi
+        sleep 5
+      done
+
   test:api:
     desc: "Run the Python API tests against the local cluster"
     dir: tests/api
