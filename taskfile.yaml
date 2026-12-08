@@ -125,7 +125,8 @@ tasks:
       kubectl -n opendefence-system logs deploy/rmapi -c rmapi --tail=-1 | grep -E '\[[0-9]+\] \[(INFO|WARNING|ERROR|CRITICAL)\]' | tail -80 || true
       for target in traefik-system/traefik opendefence-system/rmapi opendefence-system/rmui; do
         echo "--- linkerd-proxy of $target"
-        kubectl -n "${target%/*}" logs "deploy/${target#*/}" -c linkerd-proxy --tail=-1 | grep -v ' INFO ' | tail -60 || true
+        kubectl -n "${target%/*}" logs "deploy/${target#*/}" -c linkerd-proxy --tail=-1 | grep -iE 'WARN|ERROR|failed' | sed -E 's/^(.{400}).*/\1/' > /tmp/l5d.log || true
+        echo "$(wc -l < /tmp/l5d.log) lines"; cut -d' ' -f2- /tmp/l5d.log | sed -E 's/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]+/ADDR/g' | sort | uniq -c | sort -rn | head -25; tail -40 /tmp/l5d.log
       done
       docker exec {{.KIND_CLUSTER_NAME}}-control-plane dmesg | grep -iE 'out of memory|oom-kill' | tail -20 || true
       exit ${rc:-0}
