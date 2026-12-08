@@ -330,19 +330,19 @@ tasks:
       --output "{{.ZARF_PACKAGE_OUTPUT_DIR}}"
 
   version:show:
-    desc: Print the current CalVer version
+    desc: Print the current CalVer version (the latest vYYYY.MM.patch tag)
     cmds:
-    - bump-my-version show current_version
+    - scripts/calver.sh current
 
   version:preview:
     desc: Preview the next CalVer version (patch bump) without changing anything
     cmds:
-    - bump-my-version show --increment patch new_version
+    - scripts/calver.sh next
 
   version:next-from:
     desc: "Compute next CalVer from an explicit version (usage: task version:next-from -- 2026.06.3)"
     cmds:
-    - bump-my-version show --current-version "{{.CLI_ARGS}}" --increment patch new_version
+    - scripts/calver.sh next "{{.CLI_ARGS}}"
 
   zarf:package:cloud:meta:
     desc: Print cloud package metadata as KEY=value lines for CI

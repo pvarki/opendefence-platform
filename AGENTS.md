@@ -45,9 +45,9 @@ cluster, waits for the app namespaces, and runs `task test:api` and `task test:u
 
 Every push to `main` is a release. `tag.yml` tags the next CalVer `vYYYY.MM.patch`,
 then dispatches `release.yml` on that tag, which builds, signs and publishes the online
-and offline Zarf packages to GHCR. Versions come from tags alone: the version in
-`.bumpversion.toml` and `metadata.version` in `zarf/cloud/zarf.template.yaml`
-stay as they are.
+and offline Zarf packages to GHCR. Versions come from tags alone
+(`scripts/calver.sh`): `metadata.version` in `zarf/cloud/zarf.template.yaml`
+stays as it is.
 
 ## Keeping docs in sync
 

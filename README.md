@@ -117,9 +117,7 @@ uses.
 
 ## Versioning and releases
 
-Releases use CalVer `YYYY.MM.patch` (e.g. `2026.06.1`), managed by
-[bump-my-version](https://github.com/callowayproject/bump-my-version)
-(see [`.bumpversion.toml`](.bumpversion.toml)). Tags drive the releases:
+Releases use CalVer `YYYY.MM.patch` (e.g. `2026.06.1`). Tags drive the releases:
 
 - A push to `main` auto-creates a `vYYYY.MM.patch` git tag
   ([`.github/workflows/tag.yml`](.github/workflows/tag.yml)).
@@ -143,7 +141,7 @@ identity pattern.
 Inspect versions locally:
 
 ```bash
-task version:show       # current version
+task version:show       # current version (latest release tag)
 task version:preview    # next version (patch bump for today)
 ```
 

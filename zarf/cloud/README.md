@@ -45,13 +45,14 @@ registries.
 ## Versioning
 
 Releases use CalVer in the form `YYYY.MM.patch` (zero-padded month,
-e.g. `2026.06.1`). [bump-my-version](https://github.com/callowayproject/bump-my-version)
-owns the version math, configured in [`.bumpversion.toml`](../../.bumpversion.toml).
+e.g. `2026.06.1`). The version is the latest `vYYYY.MM.patch` git tag, and
+[`scripts/calver.sh`](../../scripts/calver.sh) computes the next one: a patch bump
+within the current UTC month, `YYYY.MM.0` in a new month.
 
 Preview or compute versions locally:
 
 ```bash
-task version:show                     # current configured version
+task version:show                     # current version (latest release tag)
 task version:preview                  # next version (patch bump for today)
 task version:next-from -- 2026.06.3  # next version from an explicit value
 ```
