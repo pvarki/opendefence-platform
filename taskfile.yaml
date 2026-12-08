@@ -54,13 +54,16 @@ tasks:
       exit $status
 
   test:
-    desc: Run all test suites
-    cmds:
-    - task: test:api
-    - task: test:ui
+    desc: Run all test suites at the same time
+    # The suites have their own admin users, so they can use the cluster together.
+    deps:
+    - test:api
+    - test:ui
 
   test:setup:
     desc: Fetch the test CA, signing key and UI client certificate from the local cluster and seed the test users
+    # Each suite asks for the setup. It must not write the files again while the other suite reads them.
+    run: once
     preconditions:
     - sh: kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
       msg: "test:setup only runs against the local kind cluster ({{.KIND_CLUSTER_NAME}})"
@@ -101,15 +104,20 @@ tasks:
     - task: test:setup
     - uv run pytest {{.CLI_ARGS}}
 
+  test:ui:image:
+    desc: Build the image that runs the Playwright UI tests
+    cmds:
+    - docker build -t opendefence-platform-ui-tests tests/ui
+
   test:ui:
     desc: "Run the Playwright UI tests against the local cluster"
     deps:
     - test:setup
+    - test:ui:image
     preconditions:
     - sh: kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
       msg: "test:ui only runs against the local kind cluster ({{.KIND_CLUSTER_NAME}})"
     cmds:
-    - docker build -t opendefence-platform-ui-tests tests/ui
     - mkdir -p tests/ui/results
     - |
       docker run --rm --network host --ipc=host \
