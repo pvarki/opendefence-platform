@@ -40,6 +40,17 @@ jobs:
     needs: [lint, ui-test-image]
     runs-on: arc-runner-set
     timeout-minutes: 30
+    # Each run starts a whole cluster, and the runner nodes need time to scale up. So at most two
+    # of these jobs run at the same time in this repository: one for pull requests with an even
+    # number and one for those with an odd number. The others wait in a queue. Without
+    # `queue: max` a waiting job is cancelled when the next one arrives.
+    concurrency:
+      group: >-
+        kind-cluster-${{
+        endsWith(github.event.pull_request.number, '0') || endsWith(github.event.pull_request.number, '2') ||
+        endsWith(github.event.pull_request.number, '4') || endsWith(github.event.pull_request.number, '6') ||
+        endsWith(github.event.pull_request.number, '8') }}
+      queue: max
     permissions:
       contents: read
       checks: write
