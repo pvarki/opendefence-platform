@@ -4,6 +4,7 @@ self-hosted-runner:
   labels:
   - arc-runner-set
   - arc-runner-heavy
+  - arc-runner-superheavy
 paths:
   .github/workflows/**/*.yml:
     ignore:
