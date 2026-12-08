@@ -32,7 +32,7 @@ spec:
       port: cryptpadrmapi
   tls:
     options:
-      name: mtls-strict
+      name: mtls-optional
       namespace: opendefence-system
 ---
 apiVersion: traefik.io/v1alpha1
@@ -64,7 +64,7 @@ spec:
       port: http
   tls:
     options:
-      name: mtls-strict
+      name: mtls-optional
       namespace: opendefence-system
 ---
 apiVersion: traefik.io/v1alpha1
@@ -86,7 +86,7 @@ spec:
       port: http
   tls:
     options:
-      name: mtls-strict
+      name: mtls-optional
       namespace: opendefence-system
 ---
 apiVersion: traefik.io/v1alpha1

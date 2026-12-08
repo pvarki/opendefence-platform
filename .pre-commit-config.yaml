@@ -112,6 +112,17 @@ repos:
     files: ^tests/api/
     stages: [pre-commit]
 
+# Traefik routes that use a client certificate
+- repo: local
+  hooks:
+  - id: ingress-mtls
+    name: client certificate routes (k8s)
+    entry: uv run --with pyyaml python tests/policy/check_ingress_mtls.py
+    language: system
+    pass_filenames: false
+    files: ^(k8s/|tests/policy/)
+    stages: [pre-commit]
+
 # Playwright UI tests
 - repo: local
   hooks:
