@@ -38,7 +38,7 @@ jobs:
   tests:
     name: Tests
     needs: [lint, ui-test-image]
-    runs-on: arc-runner-set
+    runs-on: arc-runner-heavy
     timeout-minutes: 30
     # Each run starts a whole cluster. Two of them at the same time do not get enough resources
     # on the runner nodes: the TAK product became unavailable in both and the tests failed. So
