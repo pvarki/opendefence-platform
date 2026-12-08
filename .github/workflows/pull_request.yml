@@ -1,6 +1,11 @@
 on:
   pull_request:
 
+# A new push to a pull request makes the run of the old commit useless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     name: Lint
