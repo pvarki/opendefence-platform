@@ -31,9 +31,8 @@ COPY package.json pnpm-lock.yaml ./
 RUN corepack enable && corepack prepare pnpm@10.26.0 --activate
 RUN pnpm install --frozen-lockfile
 
-COPY . /workspace
-
-RUN mkdir -p results && chmod 777 results
+# The tests are not in the image. `task test:ui` mounts them at /workspace, so a
+# change of a test needs no new image.
 
 ENTRYPOINT ["/workspace/node_modules/.bin/playwright", "test", \
             "--config", "/workspace/playwright.config.ts"]
