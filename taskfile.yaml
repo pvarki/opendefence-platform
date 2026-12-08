@@ -117,7 +117,18 @@ tasks:
         -v "$PWD/tests/ui/testcerts:/workspace/testcerts:ro" \
         -v "$PWD/tests/ui/results:/workspace/results" \
         -e RM_BASE_URL -e SCREENSHOTS -e CI \
-        opendefence-platform-ui-tests {{.CLI_ARGS}}
+        opendefence-platform-ui-tests {{.CLI_ARGS}} || rc=$?
+      # TEMPORARY diagnostics for the 502/500 answers on the mtls host; revert before merge.
+      nproc || true; free -m || true
+      kubectl describe node | sed -n '/Allocated resources/,/Events/p'
+      kubectl -n opendefence-system exec deploy/rmapi -c rmapi -- ps -eo pid,etimes,rss,args || true
+      kubectl -n opendefence-system logs deploy/rmapi -c rmapi --tail=-1 | grep -E '\[[0-9]+\] \[(INFO|WARNING|ERROR|CRITICAL)\]' | tail -80 || true
+      for target in traefik-system/traefik opendefence-system/rmapi opendefence-system/rmui; do
+        echo "--- linkerd-proxy of $target"
+        kubectl -n "${target%/*}" logs "deploy/${target#*/}" -c linkerd-proxy --tail=-1 | grep -v ' INFO ' | tail -60 || true
+      done
+      docker exec {{.KIND_CLUSTER_NAME}}-control-plane dmesg | grep -iE 'out of memory|oom-kill' | tail -20 || true
+      exit ${rc:-0}
 
   up:
     desc: Create kind cluster and deploy all resources
