@@ -18,7 +18,7 @@ spec:
       port: takrmapi
   tls:
     options:
-      name: mtls-strict
+      name: mtls-optional
       namespace: opendefence-system
 ---
 apiVersion: traefik.io/v1alpha1

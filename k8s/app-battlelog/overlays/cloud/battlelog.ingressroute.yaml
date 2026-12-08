@@ -17,5 +17,5 @@ spec:
       port: 80
   tls:
     options:
-      name: mtls-strict
+      name: mtls-optional
       namespace: opendefence-system
