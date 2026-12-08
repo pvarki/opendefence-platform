@@ -68,10 +68,16 @@ spec:
         ports:
         - containerPort: 3000
           name: http
+        env:
+        - name: CRYPTPAD_CONFIG
+          value: /etc/cryptpad/config.js
         envFrom:
         - configMapRef:
             name: cryptpad-config
         volumeMounts:
+        - name: server-config
+          mountPath: /etc/cryptpad
+          readOnly: true
         - name: kraftwerk-init
           mountPath: /pvarki
           readOnly: true
@@ -236,6 +242,9 @@ spec:
             cpu: "500m"
             memory: "500Mi"
       volumes:
+      - name: server-config
+        configMap:
+          name: cryptpad-server-config
       - name: ui-files
         emptyDir: {}
       - name: customize
