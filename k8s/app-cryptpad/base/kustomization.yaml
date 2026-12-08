@@ -20,3 +20,8 @@ resources:
 - resources/cryptpad-peer.httproute.yaml
 - resources/cryptpad-peer.meshtlsauthentication.yaml
 - resources/cryptpad-peer.authorizationpolicy.yaml
+
+configMapGenerator:
+- name: cryptpad-server-config
+  files:
+  - files/config.js
