@@ -23,6 +23,10 @@ vars:
     sh: yq -r '.metadata.version' "{{.ZARF_CLOUD_TEMPLATE}}"
   ZARF_PACKAGE_FILENAME: zarf-package-{{.ZARF_PACKAGE_NAME}}-{{.ZARF_ARCHITECTURE}}-{{.ZARF_PACKAGE_VERSION}}.tar.zst
   ZARF_OCI_TAG: "{{.ZARF_PACKAGE_VERSION}}-{{.ZARF_ARCHITECTURE}}"
+  # The image that runs the Playwright UI tests. It has the browsers, the fonts and the test
+  # dependencies, not the tests. The tag changes only when a file that makes the image changes.
+  UI_TEST_IMAGE:
+    sh: echo "ghcr.io/pvarki/opendefence-platform-ui-tests:$(cat tests/ui/Dockerfile tests/ui/pnpm-lock.yaml tests/ui/*.json | git hash-object --stdin | cut -c1-16)"
 
 tasks:
 
@@ -122,9 +126,28 @@ tasks:
     - uv run pytest {{.CLI_ARGS}}
 
   test:ui:image:
-    desc: Build the image that runs the Playwright UI tests
+    desc: Get the image that runs the Playwright UI tests (use the local one, pull it, or build it)
     cmds:
-    - docker build -t opendefence-platform-ui-tests tests/ui
+    - |
+      docker image inspect "{{.UI_TEST_IMAGE}}" >/dev/null 2>&1 && exit 0
+      # Ask for the platform of the Docker engine, so an image for another platform is not used.
+      platform="$(docker version -f {{`'{{.Server.Os}}/{{.Server.Arch}}'`}})"
+      docker pull -q --platform "$platform" "{{.UI_TEST_IMAGE}}" \
+        || docker build --load -t "{{.UI_TEST_IMAGE}}" tests/ui
+
+  test:ui:image:publish:
+    desc: Build and push the UI test image when the registry does not have it (CI)
+    cmds:
+    - |
+      # An image that a developer computer pushes can be for another platform than the CI runners.
+      test "${CI:-}" = true || { echo "test:ui:image:publish is for CI only" >&2; exit 1; }
+      if docker manifest inspect "{{.UI_TEST_IMAGE}}" >/dev/null 2>&1; then
+        echo "{{.UI_TEST_IMAGE}} is in the registry, no build"
+        exit 0
+      fi
+      docker build --load -t "{{.UI_TEST_IMAGE}}" tests/ui
+      # A pull request from a fork cannot push. The test job then builds the image itself.
+      docker push "{{.UI_TEST_IMAGE}}" || echo "::warning::could not push {{.UI_TEST_IMAGE}}"
 
   test:ui:
     desc: "Run the Playwright UI tests against the local cluster"
@@ -135,14 +158,18 @@ tasks:
     - sh: kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
       msg: "test:ui only runs against the local kind cluster ({{.KIND_CLUSTER_NAME}})"
     cmds:
-    - mkdir -p tests/ui/results
+    # node_modules is the mount point for the dependencies of the image.
+    - mkdir -p tests/ui/results tests/ui/node_modules
     - |
+      # The tests are a read-only mount. The second mount keeps the dependencies of the image
+      # in view, and not a node_modules directory of the host.
       docker run --rm --network host --ipc=host \
         -u "$(id -u):$(id -g)" -e HOME=/tmp \
-        -v "$PWD/tests/ui/testcerts:/workspace/testcerts:ro" \
+        -v "$PWD/tests/ui:/workspace:ro" \
+        -v /workspace/node_modules \
         -v "$PWD/tests/ui/results:/workspace/results" \
         -e RM_BASE_URL -e SCREENSHOTS -e CI \
-        opendefence-platform-ui-tests {{.CLI_ARGS}}
+        "{{.UI_TEST_IMAGE}}" {{.CLI_ARGS}}
 
   up:
     desc: Create kind cluster and deploy all resources
