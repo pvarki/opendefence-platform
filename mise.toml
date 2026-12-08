@@ -10,11 +10,7 @@ kustomize = "5.8.1"
 uv = "0.11"
 yq = "4.53.2"
 zarf = "0.77.0"
-"pipx:bump-my-version" = "1"
 gh = "2"
 linkerd = "stable-2.14.10"
 go = "1"
 go-junit-report = "2"
-
-[settings.pipx]
-uvx = true
