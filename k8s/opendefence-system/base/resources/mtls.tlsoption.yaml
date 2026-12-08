@@ -1,3 +1,9 @@
+# The one TLS option for the hosts of the certificate `mtls-tls`. It asks for a
+# client certificate and checks one that the client gives. The middleware chain
+# `mtls-chain` on each route refuses a request without a valid certificate.
+# Do not add a second option for some of these hosts: a browser can use one
+# HTTP/2 connection for all hosts of a certificate, and Traefik answers 421 when
+# the TLS options of the two hosts are different.
 apiVersion: traefik.io/v1alpha1
 kind: TLSOption
 metadata:
@@ -8,14 +14,3 @@ spec:
     secretNames:
     - external-ca-bundle
     clientAuthType: VerifyClientCertIfGiven
----
-apiVersion: traefik.io/v1alpha1
-kind: TLSOption
-metadata:
-  name: mtls-strict
-  namespace: opendefence-system
-spec:
-  clientAuth:
-    secretNames:
-    - external-ca-bundle
-    clientAuthType: RequireAndVerifyClientCert
