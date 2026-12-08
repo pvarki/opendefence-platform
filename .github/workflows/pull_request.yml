@@ -40,12 +40,17 @@ jobs:
     needs: [lint, ui-test-image]
     runs-on: arc-runner-superheavy
     timeout-minutes: 30
-    # Each run starts a whole cluster. Two of them at the same time do not get enough resources
-    # on the runner nodes: the TAK product became unavailable in both and the tests failed. So
-    # only one of these jobs runs at a time in this repository, and the others wait in a queue.
-    # Without `queue: max` a waiting job is cancelled when the next one arrives.
+    # Each run starts a whole cluster on a runner node of its own, and the node pool of these
+    # runners has three nodes at most. So at most two of these jobs run at the same time in this
+    # repository: one for pull requests with an even number and one for those with an odd number.
+    # That leaves one node for other repositories. The other jobs wait in a queue. Without
+    # `queue: max` a waiting job is cancelled when the next one arrives.
     concurrency:
-      group: kind-cluster
+      group: >-
+        kind-cluster-${{
+        endsWith(github.event.pull_request.number, '0') || endsWith(github.event.pull_request.number, '2') ||
+        endsWith(github.event.pull_request.number, '4') || endsWith(github.event.pull_request.number, '6') ||
+        endsWith(github.event.pull_request.number, '8') }}
       queue: max
     permissions:
       contents: read
