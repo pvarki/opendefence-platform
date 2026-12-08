@@ -1,6 +1,7 @@
 # Auto-creates a CalVer (YYYY.MM.patch) git tag on every push to main.
-# The tag push triggers the release workflow; no version bump commits are created
-# and no commit-message conventions are required.
+# It then dispatches the release workflow for that tag: a tag pushed with
+# GITHUB_TOKEN does not trigger other workflows, but a workflow_dispatch does.
+# No version bump commits are created and no commit-message conventions are required.
 name: Auto tag CalVer
 
 on:
@@ -9,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: zarf-auto-tag
@@ -27,7 +29,9 @@ jobs:
         install_args: uv pipx:bump-my-version
         cache: false
 
-    - name: Compute next CalVer and push tag
+    - name: Compute next CalVer, push tag and dispatch release
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
 
@@ -50,3 +54,7 @@ jobs:
         echo "Creating tag $new_tag (from current version $current_version)"
         git tag "$new_tag"
         git push origin "$new_tag"
+
+        # Run on the tag ref so the release uses the tagged workflow file and
+        # its per-tag concurrency group.
+        gh workflow run release.yml --ref "$new_tag" -f tag="$new_tag"

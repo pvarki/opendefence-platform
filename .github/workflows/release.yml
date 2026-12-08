@@ -1,5 +1,6 @@
 # Builds and publishes OpenDefence cloud Zarf packages to GHCR from CalVer tags.
-# Triggered by tags shaped like vYYYY.MM.patch (created by tag.yml on main).
+# Dispatched by tag.yml for each vYYYY.MM.patch tag it creates on main; a tag
+# pushed by hand triggers it directly.
 # Uses GITHUB_TOKEN for GHCR login; if private image pulls fail during the offline
 # build, add a GHCR_PAT secret and use it for docker/login-action instead.
 # Packages are keyless-signed with zarf using the GitHub Actions OIDC token.

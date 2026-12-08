@@ -123,7 +123,7 @@ Releases use CalVer `YYYY.MM.patch` (e.g. `2026.06.1`), managed by
 
 - A push to `main` auto-creates a `vYYYY.MM.patch` git tag
   ([`.github/workflows/tag.yml`](.github/workflows/tag.yml)).
-- The tag triggers the release workflow
+- The same workflow then dispatches the release workflow
   ([`.github/workflows/release.yml`](.github/workflows/release.yml)), which builds
   the cloud package and publishes signed online and offline OCI artifacts
   to GHCR. No version bump commits are created.
