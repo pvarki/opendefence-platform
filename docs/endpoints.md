@@ -9,7 +9,7 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 
 | FQDN | Usage |
 |------|-------|
-| `<domain>`            | RASENMAEHER UI + API, matrix `.well-known` |
+| `<domain>`            | RASENMAEHER UI + API, matrix `.well-known`; under `/cryptpad_websocket`: the CryptPad WebSocket (see below) |
 | `mtls.<domain>`       | mTLS UI/API; under `/ui/mumble`: voice UI remote, admin API, voice tickets and the browser voice WebSocket (voice-gateway) |
 | `bl.<domain>`         | Battlelog integration |
 | `mtx.<domain>`        | MediaMTX integration API |
@@ -25,6 +25,10 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 | `mas.<domain>`        | Matrix Authentication Service; `/authorize` returns the sign-in handoff page (from the RASENMAEHER UI image) unless the request has the `od_skip_handoff` cookie |
 | `matrix-rtc.<domain>` | Element Call (LiveKit) |
 | `grafana.<domain>`    | Grafana |
+
+### CryptPad WebSocket
+
+WebKitGTK (Linux desktop app) cannot answer a client certificate request on a WebSocket, so CryptPad opens its WebSocket at `wss://<domain>/cryptpad_websocket` (`CRYPTPAD_WEBSOCKET_URL`), on `public-tls` without a certificate request. Every request to `cryptpad.<domain>/api/config` that passes `mtls-chain` also passes the middleware `cryptpad-ws-ticket`, which has rmapi (`/api/v1/internal/cryptpad-ws/ticket`) set the cookie `od_cpws`: a ticket for the certificate, valid 24 h. On `<domain>/cryptpad_websocket` the middleware `cryptpad-ws-check` has rmapi (`/api/v1/internal/cryptpad-ws/check`) refuse with 403 a connection without a valid ticket, with an `Origin` other than `https://cryptpad.<domain>`, or whose certificate is no longer `GOOD`. The server closes the socket every 59 s, so the check runs again on each reconnect. `wss://cryptpad.<domain>/cryptpad_websocket` behind `mtls-chain` stays as before.
 
 ## Ports
 

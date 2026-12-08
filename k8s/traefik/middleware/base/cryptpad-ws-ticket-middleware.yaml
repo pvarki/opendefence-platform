@@ -1,0 +1,17 @@
+# Put after mtls-chain on cryptpad.<domain>/api/config. rmapi answers with the
+# od_cpws cookie that cryptpad-ws-check accepts on <domain>/cryptpad_websocket.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: cryptpad-ws-ticket
+  namespace: traefik-system
+spec:
+  forwardAuth:
+    # Reachable only from Traefik's mesh identity; see the rmapi-internal
+    # AuthorizationPolicy.
+    address: http://rmapi.opendefence-system.svc.cluster.local:8000/api/v1/internal/cryptpad-ws/ticket
+    authRequestHeaders:
+    - X-Forwarded-Tls-Client-Cert
+    - X-Forwarded-Host
+    addAuthCookiesToResponse:
+    - od_cpws

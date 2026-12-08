@@ -30,6 +30,19 @@ spec:
   entryPoints:
   - websecure
   routes:
+  # Each CryptPad page loads /api/config before it opens the WebSocket, so this
+  # hands out the ticket for the WebSocket on localmaeher.dev.pvarki.fi.
+  - match: Host(`cryptpad.localmaeher.dev.pvarki.fi`) && Path(`/api/config`)
+    kind: Rule
+    priority: 110
+    middlewares:
+    - name: mtls-chain
+      namespace: traefik-system
+    - name: cryptpad-ws-ticket
+      namespace: traefik-system
+    services:
+    - name: cryptpad
+      port: http
   - match: Host(`cryptpad.localmaeher.dev.pvarki.fi`)
     kind: Rule
     priority: 100
@@ -88,3 +101,26 @@ spec:
     options:
       name: mtls-optional
       namespace: opendefence-system
+---
+# WebKitGTK cannot answer a client certificate request on a WebSocket, so the
+# CryptPad WebSocket is also served on the base host, which does not ask for
+# one. cryptpad-ws-check refuses a connection without a valid ticket.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: cryptpad-websocket
+  namespace: app-cryptpad
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - match: Host(`localmaeher.dev.pvarki.fi`) && Path(`/cryptpad_websocket`)
+    kind: Rule
+    priority: 200
+    middlewares:
+    - name: cryptpad-ws-check
+      namespace: traefik-system
+    services:
+    - name: cryptpad
+      port: http
+  tls: {}

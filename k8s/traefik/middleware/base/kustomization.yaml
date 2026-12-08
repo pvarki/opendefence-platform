@@ -5,6 +5,8 @@ namespace: traefik-system
 
 resources:
 - callsign-validity-middleware.yaml
+- cryptpad-ws-ticket-middleware.yaml
+- cryptpad-ws-check-middleware.yaml
 - strip-identity-headers-middleware.yaml
 - request-id-middleware.yaml
 - hsts-middleware.yaml
