@@ -66,7 +66,8 @@ Releases are tag-driven and run entirely in CI:
 
 1. A push to `main` triggers [`.github/workflows/tag.yml`](../../.github/workflows/tag.yml),
    which computes the next CalVer and pushes a `vYYYY.MM.patch` git tag.
-2. The tag push triggers [`.github/workflows/release.yml`](../../.github/workflows/release.yml),
+2. `tag.yml` then dispatches [`.github/workflows/release.yml`](../../.github/workflows/release.yml)
+   for the tag (a tag pushed with `GITHUB_TOKEN` does not trigger workflows itself),
    which validates the tag schema, builds the package at the tagged commit, and
    publishes two OCI artifacts to GHCR:
    - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefense-cloud:<version>-amd64` (no images embedded, deploy with `--connected`)
@@ -89,8 +90,9 @@ zarf package verify \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-The identity ends in `@refs/tags/v<version>` for a release built by a tag push
-and in `@refs/heads/main` for one re-run through `workflow_dispatch`, so the
+The identity ends in `@refs/tags/v<version>` for a release dispatched by `tag.yml`
+or built by a tag push, and in `@refs/heads/main` for one re-run by hand from
+`main` through `workflow_dispatch`, so the
 pattern stops at `@refs/`.
 
 ## Prerequisites
