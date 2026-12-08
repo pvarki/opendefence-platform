@@ -25,8 +25,9 @@ vars:
   ZARF_OCI_TAG: "{{.ZARF_PACKAGE_VERSION}}-{{.ZARF_ARCHITECTURE}}"
   # The image that runs the Playwright UI tests. It has the browsers, the fonts and the test
   # dependencies, not the tests. The tag changes only when a file that makes the image changes.
+  # The name starts with the name of this repository, so the token of a workflow run can push it.
   UI_TEST_IMAGE:
-    sh: echo "ghcr.io/pvarki/opendefence-platform-ui-tests:$(cat tests/ui/Dockerfile tests/ui/pnpm-lock.yaml tests/ui/*.json | git hash-object --stdin | cut -c1-16)"
+    sh: echo "ghcr.io/pvarki/opendefence-platform/ui-tests:$(cat tests/ui/Dockerfile tests/ui/pnpm-lock.yaml tests/ui/*.json | git hash-object --stdin | cut -c1-16)"
 
 tasks:
 
