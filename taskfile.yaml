@@ -146,9 +146,13 @@ tasks:
         echo "{{.UI_TEST_IMAGE}} is in the registry, no build"
         exit 0
       fi
-      docker build --load -t "{{.UI_TEST_IMAGE}}" tests/ui
-      # A pull request from a fork cannot push. The test job then builds the image itself.
-      docker push "{{.UI_TEST_IMAGE}}" || echo "::warning::could not push {{.UI_TEST_IMAGE}}"
+      # BuildKit pushes the image itself: one plain image manifest (no provenance attestation),
+      # with the label that links the package to this repository. A pull request from a fork
+      # cannot push. The test job then builds the image itself.
+      docker buildx build --push --provenance=false \
+        --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY:-pvarki/opendefence-platform}" \
+        -t "{{.UI_TEST_IMAGE}}" tests/ui \
+        || echo "::warning::could not push {{.UI_TEST_IMAGE}}"
 
   test:ui:
     desc: "Run the Playwright UI tests against the local cluster"
