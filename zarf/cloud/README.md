@@ -71,21 +71,27 @@ Releases are tag-driven and run entirely in CI:
    publishes two OCI artifacts to GHCR:
    - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefense-cloud:<version>-amd64` (no images embedded, deploy with `--connected`)
    - `oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64` (full, all images embedded)
-3. Each published package is keyless-signed with cosign via the GitHub Actions
-   OIDC token. A failed release can be re-run from the same tag using the
+3. Each package is keyless-signed with the GitHub Actions OIDC token:
+   `zarf package sign` embeds a signature in the package before it is
+   published. A failed release can be re-run from the same tag using the
    workflow's `workflow_dispatch` input.
 
-Verify a published package signature (resolve the digest first; cosign signs by digest, not tag):
+### Verify a release
+
+Zarf 0.77.0 or newer verifies the embedded signature and the package checksums
+in one command. It works on the OCI reference and on a downloaded
+`.tar.zst`:
 
 ```bash
-package_ref="ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64"
-package_digest="${package_ref%:*}@$(zarf tools registry digest "${package_ref}")"
-
-cosign verify \
-  --certificate-identity-regexp 'https://github.com/.+/\.github/workflows/release\.yml@' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  "${package_digest}"
+zarf package verify \
+  oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefence-cloud:<version>-amd64 \
+  --certificate-identity-regexp '^https://github.com/pvarki/opendefence-platform/\.github/workflows/release\.yml@refs/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+The identity ends in `@refs/tags/v<version>` for a release built by a tag push
+and in `@refs/heads/main` for one re-run through `workflow_dispatch`, so the
+pattern stops at `@refs/`.
 
 ## Prerequisites
 

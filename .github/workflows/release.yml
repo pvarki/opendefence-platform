@@ -2,7 +2,7 @@
 # Triggered by tags shaped like vYYYY.MM.patch (created by tag.yml on main).
 # Uses GITHUB_TOKEN for GHCR login; if private image pulls fail during the offline
 # build, add a GHCR_PAT secret and use it for docker/login-action instead.
-# Packages are keyless-signed with cosign using the GitHub Actions OIDC token.
+# Packages are keyless-signed with zarf using the GitHub Actions OIDC token.
 name: Zarf Cloud Release
 
 
@@ -40,8 +40,6 @@ jobs:
 
     - uses: jdx/mise-action@v4
 
-    - uses: sigstore/cosign-installer@v3
-
     - name: Resolve release metadata
       env:
         RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
@@ -71,10 +69,11 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Build, publish, and sign packages
+    - name: Build, sign, and publish packages
       run: |
         set -euo pipefail
         task zarf:package:cloud ZARF_CONNECTED=true ZARF_PACKAGE_VERSION="${RELEASE_VERSION}"
+        zarf package sign "${ZARF_PACKAGE}" --keyless --confirm
         zarf package publish \
           "${ZARF_PACKAGE}" \
           "oci://${GHCR_PACKAGE_PREFIX}/zarf-online-full" \
@@ -82,10 +81,10 @@ jobs:
           --confirm
         online_ref="${GHCR_PACKAGE_PREFIX}/zarf-online-full/${ZARF_PACKAGE_NAME}:${ZARF_OCI_TAG}"
         online_digest="${online_ref%:*}@$(zarf tools registry digest "${online_ref}")"
-        cosign sign --yes "${online_digest}"
         cp "${ZARF_PACKAGE}" "online-${ZARF_PACKAGE}"
 
         task zarf:package:cloud ZARF_PACKAGE_VERSION="${RELEASE_VERSION}"
+        zarf package sign "${ZARF_PACKAGE}" --keyless --confirm
         zarf package publish \
           "${ZARF_PACKAGE}" \
           "oci://${GHCR_PACKAGE_PREFIX}/zarf-offline-full" \
@@ -93,7 +92,6 @@ jobs:
           --confirm
         offline_ref="${GHCR_PACKAGE_PREFIX}/zarf-offline-full/${ZARF_PACKAGE_NAME}:${ZARF_OCI_TAG}"
         offline_digest="${offline_ref%:*}@$(zarf tools registry digest "${offline_ref}")"
-        cosign sign --yes "${offline_digest}"
 
         {
           echo "ONLINE_PACKAGE=online-${ZARF_PACKAGE}"
@@ -115,9 +113,9 @@ jobs:
           echo "Signed OCI artifacts published to GHCR:"
           echo ""
           echo "- \`${ZARF_OCI_ONLINE_REF}\` (online, no images embedded, deploy with --connected)"
-          echo "  - signed: \`${ZARF_OCI_ONLINE_DIGEST}\`"
+          echo "  - digest: \`${ZARF_OCI_ONLINE_DIGEST}\`"
           echo "- \`${ZARF_OCI_OFFLINE_REF}\` (full / offline, all images embedded)"
-          echo "  - signed: \`${ZARF_OCI_OFFLINE_DIGEST}\`"
+          echo "  - digest: \`${ZARF_OCI_OFFLINE_DIGEST}\`"
         } > "$notes_file"
 
         # Only the online (connected) package is attached to the GitHub release.
