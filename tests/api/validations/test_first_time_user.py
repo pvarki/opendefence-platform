@@ -98,7 +98,7 @@ async def test_duplicate_firstuser_admin(
     session_with_testcas: aiohttp.ClientSession,
     error_messages: dict[str, str],
 ) -> None:
-    """Tests failure if firstuser admin already exists"""
+    """Reject creation of another admin with the same callsign."""
     client = session_with_testcas
     client.headers.update({"Authorization": f"Bearer {ValueStorage.jwt}"})
     url = f"{API}/{VER}/firstuser/add-admin"
@@ -110,7 +110,7 @@ async def test_duplicate_firstuser_admin(
     payload = await response.json()
     LOGGER.debug(f"payload={payload}")
     assert response.status == 403
-    assert payload["detail"] == error_messages["FORBIDDEN"]
+    assert payload["detail"] == error_messages["CALLSIGN_ALREADY_TAKEN"]
 
 
 @pytest.mark.asyncio

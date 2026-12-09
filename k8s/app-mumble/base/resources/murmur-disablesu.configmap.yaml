@@ -1,0 +1,8 @@
+# disable-superuser's ini (murmur.deployment.yaml): Murmur's database alone
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: murmur-disablesu
+data:
+  disablesu.ini: |
+    database=/data/mumble-server.sqlite

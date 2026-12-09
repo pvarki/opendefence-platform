@@ -97,3 +97,6 @@ configMapGenerator:
   - MTLS_TRUST_L5D=true
   # Meshed Traefik is a trusted ingress: use the forwarded cert/JWT for user auth, not its l5d id.
   - MTLS_TRUSTED_INGRESS_IDENTITIES=traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
+  # Keep idle connections longer than the mesh proxy does (3 s). With gunicorn's default of 2 s
+  # RMAPI closes a connection the proxy is about to reuse, and the request fails with 502.
+  - GUNICORN_CMD_ARGS="--keep-alive 10"

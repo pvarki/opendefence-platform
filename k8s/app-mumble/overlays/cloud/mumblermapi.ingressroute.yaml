@@ -1,0 +1,75 @@
+# Same-origin with rmui, so no CORS. User events and agent state are not published.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: mumblermapi-stripprefix
+spec:
+  stripPrefix:
+    prefixes:
+    - /ui/mumble
+---
+# Caps the long-lived voice sessions one client address holds open
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: voice-gateway-inflight
+spec:
+  inFlightReq:
+    amount: 50
+    sourceCriterion:
+      ipStrategy: {}
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: mumblermapi
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/ui/mumble/api/v1/admin`)
+    kind: Rule
+    priority: 130
+    middlewares:
+    - name: mtls-chain-with-legacy
+      namespace: traefik-system
+    - name: mumblermapi-stripprefix
+    services:
+    - name: mumblermapi
+      port: 8000
+  # A browser's voice ticket, minted for the client certificate Traefik verified
+  - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && Path(`/ui/mumble/api/v1/voice/token`)
+    kind: Rule
+    priority: 130
+    middlewares:
+    - name: mtls-chain
+      namespace: traefik-system
+    - name: mumblermapi-stripprefix
+    services:
+    - name: mumblermapi
+      port: 8000
+  # The browser's voice session, through the voice gateway
+  - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && Path(`/ui/mumble/ws`)
+    kind: Rule
+    priority: 130
+    middlewares:
+    - name: mtls-chain
+      namespace: traefik-system
+    - name: voice-gateway-inflight
+    - name: mumblermapi-stripprefix
+    services:
+    - name: voice-gateway
+      port: 8080
+  - match: Host(`mtls.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/ui/mumble`)
+    kind: Rule
+    priority: 120
+    middlewares:
+    - name: mtls-chain
+      namespace: traefik-system
+    services:
+    - name: mumblermapi
+      port: 8000
+  tls:
+    options:
+      name: mtls-optional
+      namespace: opendefence-system
