@@ -5,6 +5,7 @@ import base64
 import logging
 import secrets
 from datetime import UTC, datetime, timedelta
+from urllib.parse import quote
 
 import aiohttp
 import pytest
@@ -87,9 +88,8 @@ async def _post_ocsp(session: aiohttp.ClientSession, der: bytes) -> tuple[aiohtt
 
 async def _get_ocsp(session: aiohttp.ClientSession, der: bytes) -> tuple[aiohttp.ClientResponse, ocsp.OCSPResponse]:
     """GET an OCSP request (base64 DER in the path), return (http response, parsed OCSP response)"""
-    # Raw base64 in the path: its alphabet (A-Za-z0-9+/=) is path-safe and the route captures
-    # slashes; percent-encoding the '/' to %2F instead gets rejected as an encoded slash by the ingress.
-    b64 = base64.b64encode(der).decode("ascii")
+    # Traefik sanitizePath collapses a raw '//' in base64 into one slash.
+    b64 = quote(base64.b64encode(der).decode("ascii"), safe="")
     resp = await session.get(URL(f"{API}/{VER}/ocsp/{b64}", encoded=True), timeout=DEFAULT_TIMEOUT)
     resp.raise_for_status()
     return resp, ocsp.load_der_ocsp_response(await resp.read())
