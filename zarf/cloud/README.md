@@ -1,4 +1,4 @@
-# Cloud Zarf Package
+# Cloud Zarf package
 
 This package mirrors the current `task deploy:cloud` flow by rendering the same
 six cloud phase aggregators and deploying them in order with Zarf:
@@ -16,23 +16,25 @@ phase manifests, updates the generated image lists with `zarf dev find-images
 --update`, and then creates the final package archive.
 
 The package defines a deploy-time Zarf variable named `OPENDEFENCE_HOST`. Cloud
-overlay resources already reference `###ZARF_VAR_OPENDEFENCE_HOST###`, so Zarf
-replaces that token during `zarf package deploy`.
-It also defines `LETSENCRYPT_ENVIRONMENT` (`production` by default, or
-`staging`), which selects the ACME `ClusterIssuer` the cloud `public-tls` and
-`mtls-tls` Certificates reference and `UI_THEME` (`default` by default), which selects the
-UI branding by picking the image variant.
-During package creation, the task supplies a placeholder hostname to
-`zarf dev find-images` so image discovery can run non-interactively without
-baking the real deploy-time host into the package.
+overlay resources reference `###ZARF_VAR_OPENDEFENCE_HOST###`, and Zarf
+replaces that token during `zarf package deploy`. During package creation, the
+task supplies a placeholder hostname to `zarf dev find-images` so image
+discovery can run non-interactively without baking the real deploy-time host
+into the package.
+
+The package also defines `LETSENCRYPT_ENVIRONMENT` (`production` by default, or
+`staging`), which selects the ACME `ClusterIssuer` that the cloud `public-tls`
+and `mtls-tls` Certificates reference. `UI_THEME` (`default` by default)
+selects the UI branding by picking the image variant. The rmui image reference
+is templated by `UI_THEME`, so image discovery resolves only one variant. The
+build reads that reference back from the rendered manifest and expands it for
+every theme the `UI_THEME` pattern allows, since all of them must be in the
+package for the variable to be switchable at deploy time.
+
 The cloud phase entrypoints under `k8s/main/cloud/*` strip Helm ownership
 metadata from rendered artifacts before Zarf packages them. The phase-1
 infrastructure is rendered into multiple Zarf manifests so each generated Helm
 release stays under Kubernetes' Secret size limit.
-The rmui image reference is templated by `UI_THEME`, so image discovery resolves
-only one variant. The build reads that reference back from the rendered manifest
-and expands it for every theme the `UI_THEME` pattern allows, since all of them
-must be in the package for the variable to be switchable at deploy time.
 
 The task flag `ZARF_CONNECTED=true` builds the package for connected clusters.
 It skips image discovery and removes all component `images` keys, so the
@@ -62,7 +64,7 @@ it locally with `ZARF_PACKAGE_VERSION`:
 task zarf:package:cloud ZARF_PACKAGE_VERSION=2026.06.1
 ```
 
-## Release Pipeline
+## Release pipeline
 
 Releases are tag-driven and run entirely in CI:
 
@@ -71,8 +73,8 @@ Releases are tag-driven and run entirely in CI:
 2. The tag push triggers [`.github/workflows/release.yml`](../../.github/workflows/release.yml),
    which validates the tag schema, builds the package at the tagged commit, and
    publishes two OCI artifacts to GHCR:
-   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefense-cloud:<version>-amd64` (no images embedded, deploy with `--connected`)
-   - `oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64` (full, all images embedded)
+   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefence-cloud:<version>-amd64` (no images embedded, deploy with `--connected`)
+   - `oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefence-cloud:<version>-amd64` (full, all images embedded)
 3. Each published package is keyless-signed with cosign via the GitHub Actions
    OIDC token. A failed release can be re-run from the same tag using the
    workflow's `workflow_dispatch` input.
@@ -80,7 +82,7 @@ Releases are tag-driven and run entirely in CI:
 Verify a published package signature (resolve the digest first; cosign signs by digest, not tag):
 
 ```bash
-package_ref="ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64"
+package_ref="ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefence-cloud:<version>-amd64"
 package_digest="${package_ref%:*}@$(zarf tools registry digest "${package_ref}")"
 
 cosign verify \
@@ -97,7 +99,7 @@ cosign verify \
   dependencies referenced by the cloud Kustomize bases can be resolved
 - A target cluster that is already prepared for Zarf package deployment
 
-## Build The Package
+## Build the package
 
 Run:
 
@@ -129,28 +131,28 @@ at invocation time:
 task zarf:package:cloud ZARF_ARCHITECTURE=arm64
 ```
 
-## Deploy The Package
+## Deploy the package
 
 `zarf package deploy` uses the current kube context. For the cloud environment,
 point `KUBECONFIG` at `k3s-azure.yaml` when deploying the package artifact. You
 can either let Zarf prompt for `OPENDEFENCE_HOST` or provide it explicitly:
 
 ```bash
-KUBECONFIG=k3s-azure.yaml zarf package deploy \
+KUBECONFIG={target_k8s_context} zarf package deploy \
   "$(git rev-parse --show-toplevel)/zarf-package-opendefence-cloud-<architecture>-<version>.tar.zst" \
   --set OPENDEFENCE_HOST=example.solution.dev.pvarki.fi \
   --confirm
 ```
 
 To issue certificates from the Let's Encrypt staging environment instead of
-production, also add `LETSENCRYPT_ENVIRONMENT=staging` to the set option (useful while
-iterating on a deployment)
+production, also pass `--set LETSENCRYPT_ENVIRONMENT=staging`. This is useful
+while iterating on a deployment.
 
 You can also deploy the signed package straight from GHCR:
 
 ```bash
-KUBECONFIG=k3s-azure.yaml zarf package deploy \
-  oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64 \
+KUBECONFIG={target_k8s_context} zarf package deploy \
+  oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefence-cloud:<version>-amd64 \
   --set OPENDEFENCE_HOST=example.solution.dev.pvarki.fi \
   --confirm
 ```
