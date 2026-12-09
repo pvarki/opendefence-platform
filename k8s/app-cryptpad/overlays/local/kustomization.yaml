@@ -25,6 +25,7 @@ configMapGenerator:
   - CRYPTPAD_SANDBOX_ORIGIN=https://sandbox.cryptpad.localmaeher.dev.pvarki.fi
   - CRYPTPAD_CERT_CHECK_URL=http://rmapi.opendefence-system.svc.cluster.local:8000/api/v1/internal/callsign-validity/check
   - CRYPTPAD_WEBSOCKET_URL=wss://localmaeher.dev.pvarki.fi/cryptpad_websocket
+  - CRYPTPAD_WS_STATUS_URL=http://rmapi.opendefence-system.svc.cluster.local:8000/api/v1/internal/cryptpad-ws/status/
   - CPAD_MAX_WORKERS=1
   - CPAD_SSO_ISSUER=https://kc.localmaeher.dev.pvarki.fi:9443/realms/RASENMAEHER
   - HOME=/tmp

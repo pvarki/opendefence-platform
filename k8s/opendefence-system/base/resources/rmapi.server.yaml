@@ -134,3 +134,46 @@ spec:
   - group: policy.linkerd.io
     kind: MeshTLSAuthentication
     name: callsign-validity-clients
+---
+# CryptPad rechecks each ticket WebSocket (base host) by serial here; longer
+# than rmapi-internal, so linkerd picks this route for these paths.
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: rmapi-cryptpad-ws-status
+  namespace: opendefence-system
+spec:
+  parentRefs:
+  - name: rmapi
+    kind: Server
+    group: policy.linkerd.io
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /api/v1/internal/cryptpad-ws/status
+      method: GET
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata:
+  name: cryptpad-identity
+  namespace: opendefence-system
+spec:
+  identities:
+  - cryptpad.app-cryptpad.serviceaccount.identity.linkerd.cluster.local
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: rmapi-cryptpad-ws-status
+  namespace: opendefence-system
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: HTTPRoute
+    name: rmapi-cryptpad-ws-status
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: MeshTLSAuthentication
+    name: cryptpad-identity

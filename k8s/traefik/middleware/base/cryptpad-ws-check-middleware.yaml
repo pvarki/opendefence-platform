@@ -14,3 +14,8 @@ spec:
     authRequestHeaders:
     - Cookie
     - Origin
+    # strip-identity-headers on websecure drops client copies; forwardAuth
+    # replaces these with rmapi's values before CryptPad sees the upgrade.
+    authResponseHeaders:
+    - X-Cryptpad-Ws-Serial
+    - X-Cryptpad-Ws-Not-After
