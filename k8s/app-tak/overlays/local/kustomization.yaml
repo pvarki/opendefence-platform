@@ -27,6 +27,7 @@ configMapGenerator:
 - name: takserver-config
   behavior: merge
   literals:
+  - TAK_CORS_ALLOW_ORIGIN=https://bl.localmaeher.dev.pvarki.fi
   - TAK_SERVER_ADDRESS=tak.localmaeher.dev.pvarki.fi
 - name: takrmapi-config
   behavior: merge
