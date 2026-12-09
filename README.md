@@ -125,8 +125,20 @@ Releases use CalVer `YYYY.MM.patch` (e.g. `2026.06.1`), managed by
   ([`.github/workflows/tag.yml`](.github/workflows/tag.yml)).
 - The tag triggers the release workflow
   ([`.github/workflows/release.yml`](.github/workflows/release.yml)), which builds
-  the cloud package and publishes cosign-signed online and offline OCI artifacts
+  the cloud package and publishes signed online and offline OCI artifacts
   to GHCR. No version bump commits are created.
+
+Verify a release before deploying it (needs Zarf 0.77.0 or newer):
+
+```bash
+zarf package verify \
+  oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefence-cloud:<version>-amd64 \
+  --certificate-identity-regexp '^https://github.com/pvarki/opendefence-platform/\.github/workflows/release\.yml@refs/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+[`zarf/cloud/README.md`](zarf/cloud/README.md#verify-a-release) explains the
+identity pattern.
 
 Inspect versions locally:
 
