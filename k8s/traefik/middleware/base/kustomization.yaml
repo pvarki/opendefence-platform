@@ -5,6 +5,7 @@ namespace: traefik-system
 
 resources:
 - callsign-validity-middleware.yaml
+- mtls-open-handoff-middleware.yaml
 - strip-identity-headers-middleware.yaml
 - request-id-middleware.yaml
 - hsts-middleware.yaml

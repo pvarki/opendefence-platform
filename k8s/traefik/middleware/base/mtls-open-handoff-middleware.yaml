@@ -1,0 +1,18 @@
+# Put before mtls-chain on routes that match only page loads (Sec-Fetch-Dest:
+# document). A browser without a valid certificate gets the od-open.html page
+# of the web UI image in place of the empty 403. The URL does not change, so
+# the page can give the full URL with its fragment to the OpenDefence app.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: mtls-open-handoff
+  namespace: traefik-system
+spec:
+  errors:
+    status:
+    - "403"
+    service:
+      name: rmui
+      namespace: opendefence-system
+      port: 80
+    query: /od-open.html
