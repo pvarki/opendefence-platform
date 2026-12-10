@@ -26,7 +26,7 @@ images:
   digest: sha256:7aed7a5019a217da4049e57fef1a3bec3655f7786330772af88702abca6e546b
 - name: app-ui-nginx
   newName: ghcr.io/pvarki/rasenmaeher-###ZARF_VAR_UI_THEME###-ui
-  newTag: 2.11.1-261210-pr115
+  newTag: 2.9.0-261210-pr96-20261211T1641
 
 configMapGenerator:
 - name: keycloak-env
