@@ -43,6 +43,19 @@ spec:
     services:
     - name: cryptpad
       port: http
+  # A page load without a valid certificate, such as from a link in Matrix, gets
+  # a page that can open the link in the OpenDefence app.
+  - match: Host(`cryptpad.localmaeher.dev.pvarki.fi`) && Header(`Sec-Fetch-Dest`, `document`)
+    kind: Rule
+    priority: 105
+    middlewares:
+    - name: mtls-open-handoff
+      namespace: traefik-system
+    - name: mtls-chain
+      namespace: traefik-system
+    services:
+    - name: cryptpad
+      port: http
   - match: Host(`cryptpad.localmaeher.dev.pvarki.fi`)
     kind: Rule
     priority: 100

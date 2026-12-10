@@ -7,6 +7,7 @@ resources:
 - callsign-validity-middleware.yaml
 - cryptpad-ws-ticket-middleware.yaml
 - cryptpad-ws-check-middleware.yaml
+- mtls-open-handoff-middleware.yaml
 - strip-identity-headers-middleware.yaml
 - request-id-middleware.yaml
 - hsts-middleware.yaml
