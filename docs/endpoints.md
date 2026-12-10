@@ -16,7 +16,7 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 | `mumble.<domain>`     | Voice: Murmur on TCP 64738 with its own deployment-CA certificate |
 | `tak.<domain>`        | TAK integration API / Admin UI |
 | `tak-ephemeral.<domain>`    | TAK ephemeral API |
-| `cryptpad.<domain>`         | CryptPad app |
+| `cryptpad.<domain>`         | CryptPad app; a page load (`Sec-Fetch-Dest: document`) without a valid certificate gets the `od-open.html` page (from the RASENMAEHER UI image) in place of the 403. The page can open the link in the OpenDefence app |
 | `sandbox.cryptpad.<domain>` | CryptPad sandbox |
 | `rmcryptpad.<domain>`       | CryptPad integration API / OIDC issuer |
 | `kc.<domain>`         | Keycloak (on 9443); the password form shows the sign-in handoff link (login theme `opendefence`), except for the MAS client |
