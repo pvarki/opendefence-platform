@@ -42,6 +42,7 @@ test.describe("invite codes", () => {
     await selectMultiple.click();
     await row.click();
     await adminPage.getByTestId("bulk-delete-button").click();
+    await adminPage.getByTestId("type-confirmation-modal-confirm").click();
     await expect(row).toHaveCount(0);
 
     await adminPage.reload();
