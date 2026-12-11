@@ -90,3 +90,47 @@ spec:
   - group: policy.linkerd.io
     kind: NetworkAuthentication
     name: all-networks
+---
+# CryptPad rechecks the certificate of each open WebSocket here. The longer
+# prefix makes linkerd pick this route over rmapi-internal, so Traefik is
+# authorized again below.
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: rmapi-callsign-validity
+  namespace: opendefence-system
+spec:
+  parentRefs:
+  - name: rmapi
+    kind: Server
+    group: policy.linkerd.io
+  rules:
+  - matches:
+    - path:
+        type: Exact
+        value: /api/v1/internal/callsign-validity/check
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata:
+  name: callsign-validity-clients
+  namespace: opendefence-system
+spec:
+  identities:
+  - traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
+  - cryptpad.app-cryptpad.serviceaccount.identity.linkerd.cluster.local
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: rmapi-callsign-validity
+  namespace: opendefence-system
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: HTTPRoute
+    name: rmapi-callsign-validity
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: MeshTLSAuthentication
+    name: callsign-validity-clients

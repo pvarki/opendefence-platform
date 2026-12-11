@@ -23,6 +23,7 @@ configMapGenerator:
   literals:
   - CRYPTPAD_PUBLIC_ORIGIN=https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
   - CRYPTPAD_SANDBOX_ORIGIN=https://sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
+  - CRYPTPAD_CERT_CHECK_URL=http://rmapi.opendefence-system.svc.cluster.local:8000/api/v1/internal/callsign-validity/check
   - CPAD_MAX_WORKERS=1
   - CPAD_SSO_ISSUER=https://kc.###ZARF_VAR_OPENDEFENCE_HOST###:9443/realms/RASENMAEHER
   - HOME=/tmp
