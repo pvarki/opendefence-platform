@@ -23,6 +23,7 @@ export async function deleteInviteCode(
   await page.getByTestId("select-multiple-button").click();
   await page.locator(inviteCodeItem(code)).click();
   await page.getByTestId("bulk-delete-button").click();
+  await page.getByTestId("type-confirmation-modal-confirm").click();
   await expect(page.locator(inviteCodeItem(code))).toHaveCount(0);
 }
 
