@@ -25,10 +25,15 @@ spec:
           value: https://keycloak:9443
         - name: KEYCLOAK_SSL_VERIFY
           value: "false"
+        # Wait for Keycloak before importing: the tool retries every 2 s until
+        # Keycloak answers. With the check off the first connection error ends
+        # the container, and the kubelet's growing restart delay holds up the
+        # realm that rmapi and the apps wait for. The timeout covers a slow
+        # Keycloak start; when it runs out the container exits and restarts.
         - name: KEYCLOAK_AVAILABILITYCHECK_ENABLED
-          value: "false"
+          value: "true"
         - name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT
-          value: 15s
+          value: 300s
         - name: IMPORT_VAR_SUBSTITUTION_ENABLED
           value: "true"
         - name: LDAP_CONNECTION_URL
