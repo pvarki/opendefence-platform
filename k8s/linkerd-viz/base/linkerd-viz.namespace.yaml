@@ -7,3 +7,9 @@ metadata:
     pod-security.kubernetes.io/enforce: privileged
   annotations:
     linkerd.io/inject: enabled
+    # The labels above and this annotation are what the chart's namespace-metadata
+    # hook Job would write. The chart's hooks are skipped (see kustomization.yaml),
+    # so they are declared here. `linkerd viz check` reads this annotation to skip
+    # its check for a bundled Prometheus. Keep the URL the same as prometheusUrl
+    # in kustomization.yaml, and compare with the Job when the chart version changes.
+    viz.linkerd.io/external-prometheus: http://prometheus-operated.monitoring.svc.cluster.local:9090
