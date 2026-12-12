@@ -1,20 +1,61 @@
-# OpenDefence Platform (alpha)
+<p align="center">
+  <img src="docs/images/defence-kube.png" alt="OpenDefence Platform logo" width="200">
+</p>
 
-This repository converts
-[docker-rasenmaeher-integration](https://github.com/pvarki/docker-rasenmaeher-integration)
-into a Kubernetes-compatible deployment using
-[Kustomize](https://kustomize.io/).
+# OpenDefence Platform
 
-Each application is split into `base/` and `overlays/<env>/` folders.
-`base/` contains essential, environment-agnostic configuration. Overlays
-override environment-specific parts: image registries, pull secrets,
-hostnames, certificates, and ingress.
+[![Release](https://github.com/pvarki/opendefence-platform/actions/workflows/release.yml/badge.svg)](https://github.com/pvarki/opendefence-platform/actions/workflows/release.yml) [![Latest release](https://img.shields.io/github/v/release/pvarki/opendefence-platform?display_name=tag)](https://github.com/pvarki/opendefence-platform/releases/latest) [![Docs](https://img.shields.io/badge/docs-docs.opendefence.fi-blue)](https://docs.opendefence.fi/)
 
-Naming is kept consistent across the repo: integration folders use an
-`app-` prefix, manifests are named `<name>.<kind>.yaml`, only
-namespaces carry an `app-`/`opendefence-` prefix.
+OpenDefence is an open-source project serving the Finnish Defence Forces and
+their allies. It gives soldiers command and control (C2) services for
+multi-domain operations that are easy to use and work with each other.
 
-## Getting Started
+This repository runs OpenDefence on Kubernetes: Deploy App plus every product
+integrated with it.
+
+## What it does
+
+Deploy App gives a team one secure login for all the services it uses. An
+operator brings up a server, creates the first admin, and invites and approves
+users. Users then sign up for each service from the Deploy App home page, for
+example by downloading a TAK client package.
+
+Each product connects through a small integration API. When a user is added,
+promoted, demoted or removed, the core API (`rmapi`) calls every integration
+API over mTLS so the products stay in sync.
+
+The release includes:
+
+- TAK, a shared map for situational awareness (ATAK, iTAK, WinTAK)
+- Matrix chat
+- MediaMTX, low-latency live video from drones and phones
+- CryptPad, end-to-end encrypted documents and file sharing
+- Mumble voice
+- Battlelog, a log of geo-tagged hybrid-threat events
+
+RASENMAEHER is the old internal name for Deploy App. It still shows
+up in code and hostnames.
+
+Guides for users and developers are at
+[docs.opendefence.fi](https://docs.opendefence.fi/).
+
+## Background
+
+OpenDefence started as a Docker Compose stack on a single host,
+[docker-rasenmaeher-integration](https://github.com/pvarki/docker-rasenmaeher-integration).
+This repository brings the same features to Kubernetes:
+
+- [Kustomize](https://kustomize.io/) manifests replace the Compose files and git submodules
+- cert-manager and trust-manager issue certificates in place of miniwerk and CFSSL
+- Traefik handles ingress, and Linkerd encrypts traffic between services with mTLS
+- Operators run PostgreSQL, secrets and monitoring
+- [Zarf](https://zarf.dev) packages install it in the cloud or air-gapped
+
+As in the Compose repository, the platform and all products ship together in
+one release that also works air-gapped. A fully modular OpenDefence platform is
+being built at [github.com/opendefence](https://github.com/opendefence/).
+
+## Getting started
 
 This project uses [Taskfile](https://taskfile.dev/) to manage common
 development tasks and [mise](https://mise.jdx.dev/) for tool version
@@ -27,13 +68,13 @@ management.
 - [kubectl](https://kubernetes.io/docs/tasks/tools/) - Kubernetes CLI
 - [mise](https://mise.jdx.dev/getting-started.html) - Tool version manager (recommended)
 
-> **Note:** Once you have mise installed, it will automatically use the
-> correct version of every tool when you enter the project directory. Run
-> `mise install` to install all required tools and `mise trust` to trust
-> local configuration. To use the tools, run `eval "$(mise activate <SHELL>)"`,
-> `<SHELL>` being your active shell such as bash, zsh etc.
+> Once mise is installed, it uses the correct version of every tool when
+> you enter the project directory. Run `mise install` to install the
+> required tools and `mise trust` to trust the local configuration. To use
+> the tools, run `eval "$(mise activate <SHELL>)"`, where `<SHELL>` is your
+> shell (bash, zsh and so on).
 
-### Quick Start
+### Quick start
 
 ```bash
 task up        # start the shared registries, create a kind cluster and deploy all resources
@@ -48,6 +89,17 @@ task           # list all available tasks
 The local dev cluster uses local registries. The registries and the tasks that create the cluster are configured in the `opendefence/base` repository.
 
 With `CI=true`, `task up` skips the registries and the nodes pull images straight from the upstream registries.
+
+### Folder structure
+
+Each application is split into `base/` and `overlays/<env>/` folders.
+`base/` holds the environment-agnostic configuration. Overlays
+override environment-specific parts: image registries, pull secrets,
+hostnames, certificates, and ingress.
+
+Integration folders use an `app-` prefix and manifests are named
+`<name>.<kind>.yaml`. Among resources, only namespaces carry an
+`app-`/`opendefence-` prefix.
 
 ## First admin
 
@@ -155,10 +207,6 @@ Python API tests live in `tests/api/` and are managed with `uv`. Run them
 against a fresh cluster. They first run `test:setup`, which extracts required
 variables for tests.
 
-Traefik plugin unit tests live next to each plugin in
-`k8s/traefik/base/plugins/`. `task test:go` fails below
-75% coverage per plugin.
-
 Playwright UI tests live in `tests/ui/` and run in a container built from
 `tests/ui/Dockerfile`. To work on the suite itself, install its dependencies
 with `pnpm -C tests/ui install`.
@@ -166,7 +214,6 @@ with `pnpm -C tests/ui install`.
 ```bash
 task test              # Run all tests
 task test:api          # Python API tests only
-task test:go           # Traefik plugin tests only
 task test:ui           # Playwright UI tests only
 task test:api -- -k invite_code -v   # args after -- go to pytest
 task test:ui -- --project chromium   # args after -- go to playwright
@@ -176,13 +223,13 @@ The screenshot specs are excluded unless `SCREENSHOTS=1` is set:
 `SCREENSHOTS=1 task test:ui` captures authenticated and unauthenticated pages in English,
 Finnish and Swedish to `tests/ui/results/screenshots/`.
 
-## Local development with DevSpace
+## Integration development with DevSpace against this cluster
 
 [DevSpace](https://www.devspace.sh/) live-edits a deployed service against the
 running cluster: `devspace dev` swaps in a local `dev` image and syncs your
 source into the pod. Each repo needs its own `devspace.yaml`.
 
-Install the CLI globally with mise — it's needed in every repo:
+Install the CLI globally with mise, since every repo needs it:
 
 ```bash
 mise use -g devspace
@@ -198,5 +245,5 @@ devspace dev         # replace with dev container
 devspace reset pods  # restore original containers
 ```
 
-Agent contributors: see [`AGENTS.md`](AGENTS.md) for the full working
-contract under `k8s/`.
+Agent contributors: see [`AGENTS.md`](AGENTS.md), which points to
+[`k8s/AGENTS.md`](k8s/AGENTS.md) and [`tests/AGENTS.md`](tests/AGENTS.md).
