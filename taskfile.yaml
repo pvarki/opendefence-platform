@@ -351,6 +351,19 @@ tasks:
       --enable-helm
       "{{.CLOUD_KUSTOMIZE_ROOT}}/opendefence-apps" >
       "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefence-apps.yaml"
+    # Move the objects labelled opendefence.fi/deploy-stage=databases (see
+    # k8s/_shared/deploy-stage-databases) into their own file. The Zarf component `databases`
+    # deploys it right after infra-phase1, so the Postgres clusters initialise while the later
+    # phases deploy.
+    - >-
+      yq 'select(.metadata.labels["opendefence.fi/deploy-stage"] == "databases")'
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefence.yaml"
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefence-apps.yaml" >
+      "{{.ZARF_CLOUD_MANIFESTS_DIR}}/databases.yaml"
+    - for: [opendefence, opendefence-apps]
+      cmd: >-
+        yq --inplace 'select(.metadata.labels["opendefence.fi/deploy-stage"] != "databases")'
+        "{{.ZARF_CLOUD_MANIFESTS_DIR}}/{{.ITEM}}.yaml"
     - >-
       if [ "{{.ZARF_CONNECTED}}" = "true" ]; then
         yq -oy --inplace 'del(.components[].images)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";

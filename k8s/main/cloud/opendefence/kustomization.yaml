@@ -6,3 +6,6 @@ resources:
 - ../../../traefik/overlays/cloud
 - ../../../traefik/middleware/overlays/cloud
 - ../../../opendefence-system/overlays/cloud
+
+components:
+- ../../../_shared/deploy-stage-databases

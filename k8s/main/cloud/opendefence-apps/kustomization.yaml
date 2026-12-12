@@ -8,3 +8,6 @@ resources:
 - ../../../app-matrix/overlays/cloud
 - ../../../app-cryptpad/overlays/cloud
 - ../../../app-mumble/overlays/cloud
+
+components:
+- ../../../_shared/deploy-stage-databases

@@ -100,6 +100,20 @@ components:
     apiVersion: apps/v1
     kind: Deployment
 
+# Holds the objects labelled opendefence.fi/deploy-stage: databases, which the package build moves
+# out of the opendefence and opendefence-apps manifests. It sits here, right after the CNPG
+# operator, so the databases initialise while infra-phase2 and infra-phase3 deploy.
+- name: databases
+  description: |-
+    Create the namespaces and Postgres clusters early so the databases initialise while the later phases deploy.
+  required: true
+  manifests:
+  - name: databases
+    files:
+    - manifests/databases.yaml
+    serverSideApply: "true"
+    noWait: true
+
 - name: infra-phase2
   description: |-
     Deploy trust distribution after the core controllers are ready.

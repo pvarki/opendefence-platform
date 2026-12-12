@@ -1,12 +1,24 @@
 # Cloud Zarf Package
 
 This package mirrors the current `task deploy:cloud` flow by rendering the same
-four cloud phase aggregators and deploying them in order with Zarf:
+six cloud phase aggregators and deploying them in order with Zarf, with one
+extra `databases` stage after the first phase:
 
 - `infra-phase1`
+- `databases`
 - `infra-phase2`
+- `infra-phase3`
 - `monitoring`
 - `opendefence`
+- `opendefence-apps`
+
+The `databases` stage has no phase folder. The cloud `opendefence` and
+`opendefence-apps` aggregators include `k8s/_shared/deploy-stage-databases`,
+which labels every CloudNativePG `Cluster` and `Database` and every `Namespace`
+with `opendefence.fi/deploy-stage: databases`. The build task moves the labelled
+objects out of those two rendered phases into `databases.yaml`, so the Postgres
+clusters initialise while the later phases deploy. `task deploy:cloud` ignores
+the label.
 
 The tracked package definition lives in `zarf/cloud/zarf.template.yaml`. The
 build task copies that template into `.build/zarf/cloud/zarf.yaml`, renders the
@@ -121,9 +133,12 @@ task zarf:package:cloud ZARF_CONNECTED=true
 The task writes generated files to:
 
 - `.build/zarf/cloud/manifests/infra-phase1/*.yaml`
+- `.build/zarf/cloud/manifests/databases.yaml`
 - `.build/zarf/cloud/manifests/infra-phase2.yaml`
+- `.build/zarf/cloud/manifests/infra-phase3.yaml`
 - `.build/zarf/cloud/manifests/monitoring.yaml`
 - `.build/zarf/cloud/manifests/opendefence.yaml`
+- `.build/zarf/cloud/manifests/opendefence-apps.yaml`
 - `.build/zarf/cloud/zarf.yaml`
 - `$(git rev-parse --show-toplevel)/zarf-package-opendefence-cloud-<architecture>-<version>.tar.zst`
 
@@ -174,11 +189,17 @@ KUBECONFIG={target_k8s_context} zarf package deploy \
 
 The deploy order matches the current phased cloud workflow:
 
-1. `infra-phase1` deploys first and waits for the CNPG, cert-manager, and
-   external-secrets controllers.
-2. `infra-phase2` deploys next, applies the cloud `ClusterIssuer` resources, and
+1. `infra-phase1` deploys first and waits for the CNPG, cert-manager,
+   external-secrets, and Reloader controllers.
+2. `databases` creates the namespaces and the CloudNativePG clusters and
+   databases of the platform and the apps. It waits for nothing, so the
+   databases initialise while the next phases deploy.
+3. `infra-phase2` deploys next, applies the cloud `ClusterIssuer` resources, and
    waits for `trust-manager`.
-3. `monitoring` deploys Grafana, Loki, Alloy, and Prometheus into the
+4. `infra-phase3` deploys the PKI and Linkerd and waits for the Linkerd control
+   plane.
+5. `monitoring` deploys Grafana, Loki, Alloy, and Prometheus into the
    `monitoring` namespace.
-4. `opendefence` deploys last once the infrastructure and monitoring phases are
-   healthy.
+6. `opendefence` deploys Traefik and `opendefence-system`, and waits for the
+   public certificates, `rmapi`, and Keycloak.
+7. `opendefence-apps` deploys the `app-*` integrations last.

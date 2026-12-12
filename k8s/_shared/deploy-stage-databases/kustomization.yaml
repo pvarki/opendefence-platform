@@ -1,0 +1,39 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+# The label opendefence.fi/deploy-stage: databases marks the objects that deploy early. Only
+# `task zarf:package:cloud` reads it: it moves the labelled objects into the Zarf component
+# `databases`, which deploys right after infra-phase1, so the Postgres clusters initialise while
+# the later phases deploy. Namespaces carry the label because a database needs its namespace.
+# The patches select by kind, so the database of a new app is included without a change here.
+patches:
+- patch: |-
+    apiVersion: postgresql.cnpg.io/v1
+    kind: Cluster
+    metadata:
+      name: any
+      labels:
+        opendefence.fi/deploy-stage: databases
+  target:
+    group: postgresql.cnpg.io
+    kind: Cluster
+- patch: |-
+    apiVersion: postgresql.cnpg.io/v1
+    kind: Database
+    metadata:
+      name: any
+      labels:
+        opendefence.fi/deploy-stage: databases
+  target:
+    group: postgresql.cnpg.io
+    kind: Database
+- patch: |-
+    apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: any
+      labels:
+        opendefence.fi/deploy-stage: databases
+  target:
+    version: v1
+    kind: Namespace
