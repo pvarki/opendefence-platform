@@ -223,27 +223,11 @@ The screenshot specs are excluded unless `SCREENSHOTS=1` is set:
 `SCREENSHOTS=1 task test:ui` captures authenticated and unauthenticated pages in English,
 Finnish and Swedish to `tests/ui/results/screenshots/`.
 
-## Integration development with DevSpace against this cluster
+## Integration development
 
-[DevSpace](https://www.devspace.sh/) live-edits a deployed service against the
-running cluster: `devspace dev` swaps in a local `dev` image and syncs your
-source into the pod. Each repo needs its own `devspace.yaml`.
-
-Install the CLI globally with mise, since every repo needs it:
-
-```bash
-mise use -g devspace
-```
-
-Bring the cluster up here, then run DevSpace from the cloned repo:
-
-```bash
-task up
-
-cd path/to/repo
-devspace dev         # replace with dev container
-devspace reset pods  # restore original containers
-```
+To work on rmapi, the Deploy App UI or a product integration, run your working
+copy inside the local cluster with DevSpace. See
+[`docs/integration-development-with-devspace.md`](docs/integration-development-with-devspace.md).
 
 Agent contributors: see [`AGENTS.md`](AGENTS.md), which points to
 [`k8s/AGENTS.md`](k8s/AGENTS.md) and [`tests/AGENTS.md`](tests/AGENTS.md).
