@@ -14,8 +14,8 @@ jobs:
     - uses: actions/checkout@v6
     - uses: jdx/mise-action@v4
     - run: pnpm -C tests/ui install --frozen-lockfile
-    - run: task lint
-    - run: task kustomize:build
+    - run: task --yes lint
+    - run: task --yes kustomize:build
 
   # The image that runs the UI tests has the browsers and the test dependencies, not the tests.
   # Its tag comes from the files that make it, so a build is only necessary when one of them changes.
@@ -33,7 +33,7 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
     - name: Build and push the image when the registry does not have it
-      run: task test:ui:image:publish
+      run: task --yes test:ui:image:publish
 
   tests:
     name: Tests
@@ -81,7 +81,7 @@ jobs:
     - name: Test with pytest and Playwright
       env:
         PYTEST_ADDOPTS: -v --junitxml=pytest-api.xml
-      run: task --output=prefixed test
+      run: task --yes --output=prefixed test
 
     - name: Publish test report
       if: success() || failure()
@@ -123,4 +123,4 @@ jobs:
 
     - name: Tear down the cluster
       if: always()
-      run: task down
+      run: task --yes down

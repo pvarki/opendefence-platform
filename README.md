@@ -36,10 +36,18 @@ management.
 ### Quick Start
 
 ```bash
-task up        # create a kind cluster and deploy all resources
-task down      # tear the cluster down
+task up        # start the shared registries, create a kind cluster and deploy all resources
+task down      # delete the cluster, keep the registries and their cached images
+task reset     # delete the cluster and the registries
+task status    # show the cluster and the registries
 task           # list all available tasks
 ```
+
+### Shared registries
+
+The local dev cluster uses local registries. The registries and the tasks that create the cluster are configured in the `opendefence/base` repository.
+
+With `CI=true`, `task up` skips the registries and the nodes pull images straight from the upstream registries.
 
 ## First admin
 

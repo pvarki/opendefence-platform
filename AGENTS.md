@@ -98,10 +98,15 @@ Build/apply commands should include `--enable-helm`.
 
 Use predefined tasks as the first choice for local operations:
 
-- `task up` (create kind cluster + deploy full stack)
+- `task up` (start the shared registries, create kind cluster + deploy full stack)
+- `task down` (delete the kind cluster, keep the registries)
+- `task reset` (delete the kind cluster and the shared registries)
 - `task deploy` (phased deploy of infra + apps with readiness gates between phases)
 - `task deploy:cloud` (same phases against the k3s VM via `k3s-azure.yaml`)
 - `task cluster:create`, `task cluster:wait`, `task check-kubecontext`, `task cluster:delete`
+
+The `registries:*` tasks and most `cluster:*` tasks are included from `opendefence/base` at the commit pinned in `taskfile.yaml`; change them there, not by copying them here.
+In a fresh checkout or worktree without a terminal, run `task --yes --list >/dev/null` once to trust the pinned base taskfiles; until then every `task` call fails with `not trusted by user`.
 
 These tasks are ordered safety gates: they wait for critical deployments to become ready before applying the next manifest phase.
 Do not bypass this sequencing unless you reproduce equivalent rollout checks.
