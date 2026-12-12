@@ -10,6 +10,11 @@ helmCharts:
   version: "30.12.11"
   releaseName: linkerd-viz
   namespace: linkerd-viz
+  # The chart's only hook is the namespace-metadata Job with its RBAC. The Job
+  # writes the metadata that linkerd-viz.namespace.yaml declares, and nothing
+  # else. Zarf installs manifests as a Helm release and waits for a post-install
+  # hook to finish even with noWait, so the Job held up the monitoring phase.
+  skipHooks: true
   valuesInline:
     prometheusUrl: http://prometheus-operated.monitoring.svc.cluster.local:9090
     prometheus:
