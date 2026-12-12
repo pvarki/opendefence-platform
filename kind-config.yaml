@@ -1,5 +1,11 @@
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
+# The nodes read one hosts.toml per registry from this directory.
+# `task cluster:configure-mirrors` writes those files and points them at the shared registries.
+containerdConfigPatches:
+- |-
+  [plugins."io.containerd.grpc.v1.cri".registry]
+    config_path = "/etc/containerd/certs.d"
 nodes:
 - role: control-plane
   # This can be used to select correct node (master) for ingress,

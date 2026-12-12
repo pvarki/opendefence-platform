@@ -1,0 +1,5 @@
+# taskfile.yaml includes taskfiles of opendefence/base by URL at a pinned commit.
+# A pinned file never changes, so the cached copy stays valid for a long time.
+# With BASE_REF=<branch>, pass --download to fetch the branch again.
+remote:
+  cache-expiry: 720h

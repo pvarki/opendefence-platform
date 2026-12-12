@@ -1,4 +1,6 @@
 charts/
+# Task's cache of the remote taskfiles
+.task/
 .build
 *.tar.zst
 *.pfx

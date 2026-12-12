@@ -4,6 +4,11 @@ version: "3"
 
 vars:
   KIND_CLUSTER_NAME: opendefence-kind
+  # The registries belong to the dev cluster of opendefence/base. Its taskfiles only manage
+  # containers that carry these two values as labels. This repository uses the same values,
+  # so the v1 and v2 stacks share one set of registries.
+  SHARED_REGISTRY_OWNER: opendefence-dev
+  SHARED_KIND_NETWORK: kind-opendefence-dev
   LOCAL_KUSTOMIZE_ROOT: k8s/main/local
   CLOUD_KUSTOMIZE_ROOT: k8s/main/cloud
   KUSTOMIZE_TARGETS:
@@ -28,6 +33,24 @@ vars:
   # The name starts with the name of this repository, so the token of a workflow run can push it.
   UI_TEST_IMAGE:
     sh: echo "ghcr.io/pvarki/opendefence-platform/ui-tests:$(cat tests/ui/Dockerfile tests/ui/pnpm-lock.yaml tests/ui/*.json | git hash-object --stdin | cut -c1-16)"
+
+# The registry and cluster tasks come from opendefence/base at a pinned commit.
+# To try another commit or branch: BASE_REF=<ref> task --download up
+includes:
+  registries:
+    taskfile: https://raw.githubusercontent.com/opendefence/base/{{.BASE_REF | default "e043629a6de1ae6f366ca226277027b39ca9ca22"}}/taskfiles/registries.yaml # pragma: allowlist secret
+    dir: "{{.ROOT_DIR}}"
+    vars:
+      CLUSTER_NAME: "{{.SHARED_REGISTRY_OWNER}}"
+      KIND_NETWORK: "{{.SHARED_KIND_NETWORK}}"
+  cluster:
+    taskfile: https://raw.githubusercontent.com/opendefence/base/{{.BASE_REF | default "e043629a6de1ae6f366ca226277027b39ca9ca22"}}/taskfiles/cluster.yaml # pragma: allowlist secret
+    dir: "{{.ROOT_DIR}}"
+    vars:
+      CLUSTER_NAME: "{{.KIND_CLUSTER_NAME}}"
+      KIND_NETWORK: "{{.SHARED_KIND_NETWORK}}"
+      KUBE_CONTEXT: "kind-{{.KIND_CLUSTER_NAME}}"
+      KIND_CONFIG_FILE: "{{.ROOT_DIR}}/kind-config.yaml"
 
 tasks:
 
@@ -177,9 +200,20 @@ tasks:
         "{{.UI_TEST_IMAGE}}" {{.CLI_ARGS}}
 
   up:
-    desc: Create kind cluster and deploy all resources
+    desc: Start the shared registries, create the kind cluster and deploy all resources
+    # With CI=true the nodes pull straight from the upstream registries. A CI runner starts
+    # with empty caches and discards them after the job, so they cannot save time there,
+    # and a stalled pull through proxy-ghcr held up every later pull.
     cmds:
+    - task: registries:up
+      if: '[ "$CI" != "true" ]'
     - task: cluster:create
+    - task: registries:connect
+      if: '[ "$CI" != "true" ]'
+    - task: cluster:configure-mirrors
+      if: '[ "$CI" != "true" ]'
+    - task: cluster:document-local-registry
+      if: '[ "$CI" != "true" ]'
     - task: check-kubecontext
     - task: cluster:wait
     - task: deploy:local
@@ -192,13 +226,6 @@ tasks:
     cmds:
     - echo "Current kubecontext is not the opendefence kind cluster"
     - echo "Continuing anyway..."
-
-  cluster:create:
-    desc: Create kind cluster if it doesn't exist
-    status:
-    - kind get clusters | grep -q "^{{.KIND_CLUSTER_NAME}}$"
-    cmds:
-    - kind create cluster --name {{.KIND_CLUSTER_NAME}} --config kind-config.yaml
 
   cluster:wait:
     desc: Wait for all nodes to be ready
@@ -232,9 +259,21 @@ tasks:
   cluster:delete:
     aliases:
     - down
-    desc: Delete the kind cluster
+    desc: Delete the kind cluster and leave the shared registries running
     cmds:
-    - kind delete cluster --name {{.KIND_CLUSTER_NAME}}
+    - task: cluster:down
+
+  reset:
+    desc: Delete the kind cluster and the shared registries with their cached images
+    cmds:
+    - task: down
+    - task: registries:down
+
+  status:
+    desc: Show the kind cluster and the shared registries
+    cmds:
+    - task: cluster:status
+    - task: registries:status
 
   deploy:
     desc: Deploy the local main kustomization to the current cluster

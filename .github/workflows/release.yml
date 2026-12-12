@@ -41,6 +41,11 @@ jobs:
 
     - uses: jdx/mise-action@v4
 
+    # The first task call in a fresh checkout prints a trust notice for the remote taskfiles
+    # to stdout. It runs here, so that no later step captures the notice.
+    - name: Trust the pinned base taskfiles
+      run: task --yes --list > /dev/null
+
     - name: Resolve release metadata
       env:
         RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
@@ -53,7 +58,7 @@ jobs:
         fi
 
         release_version="${tag#v}"
-        meta="$(task --silent zarf:package:cloud:meta ZARF_PACKAGE_VERSION="${release_version}")"
+        meta="$(task --yes --silent zarf:package:cloud:meta ZARF_PACKAGE_VERSION="${release_version}")"
         eval "$meta"
 
         {
@@ -73,7 +78,7 @@ jobs:
     - name: Build, sign, and publish packages
       run: |
         set -euo pipefail
-        task zarf:package:cloud ZARF_CONNECTED=true ZARF_PACKAGE_VERSION="${RELEASE_VERSION}"
+        task --yes zarf:package:cloud ZARF_CONNECTED=true ZARF_PACKAGE_VERSION="${RELEASE_VERSION}"
         zarf package sign "${ZARF_PACKAGE}" --keyless --confirm
         zarf package publish \
           "${ZARF_PACKAGE}" \
@@ -84,7 +89,7 @@ jobs:
         online_digest="${online_ref%:*}@$(zarf tools registry digest "${online_ref}")"
         cp "${ZARF_PACKAGE}" "online-${ZARF_PACKAGE}"
 
-        task zarf:package:cloud ZARF_PACKAGE_VERSION="${RELEASE_VERSION}"
+        task --yes zarf:package:cloud ZARF_PACKAGE_VERSION="${RELEASE_VERSION}"
         zarf package sign "${ZARF_PACKAGE}" --keyless --confirm
         zarf package publish \
           "${ZARF_PACKAGE}" \
