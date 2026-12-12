@@ -56,6 +56,12 @@ The `cloud` environment mirrors this under `k8s/main/cloud/`, plus
 `infra-phase1/bundles/<bundle>/`, which `task zarf:package:cloud` renders one manifest
 file each.
 
+The cloud `opendefence` and `opendefence-apps` aggregators include the component
+`k8s/_shared/deploy-stage-databases`. It labels every CloudNativePG `Cluster` and `Database`
+and every `Namespace` with `opendefence.fi/deploy-stage: databases`. The Zarf package deploys
+the labelled objects in a `databases` stage right after `infra-phase1`, so the databases
+initialise while the later phases deploy. `task deploy` and `task deploy:cloud` ignore the label.
+
 ## Required Kustomize Rules
 
 ### 1) Keep `base/` environment-agnostic
