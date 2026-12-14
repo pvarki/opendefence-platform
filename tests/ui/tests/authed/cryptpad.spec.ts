@@ -11,6 +11,8 @@ import { setLanguage, suppressWalkthroughDialogs } from "@helpers/seed";
 type ProductData = { url: string; oidc_issuer: string };
 type EnrolledBrowser = UserBrowser & { callsign: string };
 
+const expectedDriveQuota = /out of\s+10\s*GB\b/i;
+
 // Enrollment downloads private certificates, and edit links contain document keys.
 test.use({ trace: "off", video: "off", screenshot: "off" });
 
@@ -85,7 +87,7 @@ async function openDrive(
   const quota = drive
     .frameLocator("#sbox-iframe")
     .locator(".cp-limit-usage-text");
-  await expect(quota).toContainText(/250\s*MB/i, { timeout: 60_000 });
+  await expect(quota).toContainText(expectedDriveQuota, { timeout: 60_000 });
   await expect(drive).toHaveURL(
     (url) =>
       url.origin === new URL(data.url).origin && url.pathname === "/drive/",
@@ -216,7 +218,9 @@ test("two enrolled users sign in, share an edit, and reopen their saved document
       "Editors",
     );
     const teamQuota = aliceFrame.locator(".cp-limit-usage-text");
-    await expect(teamQuota).toContainText(/250\s*MB/i, { timeout: 30_000 });
+    await expect(teamQuota).toContainText(expectedDriveQuota, {
+      timeout: 30_000,
+    });
 
     const roleChange = {
       data: { callsign: browsers[1].callsign },
