@@ -48,13 +48,17 @@ async def bearer(client: aiohttp.ClientSession, username: str) -> dict[str, str]
 
 
 async def admin_api_status(client: aiohttp.ClientSession, username: str) -> int:
-    """Return the status of one Admin API call made with a new token"""
-    async with client.get(USERS, headers=await bearer(client, username), timeout=DEFAULT_TIMEOUT) as resp:
+    """Return the status of one Admin API call made with a new token, or of the token request if that failed"""
+    status, answer = await ask(client, username)
+    if status != 200:
+        return status
+    headers = {"Authorization": f"Bearer {answer['access_token']}"}
+    async with client.get(USERS, headers=headers, timeout=DEFAULT_TIMEOUT) as resp:
         return resp.status
 
 
-async def eventually[T](check: Callable[[], Awaitable[T]], wanted: T) -> T:
-    """Repeat `check` until it gives `wanted`: RASENMAEHER and the OCSP responder catch up in the background"""
+async def eventually(check: Callable[[], Awaitable[object]], wanted: object) -> object:
+    """Repeat `check` until it gives `wanted`: RASENMAEHER finishes some changes in the background"""
     for _ in range(10):
         got = await check()
         if got == wanted:
@@ -88,10 +92,15 @@ async def test_own_certificate_gets_a_token_only_an_admin_can_administer_with(
 
 
 async def test_certificate_gets_no_token_for_another_user(
-    fresh_enrolled_user: EnrolledUser, mtls_session_factory: MTLSSessionFactory
+    fresh_enrolled_user: EnrolledUser,
+    mtls_session_factory: MTLSSessionFactory,
+    session_with_testcas: aiohttp.ClientSession,
 ) -> None:
     user = fresh_enrolled_user
     client, _ = await mtls_session_factory(user.pfx, user.callsign)
+    # Controls: the certificate gets a token under its own name, and Keycloak knows the other name.
+    assert await outcome(client, user.callsign) == GRANTED
+    assert await outcome(session_with_testcas, ADMIN_CALLSIGN) == NO_CERTIFICATE
     status, answer = await ask(client, ADMIN_CALLSIGN)
     assert status >= 400
     assert "access_token" not in answer
@@ -156,7 +165,7 @@ async def test_disabled_user_gets_no_token(
 
         await enable(False)
         try:
-            # Twice: a login attempt must not enable the user again.
+            # Twice: this request must not enable the user again.
             assert [(await ask(client, user.callsign))[0] for _ in range(2)] == [400, 400]
         finally:
             await enable(True)
