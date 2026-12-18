@@ -9,3 +9,16 @@ resources:
 - external-root-ca.certificate.yaml
 - external-ca.certificate.yaml
 - internal-root-ca.certificate.yaml
+- acme-ca-bundle.secret.yaml
+
+patches:
+- target:
+    kind: Bundle
+    name: trust-bundle
+  patch: |- # pragma: allowlist secret
+    - op: add
+      path: /spec/sources/-
+      value:
+        secret:
+          name: acme-ca-bundle
+          key: ca.crt
