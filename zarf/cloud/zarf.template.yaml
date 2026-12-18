@@ -15,10 +15,19 @@ variables:
 - name: OPENDEFENCE_DEPLOYMENT
   description: Friendly deployment name (automatically extracted first label of OPENDEFENCE_HOST)
   default: opendefence
-- name: LETSENCRYPT_ENVIRONMENT
-  description: Let's Encrypt ACME environment used by the server certificates (production or staging)
-  default: production
-  pattern: "^(production|staging)$"
+- name: ACME_SERVER_URL
+  description: ACME directory URL of the server that issues the server certificates
+  default: https://acme-v02.api.letsencrypt.org/directory
+  pattern: "^https://\\S+$"
+- name: ACME_EMAIL
+  description: Contact email of the ACME account. Empty registers no contact.
+  default: ""
+  pattern: "^([^@\\s]+@[^@\\s]+)?$"
+- name: ACME_CA_BUNDLE_B64
+  description: |-
+    Base64 of one PEM file holding the root CAs of a private ACME server
+    (cat root*.pem | base64 -w0). Empty for a publicly trusted server.
+  default: ""
 - name: UI_THEME
   description: UI branding
   default: default
