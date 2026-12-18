@@ -22,6 +22,13 @@ spec:
       containers:
       - name: battlelog
         image: battlelog-image
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
         securityContext:
           readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
@@ -61,13 +68,6 @@ spec:
           readOnly: true
         - name: tmp
           mountPath: /tmp
-        resources:
-          requests:
-            cpu: "50m"
-            memory: "50Mi"
-          limits:
-            cpu: "500m"
-            memory: "500Mi"
       volumes:
       - name: kraftwerk-init
         configMap:
