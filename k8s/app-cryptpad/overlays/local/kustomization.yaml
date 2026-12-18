@@ -10,33 +10,32 @@ resources:
 images:
 - name: cryptpad-image
   newName: ghcr.io/pvarki/cryptpad-server
-  newTag: 2025.9.4-261027
+  newTag: 2026.10.0-261211
 - name: cryptpad-rmapi-image
   newName: ghcr.io/pvarki/cryptpad-integration
-  newTag: 1.1.0-261027
+  newTag: 2.1.0-261211
 - name: cryptpad-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
-  newTag: alpine-slim
+  newTag: 1.31.7-alpine-slim
 
 configMapGenerator:
 - name: cryptpad-config
   literals:
-  - CPAD_MAIN_DOMAIN=https://cryptpad.localmaeher.dev.pvarki.fi
-  - CPAD_SANDBOX_DOMAIN=https://sandbox.cryptpad.localmaeher.dev.pvarki.fi
-  - CPAD_SSO_ISSUER=https://rmcryptpad.localmaeher.dev.pvarki.fi
-  - CPAD_SSO_NAME=rmcryptpad
-  - CPAD_SSO_DISCOVERY_URL=http://127.0.0.1:8000
-  - CPAD_SSO_CLIENT_ID=cryptpad
+  - CRYPTPAD_PUBLIC_ORIGIN=https://cryptpad.localmaeher.dev.pvarki.fi
+  - CRYPTPAD_SANDBOX_ORIGIN=https://sandbox.cryptpad.localmaeher.dev.pvarki.fi
+  - CRYPTPAD_CERT_CHECK_URL=http://rmapi.opendefence-system.svc.cluster.local:8000/api/v1/internal/callsign-validity/check
+  - CPAD_MAX_WORKERS=1
+  - CPAD_SSO_ISSUER=https://kc.localmaeher.dev.pvarki.fi:9443/realms/RASENMAEHER
   - HOME=/tmp
-  - NODE_EXTRA_CA_CERTS=/tmp/cryptpad-extra-ca.pem
+  - NODE_EXTRA_CA_CERTS=/ca_public/ca_chain.pem
 - name: cryptpadrmapi-config
   literals:
   - RMCRYPTPAD_PUBLIC_URL=https://cryptpad.localmaeher.dev.pvarki.fi
   - RMCRYPTPAD_PUBLIC_SANDBOX_URL=https://sandbox.cryptpad.localmaeher.dev.pvarki.fi
-  - RMCRYPTPAD_OIDC_ISSUER=https://rmcryptpad.localmaeher.dev.pvarki.fi
-  - RMCRYPTPAD_OIDC_CLIENT_ID=cryptpad
-  - RMCRYPTPAD_RMCN=rasenmaeher
-  - RMCRYPTPAD_OIDC_INTERNAL_URL=http://127.0.0.1:8000
+  - RMCRYPTPAD_OIDC_ISSUER=https://kc.localmaeher.dev.pvarki.fi:9443/realms/RASENMAEHER
+  - RMCRYPTPAD_RMCN=rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local
+  - MTLS_TRUST_L5D=true
+  - MTLS_REQUIRE_L5D=true
   - LOG_CONSOLE_FORMATTER=local
   - UVICORN_LOG_LEVEL=debug
 - name: kraftwerk-init

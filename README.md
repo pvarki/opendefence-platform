@@ -36,10 +36,18 @@ management.
 ### Quick Start
 
 ```bash
-task up        # create a kind cluster and deploy all resources
-task down      # tear the cluster down
+task up        # start the shared registries, create a kind cluster and deploy all resources
+task down      # delete the cluster, keep the registries and their cached images
+task reset     # delete the cluster and the registries
+task status    # show the cluster and the registries
 task           # list all available tasks
 ```
+
+### Shared registries
+
+The local dev cluster uses local registries. The registries and the tasks that create the cluster are configured in the `opendefence/base` repository.
+
+With `CI=true`, `task up` skips the registries and the nodes pull images straight from the upstream registries.
 
 ## First admin
 
@@ -103,21 +111,31 @@ uses.
 
 ## Versioning and releases
 
-Releases use CalVer `YYYY.MM.patch` (e.g. `2026.06.1`), managed by
-[bump-my-version](https://github.com/callowayproject/bump-my-version)
-(see [`.bumpversion.toml`](.bumpversion.toml)). Releases are tag-driven:
+Releases use CalVer `YYYY.MM.patch` (e.g. `2026.06.1`). Tags drive the releases:
 
 - A push to `main` auto-creates a `vYYYY.MM.patch` git tag
   ([`.github/workflows/tag.yml`](.github/workflows/tag.yml)).
-- The tag triggers the release workflow
+- The same workflow then dispatches the release workflow
   ([`.github/workflows/release.yml`](.github/workflows/release.yml)), which builds
-  the cloud package and publishes cosign-signed online and offline OCI artifacts
+  the cloud package and publishes signed online and offline OCI artifacts
   to GHCR. No version bump commits are created.
+
+Verify a release before deploying it (needs Zarf 0.77.0 or newer):
+
+```bash
+zarf package verify \
+  oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefence-cloud:<version>-amd64 \
+  --certificate-identity-regexp '^https://github.com/pvarki/opendefence-platform/\.github/workflows/release\.yml@refs/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+[`zarf/cloud/README.md`](zarf/cloud/README.md#verify-a-release) explains the
+identity pattern.
 
 Inspect versions locally:
 
 ```bash
-task version:show       # current version
+task version:show       # current version (latest release tag)
 task version:preview    # next version (patch bump for today)
 ```
 

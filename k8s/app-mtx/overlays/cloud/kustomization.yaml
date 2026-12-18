@@ -11,13 +11,13 @@ resources:
 images:
 - name: mediamtx-image
   newName: bluenviron/mediamtx
-  newTag: 1.21.3
+  newTag: 1.22.1
 - name: mtx-rmapi-image
   newName: ghcr.io/pvarki/mediamtx-integration
-  newTag: 1.7.1-261027
+  newTag: 1.7.3-261205
 - name: mtx-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
-  newTag: alpine-slim
+  newTag: 1.31.7-alpine-slim
 
 configMapGenerator:
 - name: mtx-config

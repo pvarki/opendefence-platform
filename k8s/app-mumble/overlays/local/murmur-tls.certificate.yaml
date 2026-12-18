@@ -1,0 +1,22 @@
+# A name of its own, so Murmur never holds TAK's key, and a deployment-CA certificate like TAK's CoT port
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: murmur-tls
+spec:
+  secretName: murmur-tls
+  issuerRef:
+    name: external-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  commonName: mumble.localmaeher.dev.pvarki.fi
+  dnsNames:
+  - mumble.localmaeher.dev.pvarki.fi
+  duration: 17520h # 2 years, like TAK's admin certificate
+  usages:
+  - digital signature
+  - server auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always

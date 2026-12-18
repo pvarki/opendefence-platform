@@ -4,7 +4,24 @@ kind: Kustomization
 resources:
 - resources/app-cryptpad.namespace.yaml
 - resources/cryptpad-postgres.cluster.yaml
-- resources/cryptpad.externalsecret.yaml
+- resources/cryptpad.serviceaccount.yaml
 - resources/cryptpad.pvc.yaml
 - resources/cryptpad.deployment.yaml
 - resources/cryptpad.service.yaml
+- resources/cryptpad-http.server.yaml
+- resources/cryptpad-ui.server.yaml
+- resources/cryptpad-rm.server.yaml
+- resources/cryptpad-browser.httproute.yaml
+- resources/cryptpad-browser.meshtlsauthentication.yaml
+- resources/cryptpad-browser.authorizationpolicy.yaml
+- resources/cryptpad-rm.httproute.yaml
+- resources/cryptpad-rm.meshtlsauthentication.yaml
+- resources/cryptpad-rm.authorizationpolicy.yaml
+- resources/cryptpad-peer.httproute.yaml
+- resources/cryptpad-peer.meshtlsauthentication.yaml
+- resources/cryptpad-peer.authorizationpolicy.yaml
+
+configMapGenerator:
+- name: cryptpad-server-config
+  files:
+  - files/config.js

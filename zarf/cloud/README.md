@@ -27,28 +27,28 @@ The cloud phase entrypoints under `k8s/main/cloud/*` strip Helm ownership
 metadata from rendered artifacts before Zarf packages them. The phase-1
 infrastructure is rendered into multiple Zarf manifests so each generated Helm
 release stays under Kubernetes' Secret size limit.
-The build also appends the CNPG `postgresql:18.3` image after
-image discovery because CNPG init jobs reference it dynamically and
-`zarf dev find-images` does not detect it from the rendered manifests.
 The rmui image reference is templated by `UI_THEME`, so image discovery resolves
 only one variant. The build reads that reference back from the rendered manifest
 and expands it for every theme the `UI_THEME` pattern allows, since all of them
 must be in the package for the variable to be switchable at deploy time.
-YOLO mode is controlled by the task flag `ZARF_YOLO=true`. In YOLO mode, the
-task sets `metadata.yolo: true` in the generated `zarf.yaml` and removes all
-component `images` keys so the build succeeds and the connected cluster pulls
-images directly from their original registries.
+
+The task flag `ZARF_CONNECTED=true` builds the package for connected clusters.
+It skips image discovery and removes all component `images` keys, so the
+package embeds no images. Deploy it with `zarf package deploy --connected`: the
+cluster needs no `zarf init` and pulls images directly from their original
+registries.
 
 ## Versioning
 
 Releases use CalVer in the form `YYYY.MM.patch` (zero-padded month,
-e.g. `2026.06.1`). [bump-my-version](https://github.com/callowayproject/bump-my-version)
-owns the version math, configured in [`.bumpversion.toml`](../../.bumpversion.toml).
+e.g. `2026.06.1`). The version is the latest `vYYYY.MM.patch` git tag, and
+[`scripts/calver.sh`](../../scripts/calver.sh) computes the next one: a patch bump
+within the current UTC month, `YYYY.MM.0` in a new month.
 
 Preview or compute versions locally:
 
 ```bash
-task version:show                     # current configured version
+task version:show                     # current version (latest release tag)
 task version:preview                  # next version (patch bump for today)
 task version:next-from -- 2026.06.3  # next version from an explicit value
 ```
@@ -67,26 +67,34 @@ Releases are tag-driven and run entirely in CI:
 
 1. A push to `main` triggers [`.github/workflows/tag.yml`](../../.github/workflows/tag.yml),
    which computes the next CalVer and pushes a `vYYYY.MM.patch` git tag.
-2. The tag push triggers [`.github/workflows/release.yml`](../../.github/workflows/release.yml),
+2. `tag.yml` then dispatches [`.github/workflows/release.yml`](../../.github/workflows/release.yml)
+   for the tag (a tag pushed with `GITHUB_TOKEN` does not trigger workflows itself),
    which validates the tag schema, builds the package at the tagged commit, and
    publishes two OCI artifacts to GHCR:
-   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefense-cloud:<version>-amd64` (YOLO)
+   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefense-cloud:<version>-amd64` (no images embedded, deploy with `--connected`)
    - `oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64` (full, all images embedded)
-3. Each published package is keyless-signed with cosign via the GitHub Actions
-   OIDC token. A failed release can be re-run from the same tag using the
+3. Each package is keyless-signed with the GitHub Actions OIDC token:
+   `zarf package sign` embeds a signature in the package before it is
+   published. A failed release can be re-run from the same tag using the
    workflow's `workflow_dispatch` input.
 
-Verify a published package signature (resolve the digest first; cosign signs by digest, not tag):
+### Verify a release
+
+Zarf 0.77.0 or newer verifies the embedded signature and the package checksums
+in one command. It works on the OCI reference and on a downloaded
+`.tar.zst`:
 
 ```bash
-package_ref="ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64"
-package_digest="${package_ref%:*}@$(zarf tools registry digest "${package_ref}")"
-
-cosign verify \
-  --certificate-identity-regexp 'https://github.com/.+/\.github/workflows/release\.yml@' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  "${package_digest}"
+zarf package verify \
+  oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefence-cloud:<version>-amd64 \
+  --certificate-identity-regexp '^https://github.com/pvarki/opendefence-platform/\.github/workflows/release\.yml@refs/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+The identity ends in `@refs/tags/v<version>` for a release dispatched by `tag.yml`
+or built by a tag push, and in `@refs/heads/main` for one re-run by hand from
+`main` through `workflow_dispatch`, so the
+pattern stops at `@refs/`.
 
 ## Prerequisites
 
@@ -104,10 +112,10 @@ Run:
 task zarf:package:cloud
 ```
 
-To build a YOLO package instead:
+To build a connected package without embedded images instead:
 
 ```bash
-task zarf:package:cloud ZARF_YOLO=true
+task zarf:package:cloud ZARF_CONNECTED=true
 ```
 
 The task writes generated files to:
@@ -149,6 +157,18 @@ You can also deploy the signed package straight from GHCR:
 KUBECONFIG=k3s-azure.yaml zarf package deploy \
   oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefense-cloud:<version>-amd64 \
   --set OPENDEFENCE_HOST=example.solution.dev.pvarki.fi \
+  --confirm
+```
+
+The online package embeds no images, so deploy it in connected mode. The
+cluster does not need `zarf init`, and it pulls images from their original
+registries:
+
+```bash
+KUBECONFIG={target_k8s_context} zarf package deploy \
+  oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefence-cloud:<version>-amd64 \
+  --set OPENDEFENCE_HOST=example.solution.dev.pvarki.fi \
+  --connected \
   --confirm
 ```
 

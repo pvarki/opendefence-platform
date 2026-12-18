@@ -1,0 +1,11 @@
+# mumblermapi's TAK identity
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mumblermapi-data
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 64Mi

@@ -25,6 +25,7 @@ spec:
         config.linkerd.io/skip-inbound-ports: "8089,8090,8091,8092,8093,8094,8443,9000,9001,9002"
     spec:
       serviceAccountName: tak
+      automountServiceAccountToken: false
       # Init containers
       initContainers:
       - name: takinit
@@ -78,7 +79,7 @@ spec:
         securityContext:
           runAsUser: 0
       - name: takrmapi-prep-dirs
-        image: busybox
+        image: busybox:1.38.0
         imagePullPolicy: IfNotPresent
         command:
         - /bin/sh

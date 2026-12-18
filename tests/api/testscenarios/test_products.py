@@ -47,10 +47,10 @@ async def test_product_api_needs_client_cert(product: str) -> None:
         async with new_testcas_session() as client:
             response = await client.get(url, timeout=DEFAULT_TIMEOUT, allow_redirects=False)
     except (aiohttp.ClientError, ssl.SSLError) as exc:
-        # mtls-strict
+        # a host that refuses the TLS connection without a client cert
         LOGGER.debug(f"{url} refused the connection: {exc!r}")
         return
-    # mtls-optional ( for apis that have ephermeral / public paths also )
+    # mtls-optional: the middleware chain refuses the request
     LOGGER.debug(f"got response {response} from {url}")
     assert response.status == 403, f"{product} answered {response.status} without a client cert"
 

@@ -7,3 +7,4 @@ resources:
 - ../../../app-mtx/overlays/local
 - ../../../app-matrix/overlays/local
 - ../../../app-cryptpad/overlays/local
+- ../../../app-mumble/overlays/local

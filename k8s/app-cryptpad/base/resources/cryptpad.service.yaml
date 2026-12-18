@@ -11,9 +11,6 @@ spec:
   - name: http
     port: 3000
     targetPort: http
-  - name: ws
-    port: 3003
-    targetPort: ws
   - name: cryptpadrmapi
     port: 8000
     targetPort: rmapi

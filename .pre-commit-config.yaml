@@ -8,7 +8,7 @@
 #   - pre-commit/configs/components/kubernetes.pre-commit-config-component.yaml
 repos:
 - repo: https://github.com/compilerla/conventional-pre-commit
-  rev: v4.3.0
+  rev: v4.5.0
   hooks:
   - id: conventional-pre-commit
     stages: [commit-msg]
@@ -41,7 +41,7 @@ repos:
   - id: rst-linter
     stages: [pre-commit]
 - repo: https://github.com/Lucas-C/pre-commit-hooks
-  rev: v1.5.5
+  rev: v1.5.6
   hooks:
   - id: forbid-crlf
     stages: [pre-commit]
@@ -54,7 +54,7 @@ repos:
     stages: [pre-commit]
     exclude: '\.go$|go\.(mod|sum)$'
 - repo: https://github.com/rhysd/actionlint
-  rev: v1.7.10
+  rev: v1.7.12
   hooks:
   - id: actionlint
 - repo: https://github.com/Yelp/detect-secrets
@@ -76,14 +76,14 @@ repos:
 # Add any repo-specific hooks below this line
 
 - repo: https://github.com/astral-sh/uv-pre-commit
-  rev: 0.11.9
+  rev: 0.13.13
   hooks:
   - id: uv-lock
     name: uv-lock (tests/api)
     args: [--project, tests/api]
     files: ^tests/api/(pyproject\.toml|uv\.lock)$
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: v0.16.0
+  rev: v0.17.6
   hooks:
   - id: ruff-check
     types_or: [python, pyi]
@@ -95,7 +95,7 @@ repos:
     files: ^tests/
     stages: [pre-commit]
 - repo: https://github.com/PyCQA/bandit
-  rev: 1.9.2
+  rev: 1.9.4
   hooks:
   - id: bandit
     files: ^tests/
@@ -110,6 +110,17 @@ repos:
     types: [python]
     pass_filenames: false
     files: ^tests/api/
+    stages: [pre-commit]
+
+# Traefik routes that use a client certificate
+- repo: local
+  hooks:
+  - id: ingress-mtls
+    name: client certificate routes (k8s)
+    entry: uv run --with pyyaml python tests/policy/check_ingress_mtls.py
+    language: system
+    pass_filenames: false
+    files: ^(k8s/|tests/policy/)
     stages: [pre-commit]
 
 # Playwright UI tests

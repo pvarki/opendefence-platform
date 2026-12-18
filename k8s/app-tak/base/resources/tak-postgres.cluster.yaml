@@ -6,9 +6,7 @@ metadata:
   name: tak-postgres
 spec:
   instances: 1
-  imageName: ghcr.io/pvarki/postgis-server:15.3.5-260524
-  postgresUID: 999
-  postgresGID: 999
+  imageName: ghcr.io/cloudnative-pg/postgis:15.20-3.7.0-standard-trixie
   bootstrap:
     initdb:
       database: tak
@@ -46,4 +44,3 @@ spec:
   - name: postgis
   - name: postgis_topology
   - name: fuzzystrmatch
-  - name: postgis_tiger_geocoder

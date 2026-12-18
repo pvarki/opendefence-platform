@@ -1,0 +1,17 @@
+{
+  "deployment": "###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###",
+  "rasenmaeher": {
+    "init": {
+      "base_uri": "https://###ZARF_VAR_OPENDEFENCE_HOST###/"
+    },
+    "mtls": {
+      "base_uri": "http://rmapi.opendefence-system.svc.cluster.local:8000/"
+    },
+    "certcn": "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
+  },
+  "product": {
+    "dns": "mumble.###ZARF_VAR_OPENDEFENCE_HOST###",
+    "api": "https://mtls.###ZARF_VAR_OPENDEFENCE_HOST###/ui/mumble/",
+    "uri": "https://mtls.###ZARF_VAR_OPENDEFENCE_HOST###/ui/mumble/"
+  }
+}

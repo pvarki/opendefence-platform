@@ -1,6 +1,11 @@
 on:
   pull_request:
 
+# A new push to a pull request makes the run of the old commit useless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     name: Lint
@@ -9,21 +14,57 @@ jobs:
     - uses: actions/checkout@v6
     - uses: jdx/mise-action@v4
     - run: pnpm -C tests/ui install --frozen-lockfile
-    - run: task lint
-    - run: task kustomize:build
+    - run: task --yes lint
+    - run: task --yes kustomize:build
+
+  # The image that runs the UI tests has the browsers and the test dependencies, not the tests.
+  # Its tag comes from the files that make it, so a build is only necessary when one of them changes.
+  ui-test-image:
+    name: UI test image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+    - uses: actions/checkout@v6
+    - uses: jdx/mise-action@v4
+    - name: Log in to the image registry
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+    - name: Build and push the image when the registry does not have it
+      run: task --yes test:ui:image:publish
 
   tests:
     name: Tests
-    needs: [lint]
-    runs-on: arc-runner-set
+    needs: [lint, ui-test-image]
+    runs-on: arc-runner-superheavy
     timeout-minutes: 30
+    # Each run starts a whole cluster on a runner node of its own, and the node pool of these
+    # runners has three nodes at most. So at most two of these jobs run at the same time in this
+    # repository: one for pull requests with an even number and one for those with an odd number.
+    # That leaves one node for other repositories. The other jobs wait in a queue. Without
+    # `queue: max` a waiting job is cancelled when the next one arrives.
+    concurrency:
+      group: >-
+        kind-cluster-${{
+        endsWith(github.event.pull_request.number, '0') || endsWith(github.event.pull_request.number, '2') ||
+        endsWith(github.event.pull_request.number, '4') || endsWith(github.event.pull_request.number, '6') ||
+        endsWith(github.event.pull_request.number, '8') }}
+      queue: max
     permissions:
       contents: read
       checks: write
       pull-requests: write
+      packages: read
     steps:
     - uses: actions/checkout@v6
     - uses: jdx/mise-action@v4
+
+    - name: Log in to the image registry
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 
     - name: Create the kind cluster and deploy
       run: task --yes up || task --yes up
@@ -31,12 +72,16 @@ jobs:
     - name: Wait for the integrations to start
       run: |
         set -euo pipefail
-        for ns in opendefence-system app-battlelog app-tak app-mtx app-matrix app-cryptpad; do
+        for ns in opendefence-system app-battlelog app-tak app-mtx app-matrix app-cryptpad app-mumble; do
           kubectl -n "$ns" wait --for=condition=Available deployment --all --timeout=900s
         done
 
-    - name: Test with pytest
-      run: task test:api -- -v --junitxml=pytest-api.xml
+    # The API and UI suites run at the same time. Each output line starts with the name of its task.
+    # A failure of one suite does not stop the other.
+    - name: Test with pytest and Playwright
+      env:
+        PYTEST_ADDOPTS: -v --junitxml=pytest-api.xml
+      run: task --yes --output=prefixed test
 
     - name: Publish test report
       if: success() || failure()
@@ -53,10 +98,6 @@ jobs:
       with:
         name: pytest-api
         path: tests/api/pytest*.xml
-
-    - name: Test with Playwright
-      if: success() || failure()
-      run: task test:ui
 
     - name: Publish Playwright report
       if: success() || failure()
@@ -82,4 +123,4 @@ jobs:
 
     - name: Tear down the cluster
       if: always()
-      run: task down
+      run: task --yes down

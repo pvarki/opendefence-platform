@@ -4,6 +4,11 @@ version: "3"
 
 vars:
   KIND_CLUSTER_NAME: opendefence-kind
+  # The registries belong to the dev cluster of opendefence/base. Its taskfiles only manage
+  # containers that carry these two values as labels. This repository uses the same values,
+  # so the v1 and v2 stacks share one set of registries.
+  SHARED_REGISTRY_OWNER: opendefence-dev
+  SHARED_KIND_NETWORK: kind-opendefence-dev
   LOCAL_KUSTOMIZE_ROOT: k8s/main/local
   CLOUD_KUSTOMIZE_ROOT: k8s/main/cloud
   KUSTOMIZE_TARGETS:
@@ -15,15 +20,37 @@ vars:
   ZARF_PACKAGE_OUTPUT_DIR:
     sh: git rev-parse --show-toplevel
   ZARF_ARCHITECTURE: amd64
-  ZARF_YOLO: "false"
+  ZARF_CONNECTED: "false"
   ZARF_FIND_IMAGES_OPENDEFENCE_HOST: placeholder.invalid
-  ZARF_OPENDEFENCE_EXTRA_IMAGE: ghcr.io/cloudnative-pg/postgresql:18.3
   ZARF_PACKAGE_NAME:
     sh: yq -r '.metadata.name' "{{.ZARF_CLOUD_TEMPLATE}}"
   ZARF_PACKAGE_VERSION:
     sh: yq -r '.metadata.version' "{{.ZARF_CLOUD_TEMPLATE}}"
   ZARF_PACKAGE_FILENAME: zarf-package-{{.ZARF_PACKAGE_NAME}}-{{.ZARF_ARCHITECTURE}}-{{.ZARF_PACKAGE_VERSION}}.tar.zst
   ZARF_OCI_TAG: "{{.ZARF_PACKAGE_VERSION}}-{{.ZARF_ARCHITECTURE}}"
+  # The image that runs the Playwright UI tests. It has the browsers, the fonts and the test
+  # dependencies, not the tests. The tag changes only when a file that makes the image changes.
+  # The name starts with the name of this repository, so the token of a workflow run can push it.
+  UI_TEST_IMAGE:
+    sh: echo "ghcr.io/pvarki/opendefence-platform/ui-tests:$(cat tests/ui/Dockerfile tests/ui/pnpm-lock.yaml tests/ui/*.json | git hash-object --stdin | cut -c1-16)"
+
+# The registry and cluster tasks come from opendefence/base at a pinned commit.
+# To try another commit or branch: BASE_REF=<ref> task --download up
+includes:
+  registries:
+    taskfile: https://raw.githubusercontent.com/opendefence/base/{{.BASE_REF | default "e043629a6de1ae6f366ca226277027b39ca9ca22"}}/taskfiles/registries.yaml # pragma: allowlist secret
+    dir: "{{.ROOT_DIR}}"
+    vars:
+      CLUSTER_NAME: "{{.SHARED_REGISTRY_OWNER}}"
+      KIND_NETWORK: "{{.SHARED_KIND_NETWORK}}"
+  cluster:
+    taskfile: https://raw.githubusercontent.com/opendefence/base/{{.BASE_REF | default "e043629a6de1ae6f366ca226277027b39ca9ca22"}}/taskfiles/cluster.yaml # pragma: allowlist secret
+    dir: "{{.ROOT_DIR}}"
+    vars:
+      CLUSTER_NAME: "{{.KIND_CLUSTER_NAME}}"
+      KIND_NETWORK: "{{.SHARED_KIND_NETWORK}}"
+      KUBE_CONTEXT: "kind-{{.KIND_CLUSTER_NAME}}"
+      KIND_CONFIG_FILE: "{{.ROOT_DIR}}/kind-config.yaml"
 
 tasks:
 
@@ -55,13 +82,16 @@ tasks:
       exit $status
 
   test:
-    desc: Run all test suites
-    cmds:
-    - task: test:api
-    - task: test:ui
+    desc: Run all test suites at the same time
+    # The suites have their own admin users, so they can use the cluster together.
+    deps:
+    - test:api
+    - test:ui
 
   test:setup:
     desc: Fetch the test CA, signing key and UI client certificate from the local cluster and seed the test users
+    # Each suite asks for the setup. It must not write the files again while the other suite reads them.
+    run: once
     preconditions:
     - sh: kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
       msg: "test:setup only runs against the local kind cluster ({{.KIND_CLUSTER_NAME}})"
@@ -92,6 +122,23 @@ tasks:
       kubectl -n opendefence-system exec deploy/rmapi -c rmapi -- \
         base64 -w0 "/app/$UI_CALLSIGN.pfx" | base64 -d > "tests/ui/testcerts/$UI_CALLSIGN.pfx"
 
+      # Products: wait until RMAPI reports each of them healthy. A test that
+      # uses a product that still starts fails for no good reason. Enrollment
+      # tests need the products too, because RMAPI sends each new user to them.
+      API="${RM_API_BASE:-https://localmaeher.dev.pvarki.fi/api}"
+      for attempt in $(seq 1 60); do
+        health="$(curl -sS --max-time 10 --cacert tests/api/testcas/opendefence-ca.pem "$API/v1/healthcheck/services" || true)"
+        if echo "$health" | grep -Eq '"all_ok": ?true'; then
+          echo "products healthy: $health"
+          break
+        fi
+        if [ "$attempt" -eq 60 ]; then
+          echo "products not healthy after 60 attempts: $health" >&2
+          exit 1
+        fi
+        sleep 5
+      done
+
   test:api:
     desc: "Run the Python API tests against the local cluster"
     dir: tests/api
@@ -102,28 +149,71 @@ tasks:
     - task: test:setup
     - uv run pytest {{.CLI_ARGS}}
 
+  test:ui:image:
+    desc: Get the image that runs the Playwright UI tests (use the local one, pull it, or build it)
+    cmds:
+    - |
+      docker image inspect "{{.UI_TEST_IMAGE}}" >/dev/null 2>&1 && exit 0
+      # Ask for the platform of the Docker engine, so an image for another platform is not used.
+      platform="$(docker version -f {{`'{{.Server.Os}}/{{.Server.Arch}}'`}})"
+      docker pull -q --platform "$platform" "{{.UI_TEST_IMAGE}}" \
+        || docker build --load -t "{{.UI_TEST_IMAGE}}" tests/ui
+
+  test:ui:image:publish:
+    desc: Build and push the UI test image when the registry does not have it (CI)
+    cmds:
+    - |
+      # An image that a developer computer pushes can be for another platform than the CI runners.
+      test "${CI:-}" = true || { echo "test:ui:image:publish is for CI only" >&2; exit 1; }
+      if docker manifest inspect "{{.UI_TEST_IMAGE}}" >/dev/null 2>&1; then
+        echo "{{.UI_TEST_IMAGE}} is in the registry, no build"
+        exit 0
+      fi
+      # BuildKit pushes the image itself: one plain image manifest (no provenance attestation),
+      # with the label that links the package to this repository. A pull request from a fork
+      # cannot push. The test job then builds the image itself.
+      docker buildx build --push --provenance=false \
+        --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY:-pvarki/opendefence-platform}" \
+        -t "{{.UI_TEST_IMAGE}}" tests/ui \
+        || echo "::warning::could not push {{.UI_TEST_IMAGE}}"
+
   test:ui:
     desc: "Run the Playwright UI tests against the local cluster"
     deps:
     - test:setup
+    - test:ui:image
     preconditions:
     - sh: kubectl config current-context | grep -q "{{.KIND_CLUSTER_NAME}}"
       msg: "test:ui only runs against the local kind cluster ({{.KIND_CLUSTER_NAME}})"
     cmds:
-    - docker build -t opendefence-platform-ui-tests tests/ui
-    - mkdir -p tests/ui/results
+    # node_modules is the mount point for the dependencies of the image.
+    - mkdir -p tests/ui/results tests/ui/node_modules
     - |
+      # The tests are a read-only mount. The second mount keeps the dependencies of the image
+      # in view, and not a node_modules directory of the host.
       docker run --rm --network host --ipc=host \
         -u "$(id -u):$(id -g)" -e HOME=/tmp \
-        -v "$PWD/tests/ui/testcerts:/workspace/testcerts:ro" \
+        -v "$PWD/tests/ui:/workspace:ro" \
+        -v /workspace/node_modules \
         -v "$PWD/tests/ui/results:/workspace/results" \
         -e RM_BASE_URL -e SCREENSHOTS -e CI \
-        opendefence-platform-ui-tests {{.CLI_ARGS}}
+        "{{.UI_TEST_IMAGE}}" {{.CLI_ARGS}}
 
   up:
-    desc: Create kind cluster and deploy all resources
+    desc: Start the shared registries, create the kind cluster and deploy all resources
+    # With CI=true the nodes pull straight from the upstream registries. A CI runner starts
+    # with empty caches and discards them after the job, so they cannot save time there,
+    # and a stalled pull through proxy-ghcr held up every later pull.
     cmds:
+    - task: registries:up
+      if: '[ "$CI" != "true" ]'
     - task: cluster:create
+    - task: registries:connect
+      if: '[ "$CI" != "true" ]'
+    - task: cluster:configure-mirrors
+      if: '[ "$CI" != "true" ]'
+    - task: cluster:document-local-registry
+      if: '[ "$CI" != "true" ]'
     - task: check-kubecontext
     - task: cluster:wait
     - task: deploy:local
@@ -136,13 +226,6 @@ tasks:
     cmds:
     - echo "Current kubecontext is not the opendefence kind cluster"
     - echo "Continuing anyway..."
-
-  cluster:create:
-    desc: Create kind cluster if it doesn't exist
-    status:
-    - kind get clusters | grep -q "^{{.KIND_CLUSTER_NAME}}$"
-    cmds:
-    - kind create cluster --name {{.KIND_CLUSTER_NAME}} --config kind-config.yaml
 
   cluster:wait:
     desc: Wait for all nodes to be ready
@@ -176,9 +259,21 @@ tasks:
   cluster:delete:
     aliases:
     - down
-    desc: Delete the kind cluster
+    desc: Delete the kind cluster and leave the shared registries running
     cmds:
-    - kind delete cluster --name {{.KIND_CLUSTER_NAME}}
+    - task: cluster:down
+
+  reset:
+    desc: Delete the kind cluster and the shared registries with their cached images
+    cmds:
+    - task: down
+    - task: registries:down
+
+  status:
+    desc: Show the kind cluster and the shared registries
+    cmds:
+    - task: cluster:status
+    - task: registries:status
 
   deploy:
     desc: Deploy the local main kustomization to the current cluster
@@ -223,12 +318,6 @@ tasks:
       yq -oy --inplace
       '(.variables[] | select(.name == "RELEASE_TAG")).default = "{{.ZARF_PACKAGE_VERSION}}"'
       "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
-    - >-
-      if [ "{{.ZARF_YOLO}}" = "true" ]; then
-        yq -oy --inplace '.metadata.yolo = true' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
-      else
-        yq -oy --inplace 'del(.metadata.yolo)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
-      fi
     - for:
         var: CLOUD_INFRA_PHASE1_BUNDLES
         split: "\n"
@@ -263,11 +352,10 @@ tasks:
       "{{.CLOUD_KUSTOMIZE_ROOT}}/opendefence-apps" >
       "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefence-apps.yaml"
     - >-
-      if [ "{{.ZARF_YOLO}}" = "true" ]; then
+      if [ "{{.ZARF_CONNECTED}}" = "true" ]; then
         yq -oy --inplace 'del(.components[].images)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       else
         zarf dev find-images "{{.ZARF_CLOUD_BUILD_DIR}}" --update --deploy-set-variables "OPENDEFENCE_HOST={{.ZARF_FIND_IMAGES_OPENDEFENCE_HOST}}";
-        yq -oy --inplace '(.components[] | select(.name == "opendefence") | .images) |= ((. // []) + ["{{.ZARF_OPENDEFENCE_EXTRA_IMAGE}}"] | unique)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
         rmui=$(grep -om1 '[^ ]*###ZARF_VAR_UI_THEME###[^ ]*' "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefence.yaml") &&
         for theme in $(yq -r '.variables[] | select(.name == "UI_THEME").pattern' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml" | tr -d '^$()' | tr '|' ' '); do
           img="$(echo "$rmui" | sed "s/###ZARF_VAR_UI_THEME###/$theme/")" yq -oy --inplace '(.components[] | select(.name == "opendefence") | .images) |= (. + [strenv(img)] | unique)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
@@ -281,19 +369,19 @@ tasks:
       --output "{{.ZARF_PACKAGE_OUTPUT_DIR}}"
 
   version:show:
-    desc: Print the current CalVer version
+    desc: Print the current CalVer version (the latest vYYYY.MM.patch tag)
     cmds:
-    - bump-my-version show current_version
+    - scripts/calver.sh current
 
   version:preview:
     desc: Preview the next CalVer version (patch bump) without changing anything
     cmds:
-    - bump-my-version show --increment patch new_version
+    - scripts/calver.sh next
 
   version:next-from:
     desc: "Compute next CalVer from an explicit version (usage: task version:next-from -- 2026.06.3)"
     cmds:
-    - bump-my-version show --current-version "{{.CLI_ARGS}}" --increment patch new_version
+    - scripts/calver.sh next "{{.CLI_ARGS}}"
 
   zarf:package:cloud:meta:
     desc: Print cloud package metadata as KEY=value lines for CI

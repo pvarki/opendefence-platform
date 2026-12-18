@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: murmur
+spec:
+  type: LoadBalancer
+  allocateLoadBalancerNodePorts: false
+  # Murmur logs and rate-limits by client address
+  externalTrafficPolicy: Local
+  selector:
+    app: murmur
+  ports:
+  - name: mumble-tcp
+    port: 64738
+    targetPort: mumble-tcp
+    protocol: TCP

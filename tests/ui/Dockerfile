@@ -11,6 +11,7 @@ RUN set -eux; \
         fonts-noto-core \
         fonts-noto-color-emoji \
         fonts-dejavu-core \
+        libnss3-tools \
         curl \
         unzip \
         ca-certificates; \
@@ -27,13 +28,17 @@ RUN set -eux; \
 
 WORKDIR /workspace
 
+# Playwright ships Chromium on Linux ARM64 and Chrome for Testing on Linux AMD64.
+# Both must select the enrolled certificate for the local deployment.
+COPY local-mtls-policy.json /etc/chromium/policies/managed/local-mtls.json
+COPY local-mtls-policy.json /etc/opt/chrome_for_testing/policies/managed/local-mtls.json
+
 COPY package.json pnpm-lock.yaml ./
 RUN corepack enable && corepack prepare pnpm@10.26.0 --activate
 RUN pnpm install --frozen-lockfile
 
-COPY . /workspace
-
-RUN mkdir -p results && chmod 777 results
+# The tests are not in the image. `task test:ui` mounts them at /workspace, so a
+# change of a test needs no new image.
 
 ENTRYPOINT ["/workspace/node_modules/.bin/playwright", "test", \
             "--config", "/workspace/playwright.config.ts"]

@@ -5,13 +5,14 @@ import base64
 import logging
 import secrets
 from datetime import UTC, datetime, timedelta
+from urllib.parse import quote
 
 import aiohttp
 import pytest
 import pytest_asyncio
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 from cryptography.hazmat.primitives.serialization import pkcs12
 from cryptography.x509 import ocsp
 from cryptography.x509.oid import AuthorityInformationAccessOID, ExtendedKeyUsageOID, NameOID
@@ -87,9 +88,8 @@ async def _post_ocsp(session: aiohttp.ClientSession, der: bytes) -> tuple[aiohtt
 
 async def _get_ocsp(session: aiohttp.ClientSession, der: bytes) -> tuple[aiohttp.ClientResponse, ocsp.OCSPResponse]:
     """GET an OCSP request (base64 DER in the path), return (http response, parsed OCSP response)"""
-    # Raw base64 in the path: its alphabet (A-Za-z0-9+/=) is path-safe and the route captures
-    # slashes; percent-encoding the '/' to %2F instead gets rejected as an encoded slash by the ingress.
-    b64 = base64.b64encode(der).decode("ascii")
+    # Traefik sanitizePath collapses a raw '//' in base64 into one slash.
+    b64 = quote(base64.b64encode(der).decode("ascii"), safe="")
     resp = await session.get(URL(f"{API}/{VER}/ocsp/{b64}", encoded=True), timeout=DEFAULT_TIMEOUT)
     resp.raise_for_status()
     return resp, ocsp.load_der_ocsp_response(await resp.read())
@@ -229,13 +229,14 @@ async def test_5_ocsp_signature_valid(
     _, ocsp_resp = await _post_ocsp(session_with_testcas, _ocsp_der(leaf, issuer))
     assert ocsp_resp.response_status == ocsp.OCSPResponseStatus.SUCCESSFUL
     issuer_pubkey = issuer.public_key()
-    assert isinstance(issuer_pubkey, ec.EllipticCurvePublicKey)
+    assert isinstance(issuer_pubkey, rsa.RSAPublicKey)
     assert ocsp_resp.signature_hash_algorithm is not None
     # verify() raises InvalidSignature on mismatch
     issuer_pubkey.verify(
         ocsp_resp.signature,
         ocsp_resp.tbs_response_bytes,
-        ec.ECDSA(ocsp_resp.signature_hash_algorithm),
+        padding.PKCS1v15(),
+        ocsp_resp.signature_hash_algorithm,
     )
 
 
