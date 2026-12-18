@@ -45,3 +45,4 @@ configMapGenerator:
   - JAVA_TOOL_OPTIONS=-Xmx256m -XX:-UseBASE64Intrinsics
   - TI_TAK_CA_CHAIN_PATH=/ca-bundle/ca-cert.pem
   - TI_TAK_LE_CHAIN_PATH=/public-tls/tls.crt
+  - SSL_CERT_FILE=/trust/ca-cert.pem
