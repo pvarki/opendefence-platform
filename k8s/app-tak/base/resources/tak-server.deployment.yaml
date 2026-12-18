@@ -388,6 +388,9 @@ spec:
         volumeMounts:
         - name: trust-bundle
           mountPath: /ca-bundle
+        - name: server-trust-bundle
+          mountPath: /trust
+          readOnly: true
         - name: public-tls-chain
           mountPath: /public-tls
           readOnly: true
@@ -470,6 +473,9 @@ spec:
           items:
           - key: ca-cert.pem
             path: ca-cert.pem
+      - name: server-trust-bundle
+        configMap:
+          name: trust-bundle
       - name: tak-container-init
         configMap:
           name: tak-container-init
