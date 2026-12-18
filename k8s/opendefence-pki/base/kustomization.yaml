@@ -6,5 +6,6 @@ resources:
 - external-root-issuer.clusterissuer.yaml
 - internal-root-issuer.clusterissuer.yaml
 - external-ca-bundle.bundle.yaml
+- trust-bundle.bundle.yaml
 - ca-split.bundle.yaml
 - rmapi-ocsp-signer.role.yaml
