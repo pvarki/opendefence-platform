@@ -219,7 +219,7 @@ spec:
             path: mediamtx.yml
       - name: trust-bundle
         configMap:
-          name: external-ca-bundle
+          name: trust-bundle
           items:
           - key: ca-cert.pem
             path: ca-cert.pem

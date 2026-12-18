@@ -42,7 +42,6 @@ configMapGenerator:
   literals:
   - SERVER_DOMAIN=localmaeher.dev.pvarki.fi
   - KC_ISSUER=https://kc.localmaeher.dev.pvarki.fi:9443/realms/RASENMAEHER
-  - SSL_CERT_FILE=/trust/ca-cert.pem
   - MAS_PUBLIC_BASE=https://mas.localmaeher.dev.pvarki.fi
   - MAS_ADMIN_CLIENT_ID=000000000000000RASENMAEHER
   - MAS_URL=http://localhost:8081
@@ -69,28 +68,3 @@ configMapGenerator:
   files:
   - client=files/wellknown-client.json
   - server=files/wellknown-server.json
-
-patches:
-- patch: |-
-    apiVersion: apps/v1
-    kind: Deployment
-    metadata:
-      name: matrix
-    spec:
-      template:
-        spec:
-          containers:
-          - name: matrix-rtc
-            env:
-            - name: SSL_CERT_FILE
-              value: /trust/ca-cert.pem
-            volumeMounts:
-            - name: trust-bundle
-              mountPath: /trust
-              readOnly: true
-          - name: synapse-server
-            env:
-            - name: SSL_CERT_FILE
-              value: /trust/ca-cert.pem
-            - name: REQUESTS_CA_BUNDLE
-              value: /trust/ca-cert.pem

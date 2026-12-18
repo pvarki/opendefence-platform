@@ -65,6 +65,8 @@ spec:
         - secretRef:
             name: matrix-secrets
         env:
+        - name: SSL_CERT_FILE
+          value: /trust/ca-cert.pem
         - name: MTLS_TRUST_L5D
           value: "true"
         - name: MTLS_TRUSTED_INGRESS_IDENTITIES
@@ -123,6 +125,10 @@ spec:
         - secretRef:
             name: matrix-secrets
         env:
+        - name: SSL_CERT_FILE
+          value: /trust/ca-cert.pem
+        - name: REQUESTS_CA_BUNDLE
+          value: /trust/ca-cert.pem
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
@@ -204,6 +210,8 @@ spec:
         - secretRef:
             name: matrix-secrets
         env:
+        - name: SSL_CERT_FILE
+          value: /trust/ca-cert.pem
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
@@ -314,6 +322,8 @@ spec:
         - configMapRef:
             name: rtc-config
         env:
+        - name: SSL_CERT_FILE
+          value: /trust/ca-cert.pem
         - name: LIVEKIT_SECRET
           valueFrom:
             secretKeyRef:
@@ -329,6 +339,10 @@ spec:
             secretKeyRef:
               name: matrix-secrets
               key: LIVEKIT_HS_TOKEN
+        volumeMounts:
+        - name: trust-bundle
+          mountPath: /trust
+          readOnly: true
         readinessProbe:
           httpGet:
             path: /healthz
@@ -404,11 +418,9 @@ spec:
         emptyDir: {}
       - name: trust-bundle
         configMap:
-          # Synced into every namespace by trust-manager from the `external-ca-bundle` Bundle
-          # (k8s/opendefence-pki/base/external-ca-bundle.bundle.yaml). Concatenated root +
-          # intermediate CA, installed into each container's OS trust store by the
-          # init scripts. Replaces the /ca_public hostPath, unpopulated in cloud.
-          name: external-ca-bundle
+          # Synced into every namespace by trust-manager from the `trust-bundle` Bundle
+          # (k8s/opendefence-pki/base/trust-bundle.bundle.yaml).
+          name: trust-bundle
           items:
           - key: ca-cert.pem
             path: ca-cert.pem
