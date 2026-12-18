@@ -5,7 +5,7 @@ metadata:
 spec:
   secretName: mtls-tls
   issuerRef:
-    name: letsencrypt-http01-###ZARF_VAR_LETSENCRYPT_ENVIRONMENT###
+    name: acme-http01
     kind: ClusterIssuer
     group: cert-manager.io
   privateKey:

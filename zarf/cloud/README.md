@@ -32,9 +32,10 @@ task supplies a placeholder hostname to `zarf dev find-images` so image
 discovery can run non-interactively without baking the real deploy-time host
 into the package.
 
-The package also defines `LETSENCRYPT_ENVIRONMENT` (`production` by default, or
-`staging`), which selects the ACME `ClusterIssuer` that the cloud `public-tls`
-and `mtls-tls` Certificates reference. `UI_THEME` (`default` by default)
+The package also defines `ACME_SERVER_URL` (Let's Encrypt production by
+default), the ACME server that issues the cloud `public-tls` and `mtls-tls`
+Certificates, and `ACME_EMAIL` (the ACME account contact, empty by default).
+`UI_THEME` (`default` by default)
 selects the UI branding by picking the image variant. The rmui image reference
 is templated by `UI_THEME`, so image discovery resolves only one variant. The
 build reads that reference back from the rendered manifest and expands it for
@@ -165,8 +166,9 @@ KUBECONFIG={target_k8s_context} zarf package deploy \
 ```
 
 To issue certificates from the Let's Encrypt staging environment instead of
-production, also pass `--set LETSENCRYPT_ENVIRONMENT=staging`. This is useful
-while iterating on a deployment.
+production, also add
+`ACME_SERVER_URL=https://acme-staging-v02.api.letsencrypt.org/directory` to the
+set option. This is useful while iterating on a deployment.
 
 You can also deploy the signed package straight from GHCR:
 
