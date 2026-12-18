@@ -5,7 +5,6 @@ namespace: app-battlelog
 
 resources:
 - resources/app-battlelog.namespace.yaml
-- resources/battlelog-data.pvc.yaml
 - resources/battlelog.deployment.yaml
 - resources/battlelog.service.yaml
 - resources/battlelog-postgres.cluster.yaml

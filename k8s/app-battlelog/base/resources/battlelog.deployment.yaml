@@ -56,9 +56,6 @@ spec:
               name: battlelog-postgres-app
               key: uri
         volumeMounts:
-        - name: blapi-data
-          mountPath: /data/persistent
-          readOnly: true
         - name: kraftwerk-init
           mountPath: /pvarki
           readOnly: true
@@ -72,9 +69,6 @@ spec:
             cpu: "500m"
             memory: "500Mi"
       volumes:
-      - name: blapi-data
-        persistentVolumeClaim:
-          claimName: battlelog-data
       - name: kraftwerk-init
         configMap:
           name: kraftwerk-init
