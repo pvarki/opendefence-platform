@@ -57,6 +57,7 @@ the later phases deploy. `task deploy` and `task deploy:cloud` ignore the label.
 
 - Each deployment has two public `Certificate`s, both in `opendefence-system`. `public-tls` lists the hostnames whose routes use the default TLS options. `mtls-tls` lists the hostnames whose routes request a client certificate (`mtls-optional`, `mtls-strict`). Each hostname goes on exactly one of them: browsers reuse a connection for any name on the certificate, and Traefik answers a TLS option mismatch with 421.
 - Routes carry no `tls.secretName`. A pod that terminates its own public TLS includes `_shared/public-tls-mirror` or `_shared/mtls-tls-mirror`, whichever lists its hostname, instead of declaring a Certificate.
+- A pod that calls a public hostname mounts the `trust-bundle` ConfigMap in its base. `external-ca-bundle` decides which client certificates are accepted, so never add other CAs to it.
 - A pod that reads a certificate only at startup carries `secret.reloader.stakater.com/reload: <secret>` on its Deployment, so Reloader restarts it when the certificate renews.
 
 ## Cloud and the Zarf package

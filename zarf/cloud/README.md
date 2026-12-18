@@ -170,6 +170,16 @@ production, also add
 `ACME_SERVER_URL=https://acme-staging-v02.api.letsencrypt.org/directory` to the
 set option. This is useful while iterating on a deployment.
 
+To use your own ACME server, set `ACME_SERVER_URL` to its directory URL. The
+server must be able to reach port 80 of the deployment.
+
+If the server's CA is not publicly trusted, also set `ACME_CA_BUNDLE_B64` to
+its root CAs. Put all of them in one PEM file and encode it with
+`cat root*.pem | base64 -w0`.
+
+Whichever server you use, set `ACME_EMAIL` so it has a contact address for the
+account. It is empty by default.
+
 You can also deploy the signed package straight from GHCR:
 
 ```bash
