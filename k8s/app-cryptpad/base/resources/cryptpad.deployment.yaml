@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: cryptpad
   annotations:
-    configmap.reloader.stakater.com/reload: external-ca-bundle
+    configmap.reloader.stakater.com/reload: trust-bundle
   labels:
     app: cryptpad
     version: v1
@@ -262,7 +262,7 @@ spec:
           claimName: cryptpad-data
       - name: ca-public
         configMap:
-          name: external-ca-bundle
+          name: trust-bundle
           items:
           - key: ca-cert.pem
             path: ca_chain.pem
