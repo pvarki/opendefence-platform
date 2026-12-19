@@ -1,13 +1,13 @@
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
-  name: acme-http01
+  name: acme-issuer
 spec:
   acme:
     server: "###ZARF_VAR_ACME_SERVER_URL###"
     email: "###ZARF_VAR_ACME_EMAIL###"
     privateKeySecretRef:
-      name: acme-http01-account-key
+      name: acme-account-key
     solvers:
     - http01:
         ingress:
