@@ -69,6 +69,8 @@ spec:
     kind: Rule
     priority: 130
     middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     - name: synapse-admin-deny
     services:
     - name: synapse-server
@@ -77,11 +79,17 @@ spec:
   - match: Host(`synapse.localmaeher.dev.pvarki.fi`) && PathRegexp(`^/_matrix/client/.*/(login|logout|refresh)`)
     kind: Rule
     priority: 120
+    middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     services:
     - name: mas
       port: 8080
   - match: Host(`synapse.localmaeher.dev.pvarki.fi`)
     kind: Rule
+    middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     services:
     - name: synapse-server
       port: 8008
@@ -98,6 +106,9 @@ spec:
   routes:
   - match: Host(`mas.localmaeher.dev.pvarki.fi`)
     kind: Rule
+    middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     services:
     - name: mas
       port: 8080
@@ -126,6 +137,8 @@ spec:
   - match: Host(`matrix-rtc.localmaeher.dev.pvarki.fi`) && PathPrefix(`/livekit/jwt`)
     kind: Rule
     middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     - name: matrix-rtc-stripprefix
     services:
     - name: matrix-rtc
@@ -133,6 +146,8 @@ spec:
   - match: Host(`matrix-rtc.localmaeher.dev.pvarki.fi`) && PathPrefix(`/livekit/sfu`)
     kind: Rule
     middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     - name: matrix-rtc-stripprefix
     services:
     - name: matrix-rtc
@@ -150,6 +165,9 @@ spec:
   routes:
   - match: Host(`localmaeher.dev.pvarki.fi`) && PathPrefix(`/.well-known/matrix`)
     kind: Rule
+    middlewares:
+    - name: public-api-limits
+      namespace: traefik-system
     services:
     - name: matrix
       port: 8080

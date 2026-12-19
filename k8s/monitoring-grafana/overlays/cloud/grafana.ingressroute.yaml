@@ -9,6 +9,9 @@ spec:
   routes:
   - match: Host(`grafana.###ZARF_VAR_OPENDEFENCE_HOST###`)
     kind: Rule
+    middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     services:
     - name: grafana-service
       port: 3000

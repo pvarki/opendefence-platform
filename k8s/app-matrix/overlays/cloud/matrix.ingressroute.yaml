@@ -69,6 +69,8 @@ spec:
     kind: Rule
     priority: 130
     middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     - name: synapse-admin-deny
     services:
     - name: synapse-server
@@ -77,11 +79,17 @@ spec:
   - match: Host(`synapse.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathRegexp(`^/_matrix/client/.*/(login|logout|refresh)`)
     kind: Rule
     priority: 120
+    middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     services:
     - name: mas
       port: 8080
   - match: Host(`synapse.###ZARF_VAR_OPENDEFENCE_HOST###`)
     kind: Rule
+    middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     services:
     - name: synapse-server
       port: 8008
@@ -102,6 +110,9 @@ spec:
   routes:
   - match: Host(`mas.###ZARF_VAR_OPENDEFENCE_HOST###`)
     kind: Rule
+    middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     services:
     - name: mas
       port: 8080
@@ -134,6 +145,8 @@ spec:
   - match: Host(`matrix-rtc.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/livekit/jwt`)
     kind: Rule
     middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     - name: matrix-rtc-stripprefix
     services:
     - name: matrix-rtc
@@ -141,6 +154,8 @@ spec:
   - match: Host(`matrix-rtc.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/livekit/sfu`)
     kind: Rule
     middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     - name: matrix-rtc-stripprefix
     services:
     - name: matrix-rtc
@@ -162,6 +177,9 @@ spec:
   routes:
   - match: Host(`###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/.well-known/matrix`)
     kind: Rule
+    middlewares:
+    - name: public-api-limits
+      namespace: traefik-system
     services:
     - name: matrix
       port: 8080

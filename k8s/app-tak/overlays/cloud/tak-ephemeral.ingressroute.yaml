@@ -10,6 +10,8 @@ spec:
   - match: Host(`tak-ephemeral.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/ephemeral/api`)
     kind: Rule
     middlewares:
+    - name: public-api-limits
+      namespace: traefik-system
     - name: mtls-legacy-client-cert-headers
       namespace: traefik-system
     services:
