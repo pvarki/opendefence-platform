@@ -9,3 +9,4 @@ resources:
 - request-id-middleware.yaml
 - hsts-middleware.yaml
 - mtls-middlewares.yaml
+- limits-middlewares.yaml
