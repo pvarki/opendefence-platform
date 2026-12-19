@@ -26,15 +26,22 @@ API over mTLS so the products stay in sync.
 
 The release includes:
 
-- TAK, a shared map for situational awareness (ATAK, iTAK, WinTAK)
-- Matrix chat
-- MediaMTX, low-latency live video from drones and phones
-- CryptPad, end-to-end encrypted documents and file sharing
-- Mumble voice
-- Battlelog, a log of geo-tagged hybrid-threat events
+- [Official-flavored](https://github.com/pvarki/docker-atak-server) **TAK**, the U.S. government [product](tak.gov) that offers shared map for situational awareness via various clients (ATAK, TAKAware, iTAK, WinTAK, TAKX, TAK Tracker - our [TAK integration](https://github.com/pvarki/python-tak-rmapi) supports them all)
+- [**Matrix chat**](https://github.com/pvarki/python-matrix-rmapi) for end-to-end encrypted modern instant messaging, that you can use via ElementX clients, or from within ATAK with the [OpenDefence Matrix plugin](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin)
+- [**MediaMTX**](https://github.com/pvarki/python-mediamtx-rmmtxauthz), low-latency live video from drones and phones
+- [**CryptPad**](https://github.com/pvarki/cryptpad), end-to-end encrypted documents and file sharing
+- [**OpenDefence Voice**](https://github.com/pvarki/python-mumble-rmapi), low-latency Mumble Murmur server as the backend that you can use with PTT buttons from within ATAK using our [OpenDefence Voice plugin](https://github.com/pvarki/atak-kotlin-opendefence-voiceplugin) 
+- [**Battlelog**](https://github.com/pvarki/battlelog), a Mission Control tool can plug in to TAK, Matrix and other tools and offer battle management tools for eg. command post -- in a way you want it, as you can customize it with widgets.
 
-RASENMAEHER is the old internal name for Deploy App. It still shows
-up in code and hostnames.
+## Mission 
+
+With Deploy App, accessing each integrated product is few taps' work for a soldier, and you have one login to each. Make this possible, scalable and secure. 
+- **For a soldier**, the target is to make access as easy as possible. 
+- **For a system operator**, the target is to make a deployment as programmatic, automatic and mission critical-grade secure as possible. 
+- **For a product developer**, the target is to make it clear how to deploy your product to soldiers, matching the organization quality and PX bar. 
+- **For an organization**, the target is to enable scalable deployment of decentralized defence/security services with a platform that sets up a quality, security and PX standard across the products. 
+
+## Guides and documentation
 
 Guides for users and developers are at
 [docs.opendefence.fi](https://docs.opendefence.fi/).
@@ -54,6 +61,11 @@ This repository brings the same features to Kubernetes:
 As in the Compose repository, the platform and all products ship together in
 one release that also works air-gapped. A fully modular OpenDefence platform is
 being built at [github.com/opendefence](https://github.com/opendefence/).
+
+### The old internal name
+
+*RASENMAEHER* is the old internal name for Deploy App. It still shows
+up in code and hostnames.
 
 ## Getting started
 
