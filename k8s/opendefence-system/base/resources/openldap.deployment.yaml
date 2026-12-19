@@ -73,6 +73,12 @@ spec:
                 -b "dc=example,dc=org" -s base "(objectclass=*)" dn
           periodSeconds: 10
           timeoutSeconds: 5
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "128Mi"
+          limits:
+            memory: "128Mi"
         volumeMounts:
         - name: openldap-data
           mountPath: /bitnami/openldap
