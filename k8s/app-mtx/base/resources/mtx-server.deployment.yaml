@@ -62,6 +62,18 @@ spec:
         - containerPort: 9997
           name: mediamtx-api
           protocol: TCP
+        # MediaMTX loses runtime SRT settings on restart, before the next user sync.
+        env:
+        - name: MTX_PATHDEFAULTS_SRTPUBLISHPASSPHRASE
+          valueFrom:
+            secretKeyRef:
+              name: mtx-secrets
+              key: SRT_PUB_PASSWORD
+        - name: MTX_PATHDEFAULTS_SRTREADPASSPHRASE
+          valueFrom:
+            secretKeyRef:
+              name: mtx-secrets
+              key: SRT_READ_PASSWORD
         envFrom:
         - configMapRef:
             name: mtx-config

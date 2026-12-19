@@ -1,0 +1,87 @@
+# Only the integration API crosses the mesh. Native media listeners stay unchanged.
+apiVersion: policy.linkerd.io/v1beta1
+kind: Server
+metadata:
+  name: mtxrmapi
+spec:
+  podSelector:
+    matchLabels:
+      app: mtx-server
+  port: mtxrmapi
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: mtxrmapi-playback
+spec:
+  parentRefs:
+  - group: policy.linkerd.io
+    kind: Server
+    name: mtxrmapi
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /api/v1/playback
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata:
+  name: traefik-identity
+spec:
+  identities:
+  - traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: mtxrmapi-playback
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: HTTPRoute
+    name: mtxrmapi-playback
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: MeshTLSAuthentication
+    name: traefik-identity
+---
+# Preserve the existing checks for probes, MediaMTX auth callbacks and other API routes.
+apiVersion: policy.linkerd.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: mtxrmapi-default
+spec:
+  parentRefs:
+  - group: policy.linkerd.io
+    kind: Server
+    name: mtxrmapi
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: NetworkAuthentication
+metadata:
+  name: all-networks
+spec:
+  networks:
+  - cidr: 0.0.0.0/0
+  - cidr: ::/0
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata:
+  name: mtxrmapi-default
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: HTTPRoute
+    name: mtxrmapi-default
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: NetworkAuthentication
+    name: all-networks
