@@ -30,16 +30,16 @@ The release includes:
 - [**Matrix chat**](https://github.com/pvarki/python-matrix-rmapi) for end-to-end encrypted modern instant messaging, that you can use via ElementX clients, or from within ATAK with the [OpenDefence Matrix plugin](https://github.com/pvarki/atak-kotlin-opendefence-matrix-plugin)
 - [**MediaMTX**](https://github.com/pvarki/python-mediamtx-rmmtxauthz), low-latency live video from drones and phones
 - [**CryptPad**](https://github.com/pvarki/cryptpad), end-to-end encrypted documents and file sharing
-- [**OpenDefence Voice**](https://github.com/pvarki/python-mumble-rmapi), low-latency Mumble Murmur server as the backend that you can use with PTT buttons from within ATAK using our [OpenDefence Voice plugin](https://github.com/pvarki/atak-kotlin-opendefence-voiceplugin) 
+- [**OpenDefence Voice**](https://github.com/pvarki/python-mumble-rmapi), low-latency Mumble Murmur server as the backend that you can use with PTT buttons from within ATAK using our [OpenDefence Voice plugin](https://github.com/pvarki/atak-kotlin-opendefence-voiceplugin)
 - [**Battlelog**](https://github.com/pvarki/battlelog), a Mission Control tool can plug in to TAK, Matrix and other tools and offer battle management tools for eg. command post -- in a way you want it, as you can customize it with widgets.
 
-## Mission 
+## Mission
 
-With Deploy App, accessing each integrated product is few taps' work for a soldier, and you have one login to each. Make this possible, scalable and secure. 
-- **For a soldier**, the target is to make access as easy as possible. 
-- **For a system operator**, the target is to make a deployment as programmatic, automatic and mission critical-grade secure as possible. 
-- **For a product developer**, the target is to make it clear how to deploy your product to soldiers, matching the organization quality and PX bar. 
-- **For an organization**, the target is to enable scalable deployment of decentralized defence/security services with a platform that sets up a quality, security and PX standard across the products. 
+With Deploy App, accessing each integrated product is few taps' work for a soldier, and you have one login to each. Make this possible, scalable and secure.
+- **For a soldier**, the target is to make access as easy as possible.
+- **For a system operator**, the target is to make a deployment as programmatic, automatic and mission critical-grade secure as possible.
+- **For a product developer**, the target is to make you able to develop and deploy your product to soldiers, matching the organization quality and PX bars.
+- **For an organization**, the target is to enable scalable deployment of decentralized defence/security services - -  with a platform, that sets up a quality, security and PX standard across the products.
 
 ## Guides and documentation
 
