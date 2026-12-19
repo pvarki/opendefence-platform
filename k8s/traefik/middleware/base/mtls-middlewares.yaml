@@ -34,10 +34,12 @@ metadata:
 spec:
   chain:
     middlewares:
+    - name: per-address-ratelimit
     - name: mtls-pass-client-cert
     - name: mtls-legacy-client-cert-headers
     - name: callsign-validity
     - name: callsign-redirect
+    - name: per-cert-ratelimit
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
@@ -47,6 +49,8 @@ metadata:
 spec:
   chain:
     middlewares:
+    - name: per-address-ratelimit
     - name: mtls-pass-client-cert
     - name: callsign-validity
     - name: callsign-redirect
+    - name: per-cert-ratelimit
