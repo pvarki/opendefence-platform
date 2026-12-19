@@ -5,7 +5,7 @@ metadata:
 spec:
   secretName: mtls-tls
   issuerRef:
-    name: acme-http01
+    name: acme-issuer
     kind: ClusterIssuer
     group: cert-manager.io
   privateKey:
