@@ -1,0 +1,12 @@
+# Refuses a request without a valid callsign: redirect to /error on mtls.<baseDomain>, 403 elsewhere.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: callsign-redirect
+  namespace: traefik-system
+spec:
+  plugin:
+    callsignredirect:
+      validityHeader: Callsign-Valid
+      redirectStatus: 302
+      baseDomain: "###ZARF_VAR_OPENDEFENCE_HOST###"
