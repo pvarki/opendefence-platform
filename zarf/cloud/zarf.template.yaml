@@ -23,12 +23,15 @@ variables:
   description: Contact email of the ACME account. Empty registers no contact.
   default: ""
   pattern: "^([^@\\s]+@[^@\\s]+)?$"
-- name: ACME_CA_BUNDLE_B64
+- name: ACME_CA_BUNDLE
   description: |-
-    Base64 of one PEM file holding the root CAs of a private ACME server
-    (cat root*.pem | base64 -w0). Empty for a publicly trusted server.
+    Path to one PEM file holding the root CAs of a private ACME server.
+    Empty for a publicly trusted server.
+  type: file
   default: ""
-  pattern: "^[A-Za-z0-9+/=]*$"
+- name: ACME_CA_BUNDLE_B64
+  description: Set at deploy time from ACME_CA_BUNDLE. Do not set it.
+  default: ""
 - name: UI_THEME
   description: UI branding
   default: default
@@ -130,11 +133,21 @@ components:
   required: true
   actions:
     onDeploy:
+      before:
+      # Refuse anything but PEM certificates: one bad source stops trust-bundle updating.
+      - cmd: |-
+          f="$ZARF_VAR_ACME_CA_BUNDLE"
+          [ -n "$f" ] || exit 0
+          grep -q -- '-----BEGIN CERTIFICATE-----' "$f" || { echo "ACME_CA_BUNDLE: no PEM certificate in $f" >&2; exit 1; }
+          if grep -- '-----BEGIN' "$f" | grep -qv -- '-----BEGIN CERTIFICATE-----'; then echo "ACME_CA_BUNDLE: $f holds blocks other than certificates" >&2; exit 1; fi
+          base64 < "$f" | tr -d '\n'
+        setVariables:
+        - name: ACME_CA_BUNDLE_B64
       after:
       # The ClusterIssuer CRD rejects caBundle: "", so the manifest leaves it out.
       - cmd: |
           ca=${ZARF_VAR_ACME_CA_BUNDLE_B64:+\"$ZARF_VAR_ACME_CA_BUNDLE_B64\"}
-          ./zarf tools kubectl patch clusterissuer acme-http01 --type=merge \
+          ./zarf tools kubectl patch clusterissuer acme-issuer --type=merge \
             -p "{\"spec\":{\"acme\":{\"caBundle\":${ca:-null}}}}"
   manifests:
   - name: infra-phase2
