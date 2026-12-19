@@ -33,6 +33,8 @@ spec:
     middlewares:
     - name: mtls-chain-with-legacy
       namespace: traefik-system
+    - name: body-1m
+      namespace: traefik-system
     - name: mumblermapi-stripprefix
     services:
     - name: mumblermapi

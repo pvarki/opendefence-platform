@@ -13,6 +13,8 @@ spec:
     middlewares:
     - name: mtls-chain-with-legacy
       namespace: traefik-system
+    - name: body-1m
+      namespace: traefik-system
     services:
     - name: matrix
       port: 8012
