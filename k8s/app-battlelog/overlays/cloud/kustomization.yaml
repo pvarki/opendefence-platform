@@ -10,7 +10,7 @@ resources:
 images:
 - name: battlelog-image
   newName: ghcr.io/pvarki/battlelog-server
-  newTag: 3.8.0-261219-pr129
+  newTag: 3.9.0-261219-pr129
 
 configMapGenerator:
 - name: kraftwerk-init
