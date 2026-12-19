@@ -6,7 +6,6 @@ spec:
   acme:
     server: "###ZARF_VAR_ACME_SERVER_URL###"
     email: "###ZARF_VAR_ACME_EMAIL###"
-    caBundle: "###ZARF_VAR_ACME_CA_BUNDLE_B64###"
     privateKeySecretRef:
       name: acme-http01-account-key
     solvers:

@@ -28,6 +28,7 @@ variables:
     Base64 of one PEM file holding the root CAs of a private ACME server
     (cat root*.pem | base64 -w0). Empty for a publicly trusted server.
   default: ""
+  pattern: "^[A-Za-z0-9+/=]*$"
 - name: UI_THEME
   description: UI branding
   default: default
@@ -127,6 +128,14 @@ components:
   description: |-
     Deploy trust distribution after the core controllers are ready.
   required: true
+  actions:
+    onDeploy:
+      after:
+      # The ClusterIssuer CRD rejects caBundle: "", so the manifest leaves it out.
+      - cmd: |
+          ca=${ZARF_VAR_ACME_CA_BUNDLE_B64:+\"$ZARF_VAR_ACME_CA_BUNDLE_B64\"}
+          ./zarf tools kubectl patch clusterissuer acme-http01 --type=merge \
+            -p "{\"spec\":{\"acme\":{\"caBundle\":${ca:-null}}}}"
   manifests:
   - name: infra-phase2
     files:
