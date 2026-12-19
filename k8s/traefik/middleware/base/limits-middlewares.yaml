@@ -1,0 +1,67 @@
+# Per address.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: public-api-ratelimit
+  namespace: traefik-system
+spec:
+  rateLimit:
+    average: 20
+    burst: 200
+---
+# Per address. A page load is 50-90 requests.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: per-address-ratelimit
+  namespace: traefik-system
+spec:
+  rateLimit:
+    average: 100
+    burst: 500
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: per-cert-ratelimit
+  namespace: traefik-system
+spec:
+  rateLimit:
+    average: 30
+    burst: 300
+    sourceCriterion:
+      requestHeaderName: X-Forwarded-Tls-Client-Cert
+---
+# Not for WebSocket or long-poll routes.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: public-api-inflight
+  namespace: traefik-system
+spec:
+  inFlightReq:
+    amount: 32
+    sourceCriterion:
+      requestHost: true
+---
+# Not for pages or streams.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: body-1m
+  namespace: traefik-system
+spec:
+  buffering:
+    maxRequestBodyBytes: 1048576
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: public-api-limits
+  namespace: traefik-system
+spec:
+  chain:
+    middlewares:
+    - name: public-api-ratelimit
+    - name: public-api-inflight
+    - name: body-1m

@@ -26,6 +26,19 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 | `matrix-rtc.<domain>` | Element Call (LiveKit) |
 | `grafana.<domain>`    | Grafana |
 
+## Limits
+
+On every 443 route, from `k8s/traefik/middleware/base/limits-middlewares.yaml`. Over a limit: 429. Body too large: 413.
+
+| Routes | Limit |
+|--------|-------|
+| Public APIs | 20 req/s per address, 32 open requests, 1 MiB body |
+| Public pages | 100 req/s per address |
+| mTLS routes | 100 req/s per address, 30 req/s per certificate |
+| mTLS APIs | also 1 MiB body |
+
+Not limited: `kc` (Keycloak 26 could go behind Traefik) and the raw ports below.
+
 ## Ports
 
 ### HTTP(S) — Traefik

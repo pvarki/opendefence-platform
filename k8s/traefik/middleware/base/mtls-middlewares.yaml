@@ -26,23 +26,6 @@ spec:
       clientCertSerialHeader: X-ClientCert-Serial
       clientCertFingerprintHeader: X-SSL-Client-Fingerprint
 ---
-# Single redirect/deny decision point: acts on the Callsign-Valid verdict and
-# Callsign-Valid-Reason set by callsign-validity. Forwards when valid; on
-# "mtls.<baseDomain>" host redirects to the base-domain /error page with a
-# reason-derived code (no_cert -> mtls_fail, invalid -> unauthorized); on any
-# other host (product APIs, product mtls subdomains) returns a bare empty 403.
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: callsign-redirect
-  namespace: traefik-system
-spec:
-  plugin:
-    callsignredirect:
-      validityHeader: Callsign-Valid
-      redirectStatus: 302
-      baseDomain: localmaeher.dev.pvarki.fi
----
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -51,10 +34,12 @@ metadata:
 spec:
   chain:
     middlewares:
+    - name: per-address-ratelimit
     - name: mtls-pass-client-cert
     - name: mtls-legacy-client-cert-headers
     - name: callsign-validity
     - name: callsign-redirect
+    - name: per-cert-ratelimit
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
@@ -64,6 +49,8 @@ metadata:
 spec:
   chain:
     middlewares:
+    - name: per-address-ratelimit
     - name: mtls-pass-client-cert
     - name: callsign-validity
     - name: callsign-redirect
+    - name: per-cert-ratelimit

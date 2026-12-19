@@ -20,6 +20,9 @@ spec:
   routes:
   - match: Host(`localmaeher.dev.pvarki.fi`)
     kind: Rule
+    middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     services:
     - name: rmui
       port: 80

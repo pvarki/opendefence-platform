@@ -9,6 +9,9 @@ spec:
   routes:
   - match: Host(`###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api`) && !PathPrefix(`/api/v1/internal`)
     kind: Rule
+    middlewares:
+    - name: public-api-limits
+      namespace: traefik-system
     services:
     - name: rmapi
       port: 8000
@@ -32,6 +35,8 @@ spec:
     priority: 100
     middlewares:
     - name: mtls-chain-with-legacy
+      namespace: traefik-system
+    - name: body-1m
       namespace: traefik-system
     services:
     - name: rmapi

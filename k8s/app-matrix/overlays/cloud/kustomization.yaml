@@ -11,7 +11,7 @@ resources:
 images:
 - name: matrixrmapi-image
   newName: ghcr.io/pvarki/matrix-integration
-  newTag: 1.5.1-261205
+  newTag: 1.5.2-261219
 - name: matrix-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
   newTag: 1.31.7-alpine-slim

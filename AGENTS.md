@@ -124,6 +124,7 @@ When changing deployment phases, kustomization paths, or rollout dependencies un
 - Keep generators scoped to the owning service only.
 - Two public `Certificate`s per deployment, both in `opendefence-system`: `public-tls` lists the hostnames whose routes use the default TLS options, `mtls-tls` the hostnames whose routes request a client certificate (`mtls-optional`, `mtls-strict`). Never put a hostname from one group on the other certificate: browsers reuse a connection for any name on the certificate, and Traefik answers a TLS option mismatch with 421. Routes carry no `tls.secretName`; a pod terminating its own public TLS includes `_shared/public-tls-mirror` or `_shared/mtls-tls-mirror`, whichever lists its hostname, instead of declaring a Certificate.
 - A pod that reads a certificate only at startup carries `secret.reloader.stakater.com/reload: <secret>` on its Deployment, so Reloader restarts it when the certificate renews.
+- Every route carries a rate limit: `public-api-limits` (public API), `per-address-ratelimit` (public page) or `mtls-chain`. API routes add `body-1m`; pages do not, it buffers responses.
 - Linting must pass before any commit (`task lint`); Traefik plugin changes also need `task test:go` (75% coverage floor).
 
 ## Do / Do Not

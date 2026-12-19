@@ -96,7 +96,6 @@ spec:
             cpu: "10m"
           limits:
             memory: "512Mi"
-            cpu: "100m"
       # Matrix synapse server
       - name: synapse-server
         image: synapse-server-image

@@ -20,6 +20,9 @@ spec:
   routes:
   - match: Host(`###ZARF_VAR_OPENDEFENCE_HOST###`)
     kind: Rule
+    middlewares:
+    - name: per-address-ratelimit
+      namespace: traefik-system
     services:
     - name: rmui
       port: 80
