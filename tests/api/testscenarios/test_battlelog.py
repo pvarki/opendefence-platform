@@ -55,6 +55,38 @@ async def test_dashboard_records_enrolled_user(
             response.raise_for_status()
 
 
+async def test_dashboard_editor_can_preview_rules(user_mtls_client: aiohttp.ClientSession) -> None:
+    url = product_url("bl", "event-rules")
+    async with user_mtls_client.get(url, timeout=DEFAULT_TIMEOUT) as response:
+        response.raise_for_status()
+        assert (await response.json())["canManage"] is True
+
+    # Preview checks the same write permission as saving, then rolls back the transaction.
+    rule = {
+        "name": "Preview",
+        "sourceType": f"pytest-{uuid4()}",
+        "field": "state",
+        "active": "assigned",
+        "completed": "",
+        "enabled": True,
+        "targets": [
+            {
+                "reference": "item",
+                "targetType": "equipment",
+                "field": "status",
+                "eligible": ["free"],
+                "active": "busy",
+                "released": "free",
+                "completed": "",
+                "exclusive": True,
+            }
+        ],
+    }
+    async with user_mtls_client.post(url, json={"rule": rule, "preview": True}, timeout=DEFAULT_TIMEOUT) as response:
+        response.raise_for_status()
+        assert await response.json() == {"count": 0}
+
+
 async def test_revocation_ends_stream(
     fresh_enrolled_user: EnrolledUser,
     mtls_session_factory: MTLSSessionFactory,

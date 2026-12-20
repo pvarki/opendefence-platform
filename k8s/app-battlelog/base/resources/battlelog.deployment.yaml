@@ -57,6 +57,9 @@ spec:
         env:
         - name: OPENDEFENCE_MODE
           value: "true"
+        # Use the same verified identity as dashboard edits.
+        - name: RULE_EDITORS
+          value: "*"
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef:
