@@ -16,8 +16,8 @@ spec:
     services:
     - name: mtx-server-internal
       port: mtxrmapi
-  # Only the read-only playback API shares BattleLog's origin.
-  - match: Host(`bl.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api/v1/playback/`)
+  # Only the read-only playback API shares the BattleOps origin.
+  - match: Host(`bo.###ZARF_VAR_OPENDEFENCE_HOST###`) && PathPrefix(`/api/v1/playback/`)
     kind: Rule
     priority: 120
     middlewares:

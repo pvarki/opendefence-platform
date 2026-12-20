@@ -10,8 +10,8 @@
     "certcn": "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
   },
   "product": {
-    "dns": "bl.###ZARF_VAR_OPENDEFENCE_HOST###",
-    "api": "http://battlelog.app-battlelog.svc.cluster.local/rmapi/",
-    "uri": "https://bl.###ZARF_VAR_OPENDEFENCE_HOST###/"
+    "dns": "bo.###ZARF_VAR_OPENDEFENCE_HOST###",
+    "api": "http://battleops.app-battleops.svc.cluster.local/rmapi/",
+    "uri": "https://bo.###ZARF_VAR_OPENDEFENCE_HOST###/"
   }
 }

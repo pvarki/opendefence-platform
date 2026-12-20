@@ -10,8 +10,8 @@
     "certcn": "rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local"
   },
   "product": {
-    "dns": "bl.localmaeher.dev.pvarki.fi",
-    "api": "http://battlelog.app-battlelog.svc.cluster.local/rmapi/",
-    "uri": "https://bl.localmaeher.dev.pvarki.fi/"
+    "dns": "bo.localmaeher.dev.pvarki.fi",
+    "api": "http://battleops.app-battleops.svc.cluster.local/rmapi/",
+    "uri": "https://bo.localmaeher.dev.pvarki.fi/"
   }
 }

@@ -1,19 +1,19 @@
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: battlelog
-  namespace: app-battlelog
+  name: battleops
+  namespace: app-battleops
 spec:
   entryPoints:
   - websecure
   routes:
-  - match: Host(`battlelog.localhost`) || Host(`bl.localmaeher.dev.pvarki.fi`)
+  - match: Host(`battleops.localhost`) || Host(`bo.localmaeher.dev.pvarki.fi`)
     kind: Rule
     middlewares:
     - name: mtls-chain
       namespace: traefik-system
     services:
-    - name: battlelog
+    - name: battleops
       port: 80
   tls:
     options:
@@ -23,20 +23,20 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: battlelog-ui
-  namespace: app-battlelog
+  name: battleops-ui
+  namespace: app-battleops
 spec:
   entryPoints:
   - websecure
   routes:
-  - match: Host(`mtls.localmaeher.dev.pvarki.fi`) && PathPrefix(`/ui/bl/`)
+  - match: Host(`mtls.localmaeher.dev.pvarki.fi`) && PathPrefix(`/ui/bo/`)
     kind: Rule
     priority: 120
     middlewares:
     - name: mtls-chain
       namespace: traefik-system
     services:
-    - name: battlelog
+    - name: battleops
       port: 80
   tls:
     options:

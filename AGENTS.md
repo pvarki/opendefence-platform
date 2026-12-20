@@ -36,8 +36,8 @@ k8s/
 
 Use these folders as the main reference model:
 
-- `k8s/app-battlelog/base/kustomization.yaml`
-- `k8s/app-battlelog/overlays/local/kustomization.yaml`
+- `k8s/app-battleops/base/kustomization.yaml`
+- `k8s/app-battleops/overlays/local/kustomization.yaml`
 - `k8s/opendefence-pki/base/kustomization.yaml`
 - `k8s/traefik/base/kustomization.yaml`
 
@@ -208,7 +208,7 @@ task cluster:delete
 Build overlays/services:
 
 ```bash
-kubectl kustomize --enable-helm k8s/app-battlelog/overlays/local
+kubectl kustomize --enable-helm k8s/app-battleops/overlays/local
 kubectl kustomize --enable-helm k8s/opendefence-system/overlays/local
 ```
 
