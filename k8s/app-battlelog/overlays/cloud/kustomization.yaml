@@ -10,8 +10,8 @@ resources:
 images:
 - name: battlelog-image
   newName: ghcr.io/pvarki/battlelog-server
-  newTag: test-od175-battlelog-151-70-95-158
-  digest: sha256:5f243980364995877bc5e6e2846e0981d4dec69c495ad6062751e30abbe6f497
+  newTag: test-od175-battlelog-151-70-95-158-153
+  digest: sha256:100861a91154e23a9a499883bee6cb5f6e3845bbad00e24489ab026cc3a95623
 
 configMapGenerator:
 - name: kraftwerk-init
