@@ -30,6 +30,7 @@ configMapGenerator:
 - name: mumblermapi-config
   literals:
   - MUMBLERMAPI_TAK_SERVER_NAME=tak.###ZARF_VAR_OPENDEFENCE_HOST###
+  - MUMBLERMAPI_DOCS_BASE_URL=###ZARF_VAR_DOCS_BASE_URL###
 # rmui's origin, and the name on Murmur's certificate
 - name: voice-gateway-config
   literals:

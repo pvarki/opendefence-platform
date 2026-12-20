@@ -45,6 +45,18 @@ variables:
 - name: ACME_CA_BUNDLE_B64
   description: Set at deploy time from ACME_CA_BUNDLE. Do not set it.
   default: ""
+- name: DOCS_BASE_URL
+  description: |-
+    Start of the guide links the products show. A deployment that cannot
+    reach the public docs site names its own copy.
+  default: https://docs.opendefence.fi
+  pattern: "^https?://\\S*[^/\\s]$"
+- name: DOWNLOADS_BASE_URL
+  description: |-
+    Where the product UIs find client installers, such as WinTAK. A
+    deployment that cannot reach the public storage names its own.
+  default: https://arkipublic.blob.core.windows.net/ohjelmistot
+  pattern: "^https?://\\S*[^/\\s]$"
 - name: UI_THEME
   description: UI branding
   default: default

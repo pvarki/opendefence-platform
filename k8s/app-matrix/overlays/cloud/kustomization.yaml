@@ -35,6 +35,7 @@ configMapGenerator:
   - DEPLOYMENT_NAME=###ZARF_VAR_OPENDEFENCE_DEPLOYMENT###
   - SYNAPSE_PUBLIC_BASEURL=https://synapse.###ZARF_VAR_OPENDEFENCE_HOST###
   - SYNAPSE_BOT_USERNAME=matrixrmapi-bot
+  - DOCS_BASE_URL=###ZARF_VAR_DOCS_BASE_URL###
   - SYNAPSE_URL=http://localhost:8008
   - LIVEKIT_JWT_URL=https://matrix-rtc.###ZARF_VAR_OPENDEFENCE_HOST###/livekit/jwt
   - SYNAPSE_FEDERATION=off

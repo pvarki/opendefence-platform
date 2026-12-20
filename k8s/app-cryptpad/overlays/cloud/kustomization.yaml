@@ -34,6 +34,7 @@ configMapGenerator:
   - RMCRYPTPAD_PUBLIC_SANDBOX_URL=https://sandbox.cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###
   - RMCRYPTPAD_OIDC_ISSUER=https://kc.###ZARF_VAR_OPENDEFENCE_HOST###:9443/realms/RASENMAEHER
   - RMCRYPTPAD_RMCN=rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local
+  - RMCRYPTPAD_DOCS_URL=###ZARF_VAR_DOCS_BASE_URL###/{language}/guides/cryptpad-guide
   - MTLS_TRUST_L5D=true
   - MTLS_REQUIRE_L5D=true
   - LOG_CONSOLE_FORMATTER=ecs

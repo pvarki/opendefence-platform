@@ -31,6 +31,7 @@ configMapGenerator:
   - MTLS_TRUST_L5D=true
   - MTLS_TRUSTED_INGRESS_IDENTITIES=traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
   - RMMTX_RMCN=rmapi.opendefence-system.serviceaccount.identity.linkerd.cluster.local
+  - RMMTX_DOCS_BASE_URL=###ZARF_VAR_DOCS_BASE_URL###
 - name: kraftwerk-init
   files:
   - files/kraftwerk-init.json
