@@ -34,6 +34,8 @@ configMapGenerator:
   - SERVER_CA_BUNDLE_B64=###ZARF_VAR_SERVER_CA_BUNDLE_B64###
   - TI_MTX_SERVER_FQDN=mtx.###ZARF_VAR_OPENDEFENCE_HOST###
   - TI_PRODUCT_HTTPS_EPHEMERAL_FQDN=tak-ephemeral.###ZARF_VAR_OPENDEFENCE_HOST###
+  - TI_DOCS_BASE_URL=###ZARF_VAR_DOCS_BASE_URL###
+  - TI_DOWNLOADS_BASE_URL=###ZARF_VAR_DOWNLOADS_BASE_URL###
 - name: kraftwerk-init
   files:
   - files/kraftwerk-init.json

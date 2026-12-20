@@ -192,6 +192,15 @@ the image's ISRG Root X1. The internal TAK and HTTPS chains remain separate inpu
 Whichever server you use, set `ACME_EMAIL` so it has a contact address for the
 account. It is empty by default.
 
+Two variables move the links that leave the deployment, for a network that
+cannot reach the public sites. `DOCS_BASE_URL` (default
+`https://docs.opendefence.fi`) is the start of the guide links the products
+show. `DOWNLOADS_BASE_URL` (default
+`https://arkipublic.blob.core.windows.net/ohjelmistot`) is where the product
+UIs find client installers, such as WinTAK. Give both without a slash at the
+end. The copy of the docs must have its pages at the same paths as the public
+site.
+
 You can also deploy the signed package straight from GHCR:
 
 ```bash
