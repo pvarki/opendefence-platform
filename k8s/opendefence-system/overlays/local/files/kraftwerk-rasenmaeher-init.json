@@ -27,10 +27,10 @@
       "uri": "https://cryptpad.localmaeher.dev.pvarki.fi/",
       "certcn": "cryptpad.app-cryptpad.serviceaccount.identity.linkerd.cluster.local"
     },
-    "bl": {
-      "api": "http://battlelog.app-battlelog.svc.cluster.local/rmapi/",
-      "uri": "https://bl.localmaeher.dev.pvarki.fi/",
-      "certcn": "battlelog.app-battlelog.serviceaccount.identity.linkerd.cluster.local"
+    "bo": {
+      "api": "http://battleops.app-battleops.svc.cluster.local/rmapi/",
+      "uri": "https://bo.localmaeher.dev.pvarki.fi/",
+      "certcn": "battleops.app-battleops.serviceaccount.identity.linkerd.cluster.local"
     }
   }
 }

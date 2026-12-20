@@ -5,13 +5,13 @@ used via the Zarf variable `###ZARF_VAR_OPENDEFENCE_HOST###` in the k8s manifest
 
 ## Domains
 
-Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own TLS on 9443) and `mumble`. Names but `mumble` are SANs of one of two certificates: `mtls-tls` for the hosts that request a client certificate on 443 (`mtls`, `bl`, `mtx`, `tak`, `tak-ephemeral`, `cryptpad`, `sandbox.cryptpad`, `rmcryptpad`, `matrix`), `public-tls` for the rest. All hosts of `mtls-tls` use the TLS option `mtls-optional`; the middleware chain `mtls-chain` on each route refuses a request without a valid client certificate. A browser can use one HTTP/2 connection for all hosts of a certificate, and Traefik answers 421 when the TLS options of two such hosts are different. `tests/policy/check_ingress_mtls.py` checks both rules.
+Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own TLS on 9443) and `mumble`. Names but `mumble` are SANs of one of two certificates: `mtls-tls` for the hosts that request a client certificate on 443 (`mtls`, `bo`, `mtx`, `tak`, `tak-ephemeral`, `cryptpad`, `sandbox.cryptpad`, `rmcryptpad`, `matrix`), `public-tls` for the rest. All hosts of `mtls-tls` use the TLS option `mtls-optional`; the middleware chain `mtls-chain` on each route refuses a request without a valid client certificate. A browser can use one HTTP/2 connection for all hosts of a certificate, and Traefik answers 421 when the TLS options of two such hosts are different. `tests/policy/check_ingress_mtls.py` checks both rules.
 
 | FQDN | Usage |
 |------|-------|
 | `<domain>`            | RASENMAEHER UI + API, matrix `.well-known` |
 | `mtls.<domain>`       | mTLS UI/API; under `/ui/mumble`: voice UI remote, admin API, voice tickets and the browser voice WebSocket (voice-gateway) |
-| `bl.<domain>`         | Battlelog integration |
+| `bo.<domain>`         | BattleOps UI, API and MediaMTX playback |
 | `mtx.<domain>`        | MediaMTX integration API |
 | `mumble.<domain>`     | Voice: Murmur on TCP 64738 with its own deployment-CA certificate |
 | `tak.<domain>`        | TAK integration API / Admin UI |
@@ -25,6 +25,10 @@ Resolve to the cluster external IP. Served by Traefik on 443, except `kc` (own T
 | `mas.<domain>`        | Matrix Authentication Service |
 | `matrix-rtc.<domain>` | Element Call (LiveKit) |
 | `grafana.<domain>`    | Grafana |
+
+Deploy App loads the BattleOps guide from `https://mtls.<domain>/ui/bo/` and opens
+`https://bo.<domain>/`. Provision `bo` in [the deployment DNS list](https://github.com/pvarki/terraform-k8s-deployment/blob/main/vm.tf)
+before requesting the shared `mtls-tls` certificate. Local deployments use `bo.localmaeher.dev.pvarki.fi`.
 
 ## Ports
 

@@ -27,10 +27,10 @@
       "uri": "https://cryptpad.###ZARF_VAR_OPENDEFENCE_HOST###/",
       "certcn": "cryptpad.app-cryptpad.serviceaccount.identity.linkerd.cluster.local"
     },
-    "bl": {
-      "api": "http://battlelog.app-battlelog.svc.cluster.local/rmapi/",
-      "uri": "https://bl.###ZARF_VAR_OPENDEFENCE_HOST###/",
-      "certcn": "battlelog.app-battlelog.serviceaccount.identity.linkerd.cluster.local"
+    "bo": {
+      "api": "http://battleops.app-battleops.svc.cluster.local/rmapi/",
+      "uri": "https://bo.###ZARF_VAR_OPENDEFENCE_HOST###/",
+      "certcn": "battleops.app-battleops.serviceaccount.identity.linkerd.cluster.local"
     }
   }
 }

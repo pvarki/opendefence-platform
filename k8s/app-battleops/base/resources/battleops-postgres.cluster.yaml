@@ -3,7 +3,7 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: battlelog-postgres
+  name: battleops-postgres
 spec:
   instances: 1
   imageName: ghcr.io/cloudnative-pg/postgis:18.7-3.7.0-standard-trixie
@@ -13,12 +13,12 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
-  name: battlelog-postgres
+  name: battleops-postgres
 spec:
   name: app
   owner: app
   cluster:
-    name: battlelog-postgres
+    name: battleops-postgres
   extensions:
   - name: postgis
   - name: postgis_topology

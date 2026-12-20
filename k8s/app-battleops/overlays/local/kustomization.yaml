@@ -1,17 +1,17 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: app-battlelog
+namespace: app-battleops
 
 resources:
 - ../../base
-- battlelog.ingressroute.yaml
+- battleops.ingressroute.yaml
 
 images:
-- name: battlelog-image
+- name: battleops-image
   newName: ghcr.io/pvarki/battlelog-server
-  newTag: test-od175-battlelog-151-70-95-158-153-147
-  digest: sha256:da2fe7173423d492d630e6a6720f427207b392b01c752bf6763faa1dc337a6eb
+  newTag: test-od175-battleops
+  digest: sha256:47dfc74ad63e56f95340976bbabaff2f3019400be0add6a23664bab2d242c2cb
 
 configMapGenerator:
 - name: kraftwerk-init

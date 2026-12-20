@@ -1,27 +1,27 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: battlelog
+  name: battleops
 spec:
   selector:
     matchLabels:
-      app: battlelog
+      app: battleops
   template:
     metadata:
       labels:
-        app: battlelog
+        app: battleops
       annotations:
         linkerd.io/inject: enabled
         config.linkerd.io/proxy-await: enabled
     spec:
-      serviceAccountName: battlelog
+      serviceAccountName: battleops
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
       containers:
-      - name: battlelog
-        image: battlelog-image
+      - name: battleops
+        image: battleops-image
         resources:
           requests:
             memory: "256Mi"
@@ -63,7 +63,7 @@ spec:
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef:
-              name: battlelog-postgres-app
+              name: battleops-postgres-app
               key: uri
         volumeMounts:
         - name: kraftwerk-init

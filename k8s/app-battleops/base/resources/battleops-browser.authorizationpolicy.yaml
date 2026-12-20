@@ -1,13 +1,13 @@
 apiVersion: policy.linkerd.io/v1alpha1
 kind: AuthorizationPolicy
 metadata:
-  name: battlelog-browser
+  name: battleops-browser
 spec:
   targetRef:
     group: policy.linkerd.io
     kind: HTTPRoute
-    name: battlelog-browser
+    name: battleops-browser
   requiredAuthenticationRefs:
   - group: policy.linkerd.io
     kind: MeshTLSAuthentication
-    name: battlelog-browser
+    name: battleops-browser

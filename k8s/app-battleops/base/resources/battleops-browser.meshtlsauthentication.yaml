@@ -1,7 +1,7 @@
 apiVersion: policy.linkerd.io/v1alpha1
 kind: MeshTLSAuthentication
 metadata:
-  name: battlelog-browser
+  name: battleops-browser
 spec:
   identities:
   - traefik.traefik-system.serviceaccount.identity.linkerd.cluster.local
