@@ -1,4 +1,7 @@
-# Install as .github/workflows/preview.yml in pvarki/opendefence-platform.
+# Builds the online cloud Zarf package for a same-repository pull request once its
+# checks pass, then signs it keyless and publishes it to GHCR.
+# The build job runs pull request code and has no credentials. The publish job has
+# credentials and never runs pull request code.
 name: Publish signed preview
 run-name: preview-pr-${{ github.event.workflow_run.pull_requests[0].number }}-${{ github.event.workflow_run.head_sha }}
 on:
@@ -9,6 +12,7 @@ permissions: {}
 env:
   PR: ${{ github.event.workflow_run.pull_requests[0].number }}
   HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+  GHCR_PACKAGE_PREFIX: ghcr.io/pvarki/opendefence-system
 jobs:
   build:
     if: >-
@@ -29,71 +33,133 @@ jobs:
         persist-credentials: false
     - uses: jdx/mise-action@v4
       with:
-        cache: false
-    - name: Build unprivileged online package
-      run: |
-        set -euo pipefail
-        [[ "$(git rev-parse HEAD)" == "$HEAD_SHA" ]]
-        version="0.0.0-pr.$PR.$HEAD_SHA"
-        task zarf:package:cloud ZARF_CONNECTED=true ZARF_PACKAGE_VERSION="$version"
-        cp "zarf-package-opendefence-cloud-amd64-$version.tar.zst" package.tar.zst
-    - uses: actions/upload-artifact@v6
-      with:
-        name: unsigned
-        path: package.tar.zst
-        if-no-files-found: error
-        retention-days: 1
-  sign:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-    steps:
-    - uses: actions/download-artifact@v7
-      with:
-        name: unsigned
-    - name: Sign on a fresh runner without checking out PR code
-      run: |
-        set -euo pipefail
-        curl -fsSL https://github.com/zarf-dev/zarf/releases/download/v0.77.0/zarf_v0.77.0_Linux_amd64 -o zarf
-        echo '7e335ffe9861d6ce254d75b31fde9c96c0fa83469c82cd20228b27e63d18dd85  zarf' | sha256sum -c -
-        chmod 700 zarf
-        ./zarf package sign package.tar.zst --keyless --confirm
-        ./zarf package verify package.tar.zst --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/preview.yml@refs/heads/main" --certificate-oidc-issuer https://token.actions.githubusercontent.com
-    - uses: actions/upload-artifact@v6
-      with:
-        name: signed
-        path: package.tar.zst
-        retention-days: 1
-        if-no-files-found: error
-  publish:
-    needs: sign
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    outputs:
-      receipt: ${{ steps.upload.outputs.receipt }}
-    steps:
-    - uses: actions/download-artifact@v7
-      with:
-        name: signed
-    - id: upload
-      env:
-        GH_TOKEN: ${{ github.token }}
-        GH_REPO: ${{ github.repository }}
+        # This job runs pull request code in the cache scope of the default branch. The action reads the
+        # tool cache here but does not save one, so a pull request's tool versions do not become the cache.
+        cache_save: false
+    # The first task call in a fresh checkout prints a trust notice for the remote taskfiles
+    # to stdout. It runs here, so that no later step captures the notice.
+    - name: Trust the pinned base taskfiles
+      run: task --yes --list > /dev/null
+    - name: Resolve package metadata
       run: |
         set -euo pipefail
         [[ "$PR" =~ ^[1-9][0-9]*$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
-        tag="preview-pr-$PR-$HEAD_SHA"
-        file="online-zarf-package-opendefence-cloud-amd64-0.0.0-pr.$PR.$HEAD_SHA.tar.zst"
-        mv package.tar.zst "$file"
-        gh release create "$tag" "$file" --prerelease --latest=false --target "$HEAD_SHA" --title "$tag" --notes "Preview run $GITHUB_RUN_ID"
-        id=$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq '.assets[0].id')
-        [[ "$id" =~ ^[1-9][0-9]*$ ]]
-        echo "receipt=$id sha256:$(sha256sum "$file" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-  receipt:
-    needs: publish
-    name: Published ${{ needs.publish.outputs.receipt }}
+        [[ "$(git rev-parse HEAD)" == "$HEAD_SHA" ]]
+        version="pr-$PR.${HEAD_SHA:0:7}"
+        meta="$(task --yes --silent zarf:package:cloud:meta ZARF_PACKAGE_VERSION="$version")"
+        eval "$meta"
+        {
+          echo "PACKAGE_VERSION=$version"
+          echo "ZARF_PACKAGE=$ZARF_PACKAGE"
+        } >> "$GITHUB_ENV"
+    - name: Build the online package
+      run: task --yes zarf:package:cloud ZARF_CONNECTED=true ZARF_PACKAGE_VERSION="$PACKAGE_VERSION"
+    - uses: actions/upload-artifact@v6
+      with:
+        name: package
+        path: ${{ env.ZARF_PACKAGE }}
+        if-no-files-found: error
+        retention-days: 1
+  publish:
+    needs: build
     runs-on: ubuntu-latest
+    # The cleanup workflow uses the same group, so a publish and a cleanup of one pull request
+    # never run at the same time. Each checks the state of the pull request before it acts.
+    concurrency:
+      group: preview-pr-${{ github.event.workflow_run.pull_requests[0].number }}
+      queue: max
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      pull-requests: read
     steps:
-    - run: echo 'The release asset ID and digest are recorded in this job name.'
+    # This job never checks out or runs pull request code. It takes the taskfile and the
+    # tool versions from the default branch.
+    - uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+    - uses: jdx/mise-action@v4
+    # The first task call in a fresh checkout prints a trust notice for the remote taskfiles
+    # to stdout. It runs here, so that no later step captures the notice.
+    - name: Trust the pinned base taskfiles
+      run: task --yes --list > /dev/null
+    - name: Resolve package metadata
+      run: |
+        set -euo pipefail
+        [[ "$PR" =~ ^[1-9][0-9]*$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+        version="pr-$PR.${HEAD_SHA:0:7}"
+        meta="$(task --yes --silent zarf:package:cloud:meta ZARF_PACKAGE_VERSION="$version")"
+        eval "$meta"
+        {
+          echo "PACKAGE_VERSION=$ZARF_PACKAGE_VERSION"
+          echo "ZARF_PACKAGE=$ZARF_PACKAGE"
+          echo "ZARF_PACKAGE_NAME=$ZARF_PACKAGE_NAME"
+          echo "ZARF_OCI_TAG=$ZARF_OCI_TAG"
+        } >> "$GITHUB_ENV"
+        # A second tag moves to the newest commit of the pull request. Only its tag is read,
+        # so the values above stay as they are.
+        moving_meta="$(task --yes --silent zarf:package:cloud:meta ZARF_PACKAGE_VERSION="pr-$PR")"
+        moving_tag="$(sed -n 's/^ZARF_OCI_TAG=//p' <<< "$moving_meta")"
+        [[ -n "$moving_tag" ]]
+        echo "MOVING_OCI_TAG=$moving_tag" >> "$GITHUB_ENV"
+    # The artifact is pull request data. It is unpacked outside the checkout, where Zarf
+    # and task do not read configuration from it.
+    - uses: actions/download-artifact@v7
+      with:
+        name: package
+        path: ${{ runner.temp }}/package
+    - name: Sign the package
+      run: |
+        set -euo pipefail
+        package="$RUNNER_TEMP/package/$ZARF_PACKAGE"
+        test -f "$package"
+        metadata="$(zarf package inspect definition "$package" --no-color | yq -r '.metadata.name, .metadata.version')"
+        if [[ "$metadata" != "$ZARF_PACKAGE_NAME"$'\n'"$PACKAGE_VERSION" ]]; then
+          echo "Package metadata does not match the pull request" >&2
+          exit 1
+        fi
+        zarf package sign "$package" --keyless --confirm
+        zarf package verify "$package" --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/preview.yml@refs/heads/main" --certificate-oidc-issuer https://token.actions.githubusercontent.com
+    # The login comes after signing, so nothing before it can push.
+    - name: Log in to GHCR
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    - name: Publish the package
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # The cleanup workflow deletes the tags of a closed pull request, so nothing is pushed after that.
+        pull="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '[.state, .head.sha] | join(" ")')"
+        read -r state pull_head <<< "$pull"
+        [[ "$state" =~ ^(open|closed)$ && "$pull_head" =~ ^[0-9a-f]{40}$ ]]
+        if [[ "$state" != open ]]; then
+          echo "Pull request #$PR is closed, nothing was published." | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+        package="$RUNNER_TEMP/package/$ZARF_PACKAGE"
+        zarf package publish \
+          "$package" \
+          "oci://${GHCR_PACKAGE_PREFIX}/zarf-online-full" \
+          --tag "${ZARF_OCI_TAG}" \
+          --confirm
+        online_ref="${GHCR_PACKAGE_PREFIX}/zarf-online-full/${ZARF_PACKAGE_NAME}:${ZARF_OCI_TAG}"
+        online_digest="${online_ref%:*}@$(zarf tools registry digest "${online_ref}")"
+        moving_ref="${online_ref%:*}:${MOVING_OCI_TAG}"
+        if [[ "$pull_head" == "$HEAD_SHA" ]]; then
+          zarf tools registry copy "${online_ref}" "${moving_ref}"
+          moving_line="- \`${moving_ref}\` (moves to the newest commit of the pull request)"
+        else
+          moving_line="- \`${moving_ref}\` left alone: the pull request has a newer commit"
+        fi
+        {
+          echo "Signed online package published to GHCR:"
+          echo ""
+          echo "- \`${online_ref}\` (online, no images embedded, deploy with --connected)"
+          echo "$moving_line"
+          echo "- digest: \`${online_digest}\`"
+        } >> "$GITHUB_STEP_SUMMARY"
