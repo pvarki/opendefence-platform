@@ -16,6 +16,7 @@ jobs:
     - run: pnpm -C tests/ui install --frozen-lockfile
     - run: task --yes lint
     - run: task --yes kustomize:build
+    - run: tests/policy/check_acme.sh
 
   # The image that runs the UI tests has the browsers and the test dependencies, not the tests.
   # Its tag comes from the files that make it, so a build is only necessary when one of them changes.

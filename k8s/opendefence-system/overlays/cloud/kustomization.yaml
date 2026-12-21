@@ -38,6 +38,8 @@ configMapGenerator:
   literals:
   - LOG_CONSOLE_FORMATTER="ecs"
   - RM_LOG_LEVEL="INFO"
+  - SSL_CERT_FILE=/trust/ca-cert.pem
+  - REQUESTS_CA_BUNDLE=/trust/ca-cert.pem
   - JWT_LIFETIME="7200"
   - RELEASE_TAG="###ZARF_VAR_RELEASE_TAG###"
   - EXTERNAL_JWT_PUBKEY_B64="###ZARF_VAR_EXTERNAL_JWT_PUBKEY_B64###"

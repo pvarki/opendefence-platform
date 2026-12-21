@@ -4,7 +4,7 @@ metadata:
   name: acme-issuer
 spec:
   acme:
-    server: "###ZARF_VAR_ACME_SERVER_URL###"
+    server: "###ZARF_VAR_ACME_DIRECTORY###"
     email: "###ZARF_VAR_ACME_EMAIL###"
     privateKeySecretRef:
       name: acme-account-key

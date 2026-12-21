@@ -15,3 +15,9 @@ fi
 if [[ ! -L "${TR}/CoreConfig.xml"  ]];then
   ln -f -s "${TR}/data/CoreConfig.xml" "${TR}/CoreConfig.xml"
 fi
+
+# TAK packages collect extra HTTPS trust anchors from the integration templates.
+if [[ -n "${SERVER_CA_BUNDLE_B64:-}" ]]; then
+  templates=$(python3 -c 'from importlib.util import find_spec; from pathlib import Path; print(Path(find_spec("takrmapi").origin).parent / "templates")')
+  printf '%s' "$SERVER_CA_BUNDLE_B64" | base64 -d > "$templates/server-ca.pem"
+fi
