@@ -302,7 +302,7 @@ jobs:
       contents: read
       pull-requests: read
       id-token: write
-    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@ea7dc83f29e05ca71051a8cc82106da8b0161e52
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@49dbf0381dcd96cd4026bb16ba84a5ec1627ad47
     with:
       platform_release: ${{ needs.zarf-version.outputs.version }}
       offline_digest: ${{ needs.publish.outputs.offline }}
@@ -354,4 +354,4 @@ jobs:
       contents: read
       pull-requests: read
       id-token: write
-    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@ea7dc83f29e05ca71051a8cc82106da8b0161e52
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@49dbf0381dcd96cd4026bb16ba84a5ec1627ad47
