@@ -1,25 +1,86 @@
 #!/usr/bin/env bash
 # Exercise the workflow's shell steps without signing, publishing or deleting anything.
 set -euo pipefail
+export PR=176 HEAD_SHA=abc123 VERSION=2026.12.8-pr176
+export GITHUB_REPOSITORY=pvarki/opendefence-platform GITHUB_STEP_SUMMARY=/dev/null
+export GITHUB_WORKFLOW_REF="$GITHUB_REPOSITORY/.github/workflows/pull_request.yml@refs/pull/$PR/merge"
+workflow=.github/workflows/pull_request.yml
 release=.github/workflows/release.yml
+tmp=$(mktemp -d)
+trap 'rm -r "$tmp"' EXIT
+export RUNNER_TEMP="$tmp"
 
 gh() {
   case "$1 $2" in
+    "api repos/$GITHUB_REPOSITORY/pulls/$PR")
+      jq -nr --arg sha "${current_head:-$HEAD_SHA}" --arg state "${pr_state:-open}" \
+        "{state: \$state, base: {ref: \"feat/parent\"}, head: {sha: \$sha}} | $4"
+      ;;
+    "api --paginate")
+      jq -n '
+        def version($id; $tags): {id:$id, metadata:{container:{tags:$tags}}};
+        [version(1; ["2026.12.8-pr176-amd64"]), version(2; ["2026.12.8-amd64"]),
+         version(3; ["2026.12.8-pr1760-amd64"]), version(4; [])],
+        [version(5; ["2026.11.3-pr176-amd64"]), version(6; ["2026.12.8-pr176-amd64", "stable"]),
+         version(7; ["other-pr176-amd64"]), version(8; ["2026.12.8-pr176-arm64"]),
+         version(9; ["2026.12.8-pr176-arm"]), version(10; ["2026.12.8-arm64"])]'
+      ;;
+    "api --method") echo "$3 $4" ;;
     "release view") [[ "${EXISTING:-}" == yes ]] ;;
     "release create"|"release upload") echo "$2 $3 $4 $5" ;;
     *) echo "Unexpected command: gh $*" >&2; return 1 ;;
   esac
 }
 
-export -f gh
-[[ $(yq '.jobs.packages.strategy.matrix.arch[]' "$release") == $'amd64\narm64' ]]
+zarf() {
+  case "$1 $2" in
+    "package inspect") jq -n --arg arch "$6" '{metadata:{name:"opendefence-cloud",version:"2026.12.8-pr176",architecture:$arch}}' ;;
+    "package sign") echo "$2 $3" ;;
+    "package verify") echo "$2 $3 $6 $7" ;;
+    "package publish") echo "$2 $3 $4 $5 $6" ;;
+    "tools registry") echo sha256:test ;;
+    *) echo "Unexpected command: zarf $*" >&2; return 1 ;;
+  esac
+}
+
+export -f gh zarf
+gate=$(yq -r '.jobs.zarf-version.if' "$workflow")
+[[ "$gate" != *"base.ref"* && "$gate" == *"head.repo.id == github.event.repository.id"* ]] || exit 1
+[[ $(yq -r '.jobs.cleanup.if' "$workflow") == *"base.ref == 'main'"* ]] || exit 1
+[[ $(yq '.jobs.zarf.strategy.matrix.arch[]' "$workflow") == $'amd64\narm64' ]] || exit 1
+[[ $(yq '.jobs.zarf.permissions.packages' "$workflow") == read ]] || exit 1
+[[ $(yq '.jobs.publish.needs[]' "$workflow") == $'tests\nzarf-version\nzarf' ]] || exit 1
+[[ $(yq '.on.pull_request.types[]' "$workflow") == $'opened\nsynchronize\nreopened\nclosed' ]] || exit 1
+[[ $(yq '.jobs.packages.strategy.matrix.arch[]' "$release") == $'amd64\narm64' ]] || exit 1
+publish=$(yq -r '.jobs.publish.steps[-1].run' "$workflow")
+actual=$(bash -c "$publish")
+expected=$(for arch in amd64 arm64; do
+  for variant in online offline; do
+    file="$tmp/packages/unsigned-$arch/$variant/zarf-package-opendefence-cloud-$arch-$VERSION.tar.zst"
+    echo "sign $file"
+    echo "verify $file --certificate-identity https://github.com/$GITHUB_WORKFLOW_REF"
+    echo "publish $file oci://ghcr.io/pvarki/opendefence-system/zarf-$variant-full --tag $VERSION-$arch"
+  done
+done)
+[[ "$actual" == "$expected" ]] || exit 1
+stale=$(current_head=newer bash -c "$publish")
+[[ "$stale" == *'Skipping publication.' ]] || exit 1
+[[ $(pr_state=closed bash -c "$publish") == *'Skipping publication.' ]] || exit 1
+if PR=177 bash -c "$publish"; then exit 1; fi
+
+cleanup=$(yq -r '.jobs.cleanup.steps[0].run' "$workflow")
+actual=$(bash -c "$cleanup")
+[[ "$actual" == 'DELETE orgs/pvarki/packages/container/opendefence-system%2Fzarf-online-full%2Fopendefence-cloud/versions/1
+DELETE orgs/pvarki/packages/container/opendefence-system%2Fzarf-online-full%2Fopendefence-cloud/versions/5
+DELETE orgs/pvarki/packages/container/opendefence-system%2Fzarf-online-full%2Fopendefence-cloud/versions/8
+DELETE orgs/pvarki/packages/container/opendefence-system%2Fzarf-offline-full%2Fopendefence-cloud/versions/1
+DELETE orgs/pvarki/packages/container/opendefence-system%2Fzarf-offline-full%2Fopendefence-cloud/versions/5
+DELETE orgs/pvarki/packages/container/opendefence-system%2Fzarf-offline-full%2Fopendefence-cloud/versions/8' ]] || exit 1
 
 # The matrix produces two distinct online assets for a single release, including on re-runs.
 export RELEASE_TAG=v2026.12.8
 metadata=$(yq -r '.jobs.packages.steps[] | select(.name == "Resolve release metadata") | .run' "$release")
 create=$(yq -r '.jobs.release.steps[-1].run' "$release")
-tmp=$(mktemp -d)
-trap 'rm -r "$tmp"' EXIT
 assets=()
 for arch in amd64 arm64; do
   GITHUB_ENV="$tmp/env-$arch" ARCH="$arch" bash -c "$metadata"
@@ -30,6 +91,6 @@ done
 (
   cd "$tmp"
   export TMPDIR="$tmp"
-  [[ $(bash -c "$create") == "create $RELEASE_TAG ${assets[*]}" ]]
-  [[ $(EXISTING=yes bash -c "$create") == "upload $RELEASE_TAG ${assets[*]}" ]]
+  [[ $(bash -c "$create") == "create $RELEASE_TAG ${assets[*]}" ]] || exit 1
+  [[ $(EXISTING=yes bash -c "$create") == "upload $RELEASE_TAG ${assets[*]}" ]] || exit 1
 )
