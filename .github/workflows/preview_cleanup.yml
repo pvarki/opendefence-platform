@@ -1,0 +1,85 @@
+# Deletes the preview packages of a pull request from GHCR when the pull request is closed.
+# It runs on pull_request_target: deleting packages needs a token with packages: write, and
+# the job needs no pull request code, so it runs the workflow and the taskfile of the default branch.
+# Deleting also needs this repository to have the Admin role on the package (package settings,
+# "Manage Actions access"). The packages: write permission alone is not enough.
+name: Clean up preview packages
+on:
+  pull_request_target:
+    types: [closed]
+permissions: {}
+env:
+  GHCR_PACKAGE_PREFIX: ghcr.io/pvarki/opendefence-system
+jobs:
+  cleanup:
+    if: >-
+      github.repository == 'pvarki/opendefence-platform' &&
+      github.event.pull_request.head.repo.id == github.event.repository.id
+    runs-on: ubuntu-latest
+    # The publish job in preview.yml uses the same group, so a publish and a cleanup of one pull
+    # request never run at the same time. Each checks the state of the pull request before it acts.
+    concurrency:
+      group: preview-pr-${{ github.event.pull_request.number }}
+      queue: max
+    permissions:
+      contents: read
+      packages: write
+      pull-requests: read
+    steps:
+    # On pull_request_target this checks out the default branch, never pull request code.
+    - uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+    - uses: jdx/mise-action@v4
+    # The first task call in a fresh checkout prints a trust notice for the remote taskfiles
+    # to stdout. It runs here, so that no later step captures the notice.
+    - name: Trust the pinned base taskfiles
+      run: task --yes --list > /dev/null
+    # The cleanup reads the manifests to find the child manifests of each package.
+    - name: Log in to GHCR
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    - name: Delete the preview packages
+      env:
+        PR: ${{ github.event.pull_request.number }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+        # Queued runs of one group can start in any order, so this run may come after the pull
+        # request was reopened and published again.
+        state="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)"
+        if [[ "$state" != closed ]]; then
+          echo "Pull request #$PR is open again, nothing was deleted." | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+        eval "$(task --yes --silent zarf:package:cloud:meta)"
+        repo="${GHCR_PACKAGE_PREFIX}/zarf-online-full/${ZARF_PACKAGE_NAME}"
+        name="${repo#ghcr.io/"$GITHUB_REPOSITORY_OWNER"/}"
+        api="orgs/$GITHUB_REPOSITORY_OWNER/packages/container/${name//\//%2F}"
+        # The separator after the number keeps pull request 1 away from the tags of 10 and 176.
+        # A version that has any other tag as well, such as a release tag, stays.
+        versions="$(gh api --paginate "$api/versions?per_page=100" | jq -s --arg pr "$PR" 'add // []
+          | map(.tags = (.metadata.container.tags // [])
+          | .ours = (.tags != [] and all(.tags[]; test("^pr-" + $pr + "[.-]"))))')"
+        # Each tag points to an image index with one child manifest, which GHCR lists as an untagged
+        # version. The child includes the zarf.yaml of version pr-<number>.<sha>, so no other index uses it.
+        children="$(jq -r '.[] | select(.ours) | .name' <<< "$versions" | while read -r digest; do
+          zarf tools registry manifest "$repo@$digest" < /dev/null | jq -r '.manifests[]?.digest' || exit 1
+        done)"
+        # Children first, so that a rerun after a failed delete still finds the rest through their index.
+        delete="$(jq -r --arg c "$children" '($c | split("\n")) as $c
+          | map(select(.tags == [] and (.name | IN($c[])))) + map(select(.ours))
+          | .[] | [.id, .name, (.tags | join(" "))] | @tsv' <<< "$versions")"
+        count=0
+        if [[ -n "$delete" ]]; then
+          while IFS=$'\t' read -r id digest tags; do
+            echo "Deleting ${tags:-untagged} $digest"
+            gh api -X DELETE "$api/versions/$id"
+            count=$((count + 1))
+          done <<< "$delete"
+        fi
+        echo "Package versions of pull request #$PR deleted from $repo: $count" | tee -a "$GITHUB_STEP_SUMMARY"
