@@ -122,7 +122,13 @@ tags to private North Europe ACR. It skips `ghcr.io/pvarki/`. A separate
 The script checks every destination digest and prints the source, digest
 and recovery tag as tab-separated fields. Save that inventory with the release.
 
-From the repo root, sign in with write access to the archive and specify
+Each release build archives its signed offline package's upstream images
+before the GitHub release is created. The `upstream-archive` environment
+allows only `main` and release tags. Its Azure identity can read and write
+under `archive/` in North Europe. The workflow retains each inventory
+as an Actions artifact. PR jobs have no archive grant.
+
+To repeat manually, sign in with write access to the archive and specify
 the expected signer. Use the actual version and workflow ref from the release.
 
 ```bash

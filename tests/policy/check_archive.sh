@@ -35,3 +35,8 @@ $prefix:sha256-123.sig-0123456789abcdef" ]]
 if archive amd64 >/dev/null; then exit 1; fi
 if bad_signature=1 archive arm64 >/dev/null; then exit 1; fi
 if actual=wrong archive arm64 >/dev/null 2>&1; then exit 1; fi
+workflow=.github/workflows/release.yml
+[[ $(yq '.jobs.packages.environment' "$workflow") == upstream-archive ]]
+[[ $(yq '.jobs.packages.strategy.matrix.arch[]' "$workflow") == $'amd64\narm64' ]]
+[[ $(yq '.jobs.packages.steps[].run // ""' "$workflow") == *'zarf package sign'*'scripts/archive-upstream.sh "$ZARF_PACKAGE" "$ARCH"'* ]]
+if grep -q 'upstream-archive\|ARCHIVE_CLIENT_ID' .github/workflows/pull_request.yml; then exit 1; fi

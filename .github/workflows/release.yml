@@ -35,6 +35,7 @@ jobs:
       matrix:
         arch: [amd64, arm64]
     runs-on: arc-runner-set
+    environment: upstream-archive
     permissions:
       contents: read
       packages: write
@@ -105,6 +106,24 @@ jobs:
             mv "$ZARF_PACKAGE" "release/online-$ZARF_PACKAGE"
           fi
         done
+
+    - name: Set up Azure CLI
+      run: scripts/setup-azure-cli.sh
+    - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+      with:
+        client-id: ${{ vars.ARCHIVE_CLIENT_ID }}
+        tenant-id: ${{ vars.ARCHIVE_TENANT_ID }}
+        subscription-id: ${{ vars.ARCHIVE_SUBSCRIPTION_ID }}
+    - name: Archive upstream images from the signed offline package
+      run: |
+        set -euo pipefail
+        az acr login --name arkidevcr --suffix f5eggaemh3b7fva6
+        scripts/archive-upstream.sh "$ZARF_PACKAGE" "$ARCH" > "upstream-$ARCH.tsv"
+    - uses: actions/upload-artifact@v6
+      with:
+        name: upstream-${{ matrix.arch }}
+        path: upstream-${{ matrix.arch }}.tsv
+        if-no-files-found: error
 
     - uses: actions/upload-artifact@v6
       with:
