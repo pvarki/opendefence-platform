@@ -8,7 +8,7 @@ workflow=.github/workflows/pull_request.yml
 release=.github/workflows/release.yml
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
-export RUNNER_TEMP="$tmp"
+export RUNNER_TEMP="$tmp" GITHUB_OUTPUT="$tmp/outputs"
 
 gh() {
   case "$1 $2" in
@@ -54,6 +54,7 @@ gate=$(yq -r '.jobs.zarf-version.if' "$workflow")
 [[ $(yq '.jobs.packages.strategy.matrix.arch[]' "$release") == $'amd64\narm64' ]] || exit 1
 publish=$(yq -r '.jobs.publish.steps[-1].run' "$workflow")
 actual=$(bash -c "$publish")
+[[ $(cat "$GITHUB_OUTPUT") == $'online=sha256:test\noffline=sha256:test' ]] || exit 1
 expected=$(for arch in amd64 arm64; do
   for variant in online offline; do
     file="$tmp/packages/unsigned-$arch/$variant/zarf-package-opendefence-cloud-$arch-$VERSION.tar.zst"

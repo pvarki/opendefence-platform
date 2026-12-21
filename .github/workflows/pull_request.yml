@@ -9,7 +9,7 @@ env:
 # A new push to a pull request makes the run of the old commit useless.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event.action != 'closed' }}
 
 jobs:
   lint:
@@ -22,6 +22,7 @@ jobs:
     - run: pnpm -C tests/ui install --frozen-lockfile
     - run: task --yes lint
     - run: tests/policy/check_zarf_packages.sh
+    - run: tests/policy/check_talos.sh
     - run: task --yes kustomize:build
 
   # The image that runs the UI tests has the browsers and the test dependencies, not the tests.
@@ -221,6 +222,9 @@ jobs:
       pull-requests: read
       packages: write
       id-token: write
+    outputs:
+      online: ${{ steps.publish.outputs.online }}
+      offline: ${{ steps.publish.outputs.offline }}
     steps:
     # Sign with the same main revision used for CalVer, even when the PR targets another PR.
     - uses: actions/checkout@v6
@@ -240,6 +244,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ github.token }}
     - name: Sign and publish only the current open PR head
+      id: publish
       env:
         GH_TOKEN: ${{ github.token }}
         VERSION: ${{ needs.zarf-version.outputs.version }}
@@ -267,9 +272,26 @@ jobs:
             repo="ghcr.io/pvarki/opendefence-system/zarf-$variant-full"
             zarf package publish "$package" "oci://$repo" --tag "$tag" --architecture "$ARCH" --confirm
             digest=$(zarf tools registry digest "$repo/opendefence-cloud:$tag")
+            if [[ "$ARCH" == amd64 ]]; then echo "$variant=$digest" >> "$GITHUB_OUTPUT"; fi
             echo "- \`$repo/opendefence-cloud:$tag\` (\`$digest\`)" >> "$GITHUB_STEP_SUMMARY"
           done
         done
+
+  talos:
+    name: Build Talos Azure preview (amd64)
+    needs: [zarf-version, publish]
+    if: needs.publish.outputs.offline != ''
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@ea7dc83f29e05ca71051a8cc82106da8b0161e52
+    with:
+      platform_release: ${{ needs.zarf-version.outputs.version }}
+      offline_digest: ${{ needs.publish.outputs.offline }}
+      online_digest: ${{ needs.publish.outputs.online }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   cleanup:
     name: Remove merged Zarf previews
@@ -303,3 +325,16 @@ jobs:
             gh api --method DELETE "$versions/$id"
           done <<< "$ids"
         done
+
+  cleanup-talos:
+    name: Remove merged Talos previews
+    if: >-
+      github.repository == 'pvarki/opendefence-platform' &&
+      github.event.action == 'closed' && github.event.pull_request.merged == true &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.id == github.event.repository.id
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@ea7dc83f29e05ca71051a8cc82106da8b0161e52
