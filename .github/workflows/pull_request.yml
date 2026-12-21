@@ -15,6 +15,7 @@ jobs:
     - uses: jdx/mise-action@v4
     - run: pnpm -C tests/ui install --frozen-lockfile
     - run: task --yes lint
+    - run: tests/policy/check_zarf_packages.sh
     - run: task --yes kustomize:build
     - run: tests/policy/check_acme.sh
 

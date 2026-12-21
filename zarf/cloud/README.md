@@ -85,19 +85,22 @@ Releases are tag-driven and run entirely in CI:
 2. `tag.yml` then dispatches [`.github/workflows/release.yml`](../../.github/workflows/release.yml)
    for the tag (a tag pushed with `GITHUB_TOKEN` does not trigger workflows itself),
    which validates the tag schema, builds the package at the tagged commit, and
-   publishes two OCI artifacts to GHCR:
-   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefence-cloud:<version>-amd64` (no images embedded, deploy with `--connected`)
-   - `oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefence-cloud:<version>-amd64` (full, all images embedded)
+   publishes two OCI artifacts per architecture (`amd64` and `arm64`) to GHCR:
+   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefence-cloud:<version>-<arch>` (no images embedded, deploy with `--connected`)
+   - `oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefence-cloud:<version>-<arch>` (full, all images embedded)
 3. Each package is keyless-signed with the GitHub Actions OIDC token:
    `zarf package sign` embeds a signature in the package before it is
    published. A failed release can be re-run from the same tag using the
    workflow's `workflow_dispatch` input.
+4. After both builds succeed, one GitHub Release lists all four OCI references
+   and digests and includes both online archives as assets.
 
 ### Verify a release
 
 Zarf 0.77.0 or newer verifies the embedded signature and the package checksums
 in one command. It works on the OCI reference and on a downloaded
-`.tar.zst`:
+`.tar.zst`. When verifying an arm64 package on an amd64 machine, use the
+`-arm64` tag and pass `--architecture arm64`.
 
 ```bash
 zarf package verify \
