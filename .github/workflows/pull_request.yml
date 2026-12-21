@@ -334,4 +334,4 @@ jobs:
       contents: read
       pull-requests: read
       id-token: write
-    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@71d2ade8ea5cfa72cde0c199dfdbfa41d9d88dab
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@2d3b1d39f026b7a1d67725a3e35925244f1d2f1c
