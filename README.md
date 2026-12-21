@@ -181,8 +181,8 @@ Releases use CalVer `YYYY.MM.patch` (e.g. `2026.06.1`). Tags drive the releases:
   ([`.github/workflows/tag.yml`](.github/workflows/tag.yml)).
 - The same workflow then dispatches the release workflow
   ([`.github/workflows/release.yml`](.github/workflows/release.yml)), which builds
-  the cloud package and publishes signed online and offline OCI artifacts
-  to GHCR. No version bump commits are created.
+  signed online and offline Zarf packages for `amd64` and `arm64`. It publishes
+  all four to GHCR and attaches both online archives to one GitHub Release.
 
 Verify a release before deploying it (needs Zarf 0.77.0 or newer):
 

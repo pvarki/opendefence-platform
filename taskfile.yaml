@@ -368,7 +368,7 @@ tasks:
       if [ "{{.ZARF_CONNECTED}}" = "true" ]; then
         yq -oy --inplace 'del(.components[].images)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
       else
-        zarf dev find-images "{{.ZARF_CLOUD_BUILD_DIR}}" --update --deploy-set-variables "OPENDEFENCE_HOST={{.ZARF_FIND_IMAGES_OPENDEFENCE_HOST}}";
+        zarf dev find-images "{{.ZARF_CLOUD_BUILD_DIR}}" --architecture "{{.ZARF_ARCHITECTURE}}" --update --deploy-set-variables "OPENDEFENCE_HOST={{.ZARF_FIND_IMAGES_OPENDEFENCE_HOST}}";
         rmui=$(grep -om1 '[^ ]*###ZARF_VAR_UI_THEME###[^ ]*' "{{.ZARF_CLOUD_MANIFESTS_DIR}}/opendefence.yaml") &&
         for theme in $(yq -r '.variables[] | select(.name == "UI_THEME").pattern' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml" | tr -d '^$()' | tr '|' ' '); do
           img="$(echo "$rmui" | sed "s/###ZARF_VAR_UI_THEME###/$theme/")" yq -oy --inplace '(.components[] | select(.name == "opendefence") | .images) |= (. + [strenv(img)] | unique)' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml";
