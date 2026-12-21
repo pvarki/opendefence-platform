@@ -113,6 +113,43 @@ or built by a tag push, and in `@refs/heads/main` for one re-run by hand from
 `main` through `workflow_dispatch`, so the
 pattern stops at `@refs/`.
 
+### Archive and recover upstream images
+
+The [archive script](../../scripts/archive-upstream.sh) reads a signed offline
+package and copies the upstream images and their signature and attestation
+tags to private North Europe ACR. It skips `ghcr.io/pvarki/`. A separate
+`archive/` path keeps the copies independent of pull-through cache rules.
+The script checks every destination digest and prints the source, digest
+and recovery tag as tab-separated fields. Save that inventory with the release.
+
+From the repo root, sign in with write access to the archive and specify
+the expected signer. Use the actual version and workflow ref from the release.
+
+```bash
+az acr login --name arkidevcr
+version=2026.12.8
+export GITHUB_WORKFLOW_REF="pvarki/opendefence-platform/.github/workflows/release.yml@refs/tags/v$version"
+for arch in amd64 arm64; do
+  scripts/archive-upstream.sh "zarf-package-opendefence-cloud-$arch-$version.tar.zst" "$arch" \
+    > "upstream-$version-$arch.tsv" || exit 1
+done
+```
+
+If a vendor removes an image, sign in with read access. Look up the
+original reference in the inventory and pull its exact manifest by digest.
+This example restores the archived amd64 BusyBox image as an OCI layout.
+
+```bash
+registry=arkidevcr-f5eggaemh3b7fva6.azurecr.io
+repo="$registry/archive/amd64/docker.io/library/busybox"
+digest=sha256:60b3536cdae28c42a469bc8291dbedbf721fee7507b4ddb0f6e1b8a79e88e339
+zarf tools registry pull --format=oci "$repo@$digest" ./busybox-oci
+```
+
+For a replacement registry use `zarf tools registry copy` with that
+digest-pinned source. Restore each architecture separately. Each recovery
+tag includes a digest suffix so an upstream tag change gets a new copy.
+
 ### Pull request packages
 
 The [PR checks](../../.github/workflows/pull_request.yml) build online and offline
