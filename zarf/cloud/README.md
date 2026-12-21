@@ -265,3 +265,20 @@ The deploy order matches the current phased cloud workflow:
 6. `opendefence` deploys Traefik and `opendefence-system`, and waits for the
    `public-tls` and `mtls-tls` certificates, `rmapi`, and `keycloak`.
 7. `opendefence-apps` deploys the `app-*` integrations last.
+
+## Talos on Azure
+
+After a merge to main, the release workflow publishes both Zarf packages
+and calls [the Talos image workflow](https://github.com/pvarki/talos-azure-base/blob/ea7dc83f29e05ca71051a8cc82106da8b0161e52/.github/workflows/publish.yml)
+with the exact release and amd64 digests. The same workflow builds cached
+previews for PRs from this repository and removes them on merge into main.
+Preview versions are excluded from latest.
+
+Use the private gallery ID in the job summary. The VHD caches the layers
+from the verified offline package. Deploy the matching online package
+with `--connected` and your site's settings. The gallery tags record the
+source, Talos base and both package digests.
+
+For a plain disk or to rebuild any published version, run **Publish Talos
+VHDs** in `talos-azure-base`. The cached build defaults to the latest stable
+platform release.
