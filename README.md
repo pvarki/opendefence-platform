@@ -31,7 +31,7 @@ The release includes:
 - [**MediaMTX**](https://github.com/pvarki/python-mediamtx-rmmtxauthz), low-latency live video from drones and phones
 - [**CryptPad**](https://github.com/pvarki/cryptpad), end-to-end encrypted documents and file sharing
 - [**OpenDefence Voice**](https://github.com/pvarki/python-mumble-rmapi), low-latency Mumble Murmur server as the backend that you can use with PTT buttons from within ATAK using our [OpenDefence Voice plugin](https://github.com/pvarki/atak-kotlin-opendefence-voiceplugin)
-- [**Battlelog**](https://github.com/pvarki/battlelog), a Mission Control tool can plug in to TAK, Matrix and other tools and offer battle management tools for eg. command post -- in a way you want it, as you can customize it with widgets.
+- [**BattleLog**](https://github.com/pvarki/typescript-liveloki-app), a searchable event log with map and timeline views
 
 ## Mission
 
