@@ -18,7 +18,7 @@ on:
         required: true
         type: string
       build_talos:
-        description: Request a cached Talos image for this main release
+        description: Request cached AMD64 and ARM64 Talos images for this main release
         type: boolean
         default: false
 
@@ -127,8 +127,10 @@ jobs:
     needs: packages
     outputs:
       version: ${{ steps.images.outputs.version }}
-      offline: ${{ steps.images.outputs.offline }}
-      online: ${{ steps.images.outputs.online }}
+      amd64_offline: ${{ steps.images.outputs.amd64_offline }}
+      amd64_online: ${{ steps.images.outputs.amd64_online }}
+      arm64_offline: ${{ steps.images.outputs.arm64_offline }}
+      arm64_online: ${{ steps.images.outputs.arm64_online }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -137,17 +139,19 @@ jobs:
       with:
         pattern: release-*
         merge-multiple: true
-    - name: Record the amd64 inputs for Talos
+    - name: Record the signed package digests for Talos
       id: images
       run: |
         set -euo pipefail
         tag="${RELEASE_TAG#refs/tags/}"
         {
           echo "version=${tag#v}"
-          for variant in offline online; do
-            digest=$(cat "amd64-$variant.digest")
-            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
-            echo "$variant=$digest"
+          for arch in amd64 arm64; do
+            for variant in offline online; do
+              digest=$(cat "$arch-$variant.digest")
+              [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
+              echo "${arch}_$variant=$digest"
+            done
           done
         } >> "$GITHUB_OUTPUT"
     - name: Create GitHub release with changelog
@@ -184,7 +188,7 @@ jobs:
         fi
 
   talos:
-    name: Build cached Azure VHD
+    name: Build cached Azure VHDs
     needs: release
     if: >-
       github.repository == 'pvarki/opendefence-platform' &&
@@ -194,10 +198,12 @@ jobs:
       contents: read
       pull-requests: read
       id-token: write
-    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@e6ad09df619f57dd8f79776498c88a0b94db876b
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@71d2ade8ea5cfa72cde0c199dfdbfa41d9d88dab
     with:
       platform_release: ${{ needs.release.outputs.version }}
-      offline_digest: ${{ needs.release.outputs.offline }}
-      online_digest: ${{ needs.release.outputs.online }}
+      amd64_offline: ${{ needs.release.outputs.amd64_offline }}
+      amd64_online: ${{ needs.release.outputs.amd64_online }}
+      arm64_offline: ${{ needs.release.outputs.arm64_offline }}
+      arm64_online: ${{ needs.release.outputs.arm64_online }}
     secrets:
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
