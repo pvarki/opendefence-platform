@@ -184,6 +184,11 @@ If the server's CA is not publicly trusted, put its root CAs in one PEM file
 (`cat root*.pem > acme-roots.pem`) and add `ACME_CA_BUNDLE=acme-roots.pem` to
 the set option. The deploy stops if the file holds anything but certificates.
 
+ATAK replaces its trust store on import. Include the HTTPS root used for the
+first download in the private CA bundle so later downloads still work. TAK
+loads these extra roots from `takrmapi/templates/ca/server-ca.pem` alongside
+the image's ISRG Root X1. The internal TAK and HTTPS chains remain separate inputs.
+
 Whichever server you use, set `ACME_EMAIL` so it has a contact address for the
 account. It is empty by default.
 
