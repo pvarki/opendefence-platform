@@ -3,15 +3,22 @@
 set -euo pipefail
 pr=.github/workflows/pull_request.yml
 release=.github/workflows/release.yml
-workflow=$(yq '.jobs.talos.uses' "$pr")
+tag=.github/workflows/tag.yml
+[[ $(yq '.on.push.branches[]' "$tag") == main ]] || exit 1
+[[ $(yq '.jobs.tag.steps[-1].run' "$tag") == *'gh workflow run release.yml --ref "$new_tag" -f tag="$new_tag" -f build_talos=true'* ]] || exit 1
+[[ $(yq '.on.workflow_dispatch.inputs.build_talos.default' "$release") == false ]] || exit 1
+gate=$(yq '.jobs.talos.if' "$release")
+[[ "$gate" == *"github.event_name == 'workflow_dispatch' && inputs.build_talos"* ]] || exit 1
+[[ "$gate" == *"github.ref_type == 'tag' && github.ref_name == inputs.tag"* ]] || exit 1
+
+workflow=$(yq '.jobs.talos.uses' "$release")
 [[ "$workflow" =~ ^pvarki/talos-azure-base/[.]github/workflows/publish[.]yml@[0-9a-f]{40}$ ]] || exit 1
+[[ $(yq '.jobs | to_entries[] | select(.value.uses // "" | test("^pvarki/talos-azure-base/")) | .key' "$pr") == cleanup-talos ]] || exit 1
 [[ $(yq '.jobs.cleanup-talos.uses' "$pr") == "$workflow" ]] || exit 1
 [[ $(yq '.jobs.cleanup-talos.if == .jobs.cleanup.if' "$pr") == true ]] || exit 1
-[[ $(yq '.jobs.talos.uses' "$release") == "$workflow" ]] || exit 1
 [[ $(yq '.jobs.talos.needs' "$release") == release ]] || exit 1
 for variant in online offline; do
   [[ $(yq ".jobs.talos.with.${variant}_digest" "$release") == "\${{ needs.release.outputs.$variant }}" ]] || exit 1
-  [[ $(yq ".jobs.talos.with.${variant}_digest" "$pr") == "\${{ needs.publish.outputs.$variant }}" ]] || exit 1
 done
 
 record=$(yq '.jobs.release.steps[] | select(.id == "images") | .run' "$release")
