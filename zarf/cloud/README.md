@@ -268,17 +268,18 @@ The deploy order matches the current phased cloud workflow:
 
 ## Talos on Azure
 
-After a merge to main, the release workflow publishes both Zarf packages
-and calls [the Talos image workflow](https://github.com/pvarki/talos-azure-base/blob/ea7dc83f29e05ca71051a8cc82106da8b0161e52/.github/workflows/publish.yml)
-with the exact release and amd64 digests. The same workflow builds cached
-previews for PRs from this repository and removes them on merge into main.
-Preview versions are excluded from latest.
+A release from `main` requests a cached AMD64 VHD after both signed Zarf
+packages are published. PRs publish packages only. Pushing a tag or
+rebuilding a release skips the VHD by default.
 
-Use the private gallery ID in the job summary. The VHD caches the layers
-from the verified offline package. Deploy the matching online package
-with `--connected` and your site's settings. The gallery tags record the
-source, Talos base and both package digests.
+To build a disk manually, run [Publish Talos VHDs](https://github.com/pvarki/talos-azure-base/actions/workflows/publish.yml)
+in `talos-azure-base`. Select `cached` and leave `platform_release` blank for
+the latest stable release, enter a release such as `v2026.12.7`, or paste
+a Zarf package tag such as `2026.12.9-pr181-arm64`. Previews require an open
+PR in this repository. They are excluded from latest and removed on merge
+into `main`.
 
-For a plain disk or to rebuild any published version, run **Publish Talos
-VHDs** in `talos-azure-base`. The cached build defaults to the latest stable
-platform release.
+Use the private gallery ID in the job summary. The VHD caches layers from
+the verified offline package. Deploy the paired online package with
+`--connected` and your site's settings. The gallery tags record the source,
+Talos base and both package digests.

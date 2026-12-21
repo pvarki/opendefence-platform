@@ -223,9 +223,6 @@ jobs:
       pull-requests: read
       packages: write
       id-token: write
-    outputs:
-      online: ${{ steps.preview.outputs.online }}
-      offline: ${{ steps.preview.outputs.offline }}
     steps:
     # Sign with the same main revision used for CalVer, even when the PR targets another PR.
     - uses: actions/checkout@v6
@@ -285,7 +282,6 @@ jobs:
           done
         done
         echo "$manifest" > "$RUNNER_TEMP/preview.json"
-        jq -r '"online=\(.amd64_online)\noffline=\(.amd64_offline)"' <<< "$manifest" >> "$GITHUB_OUTPUT"
         echo "complete=true" >> "$GITHUB_OUTPUT"
     - uses: actions/upload-artifact@v6
       if: steps.preview.outputs.complete == 'true'
@@ -293,22 +289,6 @@ jobs:
         name: zarf-preview-${{ needs.zarf-version.outputs.version }}-${{ github.run_attempt }}
         path: ${{ runner.temp }}/preview.json
         if-no-files-found: error
-
-  talos:
-    name: Build Talos Azure preview (amd64)
-    needs: [zarf-version, publish]
-    if: needs.publish.outputs.offline != ''
-    permissions:
-      contents: read
-      pull-requests: read
-      id-token: write
-    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@49dbf0381dcd96cd4026bb16ba84a5ec1627ad47
-    with:
-      platform_release: ${{ needs.zarf-version.outputs.version }}
-      offline_digest: ${{ needs.publish.outputs.offline }}
-      online_digest: ${{ needs.publish.outputs.online }}
-    secrets:
-      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   cleanup:
     name: Remove merged Zarf previews
@@ -354,4 +334,4 @@ jobs:
       contents: read
       pull-requests: read
       id-token: write
-    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@49dbf0381dcd96cd4026bb16ba84a5ec1627ad47
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@e6ad09df619f57dd8f79776498c88a0b94db876b

@@ -17,6 +17,10 @@ on:
         description: Existing git tag to rebuild (e.g. v2026.06.1)
         required: true
         type: string
+      build_talos:
+        description: Request a cached Talos image for this main release
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -182,12 +186,15 @@ jobs:
   talos:
     name: Build cached Azure VHD
     needs: release
-    if: github.repository == 'pvarki/opendefence-platform'
+    if: >-
+      github.repository == 'pvarki/opendefence-platform' &&
+      github.event_name == 'workflow_dispatch' && inputs.build_talos &&
+      github.ref_type == 'tag' && github.ref_name == inputs.tag
     permissions:
       contents: read
       pull-requests: read
       id-token: write
-    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@49dbf0381dcd96cd4026bb16ba84a5ec1627ad47
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@e6ad09df619f57dd8f79776498c88a0b94db876b
     with:
       platform_release: ${{ needs.release.outputs.version }}
       offline_digest: ${{ needs.release.outputs.offline }}
