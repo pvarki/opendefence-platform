@@ -1,6 +1,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    configmap.reloader.stakater.com/reload: trust-bundle
   name: rmapi
 spec:
   replicas: 1
@@ -61,12 +63,18 @@ spec:
           name: rmapi-data
         - mountPath: /pvarki
           name: kraftwerk-rasenmaeher-init
+        - name: server-trust
+          mountPath: /trust
+          readOnly: true
         - mountPath: /pvarki-ca
           name: pvarki-ca
         - mountPath: /container-init.sh
           subPath: container-init.sh
           name: rmapi-container-init-hack
       volumes:
+      - name: server-trust
+        configMap:
+          name: trust-bundle
       - name: pvarki-ca
         configMap:
           name: external-ca-bundle

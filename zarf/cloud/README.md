@@ -165,10 +165,17 @@ KUBECONFIG={target_k8s_context} zarf package deploy \
   --confirm
 ```
 
-To issue certificates from the Let's Encrypt staging environment instead of
-production, also add
-`ACME_SERVER_URL=https://acme-staging-v02.api.letsencrypt.org/directory` to the
-set option. This is useful while iterating on a deployment.
+For a test deployment, add `LETSENCRYPT_ENVIRONMENT=staging` to
+`--set-variables`. Setting the exact
+`ACME_SERVER_URL=https://acme-staging-v02.api.letsencrypt.org/directory`
+also selects staging. Both options use the four
+[Let's Encrypt staging roots](https://letsencrypt.org/docs/staging-environment/#root-cas)
+packaged in `letsencrypt-staging.pem`. Omit `ACME_CA_BUNDLE` for staging.
+
+Only staging deployments add these roots to product server trust and TAK
+data packages. The ACME directory still uses public TLS. The client certificate
+CA remains separate. Browsers and devices may still reject staging certificates.
+Use a fresh deployment for production and keep staging TAK packages on test devices.
 
 To use your own ACME server, set `ACME_SERVER_URL` to its directory URL. The
 server must be able to reach port 80 of the deployment.

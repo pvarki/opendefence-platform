@@ -15,6 +15,19 @@ variables:
 - name: OPENDEFENCE_DEPLOYMENT
   description: Friendly deployment name (automatically extracted first label of OPENDEFENCE_HOST)
   default: opendefence
+- name: LETSENCRYPT_ENVIRONMENT
+  description: Select production or staging for Let's Encrypt. Leave empty for custom ACME.
+  default: ""
+  pattern: "^(production|staging)?$"
+- name: ACME_DIRECTORY
+  description: Resolved at deployment. Do not set it.
+  default: ""
+- name: LE_STAGING_ROOTS_B64
+  description: Public staging roots embedded at package creation. Do not set it.
+  default: ""
+- name: SERVER_CA_BUNDLE_B64
+  description: Additional server trust for products, resolved at deployment. Do not set it.
+  default: ""
 - name: ACME_SERVER_URL
   description: ACME directory URL of the server that issues the server certificates
   default: https://acme-v02.api.letsencrypt.org/directory
@@ -134,6 +147,22 @@ components:
   actions:
     onDeploy:
       before:
+      - cmd: |-
+          prod=https://acme-v02.api.letsencrypt.org/directory
+          staging=https://acme-staging-v02.api.letsencrypt.org/directory
+          url=$ZARF_VAR_ACME_SERVER_URL
+          case "$ZARF_VAR_LETSENCRYPT_ENVIRONMENT:$url" in
+            staging:"$prod"|staging:"$staging") url=$staging ;;
+            production:"$prod"|:*) ;;
+            *) echo "Conflicting LETSENCRYPT_ENVIRONMENT and ACME_SERVER_URL" >&2; exit 1 ;;
+          esac
+          if [ "$url" = "$staging" ] && [ -n "$ZARF_VAR_ACME_CA_BUNDLE" ]; then
+            echo "Staging uses the packaged roots. Omit ACME_CA_BUNDLE." >&2
+            exit 1
+          fi
+          printf '%s' "$url"
+        setVariables:
+        - name: ACME_DIRECTORY
       # Refuse anything but PEM certificates: one bad source stops trust-bundle updating.
       - cmd: |-
           f="$ZARF_VAR_ACME_CA_BUNDLE"
@@ -168,6 +197,15 @@ components:
   actions:
     onDeploy:
       before:
+      # Staging issues test certificates, but its directory itself uses public TLS.
+      - cmd: |-
+          case "$ZARF_VAR_ACME_DIRECTORY" in
+            https://acme-staging-v02.api.letsencrypt.org/directory)
+              printf '%s' "${ZARF_VAR_LE_STAGING_ROOTS_B64:?Missing staging roots}" ;;
+            *) printf '%s' "$ZARF_VAR_ACME_CA_BUNDLE_B64" ;;
+          esac
+        setVariables:
+        - name: SERVER_CA_BUNDLE_B64
       - cmd: echo "$ZARF_VAR_OPENDEFENCE_HOST" | cut -d. -f1
         setVariables:
         - name: OPENDEFENCE_DEPLOYMENT

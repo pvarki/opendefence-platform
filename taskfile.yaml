@@ -330,7 +330,8 @@ tasks:
     - yq -oy --inplace '.metadata.version = "{{.ZARF_PACKAGE_VERSION}}"' "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
     - >-
       yq -oy --inplace
-      '(.variables[] | select(.name == "RELEASE_TAG")).default = "{{.ZARF_PACKAGE_VERSION}}"'
+      '(.variables[] | select(.name == "RELEASE_TAG")).default = "{{.ZARF_PACKAGE_VERSION}}" |
+      (.variables[] | select(.name == "LE_STAGING_ROOTS_B64")).default = (load_str("zarf/cloud/letsencrypt-staging.pem") | @base64)'
       "{{.ZARF_CLOUD_BUILD_DIR}}/zarf.yaml"
     - for:
         var: CLOUD_INFRA_PHASE1_BUNDLES

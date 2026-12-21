@@ -31,6 +31,7 @@ configMapGenerator:
   behavior: merge
   literals:
   - LOG_CONSOLE_FORMATTER=ecs
+  - SERVER_CA_BUNDLE_B64=###ZARF_VAR_SERVER_CA_BUNDLE_B64###
   - TI_MTX_SERVER_FQDN=mtx.###ZARF_VAR_OPENDEFENCE_HOST###
   - TI_PRODUCT_HTTPS_EPHEMERAL_FQDN=tak-ephemeral.###ZARF_VAR_OPENDEFENCE_HOST###
 - name: kraftwerk-init

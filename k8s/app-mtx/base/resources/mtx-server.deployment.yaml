@@ -1,6 +1,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    configmap.reloader.stakater.com/reload: trust-bundle
   name: mtx-server
   labels:
     app: mtx-server
@@ -169,6 +171,10 @@ spec:
             name: mtx-config
             optional: true
         env:
+        - name: SSL_CERT_FILE
+          value: /ca_public/ca-cert.pem
+        - name: REQUESTS_CA_BUNDLE
+          value: /ca_public/ca-cert.pem
         - name: RMMTX_DATABASE_DATABASE
           valueFrom:
             secretKeyRef:
