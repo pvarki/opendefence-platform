@@ -113,6 +113,26 @@ or built by a tag push, and in `@refs/heads/main` for one re-run by hand from
 `main` through `workflow_dispatch`, so the
 pattern stops at `@refs/`.
 
+### Pull request packages
+
+The [PR checks](../../.github/workflows/pull_request.yml) build online and offline
+packages for each architecture from the PR head. This includes stacked PRs
+from the same repository. Forks do not publish previews.
+Once the tests and both builds pass, a separate job signs and publishes the
+packages to the same GHCR paths. The package version
+uses the next CalVer and PR number, for example `2026.12.8-pr176`. The online and
+offline packages each get `2026.12.8-pr176-amd64` and `2026.12.8-pr176-arm64`.
+No Git tag or GitHub Release is created.
+
+Use the digest in the workflow summary to pin a build. A subsequent commit can
+replace the tag. To verify a preview for PR #176, use
+`--certificate-identity https://github.com/pvarki/opendefence-platform/.github/workflows/pull_request.yml@refs/pull/176/merge`
+with the same OIDC issuer as above. Keep the release verification policy separate.
+
+Merging into `main` removes the PR's preview tags across all CalVer versions in
+both packages. Closing without merging leaves them in place. GitHub deletes whole
+package versions, so cleanup skips versions shared with other tags.
+
 ## Prerequisites
 
 - `kustomize`
