@@ -91,6 +91,8 @@ expected=$(for arch in amd64 arm64; do
 done)
 [[ "$actual" == "$expected" ]] || exit 1
 grep -Fxq 'complete=true' "$GITHUB_OUTPUT"
+grep -Fxq "online=$(printf 'sha256:%064d' 1)" "$GITHUB_OUTPUT"
+grep -Fxq "offline=$(printf 'sha256:%064d' 2)" "$GITHUB_OUTPUT"
 jq -e --arg head "$HEAD_SHA" --arg version "$VERSION" '
   .head == $head and .version == $version and
   ([.amd64_online, .amd64_offline, .arm64_online, .arm64_offline] ==

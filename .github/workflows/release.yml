@@ -104,6 +104,7 @@ jobs:
           done
           ref="$repo/$ZARF_PACKAGE_NAME:$ZARF_OCI_TAG"
           digest=$(zarf tools registry digest "$ref")
+          echo "$digest" > "release/$ARCH-$variant.digest"
           echo "- \`$ref\`" >> "release/$ARCH.md"
           echo "  - digest: \`${ref%:*}@$digest\`" >> "release/$ARCH.md"
           if [[ "$variant" == online ]]; then
@@ -120,6 +121,10 @@ jobs:
 
   release:
     needs: packages
+    outputs:
+      version: ${{ steps.images.outputs.version }}
+      offline: ${{ steps.images.outputs.offline }}
+      online: ${{ steps.images.outputs.online }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -128,6 +133,19 @@ jobs:
       with:
         pattern: release-*
         merge-multiple: true
+    - name: Record the amd64 inputs for Talos
+      id: images
+      run: |
+        set -euo pipefail
+        tag="${RELEASE_TAG#refs/tags/}"
+        {
+          echo "version=${tag#v}"
+          for variant in offline online; do
+            digest=$(cat "amd64-$variant.digest")
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
+            echo "$variant=$digest"
+          done
+        } >> "$GITHUB_OUTPUT"
     - name: Create GitHub release with changelog
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -160,3 +178,19 @@ jobs:
             --notes-file "$notes_file" \
             --generate-notes
         fi
+
+  talos:
+    name: Build cached Azure VHD
+    needs: release
+    if: github.repository == 'pvarki/opendefence-platform'
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@ea7dc83f29e05ca71051a8cc82106da8b0161e52
+    with:
+      platform_release: ${{ needs.release.outputs.version }}
+      offline_digest: ${{ needs.release.outputs.offline }}
+      online_digest: ${{ needs.release.outputs.online }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
