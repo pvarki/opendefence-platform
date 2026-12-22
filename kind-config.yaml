@@ -114,11 +114,16 @@ nodes:
     hostPort: 9888
     listenAddress: "0.0.0.0"
     protocol: TCP
-  # WebRTC
+  # WebRTC signaling
   - containerPort: 9889
     hostPort: 9889
     listenAddress: "0.0.0.0"
     protocol: TCP
+  # WebRTC media
+  - containerPort: 8189
+    hostPort: 8189
+    listenAddress: "0.0.0.0"
+    protocol: UDP
   # Playback
   - containerPort: 9996
     hostPort: 9996

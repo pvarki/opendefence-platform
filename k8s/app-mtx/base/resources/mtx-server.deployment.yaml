@@ -58,6 +58,9 @@ spec:
         - containerPort: 9889
           name: webrtc
           protocol: TCP
+        - containerPort: 8189
+          name: webrtc-media
+          protocol: UDP
         - containerPort: 9996
           name: playback
           protocol: TCP
