@@ -241,6 +241,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ github.token }}
     - name: Sign and publish only the current open PR head
+      id: preview
       env:
         GH_TOKEN: ${{ github.token }}
         VERSION: ${{ needs.zarf-version.outputs.version }}
@@ -253,6 +254,7 @@ jobs:
         fi
 
         [[ "$VERSION" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]+-pr${PR}$ ]] || exit 1
+        manifest=$(jq -nc --arg head "$HEAD_SHA" --arg version "$VERSION" '{head:$head, version:$version}')
         export ARCH
         for ARCH in amd64 arm64; do
           tag="$VERSION-$ARCH"
@@ -268,9 +270,19 @@ jobs:
             repo="ghcr.io/pvarki/opendefence-system/zarf-$variant-full"
             zarf package publish "$package" "oci://$repo" --tag "$tag" --architecture "$ARCH" --confirm
             digest=$(zarf tools registry digest "$repo/opendefence-cloud:$tag")
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
+            manifest=$(jq -c --arg key "${ARCH}_$variant" --arg digest "$digest" '.[$key]=$digest' <<< "$manifest")
             echo "- \`$repo/opendefence-cloud:$tag\` (\`$digest\`)" >> "$GITHUB_STEP_SUMMARY"
           done
         done
+        echo "$manifest" > "$RUNNER_TEMP/preview.json"
+        echo "complete=true" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v6
+      if: steps.preview.outputs.complete == 'true'
+      with:
+        name: zarf-preview-${{ needs.zarf-version.outputs.version }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/preview.json
+        if-no-files-found: error
 
   cleanup:
     name: Remove merged Zarf previews

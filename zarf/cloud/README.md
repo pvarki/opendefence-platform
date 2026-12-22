@@ -125,6 +125,10 @@ uses the next CalVer and PR number, for example `2026.12.8-pr176`. The online an
 offline packages each get `2026.12.8-pr176-amd64` and `2026.12.8-pr176-arm64`.
 No Git tag or GitHub Release is created.
 
+After all four pushes succeed, the workflow saves `preview.json` as a run
+artifact. It records the PR commit, version and all four package digests.
+Use the artifact from a successful run for that commit to select a complete set.
+
 Use the digest in the workflow summary to pin a build. A subsequent commit can
 replace the tag. To verify a preview for PR #176, use
 `--certificate-identity https://github.com/pvarki/opendefence-platform/.github/workflows/pull_request.yml@refs/pull/176/merge`

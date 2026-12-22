@@ -8,7 +8,7 @@ workflow=.github/workflows/pull_request.yml
 release=.github/workflows/release.yml
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
-export RUNNER_TEMP="$tmp"
+export RUNNER_TEMP="$tmp" GITHUB_OUTPUT="$tmp/output"
 
 gh() {
   case "$1 $2" in
@@ -38,8 +38,17 @@ zarf() {
     "package inspect") jq -n --arg arch "$6" '{metadata:{name:"opendefence-cloud",version:"2026.12.8-pr176",architecture:$arch}}' ;;
     "package sign") echo "$2 $3" ;;
     "package verify") echo "$2 $3 $6 $7" ;;
-    "package publish") echo "$2 $3 $4 $5 $6" ;;
-    "tools registry") echo sha256:test ;;
+    "package publish")
+      echo "$2 $3 $4 $5 $6"
+      [[ "${fail_offline:-}" != yes || "$4" != *zarf-offline-full ]] ;;
+    "tools registry")
+      case "$4" in
+        *online*amd64) printf 'sha256:%064d\n' 1 ;;
+        *offline*amd64) printf 'sha256:%064d\n' 2 ;;
+        *online*arm64) printf 'sha256:%064d\n' 3 ;;
+        *offline*arm64) printf 'sha256:%064d\n' 4 ;;
+        *) return 1 ;;
+      esac ;;
     *) echo "Unexpected command: zarf $*" >&2; return 1 ;;
   esac
 }
@@ -53,7 +62,11 @@ gate=$(yq -r '.jobs.zarf-version.if' "$workflow")
 [[ $(yq '.jobs.publish.needs[]' "$workflow") == $'tests\nzarf-version\nzarf' ]] || exit 1
 [[ $(yq '.on.pull_request.types[]' "$workflow") == $'opened\nsynchronize\nreopened\nclosed' ]] || exit 1
 [[ $(yq '.jobs.packages.strategy.matrix.arch[]' "$release") == $'amd64\narm64' ]] || exit 1
-publish=$(yq -r '.jobs.publish.steps[-1].run' "$workflow")
+publish=$(yq -r '.jobs.publish.steps[] | select(.id == "preview") | .run' "$workflow")
+[[ $(yq '.jobs.publish.steps[-1].if' "$workflow") == "steps.preview.outputs.complete == 'true'" ]] || exit 1
+if fail_offline=yes bash -c "$publish" > "$tmp/failed"; then exit 1; fi
+grep -q 'zarf-online-full' "$tmp/failed"
+[[ ! -e "$tmp/preview.json" && ! -s "$GITHUB_OUTPUT" ]] || exit 1
 actual=$(bash -c "$publish")
 expected=$(for arch in amd64 arm64; do
   for variant in online offline; do
@@ -64,10 +77,18 @@ expected=$(for arch in amd64 arm64; do
   done
 done)
 [[ "$actual" == "$expected" ]] || exit 1
+grep -Fxq 'complete=true' "$GITHUB_OUTPUT"
+jq -e --arg head "$HEAD_SHA" --arg version "$VERSION" '
+  .head == $head and .version == $version and
+  ([.amd64_online, .amd64_offline, .arm64_online, .arm64_offline] ==
+    [range(1;5) | "sha256:" + ("0" * 63) + tostring])
+' "$tmp/preview.json" >/dev/null
+: > "$GITHUB_OUTPUT"
 stale=$(current_head=newer bash -c "$publish")
 [[ "$stale" == *'Skipping publication.' ]] || exit 1
 [[ $(pr_state=closed bash -c "$publish") == *'Skipping publication.' ]] || exit 1
 if PR=177 bash -c "$publish"; then exit 1; fi
+[[ ! -s "$GITHUB_OUTPUT" ]] || exit 1
 
 cleanup=$(yq -r '.jobs.cleanup.steps[0].run' "$workflow")
 actual=$(bash -c "$cleanup")
