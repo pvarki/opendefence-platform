@@ -268,7 +268,12 @@ jobs:
               --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
               --certificate-oidc-issuer https://token.actions.githubusercontent.com
             repo="ghcr.io/pvarki/opendefence-system/zarf-$variant-full"
-            zarf package publish "$package" "oci://$repo" --tag "$tag" --architecture "$ARCH" --confirm
+            # Zarf 0.77 reuses the manifest store on internal retries and can report duplicate names.
+            for attempt in 1 2 3; do
+              if zarf package publish "$package" "oci://$repo" --tag "$tag" --architecture "$ARCH" --retries 1 --confirm; then break; fi
+              (( attempt < 3 )) || exit 1
+              sleep "$((attempt * 5))"
+            done
             digest=$(zarf tools registry digest "$repo/opendefence-cloud:$tag")
             [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
             manifest=$(jq -c --arg key "${ARCH}_$variant" --arg digest "$digest" '.[$key]=$digest' <<< "$manifest")

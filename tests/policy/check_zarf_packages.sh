@@ -40,6 +40,10 @@ zarf() {
     "package verify") echo "$2 $3 $6 $7" ;;
     "package publish")
       echo "$2 $3 $4 $5 $6"
+      if [[ "$4" == *zarf-offline-full && "${fail_offline:-}" == once && ! -f "$RUNNER_TEMP/retried" ]]; then
+        touch "$RUNNER_TEMP/retried"
+        return 1
+      fi
       [[ "${fail_offline:-}" != yes || "$4" != *zarf-offline-full ]] ;;
     "tools registry")
       case "$4" in
@@ -53,7 +57,8 @@ zarf() {
   esac
 }
 
-export -f gh zarf
+sleep() { :; }
+export -f gh zarf sleep
 gate=$(yq -r '.jobs.zarf-version.if' "$workflow")
 [[ "$gate" != *"base.ref"* && "$gate" == *"head.repo.id == github.event.repository.id"* ]] || exit 1
 [[ $(yq -r '.jobs.cleanup.if' "$workflow") == *"base.ref == 'main'"* ]] || exit 1
@@ -62,11 +67,19 @@ gate=$(yq -r '.jobs.zarf-version.if' "$workflow")
 [[ $(yq '.jobs.publish.needs[]' "$workflow") == $'tests\nzarf-version\nzarf' ]] || exit 1
 [[ $(yq '.on.pull_request.types[]' "$workflow") == $'opened\nsynchronize\nreopened\nclosed' ]] || exit 1
 [[ $(yq '.jobs.packages.strategy.matrix.arch[]' "$release") == $'amd64\narm64' ]] || exit 1
+for file in "$workflow" "$release"; do
+  grep -Eq 'if zarf package publish .* --retries 1( |$)' "$file"
+done
 publish=$(yq -r '.jobs.publish.steps[] | select(.id == "preview") | .run' "$workflow")
 [[ $(yq '.jobs.publish.steps[-1].if' "$workflow") == "steps.preview.outputs.complete == 'true'" ]] || exit 1
 if fail_offline=yes bash -c "$publish" > "$tmp/failed"; then exit 1; fi
 grep -q 'zarf-online-full' "$tmp/failed"
+[[ $(grep -c 'zarf-offline-full' "$tmp/failed") == 3 ]] || exit 1
 [[ ! -e "$tmp/preview.json" && ! -s "$GITHUB_OUTPUT" ]] || exit 1
+fail_offline=once bash -c "$publish" > "$tmp/recovered"
+[[ $(grep -c 'zarf-offline-full' "$tmp/recovered") == 3 ]] || exit 1
+grep -Fxq 'complete=true' "$GITHUB_OUTPUT"
+: > "$GITHUB_OUTPUT"
 actual=$(bash -c "$publish")
 expected=$(for arch in amd64 arm64; do
   for variant in online offline; do

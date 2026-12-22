@@ -96,7 +96,12 @@ jobs:
           task --yes zarf:package:cloud ZARF_CONNECTED="$connected" ZARF_PACKAGE_VERSION="$RELEASE_VERSION" ZARF_ARCHITECTURE="$ARCH"
           zarf package sign "$ZARF_PACKAGE" --architecture "$ARCH" --keyless --confirm
           repo="$GHCR_PACKAGE_PREFIX/zarf-$variant-full"
-          zarf package publish "$ZARF_PACKAGE" "oci://$repo" --tag "$ZARF_OCI_TAG" --architecture "$ARCH" --confirm
+          # Zarf 0.77 reuses the manifest store on internal retries and can report duplicate names.
+          for attempt in 1 2 3; do
+            if zarf package publish "$ZARF_PACKAGE" "oci://$repo" --tag "$ZARF_OCI_TAG" --architecture "$ARCH" --retries 1 --confirm; then break; fi
+            (( attempt < 3 )) || exit 1
+            sleep "$((attempt * 5))"
+          done
           ref="$repo/$ZARF_PACKAGE_NAME:$ZARF_OCI_TAG"
           digest=$(zarf tools registry digest "$ref")
           echo "- \`$ref\`" >> "release/$ARCH.md"
