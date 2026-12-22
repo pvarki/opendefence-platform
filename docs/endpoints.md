@@ -57,7 +57,8 @@ mediamtx (`app-mtx/mtx-server`)
 | 8890 | TCP | SRT |
 | 8890 | UDP | SRT |
 | 9888 | TCP | HLS |
-| 9889 | TCP | WebRTC |
+| 9889 | TCP | WebRTC signaling (WHIP/WHEP) |
+| 8189 | UDP | WebRTC media |
 | 9996 | TCP | playback |
 | 9997 | TCP | control API |
 
