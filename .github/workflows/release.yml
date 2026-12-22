@@ -195,10 +195,11 @@ jobs:
       github.event_name == 'workflow_dispatch' && inputs.build_talos &&
       github.ref_type == 'tag' && github.ref_name == inputs.tag
     permissions:
+      actions: read
       contents: read
       pull-requests: read
       id-token: write
-    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@2d3b1d39f026b7a1d67725a3e35925244f1d2f1c
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@eadfca926e83ad645fbc56aa1c1d11249157cac6
     with:
       platform_release: ${{ needs.release.outputs.version }}
       amd64_offline: ${{ needs.release.outputs.amd64_offline }}

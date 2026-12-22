@@ -278,7 +278,9 @@ in `talos-azure-base`. The defaults build both cached disks. Set `architecture`
 to `amd64` or `arm64` to build just one. Leave `platform_release` blank for
 the latest stable release, enter a release such as `v2026.12.7`, or specify
 a PR version such as `2026.12.9-pr181`. Previews require an open PR in this
-repository. They are excluded from latest and removed on merge into `main`.
+repository. Wait for the PR workflow to publish all four packages for the
+current commit. Talos reads their digests from that run's `preview.json`.
+The gallery excludes previews from latest. A merge to `main` removes them.
 
 Use the private gallery ID in the job summary. The VHD caches layers from
 the verified offline package. Deploy the paired online package with
