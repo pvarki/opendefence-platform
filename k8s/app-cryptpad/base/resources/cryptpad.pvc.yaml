@@ -9,4 +9,5 @@ spec:
   - ReadWriteOnce
   resources:
     requests:
-      storage: 5Gi
+      # Shared by all personal and team drives, upload staging and document history.
+      storage: 100Gi
