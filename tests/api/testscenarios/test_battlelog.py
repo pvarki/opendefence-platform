@@ -87,7 +87,7 @@ async def test_dashboard_editor_can_preview_rules(user_mtls_client: aiohttp.Clie
         assert await response.json() == {"count": 0}
 
 
-async def test_revocation_ends_stream(
+async def test_revocation_ends_stream_and_blocks_camera_discovery(
     fresh_enrolled_user: EnrolledUser,
     mtls_session_factory: MTLSSessionFactory,
     admin_jwt_session: aiohttp.ClientSession,
@@ -95,16 +95,21 @@ async def test_revocation_ends_stream(
     user = fresh_enrolled_user
     client, _ = await mtls_session_factory(user.pfx, user.callsign)
     url = product_url("bl", "events/stream")
+    cameras = product_url("bl", "playback/streams")
     async with client.get(url, timeout=aiohttp.ClientTimeout(total=90)) as stream:
         try:
             assert stream.status == 200 and stream.content_type == "text/event-stream"
             frame = await asyncio.wait_for(stream.content.readuntil(b"\n\n"), timeout=10)
             assert b"event: ping" in frame
+            async with client.get(cameras, allow_redirects=False, timeout=DEFAULT_TIMEOUT) as response:
+                assert response.status == 200
+                assert isinstance(await response.json(), list)
         finally:
             async with admin_jwt_session.delete(
                 f"{API}/v1/people/{user.callsign}", timeout=DEFAULT_TIMEOUT
             ) as response:
                 response.raise_for_status()
         await asyncio.wait_for(stream.read(), timeout=70)
-    async with client.get(url, allow_redirects=False, timeout=DEFAULT_TIMEOUT) as response:
-        assert response.status == 403
+    for endpoint in (url, cameras):
+        async with client.get(endpoint, allow_redirects=False, timeout=DEFAULT_TIMEOUT) as response:
+            assert response.status == 403
