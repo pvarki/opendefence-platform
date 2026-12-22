@@ -1,5 +1,10 @@
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+env:
+  PR: ${{ github.event.pull_request.number }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
 # A new push to a pull request makes the run of the old commit useless.
 concurrency:
@@ -8,6 +13,7 @@ concurrency:
 
 jobs:
   lint:
+    if: github.event.action != 'closed'
     name: Lint
     runs-on: ubuntu-latest
     steps:
@@ -15,12 +21,14 @@ jobs:
     - uses: jdx/mise-action@v4
     - run: pnpm -C tests/ui install --frozen-lockfile
     - run: task --yes lint
+    - run: tests/policy/check_zarf_packages.sh
     - run: task --yes kustomize:build
     - run: tests/policy/check_acme.sh
 
   # The image that runs the UI tests has the browsers and the test dependencies, not the tests.
   # Its tag comes from the files that make it, so a build is only necessary when one of them changes.
   ui-test-image:
+    if: github.event.action != 'closed'
     name: UI test image
     runs-on: ubuntu-latest
     permissions:
@@ -125,3 +133,191 @@ jobs:
     - name: Tear down the cluster
       if: always()
       run: task --yes down
+
+  # Resolve CalVer once so both builds agree even if main is tagged between them.
+  zarf-version:
+    name: Resolve Zarf version
+    if: >-
+      github.event.action != 'closed' &&
+      github.repository == 'pvarki/opendefence-platform' &&
+      github.event.pull_request.head.repo.id == github.event.repository.id
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.calver.outputs.version }}
+      toolchain: ${{ steps.calver.outputs.toolchain }}
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        ref: main
+        fetch-depth: 0
+        persist-credentials: false
+    - id: calver
+      run: |
+        echo "toolchain=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        next=$(scripts/calver.sh next)
+        echo "version=$next-pr$PR" >> "$GITHUB_OUTPUT"
+
+  zarf:
+    name: Build Zarf packages (${{ matrix.arch }})
+    needs: zarf-version
+    strategy:
+      matrix:
+        arch: [amd64, arm64]
+    runs-on: arc-runner-set
+    permissions:
+      contents: read
+      packages: read
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        ref: ${{ env.HEAD_SHA }}
+        persist-credentials: false
+    - uses: jdx/mise-action@v4
+      with:
+        cache: false
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ vars.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
+    - uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+    - name: Build both packages from the PR head
+      env:
+        ARCH: ${{ matrix.arch }}
+        VERSION: ${{ needs.zarf-version.outputs.version }}
+      run: |
+        set -euo pipefail
+        [[ "$(git rev-parse HEAD)" == "$HEAD_SHA" ]] || exit 1
+        # Zarf signs into its canonical filename, so keep each variant in its own directory.
+        file="zarf-package-opendefence-cloud-$ARCH-$VERSION.tar.zst"
+        mkdir -p unsigned/online unsigned/offline
+        task --yes zarf:package:cloud ZARF_CONNECTED=true ZARF_PACKAGE_VERSION="$VERSION" ZARF_ARCHITECTURE="$ARCH"
+        mv "$file" unsigned/online/
+        task --yes zarf:package:cloud ZARF_PACKAGE_VERSION="$VERSION" ZARF_ARCHITECTURE="$ARCH"
+        mv "$file" unsigned/offline/
+    - uses: actions/upload-artifact@v6
+      with:
+        name: unsigned-${{ matrix.arch }}
+        path: unsigned/
+        compression-level: 0
+        retention-days: 1
+        if-no-files-found: error
+
+  publish:
+    name: Publish Zarf previews
+    needs: [tests, zarf-version, zarf]
+    runs-on: arc-runner-set
+    # Serialize with cleanup so a merge during upload cannot leave a preview behind.
+    concurrency:
+      group: zarf-preview-${{ github.event.pull_request.number }}
+      queue: max
+    permissions:
+      contents: read
+      pull-requests: read
+      packages: write
+      id-token: write
+    steps:
+    # Sign with the same main revision used for CalVer, even when the PR targets another PR.
+    - uses: actions/checkout@v6
+      with:
+        ref: ${{ needs.zarf-version.outputs.toolchain }}
+        persist-credentials: false
+    - uses: jdx/mise-action@v4
+      with:
+        cache: false
+    - uses: actions/download-artifact@v7
+      with:
+        pattern: unsigned-*
+        path: ${{ runner.temp }}/packages
+    - uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+    - name: Sign and publish only the current open PR head
+      id: preview
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ needs.zarf-version.outputs.version }}
+      run: |
+        set -euo pipefail
+        current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq 'select(.state == "open") | .head.sha')
+        if [[ "$current" != "$HEAD_SHA" ]]; then
+          echo "PR #$PR is closed or has a newer commit. Skipping publication."
+          exit 0
+        fi
+
+        [[ "$VERSION" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]+-pr${PR}$ ]] || exit 1
+        manifest=$(jq -nc --arg head "$HEAD_SHA" --arg version "$VERSION" '{head:$head, version:$version}')
+        export ARCH
+        for ARCH in amd64 arm64; do
+          tag="$VERSION-$ARCH"
+          for variant in online offline; do
+            package="$RUNNER_TEMP/packages/unsigned-$ARCH/$variant/zarf-package-opendefence-cloud-$ARCH-$VERSION.tar.zst"
+            zarf package inspect definition "$package" --architecture "$ARCH" --no-color | yq -e '
+              .metadata.name == "opendefence-cloud" and .metadata.architecture == strenv(ARCH) and
+              .metadata.version == strenv(VERSION)' >/dev/null
+            zarf package sign "$package" --architecture "$ARCH" --keyless --confirm
+            zarf package verify "$package" --architecture "$ARCH" \
+              --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com
+            repo="ghcr.io/pvarki/opendefence-system/zarf-$variant-full"
+            # Zarf 0.77 reuses the manifest store on internal retries and can report duplicate names.
+            for attempt in 1 2 3; do
+              if zarf package publish "$package" "oci://$repo" --tag "$tag" --architecture "$ARCH" --retries 1 --confirm; then break; fi
+              (( attempt < 3 )) || exit 1
+              sleep "$((attempt * 5))"
+            done
+            digest=$(zarf tools registry digest "$repo/opendefence-cloud:$tag")
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
+            manifest=$(jq -c --arg key "${ARCH}_$variant" --arg digest "$digest" '.[$key]=$digest' <<< "$manifest")
+            echo "- \`$repo/opendefence-cloud:$tag\` (\`$digest\`)" >> "$GITHUB_STEP_SUMMARY"
+          done
+        done
+        echo "$manifest" > "$RUNNER_TEMP/preview.json"
+        echo "complete=true" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v6
+      if: steps.preview.outputs.complete == 'true'
+      with:
+        name: zarf-preview-${{ needs.zarf-version.outputs.version }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/preview.json
+        if-no-files-found: error
+
+  cleanup:
+    name: Remove merged Zarf previews
+    if: >-
+      github.repository == 'pvarki/opendefence-platform' &&
+      github.event.action == 'closed' && github.event.pull_request.merged == true &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.id == github.event.repository.id
+    runs-on: ubuntu-latest
+    concurrency:
+      group: zarf-preview-${{ github.event.pull_request.number }}
+      queue: max
+    permissions:
+      packages: write
+    steps:
+    - name: Remove all CalVer previews for the merged PR
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        [[ "$PR" =~ ^[1-9][0-9]*$ ]] || exit 1
+        for variant in online offline; do
+          versions="orgs/pvarki/packages/container/opendefence-system%2Fzarf-$variant-full%2Fopendefence-cloud/versions"
+          # GHCR deletes whole versions. Only select a sole matching tag, and finish paging first.
+          ids=$(gh api --paginate "$versions?per_page=100" | jq -r --arg pr "$PR" '
+            .[] | .metadata.container.tags as $tags
+            | select(($tags | length) == 1 and ($tags[0] | test("^[0-9]{4}\\.[0-9]{2}\\.[0-9]+-pr" + $pr + "-(amd64|arm64)$")))
+            | .id')
+          while read -r id; do
+            [[ -n "$id" ]] || continue
+            gh api --method DELETE "$versions/$id"
+          done <<< "$ids"
+        done

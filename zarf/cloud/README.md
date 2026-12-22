@@ -85,19 +85,22 @@ Releases are tag-driven and run entirely in CI:
 2. `tag.yml` then dispatches [`.github/workflows/release.yml`](../../.github/workflows/release.yml)
    for the tag (a tag pushed with `GITHUB_TOKEN` does not trigger workflows itself),
    which validates the tag schema, builds the package at the tagged commit, and
-   publishes two OCI artifacts to GHCR:
-   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefence-cloud:<version>-amd64` (no images embedded, deploy with `--connected`)
-   - `oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefence-cloud:<version>-amd64` (full, all images embedded)
+   publishes two OCI artifacts per architecture (`amd64` and `arm64`) to GHCR:
+   - `oci://ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefence-cloud:<version>-<arch>` (no images embedded, deploy with `--connected`)
+   - `oci://ghcr.io/pvarki/opendefence-system/zarf-offline-full/opendefence-cloud:<version>-<arch>` (full, all images embedded)
 3. Each package is keyless-signed with the GitHub Actions OIDC token:
    `zarf package sign` embeds a signature in the package before it is
    published. A failed release can be re-run from the same tag using the
    workflow's `workflow_dispatch` input.
+4. After both builds succeed, one GitHub Release lists all four OCI references
+   and digests and includes both online archives as assets.
 
 ### Verify a release
 
 Zarf 0.77.0 or newer verifies the embedded signature and the package checksums
 in one command. It works on the OCI reference and on a downloaded
-`.tar.zst`:
+`.tar.zst`. When verifying an arm64 package on an amd64 machine, use the
+`-arm64` tag and pass `--architecture arm64`.
 
 ```bash
 zarf package verify \
@@ -110,6 +113,30 @@ The identity ends in `@refs/tags/v<version>` for a release dispatched by `tag.ym
 or built by a tag push, and in `@refs/heads/main` for one re-run by hand from
 `main` through `workflow_dispatch`, so the
 pattern stops at `@refs/`.
+
+### Pull request packages
+
+The [PR checks](../../.github/workflows/pull_request.yml) build online and offline
+packages for each architecture from the PR head. This includes stacked PRs
+from the same repository. Forks do not publish previews.
+Once the tests and both builds pass, a separate job signs and publishes the
+packages to the same GHCR paths. The package version
+uses the next CalVer and PR number, for example `2026.12.8-pr176`. The online and
+offline packages each get `2026.12.8-pr176-amd64` and `2026.12.8-pr176-arm64`.
+No Git tag or GitHub Release is created.
+
+After all four pushes succeed, the workflow saves `preview.json` as a run
+artifact. It records the PR commit, version and all four package digests.
+Use the artifact from a successful run for that commit to select a complete set.
+
+Use the digest in the workflow summary to pin a build. A subsequent commit can
+replace the tag. To verify a preview for PR #176, use
+`--certificate-identity https://github.com/pvarki/opendefence-platform/.github/workflows/pull_request.yml@refs/pull/176/merge`
+with the same OIDC issuer as above. Keep the release verification policy separate.
+
+Merging into `main` removes the PR's preview tags across all CalVer versions in
+both packages. Closing without merging leaves them in place. GitHub deletes whole
+package versions, so cleanup skips versions shared with other tags.
 
 ## Prerequisites
 
