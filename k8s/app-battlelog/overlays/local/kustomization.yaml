@@ -9,5 +9,11 @@ resources:
 
 images:
 - name: battlelog-image
-  newName: ghcr.io/pvarki/battlelog-api
-  newTag: 1.1.2-261205
+  newName: ghcr.io/pvarki/battlelog-server
+  newTag: 3.18.0-261220
+  digest: sha256:c7b6d58b3b40a1e2c665e44b2895f0be11f76e1612c032c172d2240ec36e61cd
+
+configMapGenerator:
+- name: kraftwerk-init
+  files:
+  - files/kraftwerk-init.json

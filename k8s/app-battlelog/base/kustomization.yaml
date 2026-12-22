@@ -5,12 +5,14 @@ namespace: app-battlelog
 
 resources:
 - resources/app-battlelog.namespace.yaml
-- resources/battlelog-data.pvc.yaml
 - resources/battlelog.deployment.yaml
 - resources/battlelog.service.yaml
 - resources/battlelog-postgres.cluster.yaml
-
-configMapGenerator:
-- name: battlelog-config
-  literals:
-  - LOG_CONSOLE_FORMATTER=local
+- resources/battlelog.serviceaccount.yaml
+- resources/battlelog.server.yaml
+- resources/battlelog-browser.httproute.yaml
+- resources/battlelog-browser.meshtlsauthentication.yaml
+- resources/battlelog-browser.authorizationpolicy.yaml
+- resources/battlelog-rm.httproute.yaml
+- resources/battlelog-rm.meshtlsauthentication.yaml
+- resources/battlelog-rm.authorizationpolicy.yaml

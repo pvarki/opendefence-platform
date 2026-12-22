@@ -10,7 +10,11 @@ spec:
     metadata:
       labels:
         app: battlelog
+      annotations:
+        linkerd.io/inject: enabled
+        config.linkerd.io/proxy-await: enabled
     spec:
+      serviceAccountName: battlelog
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
@@ -18,14 +22,15 @@ spec:
       containers:
       - name: battlelog
         image: battlelog-image
-        # resources:
-        #   requests:
-        #     memory: "256Mi"
-        #     cpu: "250m"
-        #   limits:
-        #     memory: "512Mi"
-        #     cpu: "500m"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
         securityContext:
+          readOnlyRootFilesystem: true
           allowPrivilegeEscalation: false
           capabilities:
             drop:
@@ -33,48 +38,44 @@ spec:
         ports:
         - containerPort: 3000
           name: http
-        livenessProbe:
-          httpGet:
-            path: /rmapi/api/v1/healthcheck
-            port: 3000
-          initialDelaySeconds: 5
+        startupProbe:
+          exec:
+            command: ["curl", "-fsS", "--max-time", "3", "http://127.0.0.1:3000/healthz"]
           periodSeconds: 5
+          timeoutSeconds: 4
+          failureThreshold: 60
+        readinessProbe:
+          exec:
+            command: ["curl", "-fsS", "--max-time", "4", "http://127.0.0.1:3000/rmapi/api/v1/healthcheck"]
+          periodSeconds: 10
           timeoutSeconds: 5
-          failureThreshold: 3
-          successThreshold: 1
+        livenessProbe:
+          exec:
+            command: ["curl", "-fsS", "--max-time", "3", "http://127.0.0.1:3000/healthz"]
+          periodSeconds: 15
+          timeoutSeconds: 4
         env:
-        - name: BL_POSTGRES_HOST
-          valueFrom:
-            secretKeyRef:
-              name: battlelog-postgres-app
-              key: host
-        - name: BL_POSTGRES_DB
-          valueFrom:
-            secretKeyRef:
-              name: battlelog-postgres-app
-              key: dbname
-        - name: BL_POSTGRES_USER
-          valueFrom:
-            secretKeyRef:
-              name: battlelog-postgres-app
-              key: username
-        - name: BL_POSTGRES_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: battlelog-postgres-app
-              key: password
+        - name: OPENDEFENCE_MODE
+          value: "true"
+        # Use the same verified identity as dashboard edits.
+        - name: RULE_EDITORS
+          value: "*"
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef:
               name: battlelog-postgres-app
               key: uri
-        envFrom:
-        - configMapRef:
-            name: battlelog-config
         volumeMounts:
-        - name: blapi-data
-          mountPath: /data/persistent
+        - name: kraftwerk-init
+          mountPath: /pvarki
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
       volumes:
-      - name: blapi-data
-        persistentVolumeClaim:
-          claimName: battlelog-data
+      - name: kraftwerk-init
+        configMap:
+          name: kraftwerk-init
+      - name: tmp
+        emptyDir:
+          medium: Memory
+          sizeLimit: 64Mi
