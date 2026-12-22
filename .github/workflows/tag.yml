@@ -45,4 +45,4 @@ jobs:
 
         # Run on the tag ref so the release uses the tagged workflow file and
         # its per-tag concurrency group.
-        gh workflow run release.yml --ref "$new_tag" -f tag="$new_tag"
+        gh workflow run release.yml --ref "$new_tag" -f tag="$new_tag" -f build_talos=true

@@ -17,6 +17,10 @@ on:
         description: Existing git tag to rebuild (e.g. v2026.06.1)
         required: true
         type: string
+      build_talos:
+        description: Request cached AMD64 and ARM64 Talos images for this main release
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -104,6 +108,7 @@ jobs:
           done
           ref="$repo/$ZARF_PACKAGE_NAME:$ZARF_OCI_TAG"
           digest=$(zarf tools registry digest "$ref")
+          echo "$digest" > "release/$ARCH-$variant.digest"
           echo "- \`$ref\`" >> "release/$ARCH.md"
           echo "  - digest: \`${ref%:*}@$digest\`" >> "release/$ARCH.md"
           if [[ "$variant" == online ]]; then
@@ -120,6 +125,12 @@ jobs:
 
   release:
     needs: packages
+    outputs:
+      version: ${{ steps.images.outputs.version }}
+      amd64_offline: ${{ steps.images.outputs.amd64_offline }}
+      amd64_online: ${{ steps.images.outputs.amd64_online }}
+      arm64_offline: ${{ steps.images.outputs.arm64_offline }}
+      arm64_online: ${{ steps.images.outputs.arm64_online }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -128,6 +139,21 @@ jobs:
       with:
         pattern: release-*
         merge-multiple: true
+    - name: Record the signed package digests for Talos
+      id: images
+      run: |
+        set -euo pipefail
+        tag="${RELEASE_TAG#refs/tags/}"
+        {
+          echo "version=${tag#v}"
+          for arch in amd64 arm64; do
+            for variant in offline online; do
+              digest=$(cat "$arch-$variant.digest")
+              [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
+              echo "${arch}_$variant=$digest"
+            done
+          done
+        } >> "$GITHUB_OUTPUT"
     - name: Create GitHub release with changelog
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -160,3 +186,25 @@ jobs:
             --notes-file "$notes_file" \
             --generate-notes
         fi
+
+  talos:
+    name: Build cached Azure VHDs
+    needs: release
+    if: >-
+      github.repository == 'pvarki/opendefence-platform' &&
+      github.event_name == 'workflow_dispatch' && inputs.build_talos &&
+      github.ref_type == 'tag' && github.ref_name == inputs.tag
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      id-token: write
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@df31087b7737013a5177e9e76c88e94c2db0a484
+    with:
+      platform_release: ${{ needs.release.outputs.version }}
+      amd64_offline: ${{ needs.release.outputs.amd64_offline }}
+      amd64_online: ${{ needs.release.outputs.amd64_online }}
+      arm64_offline: ${{ needs.release.outputs.arm64_offline }}
+      arm64_online: ${{ needs.release.outputs.arm64_online }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
