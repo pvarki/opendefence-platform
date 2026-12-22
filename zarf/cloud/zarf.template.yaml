@@ -50,13 +50,13 @@ variables:
     Start of the guide links the products show. A deployment that cannot
     reach the public docs site names its own copy.
   default: https://docs.opendefence.fi
-  pattern: "^https?://\\S*[^/\\s]$"
+  pattern: '^https?://([a-zA-Z0-9_][a-zA-Z0-9._-]*|\[[a-fA-F0-9:]+\])(:[0-9]+)?(/[^?#"\\[:space:]]*[^/?#"\\[:space:]])?$'
 - name: DOWNLOADS_BASE_URL
   description: |-
     Where the product UIs find client installers, such as WinTAK. A
     deployment that cannot reach the public storage names its own.
   default: https://arkipublic.blob.core.windows.net/ohjelmistot
-  pattern: "^https?://\\S*[^/\\s]$"
+  pattern: '^https?://([a-zA-Z0-9_][a-zA-Z0-9._-]*|\[[a-fA-F0-9:]+\])(:[0-9]+)?(/[^?#"\\[:space:]]*[^/?#"\\[:space:]])?$'
 - name: UI_THEME
   description: UI branding
   default: default

@@ -16,6 +16,15 @@ zarf package create . --confirm --skip-sbom
 deploy() {
   zarf package deploy ./zarf-package-*.tar.zst --confirm --set-variables "OPENDEFENCE_HOST=test.invalid$1" >/dev/null
 }
+for variable in DOCS_BASE_URL DOWNLOADS_BASE_URL; do
+  deploy ",$variable=https://mirror.example:8443/files/docs"
+  for invalid in 'https://mirror.example/files?rev=2' 'https://mirror.example/files#top' 'https:///files'; do
+    if deploy ",$variable=$invalid" 2>/dev/null; then
+      echo "Accepted invalid $variable: $invalid" >&2
+      exit 1
+    fi
+  done
+done
 prod=https://acme-v02.api.letsencrypt.org/directory
 staging=https://acme-staging-v02.api.letsencrypt.org/directory
 for option in ",LETSENCRYPT_ENVIRONMENT=staging" ",ACME_SERVER_URL=$staging"; do
