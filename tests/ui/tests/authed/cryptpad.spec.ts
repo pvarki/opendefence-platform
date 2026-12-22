@@ -95,6 +95,40 @@ async function openDrive(
   return drive;
 }
 
+// Ask the drive to check the encrypted size. Cancel each accepted reservation
+// before sending any file data.
+async function checkUploadSize(drive: Page, bytes: number) {
+  return drive.evaluate((size) => {
+    type Uploads = {
+      uploadStatus(
+        data: { id: string; size: number },
+        done: (error: string | null, pending: boolean) => void,
+      ): void;
+      uploadCancel(
+        team: undefined,
+        id: string,
+        size: number,
+        done: (error: string | null) => void,
+      ): void;
+    };
+    const loader = window as Window & { require: (path: string) => Uploads };
+    const uploads = loader.require("/common/cryptpad-common.js");
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    return new Promise<string | null>((resolve, reject) => {
+      uploads.uploadStatus({ id, size }, (error, pending) => {
+        if (error) return resolve(error);
+        if (pending) return reject(new Error("Unexpected pending upload"));
+        uploads.uploadCancel(undefined, id, size, (cancelError) => {
+          if (cancelError) reject(new Error(cancelError));
+          else resolve(null);
+        });
+      });
+    });
+  }, bytes);
+}
+
 const editorFrame = (page: Page) => page.frameLocator("#sbox-iframe");
 
 async function appendLine(editor: Page, text: string): Promise<void> {
@@ -144,6 +178,10 @@ test("two enrolled users sign in, share an edit, and reopen their saved document
     const [ownerDrive, bob] = await Promise.all(
       browsers.map(({ context }) => openDrive(context, data)),
     );
+    const limit = 1024 ** 3;
+    expect(await checkUploadSize(ownerDrive, limit - 1)).toBeNull();
+    expect(await checkUploadSize(ownerDrive, limit)).toBeNull();
+    expect(await checkUploadSize(ownerDrive, limit + 1)).toBe("TOO_LARGE");
     const driveFrame = editorFrame(ownerDrive);
     await driveFrame.locator(".cp-app-drive-new-ghost").click();
     const picker = driveFrame.locator("#cp-app-drive-new-ghost-dialog");
