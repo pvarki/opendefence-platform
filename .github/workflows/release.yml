@@ -199,7 +199,7 @@ jobs:
       contents: read
       pull-requests: read
       id-token: write
-    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@eadfca926e83ad645fbc56aa1c1d11249157cac6
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@df31087b7737013a5177e9e76c88e94c2db0a484
     with:
       platform_release: ${{ needs.release.outputs.version }}
       amd64_offline: ${{ needs.release.outputs.amd64_offline }}
