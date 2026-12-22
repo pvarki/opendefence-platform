@@ -26,7 +26,8 @@ gh() {
          version(9; ["2026.12.8-pr176-arm"]), version(10; ["2026.12.8-arm64"])]'
       ;;
     "api --method") echo "$3 $4" ;;
-    "release view") [[ "${EXISTING:-}" == yes ]] ;;
+    "release view") [[ "${EXISTING:-}" == yes ]] && cat previous.md ;;
+    "release edit") [[ "$4" == --notes-file ]] && cp "$5" edited.md ;;
     "release create"|"release upload") echo "$2 $3 $4 $5" ;;
     *) echo "Unexpected command: gh $*" >&2; return 1 ;;
   esac
@@ -79,6 +80,10 @@ DELETE orgs/pvarki/packages/container/opendefence-system%2Fzarf-offline-full%2Fo
 
 # The matrix produces two distinct online assets for a single release, including on re-runs.
 export RELEASE_TAG=v2026.12.8
+# Dispatch inputs with either spelling and pushes must share one queue.
+group=$(yq '.concurrency.group' "$release")
+[[ "$group" == *"startsWith(inputs.tag, 'refs/tags/') && inputs.tag || format('refs/tags/{0}', inputs.tag || github.ref_name)"* ]] || exit 1
+[[ $(yq '.concurrency.queue' "$release") == max ]] || exit 1
 metadata=$(yq -r '.jobs.packages.steps[] | select(.name == "Resolve release metadata") | .run' "$release")
 create=$(yq -r '.jobs.release.steps[-1].run' "$release")
 assets=()
@@ -86,11 +91,27 @@ for arch in amd64 arm64; do
   GITHUB_ENV="$tmp/env-$arch" ARCH="$arch" bash -c "$metadata"
   grep -Fxq "ZARF_OCI_TAG=2026.12.8-$arch" "$tmp/env-$arch"
   assets+=("online-$(sed -n 's/^ZARF_PACKAGE=//p' "$tmp/env-$arch")")
-  touch "$tmp/$arch.md"
+  ref="ghcr.io/pvarki/opendefence-system/zarf-online-full/opendefence-cloud"
+  printf -- '- `%s:%s`\n  - digest: `%s@sha256:new-%s`\n' "$ref" "$arch" "$ref" "$arch" > "$tmp/$arch.md"
 done
 (
   cd "$tmp"
   export TMPDIR="$tmp"
   [[ $(bash -c "$create") == "create $RELEASE_TAG ${assets[*]}" ]] || exit 1
-  [[ $(EXISTING=yes bash -c "$create") == "upload $RELEASE_TAG ${assets[*]}" ]] || exit 1
+  {
+    echo 'Operator preface'
+    echo 'Signed OCI artifacts published to GHCR:'
+    echo
+    sed 's/new/old/g' amd64.md arm64.md
+    echo
+    echo 'Keep these release notes.'
+  } > previous.md
+  for tag in "$RELEASE_TAG" "refs/tags/$RELEASE_TAG"; do
+    [[ $(EXISTING=yes RELEASE_TAG="$tag" bash -c "$create") == "upload $RELEASE_TAG ${assets[*]}" ]] || exit 1
+    [[ $(grep -c 'sha256:new-' edited.md) == 2 && $(grep -c 'Signed OCI' edited.md) == 1 ]] || exit 1
+    if grep -q 'sha256:old-' edited.md; then exit 1; fi
+    grep -Fxq 'Operator preface' edited.md
+    grep -Fxq 'Keep these release notes.' edited.md
+    cp edited.md previous.md
+  done
 )

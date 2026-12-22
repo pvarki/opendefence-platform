@@ -25,8 +25,9 @@ env:
   RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
 concurrency:
-  group: zarf-release-${{ github.ref_name }}
-  cancel-in-progress: true
+  # A manual rebuild can run from a branch or a tag. Queue by its target tag.
+  group: zarf-release-${{ startsWith(inputs.tag, 'refs/tags/') && inputs.tag || format('refs/tags/{0}', inputs.tag || github.ref_name) }}
+  queue: max
 
 jobs:
   packages:
@@ -137,9 +138,17 @@ jobs:
           cat amd64.md arm64.md
         } > "$notes_file"
 
-        # Re-runs refresh both connected packages and preserve edited notes.
-        if gh release view "$tag" >/dev/null 2>&1; then
+        if gh release view "$tag" --json body --jq .body > "$notes_file.old"; then
+          # Replace only the generated list, including the older AMD64-only format.
+          echo >> "$notes_file"
+          awk '
+            /^Signed OCI artifacts published to GHCR:\r?$/ { generated=1; next }
+            generated && /^[[:space:]]*$/ { next }
+            generated && /^(- |  - digest: )`ghcr[.]io\/pvarki\/opendefence-system\/zarf-/ { next }
+            { generated=0; print }
+          ' "$notes_file.old" >> "$notes_file"
           gh release upload "$tag" "${assets[@]}" --clobber
+          gh release edit "$tag" --notes-file "$notes_file"
         else
           gh release create "$tag" "${assets[@]}" \
             --title "$tag" \
