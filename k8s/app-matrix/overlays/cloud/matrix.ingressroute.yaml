@@ -100,6 +100,18 @@ spec:
   entryPoints:
   - websecure
   routes:
+  # A sign-in from a browser starts at the authorize URL. A browser with no skip cookie gets the
+  # handoff page, which can give the sign-in to the OpenDefence app. The app and a browser that
+  # selected "Continue in this browser" have the cookie.
+  - match: Host(`mas.###ZARF_VAR_OPENDEFENCE_HOST###`) && Path(`/authorize`) && !HeaderRegexp(`Cookie`, `(^|; *)od_skip_handoff=1(;|$)`)
+    kind: Rule
+    priority: 200
+    middlewares:
+    - name: signin-handoff-page
+    services:
+    - name: rmui
+      namespace: opendefence-system
+      port: 80
   - match: Host(`mas.###ZARF_VAR_OPENDEFENCE_HOST###`)
     kind: Rule
     services:
@@ -110,6 +122,16 @@ spec:
     store:
       name: default
       namespace: opendefence-system
+---
+# The web UI image has the handoff page.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: signin-handoff-page
+  namespace: app-matrix
+spec:
+  replacePath:
+    path: /od-handoff.html
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
