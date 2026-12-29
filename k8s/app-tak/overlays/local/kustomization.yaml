@@ -13,11 +13,11 @@ resources:
 images:
 - name: tak-image
   newName: ghcr.io/pvarki/tak-server
-  newTag: 5.9.24-261206
+  newTag: 5.9.43-261229
 - name: tak-rmapi-image
   newName: ghcr.io/pvarki/tak-integration
-  newTag: 1.23.0-261220
-  digest: sha256:fc6356619bca5f513992084b74d2705dca830e36ce03ad737f4ddf76c4fd837c
+  newTag: 1.24.0-261229
+  digest: sha256:8aad10df51b82b5eca94a0592d668aed9e76a1640b7deeb3c442d1464948d6f5
 - name: tak-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
   newTag: 1.31.7-alpine-slim
