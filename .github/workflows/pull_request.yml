@@ -9,7 +9,7 @@ env:
 # A new push to a pull request makes the run of the old commit useless.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event.action != 'closed' }}
 
 jobs:
   lint:
@@ -22,6 +22,7 @@ jobs:
     - run: pnpm -C tests/ui install --frozen-lockfile
     - run: task --yes lint
     - run: tests/policy/check_zarf_packages.sh
+    - run: tests/policy/check_talos.sh
     - run: task --yes kustomize:build
     - run: tests/policy/check_acme.sh
 
@@ -321,3 +322,17 @@ jobs:
             gh api --method DELETE "$versions/$id"
           done <<< "$ids"
         done
+
+  cleanup-talos:
+    name: Remove merged Talos previews
+    if: >-
+      github.repository == 'pvarki/opendefence-platform' &&
+      github.event.action == 'closed' && github.event.pull_request.merged == true &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.id == github.event.repository.id
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      id-token: write
+    uses: pvarki/talos-azure-base/.github/workflows/publish.yml@df31087b7737013a5177e9e76c88e94c2db0a484
