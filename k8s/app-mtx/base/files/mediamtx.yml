@@ -269,8 +269,8 @@ webrtcICEServers2: []
 # clientOnly: false
 # Time to wait for the WebRTC handshake to complete.
 webrtcHandshakeTimeout: 10s
-# Maximum time to gather video tracks.
-webrtcTrackGatherTimeout: 2s
+# Cold browser H.264 encoders can take over two seconds to send the first frame.
+webrtcTrackGatherTimeout: 5s
 # The maximum time to gather STUN candidates.
 webrtcSTUNGatherTimeout: 5s
 

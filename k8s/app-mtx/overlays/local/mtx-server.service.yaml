@@ -39,6 +39,11 @@ spec:
     targetPort: webrtc
     nodePort: 9889
     protocol: TCP
+  - name: webrtc-media
+    port: 8189
+    targetPort: webrtc-media
+    nodePort: 8189
+    protocol: UDP
   - name: playback
     port: 9996
     targetPort: playback
