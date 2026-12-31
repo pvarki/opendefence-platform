@@ -11,13 +11,13 @@ resources:
 images:
 - name: matrixrmapi-image
   newName: ghcr.io/pvarki/matrix-integration
-  newTag: 1.6.0-261222
+  newTag: 1.6.2-261231
 - name: matrix-ui-nginx-image
   newName: nginxinc/nginx-unprivileged
   newTag: 1.31.7-alpine-slim
 - name: synapse-server-image
   newName: ghcr.io/pvarki/synapse-server
-  newTag: 1.2.1-261027
+  newTag: 1.2.4-261227
 - name: mas-server-image
   newName: ghcr.io/pvarki/mas-server
   newTag: 1.0.1-261205
